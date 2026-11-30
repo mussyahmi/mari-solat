@@ -6,6 +6,10 @@ import { teksSemasa } from '@/lib/bahasa';
 
 const POLL_INTERVAL = 5 * 60 * 1000; // 5 minutes
 const INITIAL_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? '0.0.0';
+// Releases on the same day share a version, so a newer deploy is told apart
+// by its build id. Any different build counts, including a lower version
+// after the versions were renumbered by date.
+const INITIAL_BUILD = process.env.NEXT_PUBLIC_BUILD_ID ?? '';
 
 // Bandingkan semver: pulangkan true hanya jika `remote` lebih baru daripada
 // `current`. Ini elak toast berulang kalau /version.json tertinggal di
@@ -45,8 +49,12 @@ export default function UpdatePrompt() {
       if (shown.current) return;
       try {
         const res = await fetch('/version.json', { cache: 'no-store' });
-        const { version } = await res.json();
-        if (isNewer(version, INITIAL_VERSION) && !shown.current) {
+        const { version, build } = await res.json();
+        const baru =
+          build && INITIAL_BUILD
+            ? build !== INITIAL_BUILD
+            : isNewer(version, INITIAL_VERSION);
+        if (baru && !shown.current) {
           shown.current = true;
           const t = teksSemasa(TEKS);
           toast(t.tajuk, {

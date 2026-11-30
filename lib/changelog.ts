@@ -1,7 +1,7 @@
 import type { Kamus } from '@/lib/bahasa';
 
 /**
- * Log perubahan MariSolat (/apa-baru). Terbaru di atas, satu entri setiap versi; versi 1.x diringkaskan dalam satu
+ * Log perubahan MariSolat (/apa-baru). Terbaru di atas, SATU VERSI DAN SATU ENTRI SETIAP HARI (pelancaran pada tarikh yang sama berkongsi kedua-duanya); versi 1.x diringkaskan dalam satu
  * entri di hujung kerana ia merangkumi lebih 100 pelancaran kecil.
  *
  * Aliran kerja: setiap kali versi dinaikkan, tambah satu entri di sini
@@ -21,35 +21,7 @@ export type Entri = {
 
 export const CHANGELOG: Entri[] = [
   {
-    versi: '2.4.3',
-    tarikh: '2026-11-30',
-    perubahan: {
-      ms: [],
-      en: [],
-    },
-    baiki: {
-      ms: ['Kad Apa yang baru dalam Tetapan kini hanya menunjukkan nombor versi'],
-      en: ["The What's new card in Settings now shows just the version number"],
-    },
-  },
-  {
-    versi: '2.4.2',
-    tarikh: '2026-11-30',
-    perubahan: {
-      ms: [],
-      en: [],
-    },
-    baiki: {
-      ms: [
-        'Halaman Apa yang baru kini mengasingkan perubahan setiap versi kepada Baharu dan Pembaikan, dengan lima versi satu halaman supaya yang terkini tidak tenggelam',
-      ],
-      en: [
-        "The What's new page now splits each version's changes into New and Fixes, five versions a page, so the latest is never buried",
-      ],
-    },
-  },
-  {
-    versi: '2.4.1',
+    versi: '2.1.1',
     tarikh: '2026-11-30',
     perubahan: {
       ms: [],
@@ -59,23 +31,35 @@ export const CHANGELOG: Entri[] = [
       ms: [
         'Warna tema lalai kini ungu, sepadan dengan logo MariSolat. Warna yang anda sudah pilih dalam Tetapan kekal',
         'Mengemas kini penanda bacaan Al-Quran tidak lagi terus membuka senarai surah',
+        'Halaman Apa yang baru kini mengasingkan perubahan setiap versi kepada Baharu dan Pembaikan, dengan lima versi satu halaman supaya yang terkini tidak tenggelam',
+        'Kad Apa yang baru dalam Tetapan kini hanya menunjukkan nombor versi',
       ],
       en: [
         'The default theme colour is now purple, to match the MariSolat logo. A colour you already chose in Settings stays',
         'Updating your Quran reading bookmark no longer opens the surah list straight away',
+        'The What\'s new page now splits each version\'s changes into New and Fixes, five versions a page, so the latest is never buried',
+        'The What\'s new card in Settings now shows just the version number',
       ],
     },
   },
   {
-    versi: '2.4.0',
+    versi: '2.1.0',
     tarikh: '2026-11-06',
     perubahan: {
       ms: [
+        'Jejak Ibadah: jalur 30 hari dengan titik status. Tekan mana-mana hari untuk mengemas kini rekod yang terlupa',
+        'Leret ke kiri atau kanan untuk bertukar hari dalam Jejak Ibadah',
+        'Halaman utama: kad "Status hari ini" yang ringkas untuk solat, zikir dan Al-Quran. Kemas kini dibuat di Jejak Ibadah',
+        'Halaman "Apa yang baru": log perubahan setiap versi',
         'Qada Solat lebih mudah: tekan "+1" untuk setiap qada yang selesai, tanpa borang atau butang Sahkan',
         'Kemajuan harian berbanding sasaran, contohnya "3 / 5 hari ini"',
         'Log perubahan kini merangkumi versi 1.x',
       ],
       en: [
+        'Ibadah Tracker: a 30-day strip with status dots. Tap any day to update a forgotten record',
+        'Swipe left or right to switch days in the Ibadah Tracker',
+        'Home: a simple "Today\'s status" card for solat, zikir and Quran. Updates are made in the Ibadah Tracker',
+        'New "What\'s new" page: a changelog for every version',
         'Easier Qada Solat: tap "+1" for each qada you finish, with no form or Confirm button',
         'Daily progress against your target, for example "3 / 5 today"',
         'The changelog now covers version 1.x',
@@ -83,6 +67,9 @@ export const CHANGELOG: Entri[] = [
     },
     baiki: {
       ms: [
+        'Kad solat lebih padat',
+        'Selepas Isyak, halaman utama kekal pada Hari ini dan mengira detik ke Subuh esok',
+        'Hanya Al-Quran membawa baki ke hari berikutnya; amalan lain dinilai hari demi hari',
         'Baki qada hanya diubah melalui butang "Ubah baki", supaya tidak tertukar secara tidak sengaja',
         'Statistik qada dalam satu kad yang lebih padat',
         'Anggaran selesai tidak lagi memaparkan "12 bulan"',
@@ -90,133 +77,14 @@ export const CHANGELOG: Entri[] = [
         'Lencana solat dalam Status hari ini kini sebaris',
       ],
       en: [
+        'More compact prayer cards',
+        'After Isyak, the home page stays on Today and counts down to tomorrow\'s Subuh',
+        'Only the Quran carries a backlog forward; other practices are judged day by day',
         'The qada balance is only changed through "Edit balance", so it is never changed by accident',
         'Qada stats in one more compact card',
         'The estimated finish no longer shows "12 months"',
         'Dates on the home page as small centred chips, the same for Yesterday, Today and Tomorrow',
         'The prayer badges in Today\'s status now fit on one line',
-      ],
-    },
-  },
-  {
-    versi: '2.3.0',
-    tarikh: '2026-11-06',
-    perubahan: {
-      ms: [
-        'Halaman utama: kad "Status hari ini" yang ringkas untuk solat, zikir dan Al-Quran. Kemas kini dibuat di Jejak Ibadah',
-        'Halaman "Apa yang baru": log perubahan setiap versi',
-      ],
-      en: [
-        'Home: a simple "Today\'s status" card for solat, zikir and Quran. Updates are made in the Ibadah Tracker',
-        'New "What\'s new" page: a changelog for every version',
-      ],
-    },
-    baiki: {
-      ms: [
-        'Selepas Isyak, halaman utama kekal pada Hari ini dan mengira detik ke Subuh esok',
-        'Hanya Al-Quran membawa baki ke hari berikutnya; amalan lain dinilai hari demi hari',
-      ],
-      en: [
-        'After Isyak, the home page stays on Today and counts down to tomorrow\'s Subuh',
-        'Only the Quran carries a backlog forward; other practices are judged day by day',
-      ],
-    },
-  },
-  {
-    versi: '2.2.0',
-    tarikh: '2026-11-06',
-    perubahan: {
-      ms: [
-        'Jejak Ibadah: jalur 30 hari dengan titik status. Tekan mana-mana hari untuk mengemas kini rekod yang terlupa',
-        'Leret ke kiri atau kanan untuk bertukar hari dalam Jejak Ibadah',
-      ],
-      en: [
-        'Ibadah Tracker: a 30-day strip with status dots. Tap any day to update a forgotten record',
-        'Swipe left or right to switch days in the Ibadah Tracker',
-      ],
-    },
-    baiki: {
-      ms: [
-        'Kad solat lebih padat',
-      ],
-      en: [
-        'More compact prayer cards',
-      ],
-    },
-  },
-  {
-    versi: '2.1.2',
-    tarikh: '2026-10-31',
-    perubahan: {
-      ms: [
-        'Pratonton pautan baharu apabila MariSolat dikongsi di media sosial',
-      ],
-      en: [
-        'New link preview when MariSolat is shared on social media',
-      ],
-    },
-  },
-  {
-    versi: '2.1.1',
-    tarikh: '2026-10-31',
-    perubahan: {
-      ms: [
-        'Kiraan detik kini menunjukkan saat',
-      ],
-      en: [
-        'The countdown now shows seconds',
-      ],
-    },
-    baiki: {
-      ms: [
-        'Nama amalan dipaparkan penuh pada skrin kecil',
-        'Ikon sematan pada Solat dan Zikir dalam senarai amalan',
-      ],
-      en: [
-        'Practice names show in full on small screens',
-        'Pin icon on Solat and Zikir in the practice list',
-      ],
-    },
-  },
-  {
-    versi: '2.1.0',
-    tarikh: '2026-10-31',
-    perubahan: {
-      ms: [
-        'Pilihan saiz teks: Kecil, Sederhana atau Normal (Tetapan → Rupa)',
-      ],
-      en: [
-        'Text size option: Small, Medium or Normal (Settings → Appearance)',
-      ],
-    },
-    baiki: {
-      ms: [
-        'Logo kekal dalam warna biru lembut apa jua warna tema',
-      ],
-      en: [
-        'The logo stays soft blue whatever theme colour is chosen',
-      ],
-    },
-  },
-  {
-    versi: '2.0.1',
-    tarikh: '2026-10-31',
-    perubahan: {
-      ms: [],
-      en: [],
-    },
-    baiki: {
-      ms: [
-        'Getaran dibuang dari seluruh aplikasi',
-        'Warna grid Ringkasan seragam untuk semua amalan',
-        'Semalam dan Esok kini hanya memaparkan waktu solat',
-        'Zikir lalai ialah 4 zikir asas selepas solat',
-      ],
-      en: [
-        'Vibration removed across the app',
-        'Overview grid colours are now the same for every practice',
-        'Yesterday and Tomorrow now show prayer times only',
-        'The default zikir list is the 4 basic zikir after solat',
       ],
     },
   },
@@ -234,6 +102,9 @@ export const CHANGELOG: Entri[] = [
         'Peringatan harian: ayat Al-Quran dan hadis sahih mengikut topik, boleh dikongsi',
         'Pilihan warna tema, Bahasa Melayu dan English',
         'Logo mihrab baharu',
+        'Pilihan saiz teks: Kecil, Sederhana atau Normal (Tetapan → Rupa)',
+        'Kiraan detik kini menunjukkan saat',
+        'Pratonton pautan baharu apabila MariSolat dikongsi di media sosial',
       ],
       en: [
         'Sky card: countdown to the next prayer with the path of the sun',
@@ -244,6 +115,29 @@ export const CHANGELOG: Entri[] = [
         'Daily reminders: Quran verses and authentic hadith by topic, shareable',
         'Theme colour choice, Malay and English',
         'New mihrab logo',
+        'Text size option: Small, Medium or Normal (Settings → Appearance)',
+        'The countdown now shows seconds',
+        'New link preview when MariSolat is shared on social media',
+      ],
+    },
+    baiki: {
+      ms: [
+        'Getaran dibuang dari seluruh aplikasi',
+        'Warna grid Ringkasan seragam untuk semua amalan',
+        'Semalam dan Esok kini hanya memaparkan waktu solat',
+        'Zikir lalai ialah 4 zikir asas selepas solat',
+        'Logo kekal dalam warna biru lembut apa jua warna tema',
+        'Nama amalan dipaparkan penuh pada skrin kecil',
+        'Ikon sematan pada Solat dan Zikir dalam senarai amalan',
+      ],
+      en: [
+        'Vibration removed across the app',
+        'Overview grid colours are now the same for every practice',
+        'Yesterday and Tomorrow now show prayer times only',
+        'The default zikir list is the 4 basic zikir after solat',
+        'The logo stays soft blue whatever theme colour is chosen',
+        'Practice names show in full on small screens',
+        'Pin icon on Solat and Zikir in the practice list',
       ],
     },
   },

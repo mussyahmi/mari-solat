@@ -28,6 +28,11 @@ const output = template.replace('__FIREBASE_API_KEY__', apiKey);
 writeFileSync(resolve(root, 'public/firebase-messaging-sw.js'), output);
 console.log('generate-sw: public/firebase-messaging-sw.js generated');
 
+// `build` changes on every build, even when the version does not: releases on
+// the same day share one version, so the version alone cannot tell a phone
+// that a newer deploy exists. next.config.ts reads it back as
+// NEXT_PUBLIC_BUILD_ID, and UpdatePrompt compares the two.
 const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
-writeFileSync(resolve(root, 'public/version.json'), JSON.stringify({ version: pkg.version }));
-console.log(`generate-sw: public/version.json generated (v${pkg.version})`);
+const build = Date.now().toString(36);
+writeFileSync(resolve(root, 'public/version.json'), JSON.stringify({ version: pkg.version, build }));
+console.log(`generate-sw: public/version.json generated (v${pkg.version}, build ${build})`);
