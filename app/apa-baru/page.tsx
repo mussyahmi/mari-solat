@@ -67,12 +67,14 @@ function ApaBaru() {
     window.scrollTo({ top: 0 });
   }, [halaman]);
 
-  // pushState, bukan router.push: halaman ini dibina sekali untuk semua query
-  // string, jadi dalam produksi Next anggap "/apa-baru" dari "/apa-baru?page=2"
-  // sebagai halaman yang sama dan tidak berbuat apa-apa. useSearchParams tetap
-  // menangkap pushState, dan butang undur/maju masih berfungsi.
+  // replaceState, bukan router.push: halaman ini dibina sekali untuk semua
+  // query string, jadi dalam produksi Next anggap "/apa-baru" dari
+  // "/apa-baru?page=2" sebagai halaman yang sama dan tidak berbuat apa-apa.
+  // Ganti, bukan tambah: menyelak halaman bukan navigasi, jadi Undur (butang
+  // atau gerak isyarat telefon) keluar dari Apa yang baru terus, bukan undur
+  // satu demi satu halaman. Nombor halaman kekal dalam URL.
   const pergi = (p: number) =>
-    window.history.pushState(null, '', p === 1 ? '/apa-baru' : `/apa-baru?page=${p}`);
+    window.history.replaceState(null, '', p === 1 ? '/apa-baru' : `/apa-baru?page=${p}`);
 
   const tarikh = (s: string) => {
     const [y, m, d] = s.split('-').map(Number);
