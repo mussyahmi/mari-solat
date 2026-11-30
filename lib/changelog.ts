@@ -21,6 +21,18 @@ export type Entri = {
 
 export const CHANGELOG: Entri[] = [
   {
+    versi: '2.4.3',
+    tarikh: '2026-11-30',
+    perubahan: {
+      ms: [],
+      en: [],
+    },
+    baiki: {
+      ms: ['Kad Apa yang baru dalam Tetapan kini hanya menunjukkan nombor versi'],
+      en: ["The What's new card in Settings now shows just the version number"],
+    },
+  },
+  {
     versi: '2.4.2',
     tarikh: '2026-11-30',
     perubahan: {
