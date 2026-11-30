@@ -1,7 +1,7 @@
 import type { Kamus } from '@/lib/bahasa';
 
 /**
- * Log perubahan MariSolat. Terbaru di atas; versi 1.x diringkaskan dalam satu
+ * Log perubahan MariSolat (/apa-baru). Terbaru di atas, satu entri setiap versi; versi 1.x diringkaskan dalam satu
  * entri di hujung kerana ia merangkumi lebih 100 pelancaran kecil.
  *
  * Aliran kerja: setiap kali versi dinaikkan, tambah satu entri di sini
@@ -13,14 +13,37 @@ export type Entri = {
   tarikh: string;
   /** Tajuk ringkas pelancaran, jika ada. */
   tajuk?: Kamus<string>;
+  /** Baharu: keupayaan baharu. Ditunjuk di bawah tajuk "Baharu". */
   perubahan: Kamus<string[]>;
+  /** Pembaikan dan kemas: ditunjuk di bawah "Pembaikan". Sama seperti fix dalam KiraPoket. */
+  baiki?: Kamus<string[]>;
 };
 
 export const CHANGELOG: Entri[] = [
   {
+    versi: '2.4.2',
+    tarikh: '2026-11-30',
+    perubahan: {
+      ms: [],
+      en: [],
+    },
+    baiki: {
+      ms: [
+        'Halaman Apa yang baru kini mengasingkan perubahan setiap versi kepada Baharu dan Pembaikan, dengan lima versi satu halaman supaya yang terkini tidak tenggelam',
+      ],
+      en: [
+        "The What's new page now splits each version's changes into New and Fixes, five versions a page, so the latest is never buried",
+      ],
+    },
+  },
+  {
     versi: '2.4.1',
     tarikh: '2026-11-30',
     perubahan: {
+      ms: [],
+      en: [],
+    },
+    baiki: {
       ms: [
         'Warna tema lalai kini ungu, sepadan dengan logo MariSolat. Warna yang anda sudah pilih dalam Tetapan kekal',
         'Mengemas kini penanda bacaan Al-Quran tidak lagi terus membuka senarai surah',
@@ -38,22 +61,28 @@ export const CHANGELOG: Entri[] = [
       ms: [
         'Qada Solat lebih mudah: tekan "+1" untuk setiap qada yang selesai, tanpa borang atau butang Sahkan',
         'Kemajuan harian berbanding sasaran, contohnya "3 / 5 hari ini"',
-        'Baki qada hanya diubah melalui butang "Ubah baki", supaya tidak tertukar secara tidak sengaja',
-        'Statistik qada dalam satu kad yang lebih padat',
-        'Anggaran selesai tidak lagi memaparkan "12 bulan"',
-        'Tarikh di halaman utama sebagai cip kecil di tengah, sama untuk Semalam, Hari ini dan Esok',
-        'Lencana solat dalam Status hari ini kini sebaris',
         'Log perubahan kini merangkumi versi 1.x',
       ],
       en: [
         'Easier Qada Solat: tap "+1" for each qada you finish, with no form or Confirm button',
         'Daily progress against your target, for example "3 / 5 today"',
+        'The changelog now covers version 1.x',
+      ],
+    },
+    baiki: {
+      ms: [
+        'Baki qada hanya diubah melalui butang "Ubah baki", supaya tidak tertukar secara tidak sengaja',
+        'Statistik qada dalam satu kad yang lebih padat',
+        'Anggaran selesai tidak lagi memaparkan "12 bulan"',
+        'Tarikh di halaman utama sebagai cip kecil di tengah, sama untuk Semalam, Hari ini dan Esok',
+        'Lencana solat dalam Status hari ini kini sebaris',
+      ],
+      en: [
         'The qada balance is only changed through "Edit balance", so it is never changed by accident',
         'Qada stats in one more compact card',
         'The estimated finish no longer shows "12 months"',
         'Dates on the home page as small centred chips, the same for Yesterday, Today and Tomorrow',
         'The prayer badges in Today\'s status now fit on one line',
-        'The changelog now covers version 1.x',
       ],
     },
   },
@@ -63,15 +92,21 @@ export const CHANGELOG: Entri[] = [
     perubahan: {
       ms: [
         'Halaman utama: kad "Status hari ini" yang ringkas untuk solat, zikir dan Al-Quran. Kemas kini dibuat di Jejak Ibadah',
-        'Selepas Isyak, halaman utama kekal pada Hari ini dan mengira detik ke Subuh esok',
-        'Hanya Al-Quran membawa baki ke hari berikutnya; amalan lain dinilai hari demi hari',
         'Halaman "Apa yang baru": log perubahan setiap versi',
       ],
       en: [
         'Home: a simple "Today\'s status" card for solat, zikir and Quran. Updates are made in the Ibadah Tracker',
+        'New "What\'s new" page: a changelog for every version',
+      ],
+    },
+    baiki: {
+      ms: [
+        'Selepas Isyak, halaman utama kekal pada Hari ini dan mengira detik ke Subuh esok',
+        'Hanya Al-Quran membawa baki ke hari berikutnya; amalan lain dinilai hari demi hari',
+      ],
+      en: [
         'After Isyak, the home page stays on Today and counts down to tomorrow\'s Subuh',
         'Only the Quran carries a backlog forward; other practices are judged day by day',
-        'New "What\'s new" page: a changelog for every version',
       ],
     },
   },
@@ -82,11 +117,17 @@ export const CHANGELOG: Entri[] = [
       ms: [
         'Jejak Ibadah: jalur 30 hari dengan titik status. Tekan mana-mana hari untuk mengemas kini rekod yang terlupa',
         'Leret ke kiri atau kanan untuk bertukar hari dalam Jejak Ibadah',
-        'Kad solat lebih padat',
       ],
       en: [
         'Ibadah Tracker: a 30-day strip with status dots. Tap any day to update a forgotten record',
         'Swipe left or right to switch days in the Ibadah Tracker',
+      ],
+    },
+    baiki: {
+      ms: [
+        'Kad solat lebih padat',
+      ],
+      en: [
         'More compact prayer cards',
       ],
     },
@@ -95,8 +136,12 @@ export const CHANGELOG: Entri[] = [
     versi: '2.1.2',
     tarikh: '2026-10-31',
     perubahan: {
-      ms: ['Pratonton pautan baharu apabila MariSolat dikongsi di media sosial'],
-      en: ['New link preview when MariSolat is shared on social media'],
+      ms: [
+        'Pratonton pautan baharu apabila MariSolat dikongsi di media sosial',
+      ],
+      en: [
+        'New link preview when MariSolat is shared on social media',
+      ],
     },
   },
   {
@@ -105,11 +150,17 @@ export const CHANGELOG: Entri[] = [
     perubahan: {
       ms: [
         'Kiraan detik kini menunjukkan saat',
+      ],
+      en: [
+        'The countdown now shows seconds',
+      ],
+    },
+    baiki: {
+      ms: [
         'Nama amalan dipaparkan penuh pada skrin kecil',
         'Ikon sematan pada Solat dan Zikir dalam senarai amalan',
       ],
       en: [
-        'The countdown now shows seconds',
         'Practice names show in full on small screens',
         'Pin icon on Solat and Zikir in the practice list',
       ],
@@ -121,10 +172,16 @@ export const CHANGELOG: Entri[] = [
     perubahan: {
       ms: [
         'Pilihan saiz teks: Kecil, Sederhana atau Normal (Tetapan → Rupa)',
-        'Logo kekal dalam warna biru lembut apa jua warna tema',
       ],
       en: [
         'Text size option: Small, Medium or Normal (Settings → Appearance)',
+      ],
+    },
+    baiki: {
+      ms: [
+        'Logo kekal dalam warna biru lembut apa jua warna tema',
+      ],
+      en: [
         'The logo stays soft blue whatever theme colour is chosen',
       ],
     },
@@ -133,6 +190,10 @@ export const CHANGELOG: Entri[] = [
     versi: '2.0.1',
     tarikh: '2026-10-31',
     perubahan: {
+      ms: [],
+      en: [],
+    },
+    baiki: {
       ms: [
         'Getaran dibuang dari seluruh aplikasi',
         'Warna grid Ringkasan seragam untuk semua amalan',
