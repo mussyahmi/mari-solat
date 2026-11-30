@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import PageShell from '@/components/PageShell';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
@@ -55,7 +55,6 @@ export default function ApaBaruPage() {
 function ApaBaru() {
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
-  const router = useRouter();
   const params = useSearchParams();
 
   const jumlah = Math.ceil(CHANGELOG.length / SEHALAMAN);
@@ -68,8 +67,12 @@ function ApaBaru() {
     window.scrollTo({ top: 0 });
   }, [halaman]);
 
+  // pushState, bukan router.push: halaman ini dibina sekali untuk semua query
+  // string, jadi dalam produksi Next anggap "/apa-baru" dari "/apa-baru?page=2"
+  // sebagai halaman yang sama dan tidak berbuat apa-apa. useSearchParams tetap
+  // menangkap pushState, dan butang undur/maju masih berfungsi.
   const pergi = (p: number) =>
-    router.push(p === 1 ? '/apa-baru' : `/apa-baru?page=${p}`, { scroll: false });
+    window.history.pushState(null, '', p === 1 ? '/apa-baru' : `/apa-baru?page=${p}`);
 
   const tarikh = (s: string) => {
     const [y, m, d] = s.split('-').map(Number);
