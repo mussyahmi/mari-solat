@@ -115,7 +115,8 @@
    dengan satu butang berwarna.
    ────────────────────────────────────────────────────────────── */
 :root {
-  --rona: 162;
+  /* Ungu secara lalai, sepadan dengan logo MariSolat. */
+  --rona: 295;
   --radius: 1rem;
   --background: oklch(0.972 0.014 var(--rona));
   --foreground: oklch(0.205 0.030 var(--rona));
@@ -205,7 +206,7 @@
 
 /* Warna tema pilihan pengguna. Hanya rona yang berubah — kecerahan dan
    kroma setiap token kekal, jadi kontras sama dalam setiap tema. */
-:root[data-aksen="ungu"]  { --rona: 295; }
+:root[data-aksen="hijau"] { --rona: 162; }
 :root[data-aksen="biru"]  { --rona: 255; }
 :root[data-aksen="teal"]  { --rona: 200; }
 :root[data-aksen="merah"] { --rona: 355; }

@@ -12,8 +12,11 @@
  * Nilai diambil daripada warna latar sebenar yang dikira pelayar, bukan
  * dianggar dengan tangan — nilai lama #0b1310 tidak sepadan dengan mana-mana
  * tema.
+ *
+ * Mengikut warna lalai (ungu, --rona 295). Pengguna yang memilih warna lain
+ * masih mendapat bar status ungu muda; ia tidak dikira semula per aksen.
  */
 export const WARNA_TEMA = {
-  cerah: '#f1f8f4',
-  gelap: '#02100a',
+  cerah: '#f6f4ff',
+  gelap: '#0f0c17',
 };

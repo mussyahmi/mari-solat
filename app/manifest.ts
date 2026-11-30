@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/',
     display: 'standalone',
     // Sepadan dengan --background dan --primary dalam globals.css.
-    background_color: '#f1f8f4',
-    theme_color: '#f1f8f4',
+    background_color: '#f6f4ff',
+    theme_color: '#f6f4ff',
     orientation: 'portrait',
     icons: [
       {

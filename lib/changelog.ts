@@ -18,6 +18,20 @@ export type Entri = {
 
 export const CHANGELOG: Entri[] = [
   {
+    versi: '2.4.1',
+    tarikh: '2026-11-30',
+    perubahan: {
+      ms: [
+        'Warna tema lalai kini ungu, sepadan dengan logo MariSolat. Warna yang anda sudah pilih dalam Tetapan kekal',
+        'Mengemas kini penanda bacaan Al-Quran tidak lagi terus membuka senarai surah',
+      ],
+      en: [
+        'The default theme colour is now purple, to match the MariSolat logo. A colour you already chose in Settings stays',
+        'Updating your Quran reading bookmark no longer opens the surah list straight away',
+      ],
+    },
+  },
+  {
     versi: '2.4.0',
     tarikh: '2026-11-06',
     perubahan: {

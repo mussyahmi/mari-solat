@@ -4,13 +4,14 @@ import type { Kamus } from '@/lib/bahasa';
  * Warna tema pilihan pengguna.
  *
  * Setiap pilihan hanya menukar --rona dalam globals.css; setiap token lain
- * diterbitkan daripadanya. Hijau kekal lalai kerana ia warna MariSolat.
+ * diterbitkan daripadanya. Ungu ialah lalai kerana ia warna logo MariSolat,
+ * dan disenaraikan dahulu dalam pemilih.
  */
 export const AKSEN = [
-  { id: 'hijau', rona: 162, nama: { ms: 'Hijau', en: 'Green' } },
-  { id: 'teal', rona: 200, nama: { ms: 'Teal', en: 'Teal' } },
-  { id: 'biru', rona: 255, nama: { ms: 'Biru', en: 'Blue' } },
   { id: 'ungu', rona: 295, nama: { ms: 'Ungu', en: 'Purple' } },
+  { id: 'biru', rona: 255, nama: { ms: 'Biru', en: 'Blue' } },
+  { id: 'teal', rona: 200, nama: { ms: 'Teal', en: 'Teal' } },
+  { id: 'hijau', rona: 162, nama: { ms: 'Hijau', en: 'Green' } },
   { id: 'merah', rona: 355, nama: { ms: 'Merah jambu', en: 'Pink' } },
   { id: 'jingga', rona: 55, nama: { ms: 'Jingga', en: 'Orange' } },
 ] as const satisfies readonly { id: string; rona: number; nama: Kamus<string> }[];
@@ -18,6 +19,8 @@ export const AKSEN = [
 export type Aksen = (typeof AKSEN)[number]['id'];
 
 export const KUNCI_AKSEN = 'msolat_aksen';
+/** Warna tanpa atribut data-aksen, iaitu --rona asal dalam globals.css. */
+export const LALAI: Aksen = 'ungu';
 export const PERISTIWA_AKSEN = 'msolat-aksen';
 
 export function aksenSemasa(): Aksen {
@@ -27,18 +30,18 @@ export function aksenSemasa(): Aksen {
   } catch {
     /* storan disekat */
   }
-  return 'hijau';
+  return LALAI;
 }
 
 export function tetapkanAksen(a: Aksen) {
   try { localStorage.setItem(KUNCI_AKSEN, a); } catch { /* storan disekat */ }
-  if (a === 'hijau') delete document.documentElement.dataset.aksen;
+  if (a === LALAI) delete document.documentElement.dataset.aksen;
   else document.documentElement.dataset.aksen = a;
   window.dispatchEvent(new Event(PERISTIWA_AKSEN));
 }
 
-/** Dijalankan sebaris sebelum cat pertama supaya tiada kelipan warna hijau. */
-export const SKRIP_AKSEN = `try{var a=localStorage.getItem('${KUNCI_AKSEN}');if(a&&a!=='hijau')document.documentElement.dataset.aksen=a}catch(e){}`;
+/** Dijalankan sebaris sebelum cat pertama supaya tiada kelipan warna lalai. */
+export const SKRIP_AKSEN = `try{var a=localStorage.getItem('${KUNCI_AKSEN}');if(a&&a!=='${LALAI}')document.documentElement.dataset.aksen=a}catch(e){}`;
 
 /**
  * Enam warna palet (--w1 … --w6 dalam globals.css). Kelas ditulis penuh

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { Check, Moon, Sun } from 'lucide-react';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
-import { AKSEN, aksenSemasa, tetapkanAksen, type Aksen } from '@/lib/aksen';
+import { AKSEN, LALAI, aksenSemasa, tetapkanAksen, type Aksen } from '@/lib/aksen';
 import { SAIZ_TEKS, saizSemasa, tetapkanSaiz, type SaizTeks } from '@/lib/saiz-teks';
 import { cn } from '@/lib/utils';
 
@@ -17,7 +17,7 @@ export default function PemilihAksen() {
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
   const { resolvedTheme, setTheme } = useTheme();
-  const [aksen, setAksen] = useState<Aksen>('hijau');
+  const [aksen, setAksen] = useState<Aksen>(LALAI);
   const [saiz, setSaiz] = useState<SaizTeks>('normal');
   const [lekap, setLekap] = useState(false);
 
