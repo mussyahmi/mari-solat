@@ -56,6 +56,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import app.marisolat.BuildConfig
 import app.marisolat.MariSolatApp
 import app.marisolat.R
+import app.marisolat.amalan.JejakSkrin
 import app.marisolat.hariini.HariIniSkrin
 import app.marisolat.ui.tema.RONA_AKSEN
 import app.marisolat.ui.tema.TemaMariSolat
@@ -122,7 +123,7 @@ fun Kerangka() {
                 composable(Tab.HARI_INI.laluan) {
                     HariIniSkrin(t.bahasa, onBukaJejak = { ke(Tab.JEJAK) }, onBukaTetapan = { ke(Tab.TETAPAN) })
                 }
-                composable(Tab.JEJAK.laluan) { Sementara(Tab.JEJAK.label) }
+                composable(Tab.JEJAK.laluan) { JejakSkrin(t.bahasa) }
                 composable(Tab.KIBLAT.laluan) { Sementara(Tab.KIBLAT.label) }
                 composable(Tab.TETAPAN.laluan) { TetapanSementara(bahasa = t.bahasa, aksen = t.aksen) }
             }

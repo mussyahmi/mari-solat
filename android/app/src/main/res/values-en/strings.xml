@@ -79,4 +79,38 @@
         <item>Sunday</item><item>Monday</item><item>Tuesday</item><item>Wednesday</item>
         <item>Thursday</item><item>Friday</item><item>Saturday</item>
     </string-array>
+    <string name="jejak_tajuk">Ibadah Tracker</string>
+    <string name="jejak_intro">Mark your prayers, zikir after prayer, Quran reading and sunnah practices each day. Between you and Allah, only istiqamah.</string>
+    <string name="jejak_masuk">Sign in with Google</string>
+    <string name="jejak_masuk_sedang">Signing in...</string>
+    <string name="jejak_masuk_gagal">Sign-in failed: %1$s</string>
+    <string name="jejak_peribadi">Your records are private, stored only on your account and never compared with anyone.</string>
+    <string name="jejak_urus">Manage practices</string>
+    <string name="jejak_gagal_simpan">Couldn\'t save. Try again.</string>
+    <string name="jejak_gagal_muat">Your practices couldn\'t be loaded.</string>
+    <string name="jejak_kosong">No practices tracked yet.</string>
+    <string name="jejak_tiada_jadual">No practices scheduled for this day.</string>
+    <string name="jejak_hari">Select %1$s</string>
+    <string name="jejak_solat_siap">%1$d / 5 prayers</string>
+    <string name="jejak_tanda_solat">Mark %1$s prayer</string>
+    <string name="jejak_selepas_setiap">After every fard prayer</string>
+    <string name="jejak_zikir_waktu">%1$d zikir x 5 prayers</string>
+    <string name="jejak_waktu_kira">%1$d / %2$d</string>
+    <string name="jejak_perlu">Need %1$d %2$s · target %3$d + backlog %4$d</string>
+    <string name="jejak_sasaran">Target %1$d %2$s</string>
+    <string name="jejak_dilunas">Cleared a backlog of %1$d</string>
+    <string name="jejak_kira">%1$d / %2$d %3$s</string>
+    <string name="jejak_kurang">One less</string>
+    <string name="jejak_tambah">One more</string>
+    <string name="jejak_selesai">Done</string>
+    <string name="jejak_belum_selesai">Not done yet</string>
+    <string name="jejak_terakhir">Last read</string>
+    <string name="jejak_tiada_penanda">Not set</string>
+    <string name="jejak_kemas">Update</string>
+    <string name="jejak_buka">Open</string>
+    <string name="jejak_penanda_huraian">Choose the surah and ayah where you stopped reading.</string>
+    <string name="jejak_surah">Surah</string>
+    <string name="jejak_ayat">Ayah (1-%1$d)</string>
+    <string name="jejak_simpan">Save</string>
+    <string name="jejak_batal">Cancel</string>
 </resources>
