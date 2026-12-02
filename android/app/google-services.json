@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "140213746226",
+    "project_id": "mari-solat",
+    "storage_bucket": "mari-solat.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:140213746226:android:3d1d9158fc2b1b2b5d5a2b",
+        "android_client_info": {
+          "package_name": "app.marisolat"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "140213746226-7up9n5sgd6rbf9f63gfqjj4pichnojtu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.marisolat",
+            "certificate_hash": "5eb3176f165344c6028bfd2fe369d97cff23e611"
+          }
+        },
+        {
+          "client_id": "140213746226-8khke0vl3a30906k1qvvoudsq9lc7ks1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnHjAvJKWO2W49Nf0FUSm8ajGdbJF80J0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "140213746226-8khke0vl3a30906k1qvvoudsq9lc7ks1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
