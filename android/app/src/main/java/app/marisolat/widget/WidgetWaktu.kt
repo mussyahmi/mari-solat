@@ -1,5 +1,6 @@
 package app.marisolat.widget
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.ComponentName
 import android.content.res.Configuration
@@ -39,7 +40,10 @@ import app.marisolat.R
 import app.marisolat.solat.MYT
 import app.marisolat.solat.Waktu
 import app.marisolat.ui.tema.oklch
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.time.Duration
@@ -80,6 +84,36 @@ class WidgetWaktu : GlanceAppWidget() {
 
 class PenerimaWidgetWaktu : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = WidgetWaktu()
+
+    private companion object {
+        val skop = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    }
+
+    private fun kemas(context: Context) {
+        val selesai = goAsync()
+        skop.launch {
+            try {
+                KemasWidget.kemas(context)
+            } finally {
+                selesai.finish()
+            }
+        }
+    }
+
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        super.onUpdate(context, appWidgetManager, appWidgetIds)
+        kemas(context)
+    }
+
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        kemas(context)
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        KemasWidget.batal(context.applicationContext)
+    }
 }
 
 private val UNGU = oklch(0.50, 0.15, 295.0)

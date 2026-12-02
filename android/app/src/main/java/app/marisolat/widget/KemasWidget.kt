@@ -46,7 +46,7 @@ object KemasWidget {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    private fun batal(ctx: Context) {
+    fun batal(ctx: Context) {
         ctx.getSystemService(AlarmManager::class.java).cancel(pi(ctx))
     }
 

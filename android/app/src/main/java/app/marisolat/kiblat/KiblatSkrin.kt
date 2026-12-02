@@ -48,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.marisolat.R
 import app.marisolat.lokasi.adaIzinLokasi
 import app.marisolat.lokasi.lokasiKasar
@@ -68,6 +69,11 @@ fun KiblatSkrin(bahasa: String) {
     val minta = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         izin = it
         ditolak = !it
+    }
+    // Pengguna mungkin memberi izin di tetapan aplikasi, jadi semak semula apabila kembali.
+    LifecycleResumeEffect(Unit) {
+        if (adaIzinLokasi(ctx)) { izin = true; ditolak = false }
+        onPauseOrDispose {}
     }
     LaunchedEffect(Unit) { if (!izin) minta.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
     LaunchedEffect(izin, percubaan) {
