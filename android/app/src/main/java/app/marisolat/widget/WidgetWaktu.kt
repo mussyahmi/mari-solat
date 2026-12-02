@@ -2,6 +2,11 @@ package app.marisolat.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
 import android.content.ComponentName
 import android.content.res.Configuration
 import androidx.compose.runtime.Composable
@@ -40,10 +45,7 @@ import app.marisolat.R
 import app.marisolat.solat.MYT
 import app.marisolat.solat.Waktu
 import app.marisolat.ui.tema.oklch
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.time.Duration
@@ -82,22 +84,21 @@ class WidgetWaktu : GlanceAppWidget() {
     }
 }
 
+class KerjaKemasWidget(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        KemasWidget.kemas(applicationContext)
+        return Result.success()
+    }
+}
+
 class PenerimaWidgetWaktu : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = WidgetWaktu()
 
-    private companion object {
-        val skop = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    }
-
     private fun kemas(context: Context) {
-        val selesai = goAsync()
-        skop.launch {
-            try {
-                KemasWidget.kemas(context)
-            } finally {
-                selesai.finish()
-            }
-        }
+        // Glance sudah memakai goAsync() sendiri; guna WorkManager, bukan goAsync kedua.
+        WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
+            "kemas_widget", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<KerjaKemasWidget>().build(),
+        )
     }
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
