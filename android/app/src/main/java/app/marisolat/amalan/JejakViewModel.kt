@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -42,26 +43,13 @@ data class DataJejak(
 )
 
 /**
- * Ringkasan satu hari merentas semua amalan yang dijadualkan, untuk titik jalur 30 hari.
- * Warna keadaan sama dengan Ringkasan web: penuh, separa, qada, terlepas, kosong, tiada.
+ * Jalur 30 hari seperti `JaluranHari` web: nisbah amalan dijadualkan yang lengkap penuh
+ * (penuh atau qada); null jika tiada yang dijadualkan.
  */
-fun ringkasHari(petak: List<Petak>): Petak {
-    val ada = petak.filter { it !is Petak.Tiada }
-    if (ada.isEmpty()) return Petak.Tiada
-    val skor = ada.map {
-        when (it) {
-            is Petak.Penuh, is Petak.Qada -> 1.0
-            is Petak.Separa -> it.kadar
-            else -> 0.0
-        }
-    }
-    val purata = skor.sum() / ada.size
-    return when {
-        purata >= 1.0 -> if (ada.any { it is Petak.Qada }) Petak.Qada(ada.filterIsInstance<Petak.Qada>().sumOf { it.dilunas }) else Petak.Penuh
-        purata > 0.0 -> Petak.Separa(purata)
-        ada.any { it is Petak.Terlepas } -> Petak.Terlepas
-        else -> Petak.Kosong
-    }
+fun ringkasHari(petak: List<Petak>): Double? {
+    val perlu = petak.filter { it !is Petak.Tiada }
+    if (perlu.isEmpty()) return null
+    return perlu.count { it is Petak.Penuh || it is Petak.Qada }.toDouble() / perlu.size
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -97,6 +85,7 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
     private val lokal = MutableStateFlow<Map<Pair<String, String>, LogHari>>(emptyMap())
 
     private var repo: RepoAmalan? = null
+    @Volatile private var terkini: DataJejak? = null
 
     init {
         // Hijri hari ini dari data waktu zon semasa; tiada data = ofset 0.
@@ -142,23 +131,22 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
     /** Data pengguna semasa digabung dengan tulisan optimis. */
     val data: Flow<DataJejak?> = c.akaun.pengguna.map { it?.uid }.distinctUntilChanged().flatMapLatest { uid ->
         lokal.value = emptyMap()
-        if (uid == null) { repo = null; flowOf(null) } else kuncian(uid)
+        if (uid == null) { repo = null; terkini = null; flowOf(null) } else kuncian(uid).onEach { terkini = it }
     }
-
-    fun logEfektif(d: DataJejak, lokalSemasa: Map<Pair<String, String>, LogHari>, id: String, tarikh: String): LogHari? =
-        lokalSemasa[id to tarikh] ?: d.log[id]?.get(tarikh)
 
     val tulisanLokal: StateFlow<Map<Pair<String, String>, LogHari>> get() = lokal.asStateFlow()
 
     /** Kemas kini optimis, kemudian tulis; jika gagal, pulihkan dan beritahu. */
-    fun ubah(d: DataJejak, id: String, tarikh: String, reducer: (LogHari?) -> LogHari) {
+    fun ubah(id: String, tarikh: String, reducer: (LogHari?) -> LogHari) {
         val r = repo ?: return
-        val baru = reducer(logEfektif(d, lokal.value, id, tarikh))
+        val d = terkini ?: return
+        val baru = reducer(logEfektif(d.log[id]?.get(tarikh), lokal.value[id to tarikh]))
         val kunci = id to tarikh
         lokal.value = lokal.value + (kunci to baru)
         viewModelScope.launch {
             try {
                 r.tulis(id, tarikh, baru)
+                lokal.value = bersihkanTertunda(lokal.value, kunci, baru)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

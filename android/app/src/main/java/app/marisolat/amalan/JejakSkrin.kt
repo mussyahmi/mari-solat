@@ -24,6 +24,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -79,24 +81,6 @@ private fun Context.aktiviti(): Activity? {
 
 private fun bukaPautan(k: Context, url: String) {
     CustomTabsIntent.Builder().build().launchUrl(k, Uri.parse(url))
-}
-
-/** Warna keadaan seragam untuk semua amalan, seperti `gayaPetak`/`kelasPetak` web. */
-@Composable
-private fun warnaPetak(p: Petak): Triple<Color, Color, Boolean> {
-    val gelap = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val primer = MaterialTheme.colorScheme.primary
-    return when (p) {
-        is Petak.Penuh -> Triple(primer, MaterialTheme.colorScheme.onPrimary, false)
-        is Petak.Separa -> {
-            val alfa = if (p.kadar < 0.34) 0.3f else if (p.kadar < 0.67) 0.52f else 0.75f
-            Triple(primer.copy(alpha = alfa), MaterialTheme.colorScheme.onSurface, false)
-        }
-        is Petak.Qada -> Triple(if (gelap) oklch(0.84, 0.12, 80.0) else oklch(0.62, 0.15, 70.0), if (gelap) Color.Black else Color.White, false)
-        is Petak.Terlepas -> Triple(if (gelap) oklch(0.505, 0.019, 157.0) else oklch(0.878, 0.013, 153.0), MaterialTheme.colorScheme.onSurface, false)
-        is Petak.Kosong -> Triple(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant, false)
-        is Petak.Tiada -> Triple(Color.Transparent, MaterialTheme.colorScheme.onSurfaceVariant, true)
-    }
 }
 
 @Composable
@@ -182,17 +166,15 @@ private fun Kandungan(
 
     // Log efektif: data Firestore ditindih tulisan optimis.
     val log = remember(d, lokal) {
-        d.log.mapValues { (id, l) ->
-            val tambah = lokal.filterKeys { it.first == id }
-            if (tambah.isEmpty()) l else l + tambah.mapKeys { it.key.second }
-        } + lokal.keys.map { it.first }.distinct().filter { it !in d.log }.associateWith { id ->
-            lokal.filterKeys { it.first == id }.mapKeys { it.key.second }
+        (d.log.keys + lokal.keys.map { it.first }).associateWith { id ->
+            val tambah = lokal.filterKeys { it.first == id }.mapKeys { it.key.second }
+            (d.log[id] ?: emptyMap()) + tambah
         }
     }
     val nilaian = remember(susun, log, hijri, hariIni) {
         susun.associate { a -> a.id to nilai(a, log[a.id] ?: emptyMap(), dari, hariIni, hariIni, hijri) }
     }
-    val ringkas = remember(nilaian, dari, hariIni) {
+    val ringkas: Map<String, Double?> = remember(nilaian, dari, hariIni) {
         val hari = generateSequence(dari) { if (it < hariIni) tambahHari(it, 1) else null }.toList()
         hari.associateWith { s -> ringkasHari(nilaian.values.mapNotNull { it.petak[s] }) }
     }
@@ -226,10 +208,10 @@ private fun Kandungan(
         }
         nampak.forEach { a ->
             val l = log[a.id]?.get(dipilih)
-            val ubah = { r: (LogHari?) -> LogHari -> vm.ubah(d, a.id, dipilih, r) }
+            val ubah = { r: (LogHari?) -> LogHari -> vm.ubah(a.id, dipilih, r) }
             when {
                 a.jenis == "solat" -> KadSolat(a, l) { w -> ubah { togolSolat(it, w) } }
-                a.jenis == "zikir" -> KadZikir(a, l) { w, id -> ubah { togolZikir(it, w, id, a.item?.size ?: 0) } }
+                a.jenis == "zikir" -> KadZikir(a, l) { w, id -> ubah { togolZikir(it, w, id, a.item.orEmpty().map { z -> z.id }) } }
                 adalahQuran(a) -> {
                     val baki = if (dipilih <= hariIni) bakiSebelum(a, log[a.id] ?: emptyMap(), dipilih, hariIni, hijri) else 0
                     val dilunas = (nilaian[a.id]?.petak?.get(dipilih) as? Petak.Qada)?.dilunas ?: 0
@@ -263,9 +245,9 @@ private fun TajukHari(dipilih: String, hariIni: String, bahasa: String) {
     )
 }
 
-/** 30 hari terakhir, hari ini paling kanan; satu titik status setiap hari. */
+/** 30 hari terakhir, hari ini paling kanan; titik kecil seperti `JaluranHari` web. */
 @Composable
-private fun JalurHari(ringkas: Map<String, Petak>, dari: String, hariIni: String, dipilih: String, bahasa: String, onPilih: (String) -> Unit) {
+private fun JalurHari(ringkas: Map<String, Double?>, dari: String, hariIni: String, dipilih: String, bahasa: String, onPilih: (String) -> Unit) {
     val hari = remember(dari, hariIni) { generateSequence(dari) { if (it < hariIni) tambahHari(it, 1) else null }.toList() }
     val keadaan = rememberLazyListState(initialFirstVisibleItemIndex = maxOf(hari.size - 1, 0))
     val indeksDipilih by remember(hari, dipilih) { derivedStateOf { hari.indexOf(dipilih) } }
@@ -274,44 +256,35 @@ private fun JalurHari(ringkas: Map<String, Petak>, dari: String, hariIni: String
     LazyRow(state = keadaan, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         items(hari, key = { it }) { s ->
             val d = LocalDate.parse(s)
-            val petak = ringkas[s] ?: Petak.Tiada
-            val (latar, teks, putus) = warnaPetak(petak)
-            val terpilih = s == dipilih
-            val garis = MaterialTheme.colorScheme.onSurface
-            val garisRing = MaterialTheme.colorScheme.outlineVariant
+            val k = ringkas[s]
+            val pilih = s == dipilih
+            val teks = if (pilih) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+            val titik = when {
+                pilih -> teks
+                k == 1.0 -> MaterialTheme.colorScheme.primary
+                k != null && k > 0 -> MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+                else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+            }
             val label = stringResource(R.string.jejak_hari, "${d.dayOfMonth}/${d.monthValue}")
             Column(
-                Modifier.clickable { onPilih(s) }.padding(horizontal = 2.dp).semantics { contentDescription = label },
+                Modifier.clip(RoundedCornerShape(16.dp))
+                    .background(if (pilih) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer)
+                    .clickable { onPilih(s) }
+                    .padding(horizontal = 10.dp, vertical = 8.dp)
+                    .semantics { contentDescription = label },
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
                     d.dayOfWeek.getDisplayName(TextStyle.NARROW, locale),
-                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (pilih) teks else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Box(
-                    Modifier.size(40.dp).let { if (terpilih) it.border(2.dp, garis, CircleShape) else it }.padding(3.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        Modifier.fillMaxSize().background(latar, CircleShape).let { m ->
-                            when {
-                                putus -> m.drawBehind {
-                                    drawCircle(garisRing, style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f))))
-                                }
-                                petak is Petak.Kosong -> m.border(1.dp, garisRing, CircleShape)
-                                else -> m
-                            }
-                        },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            d.dayOfMonth.toString(), color = teks, textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (s == hariIni) FontWeight.Bold else FontWeight.Normal,
-                        )
-                    }
-                }
+                Text(
+                    d.dayOfMonth.toString(), color = teks, style = MaterialTheme.typography.titleSmall,
+                    fontWeight = if (s == hariIni) FontWeight.Bold else FontWeight.Medium,
+                )
+                Box(Modifier.size(6.dp).background(if (k == null) Color.Transparent else titik, CircleShape))
             }
         }
     }

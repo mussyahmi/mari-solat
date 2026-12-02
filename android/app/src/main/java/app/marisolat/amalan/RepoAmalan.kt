@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.tasks.await
+import app.marisolat.solat.MYT
 import java.time.LocalDate
 import java.util.concurrent.ConcurrentHashMap
 
@@ -80,7 +81,7 @@ class RepoAmalan(private val db: FirebaseFirestore, private val uid: String) {
         val ada = sedang.putIfAbsent(uid, saya)
         if (ada != null) { ada.await(); return }
         try {
-            val perlu = lalaiYangPerlu(sedia, LocalDate.now().toString(), bahasa)
+            val perlu = lalaiYangPerlu(sedia, LocalDate.now(MYT).toString(), bahasa)
             if (perlu.isNotEmpty()) {
                 val b = db.batch()
                 perlu.forEach { b.set(amalanKoleksi.document(), it.kePeta()) }

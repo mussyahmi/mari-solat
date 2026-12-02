@@ -15,17 +15,33 @@ private fun kunciSlot(s: Waktu): String {
 
 private fun <T> List<T>.togol(x: T): List<T> = if (x in this) this - x else this + x
 
+/** Seperti web: `solat` sentiasa mengikut susunan SLOT, bukan susunan ditanda. */
 fun togolSolat(log: LogHari?, s: Waktu): LogHari {
     val k = kunciSlot(s)
-    return (log ?: LogHari()).let { it.copy(solat = (it.solat ?: emptyList()).togol(k)) }
+    val asal = log ?: LogHari()
+    val ada = asal.solat.orEmpty()
+    val baru = if (k in ada) ada - k else SLOT.filter { it == k || it in ada }
+    return asal.copy(solat = baru)
 }
 
-fun togolZikir(log: LogHari?, s: Waktu, itemId: String, n: Int): LogHari {
+/**
+ * Seperti web `tulisZikir`: semua lima slot ditulis, dan hanya id yang masih ada dalam
+ * [idItem] (senarai semasa) disimpan. `n` ialah bilangan item semasa.
+ */
+fun togolZikir(log: LogHari?, s: Waktu, itemId: String, idItem: List<String>): LogHari {
     val k = kunciSlot(s)
     val asal = log ?: LogHari()
-    val slot = asal.slot ?: emptyMap()
-    return asal.copy(slot = slot + (k to (slot[k] ?: emptyList()).togol(itemId)), n = n)
+    val slot = SLOT.associateWith { asal.slot?.get(it).orEmpty() }.toMutableMap()
+    slot[k] = slot.getValue(k).togol(itemId).filter { it in idItem }
+    return asal.copy(slot = slot, n = idItem.size)
 }
+
+/** Log sebenar untuk reducer: tulisan tempatan yang masih belum disahkan menindih snapshot pelayan. */
+fun logEfektif(pelayan: LogHari?, tertunda: LogHari?): LogHari? = tertunda ?: pelayan
+
+/** Buang tulisan tertunda selepas berjaya, kecuali ada tulisan lebih baharu pada kunci yang sama. */
+fun <K> bersihkanTertunda(tertunda: Map<K, LogHari>, kunci: K, ditulis: LogHari): Map<K, LogHari> =
+    if (tertunda[kunci] == ditulis) tertunda - kunci else tertunda
 
 fun ubahJumlah(log: LogHari?, delta: Int): LogHari {
     val asal = log ?: LogHari()

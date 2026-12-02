@@ -7,13 +7,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TindakanTest {
-    @Test fun togolSolatTambahDanBuang() {
-        val a = togolSolat(null, Waktu.SUBUH)
-        assertEquals(listOf("subuh"), a.solat)
-        val b = togolSolat(a, Waktu.ASAR)
+    @Test fun togolSolatTambahDanBuangMengikutSusunanSlot() {
+        val a = togolSolat(null, Waktu.ASAR)
+        assertEquals(listOf("asar"), a.solat)
+        val b = togolSolat(a, Waktu.SUBUH)
         assertEquals(listOf("subuh", "asar"), b.solat)
+        assertEquals(listOf("subuh", "zohor", "asar"), togolSolat(b, Waktu.ZOHOR).solat)
         assertEquals(listOf("asar"), togolSolat(b, Waktu.SUBUH).solat)
-        assertEquals(emptyList<String>(), togolSolat(a, Waktu.SUBUH).solat)
+        assertEquals(emptyList<String>(), togolSolat(a, Waktu.ASAR).solat)
     }
 
     @Test fun togolSolatMengekalkanMedanLain() {
@@ -24,24 +25,61 @@ class TindakanTest {
     @Test(expected = IllegalArgumentException::class)
     fun togolSolatTolakBukanFardu() { togolSolat(null, Waktu.SYURUK) }
 
-    @Test fun togolZikirLogKosong() {
-        val l = togolZikir(null, Waktu.SUBUH, "z1", 4)
+    @Test fun togolZikirLogKosongTulisLimaSlot() {
+        val l = togolZikir(null, Waktu.SUBUH, "z1", listOf("z1", "z2", "z3", "z4"))
         assertEquals(listOf("z1"), l.slot!!["subuh"])
+        assertEquals(SLOT.toSet(), l.slot!!.keys)
+        assertEquals(emptyList<String>(), l.slot!!["isyak"])
         assertEquals(4, l.n)
     }
 
     @Test fun togolZikirBuangDanKekalSlotLain() {
-        var l = togolZikir(null, Waktu.SUBUH, "z1", 2)
-        l = togolZikir(l, Waktu.SUBUH, "z2", 2)
-        l = togolZikir(l, Waktu.ISYAK, "z1", 2)
+        val ids = listOf("z1", "z2")
+        var l = togolZikir(null, Waktu.SUBUH, "z1", ids)
+        l = togolZikir(l, Waktu.SUBUH, "z2", ids)
+        l = togolZikir(l, Waktu.ISYAK, "z1", ids)
         assertEquals(listOf("z1", "z2"), l.slot!!["subuh"])
-        l = togolZikir(l, Waktu.SUBUH, "z1", 2)
+        l = togolZikir(l, Waktu.SUBUH, "z1", ids)
         assertEquals(listOf("z2"), l.slot!!["subuh"])
         assertEquals(listOf("z1"), l.slot!!["isyak"])
     }
 
+    @Test fun togolZikirBuangIdYangTiadaDalamSenarai() {
+        val asal = LogHari(slot = mapOf("subuh" to listOf("lama", "z1"), "zohor" to listOf("lama")), n = 3)
+        val l = togolZikir(asal, Waktu.ASAR, "z1", listOf("z1", "z2"))
+        // slot yang disentuh ditapis; slot lain disalin seperti web (web hanya menapis slot yang diubah)
+        assertEquals(listOf("lama", "z1"), l.slot!!["subuh"])
+        assertEquals(listOf("z1"), l.slot!!["asar"])
+        assertEquals(2, l.n)
+        val m = togolZikir(asal, Waktu.SUBUH, "z2", listOf("z1", "z2"))
+        assertEquals(listOf("z1", "z2"), m.slot!!["subuh"])
+    }
+
     @Test(expected = IllegalArgumentException::class)
-    fun togolZikirTolakBukanFardu() { togolZikir(null, Waktu.IMSAK, "z", 1) }
+    fun togolZikirTolakBukanFardu() { togolZikir(null, Waktu.IMSAK, "z", listOf("z")) }
+
+    @Test fun overlayLogEfektif() {
+        val pelayan = LogHari(solat = listOf("subuh", "zohor"))
+        val tunda = LogHari(solat = listOf("subuh"))
+        assertEquals(tunda, logEfektif(pelayan, tunda))
+        assertEquals(pelayan, logEfektif(pelayan, null))
+    }
+
+    @Test fun overlayDibersihkanSelepasBerjaya() {
+        val a = LogHari(solat = listOf("subuh"))
+        val b = LogHari(solat = listOf("subuh", "asar"))
+        val peta = mapOf("k" to a)
+        assertEquals(emptyMap<String, LogHari>(), bersihkanTertunda(peta, "k", a))
+        // tulisan lebih baharu pada kunci sama kekal
+        assertEquals(mapOf("k" to b), bersihkanTertunda(mapOf("k" to b), "k", a))
+    }
+
+    @Test fun senarioWebTandaZohorTidakDipadam() {
+        // Android tanda Subuh (berjaya, overlay dibersihkan); web tanda Zohor; Android tanda Asar.
+        val selepasWeb = LogHari(solat = listOf("subuh", "zohor"))
+        val hasil = togolSolat(logEfektif(selepasWeb, null), Waktu.ASAR)
+        assertEquals(listOf("subuh", "zohor", "asar"), hasil.solat)
+    }
 
     @Test fun ubahJumlahLantaiSifar() {
         assertEquals(0, ubahJumlah(LogHari(jumlah = 1), -3).jumlah)
@@ -66,9 +104,8 @@ class TindakanTest {
 }
 
 class RingkasHariTest {
-    @Test fun tiadaJadual() = assertEquals(Petak.Tiada, ringkasHari(listOf(Petak.Tiada)))
-    @Test fun semuaPenuh() = assertEquals(Petak.Penuh, ringkasHari(listOf(Petak.Penuh, Petak.Penuh, Petak.Tiada)))
-    @Test fun separa() = assertEquals(Petak.Separa(0.5), ringkasHari(listOf(Petak.Penuh, Petak.Terlepas)))
-    @Test fun terlepas() = assertEquals(Petak.Terlepas, ringkasHari(listOf(Petak.Terlepas, Petak.Kosong)))
-    @Test fun kosong() = assertEquals(Petak.Kosong, ringkasHari(listOf(Petak.Kosong)))
+    @Test fun tiadaJadual() = assertEquals(null, ringkasHari(listOf(Petak.Tiada)))
+    @Test fun semuaLengkapTermasukQada() = assertEquals(1.0, ringkasHari(listOf(Petak.Penuh, Petak.Qada(2), Petak.Tiada))!!, 0.0)
+    @Test fun separaTidakDikira() = assertEquals(0.5, ringkasHari(listOf(Petak.Penuh, Petak.Separa(0.9)))!!, 0.0)
+    @Test fun terlepasDanKosong() = assertEquals(0.0, ringkasHari(listOf(Petak.Terlepas, Petak.Kosong))!!, 0.0)
 }
