@@ -58,6 +58,7 @@ import app.marisolat.MariSolatApp
 import app.marisolat.R
 import app.marisolat.amalan.JejakSkrin
 import app.marisolat.hariini.HariIniSkrin
+import app.marisolat.kiblat.KiblatSkrin
 import app.marisolat.ui.tema.RONA_AKSEN
 import app.marisolat.ui.tema.TemaMariSolat
 import kotlinx.coroutines.launch
@@ -124,20 +125,9 @@ fun Kerangka() {
                     HariIniSkrin(t.bahasa, onBukaJejak = { ke(Tab.JEJAK) }, onBukaTetapan = { ke(Tab.TETAPAN) })
                 }
                 composable(Tab.JEJAK.laluan) { JejakSkrin(t.bahasa) }
-                composable(Tab.KIBLAT.laluan) { Sementara(Tab.KIBLAT.label) }
+                composable(Tab.KIBLAT.laluan) { KiblatSkrin(t.bahasa) }
                 composable(Tab.TETAPAN.laluan) { TetapanSementara(bahasa = t.bahasa, aksen = t.aksen) }
             }
-        }
-    }
-}
-
-/** Skrin ganti sehingga tugas berkaitan menggantikannya. */
-@Composable
-private fun Sementara(label: Int) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = spacedBy(12.dp)) {
-            Logo()
-            Text(stringResource(label), style = MaterialTheme.typography.titleLarge)
         }
     }
 }

@@ -113,4 +113,19 @@
     <string name="jejak_ayat">Ayah (1-%1$d)</string>
     <string name="jejak_simpan">Save</string>
     <string name="jejak_batal">Cancel</string>
+    <string name="widget_pilih_zon">Open MariSolat to choose a zone</string>
+    <string name="widget_seterusnya">Next:</string>
+    <string name="widget_penerangan">Next prayer time and time remaining</string>
+    <string name="kiblat_darjah">%1$d°</string>
+    <string name="kiblat_menghadap">You\'re facing the Qibla</string>
+    <string name="kiblat_kalibrasi">Move your phone in a figure 8</string>
+    <string name="kiblat_tiada_kompas">Compass not available on this device</string>
+    <string name="kiblat_perlu_lokasi">Allow location for the Qibla direction</string>
+    <string name="kiblat_perlu_lokasi_nota">Only approximate location is used, just to work out the direction.</string>
+    <string name="kiblat_benarkan">Allow location</string>
+    <string name="kiblat_buka_tetapan">Open app settings</string>
+    <string name="kiblat_mencari">Finding your location...</string>
+    <string name="kiblat_gagal">Could not detect your location</string>
+    <string name="kiblat_cuba_lagi">Try again</string>
+    <string name="kiblat_utara">N</string>
 </resources>

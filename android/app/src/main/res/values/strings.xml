@@ -118,4 +118,19 @@
     <string name="jejak_ayat">Ayat (1-%1$d)</string>
     <string name="jejak_simpan">Simpan</string>
     <string name="jejak_batal">Batal</string>
+    <string name="widget_pilih_zon">Buka MariSolat untuk memilih zon</string>
+    <string name="widget_seterusnya">Seterusnya:</string>
+    <string name="widget_penerangan">Waktu solat seterusnya dan baki masa</string>
+    <string name="kiblat_darjah">%1$d°</string>
+    <string name="kiblat_menghadap">Anda menghadap kiblat</string>
+    <string name="kiblat_kalibrasi">Gerakkan telefon dalam bentuk angka 8</string>
+    <string name="kiblat_tiada_kompas">Kompas tidak tersedia pada peranti ini</string>
+    <string name="kiblat_perlu_lokasi">Benarkan lokasi untuk arah kiblat</string>
+    <string name="kiblat_perlu_lokasi_nota">Lokasi kasar sahaja digunakan, hanya untuk mengira arah.</string>
+    <string name="kiblat_benarkan">Benarkan lokasi</string>
+    <string name="kiblat_buka_tetapan">Buka tetapan aplikasi</string>
+    <string name="kiblat_mencari">Mengesan lokasi...</string>
+    <string name="kiblat_gagal">Lokasi tidak dapat dikesan</string>
+    <string name="kiblat_cuba_lagi">Cuba lagi</string>
+    <string name="kiblat_utara">U</string>
 </resources>

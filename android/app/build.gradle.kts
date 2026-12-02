@@ -55,6 +55,8 @@ dependencies {
     implementation(libs.play.location)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)

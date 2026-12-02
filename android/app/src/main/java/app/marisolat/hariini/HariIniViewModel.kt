@@ -1,9 +1,6 @@
 package app.marisolat.hariini
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -12,13 +9,13 @@ import app.marisolat.amalan.RepoAmalan
 import app.marisolat.amalan.SLOT
 import app.marisolat.amalan.adalahQuran
 import app.marisolat.amalan.kadarZikir
+import app.marisolat.lokasi.adaIzinLokasi
+import app.marisolat.lokasi.lokasiKasar
 import app.marisolat.solat.MYT
 import app.marisolat.solat.WaktuHari
 import app.marisolat.solat.Zon
 import app.marisolat.tetapan.pilihManual
 import app.marisolat.tetapan.putuskanZon
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -35,9 +32,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 
 /** Waktu untuk satu hari dipaparkan, ditambah hari berikutnya (untuk "seterusnya" selepas Isyak). */
@@ -78,17 +73,11 @@ class HariIniViewModel(private val c: AppContainer) : ViewModel() {
         Muatan(c.storWaktu.hari(zon, tarikh), c.storWaktu.hari(zon, tarikh.plusDays(1)))
     }
 
-    private fun adaIzin(k: Context) =
-        ContextCompat.checkSelfPermission(k, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    private fun adaIzin(k: Context) = adaIzinLokasi(k)
 
     /** Zon terdekat dengan lokasi kasar, atau null jika tidak dapat dikesan. */
     private suspend fun zonDikesan(k: Context): Zon? = try {
-        val klien = LocationServices.getFusedLocationProviderClient(k)
-        // Had masa supaya butang tidak tergantung jika tiada pembetulan lokasi; lokasi terakhir sebagai sandaran.
-        val lok = withTimeoutOrNull(15_000) {
-            klien.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null).await()
-        } ?: klien.lastLocation.await()
-        if (lok == null) null else c.api.zonTerdekat(lok.latitude, lok.longitude)
+        lokasiKasar(k)?.let { c.api.zonTerdekat(it.latitude, it.longitude) }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
