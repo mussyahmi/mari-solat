@@ -56,6 +56,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import app.marisolat.BuildConfig
 import app.marisolat.MariSolatApp
 import app.marisolat.R
+import app.marisolat.hariini.HariIniSkrin
 import app.marisolat.ui.tema.RONA_AKSEN
 import app.marisolat.ui.tema.TemaMariSolat
 import kotlinx.coroutines.launch
@@ -85,6 +86,13 @@ fun Kerangka() {
     TemaMariSolat(aksen = t.aksen, gelap = t.gelap ?: isSystemInDarkTheme()) {
         val nav = rememberNavController()
         val sekarang by nav.currentBackStackEntryAsState()
+        val ke = { tab: Tab ->
+            nav.navigate(tab.laluan) {
+                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
@@ -95,13 +103,7 @@ fun Kerangka() {
                         val aktif = sekarang?.destination?.route == tab.laluan
                         NavigationBarItem(
                             selected = aktif,
-                            onClick = {
-                                nav.navigate(tab.laluan) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
+                            onClick = { ke(tab) },
                             icon = { Icon(tab.ikon, contentDescription = null) },
                             label = { Text(stringResource(tab.label)) },
                             colors = NavigationBarItemDefaults.colors(
@@ -117,7 +119,9 @@ fun Kerangka() {
             },
         ) { padding ->
             NavHost(nav, startDestination = Tab.HARI_INI.laluan, modifier = Modifier.padding(padding)) {
-                composable(Tab.HARI_INI.laluan) { Sementara(Tab.HARI_INI.label) }
+                composable(Tab.HARI_INI.laluan) {
+                    HariIniSkrin(t.bahasa, onBukaJejak = { ke(Tab.JEJAK) }, onBukaTetapan = { ke(Tab.TETAPAN) })
+                }
                 composable(Tab.JEJAK.laluan) { Sementara(Tab.JEJAK.label) }
                 composable(Tab.KIBLAT.laluan) { Sementara(Tab.KIBLAT.label) }
                 composable(Tab.TETAPAN.laluan) { TetapanSementara(bahasa = t.bahasa, aksen = t.aksen) }

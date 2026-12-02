@@ -19,4 +19,69 @@
     <string name="logo_desc">Logo MariSolat</string>
     <string name="uji_azan">Uji azan dalam 1 minit</string>
     <string name="uji_azan_siap">Azan ujian dijadualkan dalam 1 minit</string>
+
+    <string name="hari_semalam">Semalam</string>
+    <string name="hari_ini">Hari ini</string>
+    <string name="hari_esok">Esok</string>
+    <string name="label_masihi">Masihi</string>
+    <string name="label_hijri">Hijri</string>
+    <string name="waktu_imsak">Imsak</string>
+    <string name="waktu_subuh">Subuh</string>
+    <string name="waktu_syuruk">Syuruk</string>
+    <string name="waktu_dhuha">Dhuha</string>
+    <string name="waktu_zohor">Zohor</string>
+    <string name="waktu_asar">Asar</string>
+    <string name="waktu_maghrib">Maghrib</string>
+    <string name="waktu_isyak">Isyak</string>
+    <string name="langit_dalam">%1$s dalam %2$s</string>
+    <string name="langit_pada">pada %1$s</string>
+    <string name="langit_pada_esok">pada %1$s, esok</string>
+    <string name="langit_selesai">Semua waktu hari ini telah berlalu</string>
+    <string name="langit_tukar">tukar</string>
+    <string name="langit_keterangan">%1$s, %2$s · %3$s</string>
+    <string name="zon_tiada_tajuk">Pilih zon anda</string>
+    <string name="zon_tiada_isi">Waktu solat bergantung pada zon. Kesan lokasi anda atau pilih zon sendiri.</string>
+    <string name="zon_kesan">Kesan lokasi</string>
+    <string name="zon_pilih">Pilih zon</string>
+    <string name="zon_kesan_sedang">Mengesan lokasi…</string>
+    <string name="zon_ditolak">Kebenaran lokasi tidak diberi. Anda masih boleh memilih zon sendiri.</string>
+    <string name="zon_gagal_kesan">Lokasi tidak dapat dikesan. Cuba lagi atau pilih zon sendiri.</string>
+    <string name="zon_dialog_tajuk">Pilih zon</string>
+    <string name="zon_cari">Cari zon atau negeri</string>
+    <string name="zon_memuat">Memuat senarai zon…</string>
+    <string name="zon_senarai_gagal">Senarai zon tidak dapat dimuat. Semak sambungan internet anda.</string>
+    <string name="zon_tutup">Tutup</string>
+    <string name="zon_tiada_padanan">Tiada zon yang sepadan</string>
+    <string name="data_gagal_tajuk">Waktu solat tidak dapat dimuat</string>
+    <string name="data_gagal_isi">Sambung ke internet sekali untuk memuat turun waktu solat, kemudian ia boleh digunakan tanpa talian.</string>
+    <string name="data_cuba_lagi">Cuba lagi</string>
+    <string name="status_tajuk">Status hari ini</string>
+    <string name="status_solat">Solat</string>
+    <string name="status_zikir">Zikir selepas solat</string>
+    <string name="status_quran">Al-Quran</string>
+    <string name="status_belum_dibaca">Belum dibaca</string>
+    <string name="status_halaman">%1$d / %2$d %3$s</string>
+    <string name="status_kemas_kini">Kemas kini di Jejak Ibadah</string>
+    <string name="laman_tajuk">Lagi di laman web</string>
+    <string name="laman_qada">Qada Solat</string>
+    <string name="laman_peringatan">Peringatan</string>
+    <string name="laman_istighfar">Nafas Istighfar</string>
+    <string name="laman_tasbih">Tasbih</string>
+    <string name="laman_kategori">Kategori Solat</string>
+    <string name="laman_sepertiga">Satu Pertiga Malam</string>
+    <string name="laman_rukun">Rukun Solat</string>
+    <string-array name="nama_bulan">
+        <item>Januari</item><item>Februari</item><item>Mac</item><item>April</item>
+        <item>Mei</item><item>Jun</item><item>Julai</item><item>Ogos</item>
+        <item>September</item><item>Oktober</item><item>November</item><item>Disember</item>
+    </string-array>
+    <string-array name="nama_hari">
+        <item>Ahad</item><item>Isnin</item><item>Selasa</item><item>Rabu</item>
+        <item>Khamis</item><item>Jumaat</item><item>Sabtu</item>
+    </string-array>
+    <string-array name="nama_bulan_hijri" translatable="false">
+        <item>Muharram</item><item>Safar</item><item>Rabiulawal</item><item>Rabiulakhir</item>
+        <item>Jamadilawal</item><item>Jamadilakhir</item><item>Rejab</item><item>Syaaban</item>
+        <item>Ramadan</item><item>Syawal</item><item>Zulkaedah</item><item>Zulhijjah</item>
+    </string-array>
 </resources>

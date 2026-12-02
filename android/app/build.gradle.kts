@@ -52,6 +52,9 @@ dependencies {
     implementation(libs.googleid)
     implementation(libs.kotlinx.coroutines.play)
     implementation(libs.androidx.work.runtime)
+    implementation(libs.play.location)
+    implementation(libs.androidx.browser)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)

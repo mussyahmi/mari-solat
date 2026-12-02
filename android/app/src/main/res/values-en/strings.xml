@@ -19,4 +19,64 @@
     <string name="logo_desc">MariSolat logo</string>
     <string name="uji_azan">Test azan in 1 minute</string>
     <string name="uji_azan_siap">Test azan scheduled in 1 minute</string>
+
+    <string name="hari_semalam">Yesterday</string>
+    <string name="hari_ini">Today</string>
+    <string name="hari_esok">Tomorrow</string>
+    <string name="label_masihi">Gregorian</string>
+    <string name="label_hijri">Hijri</string>
+    <string name="waktu_imsak">Imsak</string>
+    <string name="waktu_subuh">Subuh</string>
+    <string name="waktu_syuruk">Syuruk</string>
+    <string name="waktu_dhuha">Dhuha</string>
+    <string name="waktu_zohor">Zohor</string>
+    <string name="waktu_asar">Asar</string>
+    <string name="waktu_maghrib">Maghrib</string>
+    <string name="waktu_isyak">Isyak</string>
+    <string name="langit_dalam">%1$s in %2$s</string>
+    <string name="langit_pada">at %1$s</string>
+    <string name="langit_pada_esok">at %1$s, tomorrow</string>
+    <string name="langit_selesai">All of today\'s prayer times have passed</string>
+    <string name="langit_tukar">change</string>
+    <string name="langit_keterangan">%1$s, %2$s · %3$s</string>
+    <string name="zon_tiada_tajuk">Choose your zone</string>
+    <string name="zon_tiada_isi">Prayer times depend on your zone. Detect your location or choose a zone yourself.</string>
+    <string name="zon_kesan">Detect location</string>
+    <string name="zon_pilih">Choose zone</string>
+    <string name="zon_kesan_sedang">Detecting location…</string>
+    <string name="zon_ditolak">Location permission was not granted. You can still choose a zone yourself.</string>
+    <string name="zon_gagal_kesan">Your location could not be detected. Try again or choose a zone yourself.</string>
+    <string name="zon_dialog_tajuk">Choose zone</string>
+    <string name="zon_cari">Search zone or state</string>
+    <string name="zon_memuat">Loading zones…</string>
+    <string name="zon_senarai_gagal">The zone list could not be loaded. Check your internet connection.</string>
+    <string name="zon_tutup">Close</string>
+    <string name="zon_tiada_padanan">No matching zones</string>
+    <string name="data_gagal_tajuk">Prayer times could not be loaded</string>
+    <string name="data_gagal_isi">Connect to the internet once to download prayer times, then they work offline.</string>
+    <string name="data_cuba_lagi">Try again</string>
+    <string name="status_tajuk">Today\'s status</string>
+    <string name="status_solat">Solat</string>
+    <string name="status_zikir">Zikir after solat</string>
+    <string name="status_quran">Quran</string>
+    <string name="status_belum_dibaca">Not read yet</string>
+    <string name="status_halaman">%1$d / %2$d %3$s</string>
+    <string name="status_kemas_kini">Update in Ibadah Tracker</string>
+    <string name="laman_tajuk">More on the website</string>
+    <string name="laman_qada">Qada Solat</string>
+    <string name="laman_peringatan">Reminders</string>
+    <string name="laman_istighfar">Istighfar Breathing</string>
+    <string name="laman_tasbih">Tasbih</string>
+    <string name="laman_kategori">Prayer Categories</string>
+    <string name="laman_sepertiga">Last Third of the Night</string>
+    <string name="laman_rukun">Pillars of Prayer</string>
+    <string-array name="nama_bulan">
+        <item>January</item><item>February</item><item>March</item><item>April</item>
+        <item>May</item><item>June</item><item>July</item><item>August</item>
+        <item>September</item><item>October</item><item>November</item><item>December</item>
+    </string-array>
+    <string-array name="nama_hari">
+        <item>Sunday</item><item>Monday</item><item>Tuesday</item><item>Wednesday</item>
+        <item>Thursday</item><item>Friday</item><item>Saturday</item>
+    </string-array>
 </resources>

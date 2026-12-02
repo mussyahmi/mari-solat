@@ -16,6 +16,9 @@ googleid = "1.1.1"
 work = "2.11.2"
 appcompat = "1.7.1"
 navigationCompose = "2.9.6"
+playLocation = "21.3.0"
+browser = "1.9.0"
+lifecycle = "2.10.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -39,6 +42,9 @@ androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 androidx-compose-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
+play-location = { module = "com.google.android.gms:play-services-location", version.ref = "playLocation" }
+androidx-browser = { module = "androidx.browser:browser", version.ref = "browser" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]
