@@ -16,9 +16,9 @@ android {
     defaultConfig {
         applicationId = "app.marisolat"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
     }
 
     buildFeatures {
