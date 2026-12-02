@@ -133,3 +133,25 @@ fun LogHari.kePeta(): Map<String, Any> = buildMap {
     selesai?.let { put("selesai", it) }
     solat?.let { put("solat", it) }
 }
+
+/** Dokumen amalan seperti web: tanpa `id` dan tanpa medan null. */
+fun Amalan.kePeta(): Map<String, Any> = buildMap {
+    put("nama", nama)
+    put("jenis", jenis)
+    sasaran?.let { put("sasaran", it) }
+    unit?.let { put("unit", it) }
+    item?.let { l -> put("item", l.map { mapOf("id" to it.id, "nama" to it.nama) }) }
+    jadual?.let { j ->
+        put("jadual", when (j) {
+            Jadual.Harian -> mapOf("jenis" to "harian")
+            is Jadual.Hari -> mapOf("jenis" to "hari", "hari" to j.hari)
+            is Jadual.HijriTarikh -> mapOf("jenis" to "hijri", "tarikh" to j.tarikh)
+            Jadual.Syawal -> mapOf("jenis" to "syawal")
+        })
+    }
+    penanda?.let { put("penanda", mapOf("surah" to it.surah, "ayat" to it.ayat)) }
+    quran?.let { put("quran", it) }
+    warna?.let { put("warna", it) }
+    put("mula", mula)
+    put("susunan", susunan)
+}
