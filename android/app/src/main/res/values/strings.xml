@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">MariSolat</string>
+    <string name="tab_hari_ini">Hari ini</string>
+    <string name="tab_jejak">Jejak Ibadah</string>
+    <string name="tab_kiblat">Kiblat</string>
+    <string name="tab_tetapan">Tetapan</string>
+    <string name="navigasi_utama">Navigasi utama</string>
+    <string name="tetapan_bahasa">Bahasa</string>
+    <string name="bahasa_ms">Bahasa Melayu</string>
+    <string name="bahasa_en">English</string>
+    <string name="tetapan_rupa">Warna tema</string>
+    <string name="aksen_ungu">Ungu</string>
+    <string name="aksen_biru">Biru</string>
+    <string name="aksen_teal">Teal</string>
+    <string name="aksen_hijau">Hijau</string>
+    <string name="aksen_merah">Merah jambu</string>
+    <string name="aksen_jingga">Jingga</string>
+    <string name="logo_desc">Logo MariSolat</string>
+    <string name="uji_azan">Uji azan dalam 1 minit</string>
+    <string name="uji_azan_siap">Azan ujian dijadualkan dalam 1 minit</string>
+</resources>
