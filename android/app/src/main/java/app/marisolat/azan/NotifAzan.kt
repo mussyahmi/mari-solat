@@ -6,6 +6,9 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.net.Uri
 import app.marisolat.MainActivity
 import app.marisolat.R
 import app.marisolat.solat.Waktu
@@ -54,19 +57,44 @@ object NotifAzan {
     const val SALURAN_STANDARD = "azan_standard"
     const val SALURAN_PERINGATAN = "peringatan"
 
-    fun saluran(w: Waktu) = if (w == Waktu.SUBUH) SALURAN_SUBUH else SALURAN_STANDARD
+    /** Saluran sandaran yang membawa bunyi azan, bila KhidmatAzan tidak dapat dimulakan. */
+    const val SALURAN_SUBUH_BUNYI = "azan_subuh_bunyi"
+    const val SALURAN_STANDARD_BUNYI = "azan_standard_bunyi"
+
+    fun saluran(w: Waktu, bunyi: Boolean = false) = when {
+        w == Waktu.SUBUH -> if (bunyi) SALURAN_SUBUH_BUNYI else SALURAN_SUBUH
+        else -> if (bunyi) SALURAN_STANDARD_BUNYI else SALURAN_STANDARD
+    }
+
+    /** Mod dering biasa dan tiada Jangan Ganggu: satu-satunya keadaan azan boleh berbunyi. */
+    fun bolehBunyi(ctx: Context): Boolean {
+        val audio = ctx.getSystemService(AudioManager::class.java)
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        return audio.ringerMode == AudioManager.RINGER_MODE_NORMAL &&
+            nm.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL
+    }
 
     fun bunyi(w: Waktu) = if (w == Waktu.SUBUH) R.raw.azan_subuh else R.raw.azan_standard
 
     /**
-     * Semua saluran senyap: bunyi azan dimainkan oleh KhidmatAzan sahaja (hanya dalam mod
-     * biasa), jadi bunyi saluran dan perkhidmatan tidak pernah bertindih. Tiada getaran.
+     * Saluran utama senyap: bunyi azan dimainkan oleh KhidmatAzan (hanya dalam mod biasa), jadi
+     * bunyi saluran dan perkhidmatan tidak pernah bertindih. Saluran `_bunyi` hanya digunakan bila
+     * khidmat gagal bermula (cth. tiada izin penggera tepat), dan sistem memainkan bunyinya.
+     * Tiada getaran di mana-mana.
      */
     fun cipta(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        fun saluran(id: String, nama: String, kepentingan: Int) =
+        val atribut = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        fun saluran(id: String, nama: String, kepentingan: Int, bunyi: Int? = null) =
             NotificationChannel(id, nama, kepentingan).apply {
-                setSound(null, null)
+                if (bunyi == null) {
+                    setSound(null, null)
+                } else {
+                    setSound(Uri.parse("android.resource://${ctx.packageName}/$bunyi"), atribut)
+                }
                 enableVibration(false)
                 vibrationPattern = null
             }
@@ -74,6 +102,8 @@ object NotifAzan {
             listOf(
                 saluran(SALURAN_SUBUH, "Azan Subuh", NotificationManager.IMPORTANCE_HIGH),
                 saluran(SALURAN_STANDARD, "Azan", NotificationManager.IMPORTANCE_HIGH),
+                saluran(SALURAN_SUBUH_BUNYI, "Azan Subuh (bunyi sandaran)", NotificationManager.IMPORTANCE_HIGH, R.raw.azan_subuh),
+                saluran(SALURAN_STANDARD_BUNYI, "Azan (bunyi sandaran)", NotificationManager.IMPORTANCE_HIGH, R.raw.azan_standard),
                 saluran(SALURAN_PERINGATAN, "Peringatan", NotificationManager.IMPORTANCE_DEFAULT),
             ),
         )
@@ -86,7 +116,7 @@ object NotifAzan {
     )
 
     /** Pemberitahuan azan dengan butang Berhenti/Stop. Dikongsi oleh penerima dan khidmat (id sama). */
-    fun azan(ctx: Context, id: Int, w: Waktu, bahasa: String): Notification {
+    fun azan(ctx: Context, id: Int, w: Waktu, bahasa: String, bunyi: Boolean = false): Notification {
         val t = teks(bahasa)
         val nama = namaWaktu(w)
         val henti = PendingIntent.getBroadcast(
@@ -94,7 +124,7 @@ object NotifAzan {
             Intent(ctx, PenerimaAzan::class.java).setAction(PenerimaAzan.TINDAKAN_BERHENTI).putExtra(PenerimaAzan.EKSTRA_ID, id),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        return Notification.Builder(ctx, saluran(w))
+        return Notification.Builder(ctx, saluran(w, bunyi))
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(t.tajuk(nama))
             .setContentText(t.badan(nama))

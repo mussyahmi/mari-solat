@@ -85,6 +85,7 @@ class PenjadualAzan(
             .putExtra(PenerimaAzan.EKSTRA_AKHIR, p.peringatanAkhir)
             .putExtra(PenerimaAzan.EKSTRA_UJI, uji)
         p.waktu?.let { i.putExtra(PenerimaAzan.EKSTRA_WAKTU, it.name) }
+        p.hingga?.let { i.putExtra(PenerimaAzan.EKSTRA_HINGGA, it.toEpochMilli()) }
         val pi = PendingIntent.getBroadcast(
             ctx, p.id, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )

@@ -12,7 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.Duration
+import java.time.Instant
 
 /** Menerima penggera azan (dan butang Berhenti) daripada AlarmManager / pemberitahuan. */
 class PenerimaAzan : BroadcastReceiver() {
@@ -25,9 +25,7 @@ class PenerimaAzan : BroadcastReceiver() {
         const val EKSTRA_AKHIR = "peringatan_akhir"
         const val EKSTRA_UJI = "uji"
         const val EKSTRA_BAHASA = "bahasa"
-
-        /** Azan yang terlalu lewat (cth. jam peranti melompat ke hadapan) tidak dibunyikan. */
-        private val HAD_LEWAT: Duration = Duration.ofMinutes(10)
+        const val EKSTRA_HINGGA = "hingga"
         private const val TAG = "PenerimaAzan"
         private val skop = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     }
@@ -71,12 +69,19 @@ class PenerimaAzan : BroadcastReceiver() {
         if (!uji) {
             // Pertahanan: tetapan mungkin berubah selepas penggera dijadualkan.
             if (!t.azanAktif || w !in t.azanWaktu) return
-            val masa = intent.getLongExtra(EKSTRA_MASA, 0L)
-            if (System.currentTimeMillis() - masa > HAD_LEWAT.toMillis()) return
         }
+        val masa = Instant.ofEpochMilli(intent.getLongExtra(EKSTRA_MASA, System.currentTimeMillis()))
+        val hingga = if (intent.hasExtra(EKSTRA_HINGGA)) {
+            Instant.ofEpochMilli(intent.getLongExtra(EKSTRA_HINGGA, 0L))
+        } else {
+            masa.plus(HAD_BASI_LALAI)
+        }
+        val keputusan = keputusanAzan(masa, hingga, Instant.now())
+        if (keputusan == KeputusanAzan.ABAI) return
 
         // Pemberitahuan senyap dahulu, supaya ia tetap muncul walaupun khidmat gagal bermula.
         nm.notify(id, NotifAzan.azan(ctx, id, w, t.bahasa))
+        if (keputusan == KeputusanAzan.SENYAP) return
         try {
             ctx.startForegroundService(
                 Intent(ctx, KhidmatAzan::class.java)
@@ -86,7 +91,10 @@ class PenerimaAzan : BroadcastReceiver() {
             )
         } catch (e: Exception) {
             // Cth. ForegroundServiceStartNotAllowedException bila penggera tidak tepat (tiada izin).
-            Log.w(TAG, "Khidmat azan tidak dapat dimulakan", e)
+            Log.w(TAG, "Khidmat azan tidak dapat dimulakan; guna saluran bunyi sandaran", e)
+            // Hantar semula id yang sama pada saluran yang membawa bunyi azan; sistem memainkannya.
+            // Hanya bila mod dering/Jangan Ganggu memang membenarkan bunyi.
+            if (NotifAzan.bolehBunyi(ctx)) nm.notify(id, NotifAzan.azan(ctx, id, w, t.bahasa, bunyi = true))
         }
     }
 }

@@ -97,4 +97,38 @@ class PelanAzanTest {
         val baru = listOf(2, 3, 4).map { Penggera(it, t, Waktu.ZOHOR, false) }
         assertEquals(setOf(1), idDibatal(setOf(1, 2, 3), baru))
     }
+
+    @Test
+    fun pelan_hinggaIalahFarduSeterusnya() {
+        // Walaupun hanya Subuh dipilih, had basi ialah waktu fardu seterusnya (Zohor), bukan Subuh esok.
+        val pelan = pelanAzan(hari, aktif.copy(azanWaktu = setOf(Waktu.SUBUH)), kini)
+        val p = pelan.first()
+        assertEquals("2026-12-03 05:53", myt(p))
+        assertEquals("2026-12-03 13:06", fmt.format(p.hingga!!.atZone(MYT)))
+        // Item terakhir tanpa fardu seterusnya dalam data: masa + 6 jam.
+        val akhirAzan = pelanAzan(hari.filter { it.tarikh.dayOfMonth <= 3 }, aktif, kini)
+            .filter { !it.peringatanAkhir }.last()
+        assertEquals(Duration.ofHours(6), Duration.between(akhirAzan.masa, akhirAzan.hingga))
+    }
+
+    private val m = LocalDateTime.of(2026, 12, 2, 13, 5).atZone(MYT).toInstant()
+    private val h = LocalDateTime.of(2026, 12, 2, 16, 28).atZone(MYT).toInstant()
+
+    @Test
+    fun keputusan_tepatPadaMasa_bunyi() {
+        assertEquals(KeputusanAzan.BUNYI, keputusanAzan(m, h, m))
+        assertEquals(KeputusanAzan.BUNYI, keputusanAzan(m, h, m.plus(Duration.ofMinutes(10))))
+    }
+
+    @Test
+    fun keputusan_lewat_senyapTapiTetapBeritahu() {
+        assertEquals(KeputusanAzan.SENYAP, keputusanAzan(m, h, m.plus(Duration.ofMinutes(11))))
+        assertEquals(KeputusanAzan.SENYAP, keputusanAzan(m, h, m.plus(Duration.ofMinutes(60))))
+    }
+
+    @Test
+    fun keputusan_basi_abai() {
+        assertEquals(KeputusanAzan.ABAI, keputusanAzan(m, h, h))
+        assertEquals(KeputusanAzan.ABAI, keputusanAzan(m, h, h.plus(Duration.ofHours(5))))
+    }
 }

@@ -1,6 +1,5 @@
 package app.marisolat.azan
 
-import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -34,7 +33,7 @@ class KhidmatAzan : Service() {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
         )
 
-        if (intent == null || !bolehBunyi()) {
+        if (intent == null || !NotifAzan.bolehBunyi(this)) {
             selesai()
             return START_NOT_STICKY
         }
@@ -62,13 +61,6 @@ class KhidmatAzan : Service() {
         p.setOnErrorListener { _, _, _ -> selesai(); true }
         p.start()
         return START_NOT_STICKY
-    }
-
-    private fun bolehBunyi(): Boolean {
-        val audio = getSystemService(AudioManager::class.java)
-        val nm = getSystemService(NotificationManager::class.java)
-        return audio.ringerMode == AudioManager.RINGER_MODE_NORMAL &&
-            nm.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL
     }
 
     /** Tamat (habis main atau tidak dibenarkan berbunyi): pemberitahuan azan kekal. */
