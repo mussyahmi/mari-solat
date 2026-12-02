@@ -1,0 +1,92 @@
+package app.marisolat.azan
+
+import android.app.NotificationManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import app.marisolat.MariSolatApp
+import app.marisolat.solat.Waktu
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.time.Duration
+
+/** Menerima penggera azan (dan butang Berhenti) daripada AlarmManager / pemberitahuan. */
+class PenerimaAzan : BroadcastReceiver() {
+    companion object {
+        const val TINDAKAN_AZAN = "app.marisolat.AZAN"
+        const val TINDAKAN_BERHENTI = "app.marisolat.AZAN_BERHENTI"
+        const val EKSTRA_ID = "id"
+        const val EKSTRA_WAKTU = "waktu"
+        const val EKSTRA_MASA = "masa"
+        const val EKSTRA_AKHIR = "peringatan_akhir"
+        const val EKSTRA_UJI = "uji"
+        const val EKSTRA_BAHASA = "bahasa"
+
+        /** Azan yang terlalu lewat (cth. jam peranti melompat ke hadapan) tidak dibunyikan. */
+        private val HAD_LEWAT: Duration = Duration.ofMinutes(10)
+        private const val TAG = "PenerimaAzan"
+        private val skop = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val ctx = context.applicationContext
+        when (intent.action) {
+            TINDAKAN_BERHENTI -> {
+                val id = intent.getIntExtra(EKSTRA_ID, 0)
+                ctx.stopService(Intent(ctx, KhidmatAzan::class.java))
+                ctx.getSystemService(NotificationManager::class.java).cancel(id)
+            }
+            TINDAKAN_AZAN -> {
+                val selesai = goAsync()
+                skop.launch {
+                    try {
+                        azan(ctx, intent)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Azan gagal", e)
+                    } finally {
+                        selesai.finish()
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun azan(ctx: Context, intent: Intent) {
+        val t = (ctx as MariSolatApp).container.tetapan.aliran.first()
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        val uji = intent.getBooleanExtra(EKSTRA_UJI, false)
+        NotifAzan.cipta(ctx)
+
+        if (intent.getBooleanExtra(EKSTRA_AKHIR, false)) {
+            if (t.azanAktif) nm.notify(ID_PERINGATAN_AKHIR, NotifAzan.peringatanAkhir(ctx, t.bahasa))
+            return
+        }
+
+        val id = intent.getIntExtra(EKSTRA_ID, 0)
+        val w = intent.getStringExtra(EKSTRA_WAKTU)?.let { n -> Waktu.entries.firstOrNull { it.name == n } } ?: return
+        if (!uji) {
+            // Pertahanan: tetapan mungkin berubah selepas penggera dijadualkan.
+            if (!t.azanAktif || w !in t.azanWaktu) return
+            val masa = intent.getLongExtra(EKSTRA_MASA, 0L)
+            if (System.currentTimeMillis() - masa > HAD_LEWAT.toMillis()) return
+        }
+
+        // Pemberitahuan senyap dahulu, supaya ia tetap muncul walaupun khidmat gagal bermula.
+        nm.notify(id, NotifAzan.azan(ctx, id, w, t.bahasa))
+        try {
+            ctx.startForegroundService(
+                Intent(ctx, KhidmatAzan::class.java)
+                    .putExtra(EKSTRA_ID, id)
+                    .putExtra(EKSTRA_WAKTU, w.name)
+                    .putExtra(EKSTRA_BAHASA, t.bahasa),
+            )
+        } catch (e: Exception) {
+            // Cth. ForegroundServiceStartNotAllowedException bila penggera tidak tepat (tiada izin).
+            Log.w(TAG, "Khidmat azan tidak dapat dimulakan", e)
+        }
+    }
+}
