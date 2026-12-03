@@ -98,7 +98,7 @@ struct Kerangka: View {
         case .hariIni: HariIniSkrin(onBukaJejak: { tab = .jejak }, onBukaTetapan: { tab = .tetapan })
         case .jejak: JejakSkrin()
         case .kiblat: KiblatSkrin()
-        case .tetapan: SementaraTetapan()
+        case .tetapan: TetapanSkrin()
         }
     }
 
@@ -206,47 +206,6 @@ private struct Kepala: View {
             Image(systemName: "person")
                 .font(.system(size: 19))
                 .foregroundStyle(tema.onSurface)
-        }
-    }
-}
-
-// MARK: - Tab sementara (diganti oleh Tugas 12)
-
-/// SEMENTARA (Tugas 12): bahasa, mod dan warna tema, serta butang uji azan (DEBUG).
-private struct SementaraTetapan: View {
-    @Environment(Tema.self) private var tema
-    private let stor = Bekas.kongsi.tetapan
-
-    var body: some View {
-        let t = tema.tetapan
-        SkrolTab {
-            Kad(jarak: 12) {
-                KepalaKad(ikon: "globe", i: 5, tajuk: T.teks("tetapan_bahasa"))
-                PilSegmen(pilihan: [("ms", T.teks("bahasa_ms")), ("en", T.teks("bahasa_en"))],
-                          terpilih: t.bahasa, penuh: true, teksAksenGelap: true) { b in stor.ubah { $0.bahasa = b } }
-            }
-            Kad(jarak: 12) {
-                KepalaKad(ikon: "paintpalette", i: 0, tajuk: T.teks("tetapan_rupa"))
-                PilSegmen(pilihan: [(0, T.teks("tetapan_sistem")), (1, T.teks("tetapan_cerah")), (2, T.teks("tetapan_gelap"))],
-                          terpilih: t.gelap.map { $0 ? 2 : 1 } ?? 0, penuh: true, teksAksenGelap: true) { m in
-                    stor.ubah { $0.gelap = m == 0 ? nil : m == 2 }
-                }
-                HStack(spacing: 10) {
-                    ForEach(SUSUNAN_AKSEN, id: \.self) { a in
-                        let warna = dinamik(oklch(0.50, 0.150, ronaAksen(a)), oklch(0.80, 0.140, ronaAksen(a)))
-                        Button { stor.ubah { $0.aksen = a } } label: {
-                            Circle().fill(warna).frame(width: 36, height: 36)
-                                .overlay { if a == t.aksen { Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(tema.onPrimary) } }
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(T.teks("aksen_\(a)"))
-                        .accessibilityAddTraits(a == t.aksen ? .isSelected : [])
-                    }
-                }
-            }
-            #if DEBUG
-            UjiAzanSementara()
-            #endif
         }
     }
 }

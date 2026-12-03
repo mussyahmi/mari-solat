@@ -149,7 +149,7 @@
 "tetapan_kesan_gagal" = "The zone could not be detected. Your zone stays as it was.";
 "tetapan_azan" = "Azan";
 "tetapan_azan_utama" = "Azan at prayer times";
-"tetapan_azan_senyap" = "The azan follows your phone's silent and Do Not Disturb modes.";
+"tetapan_azan_senyap" = "The azan follows your phone's silent switch and Focus modes.";
 "tetapan_tepat_isi" = "Without the exact alarm permission, the azan may come late and silent.";
 "tetapan_tepat_butang" = "Allow exact alarms";
 "tetapan_notif_disekat" = "Notifications are blocked, so the azan will not be heard.";
