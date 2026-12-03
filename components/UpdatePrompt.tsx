@@ -16,14 +16,14 @@ const INITIAL_BUILD = process.env.NEXT_PUBLIC_BUILD_ID ?? '';
 // belakang bundle yang sedang berjalan (cth. deploy yang tak jana semula
 // version.json) — keadaan itu tak boleh dibaiki dengan muat semula.
 const ms = {
-  tajuk: 'Versi baru tersedia',
-  huraian: 'Muat semula untuk mendapatkan kemaskini terbaru.',
-  muatSemula: 'Muat Semula',
+  tajuk: 'Versi baharu tersedia',
+  huraian: 'Muat semula untuk mendapatkan kemas kini terbaru.',
+  muatSemula: 'Muat semula',
 };
 const en: typeof ms = {
   tajuk: 'New version available',
-  huraian: 'Reload to get the latest update.',
-  muatSemula: 'Reload',
+  huraian: 'Refresh to get the latest update.',
+  muatSemula: 'Refresh',
 };
 const TEKS = { ms, en };
 
@@ -41,10 +41,22 @@ function isNewer(remote: string, current: string): boolean {
   return false;
 }
 
+// Sama seperti KiraPoket: satu ketikan memuat semula setiap tab MariSolat yang
+// terbuka. Pada PWA iOS, reload() hanya muat semula lembut dan mengekalkan JS
+// lama; replace() memaksa navigasi sebenar supaya bundle baharu dimuatkan.
+const SALURAN = 'msolat-kemas-kini';
+
+function muatSemulaKeras() {
+  window.location.replace(window.location.href);
+}
+
 export default function UpdatePrompt() {
   const shown = useRef(false);
 
   useEffect(() => {
+    const saluran = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(SALURAN) : null;
+    if (saluran) saluran.onmessage = () => muatSemulaKeras();
+
     const check = async () => {
       if (shown.current) return;
       try {
@@ -62,7 +74,10 @@ export default function UpdatePrompt() {
             duration: Infinity,
             action: {
               label: t.muatSemula,
-              onClick: () => window.location.reload(),
+              onClick: () => {
+                saluran?.postMessage('muat-semula');
+                muatSemulaKeras();
+              },
             },
           });
         }
@@ -81,6 +96,7 @@ export default function UpdatePrompt() {
     return () => {
       clearInterval(interval);
       document.removeEventListener('visibilitychange', onVisible);
+      saluran?.close();
     };
   }, []);
 

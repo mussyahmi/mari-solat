@@ -39,10 +39,12 @@ export const CHANGELOG: Entri[] = [
       ms: [
         'Notifikasi tolak di laman web telah dibuang kerana tidak lagi dapat dihantar',
         'Nama "Jejak Ibadah" kini sama di menu dan di halaman',
+        'Butang "Muat semula" bagi versi baharu kini memuat semula setiap tab MariSolat yang terbuka, dan berfungsi dengan betul pada aplikasi yang dipasang di iPhone',
       ],
       en: [
         'Web push notifications have been removed, as they can no longer be sent',
         'The name "Ibadah Tracker" is now the same in the menu and on the page',
+        'The "Refresh" button for a new version now refreshes every open MariSolat tab, and works properly in the app installed on iPhone',
       ],
     },
   },
