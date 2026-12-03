@@ -12,6 +12,7 @@ import app.marisolat.amalan.kadarZikir
 import app.marisolat.lokasi.adaIzinLokasi
 import app.marisolat.lokasi.lokasiKasar
 import app.marisolat.solat.MYT
+import app.marisolat.solat.StorWaktu
 import app.marisolat.solat.WaktuHari
 import app.marisolat.solat.Zon
 import app.marisolat.tetapan.KeputusanPrivasi
@@ -31,16 +32,33 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 /** Waktu untuk satu hari dipaparkan, ditambah hari berikutnya (untuk "seterusnya" selepas Isyak). */
 data class Muatan(val hari: WaktuHari?, val esok: WaktuHari?)
+
+/**
+ * Paparkan apa yang ada di cakera dahulu. Hanya hari yang DIPILIH menunggu rangkaian jika
+ * bulannya tiada (cth. Semalam pada 1hb); hari berikutnya (bulan depan pada hari terakhir
+ * bulan) diambil di belakang dan dipancarkan semula bila tiba, tanpa menahan kad Hari ini.
+ */
+internal fun aliranMuatan(stor: StorWaktu, zon: String, tarikh: LocalDate): Flow<Muatan> = flow {
+    val esokTarikh = tarikh.plusDays(1)
+    var hari = stor.hari(zon, tarikh)
+    val esok = stor.hari(zon, esokTarikh)
+    if (hari == null && stor.pastikan(zon, tarikh)) hari = stor.hari(zon, tarikh)
+    emit(Muatan(hari, esok))
+    if (hari != null && esok == null && stor.pastikan(zon, esokTarikh)) {
+        stor.hari(zon, esokTarikh)?.let { emit(Muatan(hari, it)) }
+    }
+}
 
 /** Ringkasan ibadah hari ini, baca sahaja. */
 data class StatusIbadah(
@@ -89,12 +107,8 @@ class HariIniViewModel(private val c: AppContainer) : ViewModel() {
     val api get() = c.api
     val akaun get() = c.akaun
 
-    suspend fun muat(zon: String, tarikh: LocalDate): Muatan = withContext(Dispatchers.IO) {
-        suspend fun hari(d: LocalDate) =
-            c.storWaktu.hari(zon, d) ?: if (c.storWaktu.pastikan(zon, d)) c.storWaktu.hari(zon, d) else null
-        // Bulan yang tiada di cakera (cth. bulan lepas untuk Semalam pada 1hb) diambil sekarang.
-        Muatan(hari(tarikh), hari(tarikh.plusDays(1)))
-    }
+    /** Waktu untuk [tarikh]: dari cakera serta-merta, rangkaian hanya untuk yang tiada. */
+    fun muatan(zon: String, tarikh: LocalDate): Flow<Muatan> = aliranMuatan(c.storWaktu, zon, tarikh).flowOn(Dispatchers.IO)
 
     private fun adaIzin(k: Context) = adaIzinLokasi(k)
 

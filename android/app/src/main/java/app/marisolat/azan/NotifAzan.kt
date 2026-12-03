@@ -66,13 +66,20 @@ object NotifAzan {
         else -> if (bunyi) SALURAN_STANDARD_BUNYI else SALURAN_STANDARD
     }
 
-    /** Mod dering biasa dan tiada Jangan Ganggu: satu-satunya keadaan azan boleh berbunyi. */
+    /**
+     * Mod dering biasa, tiada Jangan Ganggu dan tiada panggilan (berdering atau sedang bercakap):
+     * satu-satunya keadaan azan boleh berbunyi. Selain itu, pemberitahuan sahaja.
+     */
     fun bolehBunyi(ctx: Context): Boolean {
         val audio = ctx.getSystemService(AudioManager::class.java)
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        return audio.ringerMode == AudioManager.RINGER_MODE_NORMAL &&
-            nm.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL
+        return bolehBunyi(audio.ringerMode, nm.currentInterruptionFilter, audio.mode)
     }
+
+    fun bolehBunyi(modDering: Int, penapis: Int, modAudio: Int): Boolean =
+        modDering == AudioManager.RINGER_MODE_NORMAL &&
+            penapis == NotificationManager.INTERRUPTION_FILTER_ALL &&
+            modAudio == AudioManager.MODE_NORMAL
 
     fun bunyi(w: Waktu) = if (w == Waktu.SUBUH) R.raw.azan_subuh else R.raw.azan_standard
 

@@ -214,7 +214,7 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
             PromptZon(mengesan, ralat, kesanLokasi, { dialogZon = true })
         } else {
             val tarikh = hariIni.plusDays(offset.toLong())
-            val muatan by produceState<Muatan?>(null, zon, tarikh, versi) { value = vm.muat(zon, tarikh) }
+            val muatan by produceState<Muatan?>(null, zon, tarikh, versi) { vm.muatan(zon, tarikh).collect { value = it } }
             val m = muatan
             PilihHari(offset) { offset = it }
             if (m?.hari == null) {
