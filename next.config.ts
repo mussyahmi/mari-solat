@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import { readFileSync } from "node:fs";
 import pkg from "./package.json";
 
-// Written by scripts/generate-sw.mjs (predev/prebuild) just before this runs.
+// Written by scripts/tulis-versi.mjs (predev/prebuild) just before this runs.
 const build = (() => {
   try {
     return JSON.parse(readFileSync("./public/version.json", "utf8")).build ?? "";
