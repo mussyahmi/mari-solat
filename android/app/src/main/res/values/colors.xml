@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- oklch(0.972 0.014 295) -->
-    <color name="latar">#F6F4FF</color>
+    <!-- Neutral (oklch(0.972 0 0)): tetingkap sebelum Compose melukis tidak meneka rona tema.
+         Kerangka menukar latar tetingkap kepada warna tema sebenar sebaik tetapan dibaca. -->
+    <color name="latar">#F6F6F6</color>
 </resources>

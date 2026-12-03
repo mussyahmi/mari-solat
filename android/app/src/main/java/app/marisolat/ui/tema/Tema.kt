@@ -8,10 +8,12 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import app.marisolat.solat.Fasa
 import app.marisolat.solat.Waktu
 
 /** Mod malam AppCompat untuk pilihan Rupa: Cerah, Gelap atau ikut sistem (null). */
@@ -54,7 +56,7 @@ private val PALET_GELAP = Palet(
 val LocalPalet = staticCompositionLocalOf { PALET_CERAH }
 
 /** Indeks ke palet, sama dengan WARNA_WAKTU dalam lib/aksen.ts. */
-private fun indeksWaktu(w: Waktu) = when (w) {
+fun indeksWaktu(w: Waktu) = when (w) {
     Waktu.IMSAK -> 5; Waktu.SUBUH -> 0; Waktu.SYURUK -> 4; Waktu.DHUHA -> 4
     Waktu.ZOHOR -> 1; Waktu.ASAR -> 2; Waktu.MAGHRIB -> 3; Waktu.ISYAK -> 5
 }
@@ -114,16 +116,55 @@ private fun skemaGelap(h: Double) = darkColorScheme(
 /** Kad putih bersudut 24dp, seperti utiliti `kad` di web. */
 val BentukKad = RoundedCornerShape(24.dp)
 
+/** Mod gelap dan rona yang sedang digunakan, untuk lukisan yang menerbitkan warna sendiri. */
+val LocalGelap = staticCompositionLocalOf { false }
+val LocalRona = staticCompositionLocalOf { RONA_AKSEN.getValue(AKSEN_LALAI) }
+
+/** `--fasa-*` dalam globals.css. */
+private fun labFasa(f: Fasa): Lab = when (f) {
+    Fasa.MALAM -> labDariOklch(0.45, 0.09, 265.0)
+    Fasa.FAJAR -> labDariOklch(0.52, 0.08, 258.0)
+    Fasa.SUBUH -> labDariOklch(0.60, 0.10, 285.0)
+    Fasa.SYURUK -> labDariOklch(0.75, 0.13, 62.0)
+    Fasa.SIANG -> labDariOklch(0.72, 0.10, 215.0)
+    Fasa.PETANG -> labDariOklch(0.74, 0.12, 75.0)
+    Fasa.MAGHRIB -> labDariOklch(0.62, 0.14, 30.0)
+}
+
+/**
+ * Basuhan latar di bahagian atas (AppShell web): warna fasa dicampur 45% dengan --primary
+ * dalam OKLab, pada kekuatan --kuat-basuh (32% cerah, 55% gelap).
+ */
+fun warnaBasuh(f: Fasa, rona: Double, gelap: Boolean): Color {
+    val utama = if (gelap) labDariOklch(0.80, 0.140, rona) else labDariOklch(0.50, 0.150, rona)
+    return labFasa(f).campur(utama, 0.45).warna(if (gelap) 0.55f else 0.32f)
+}
+
 @Composable
 fun TemaMariSolat(aksen: String, gelap: Boolean, content: @Composable () -> Unit) {
     val rona = RONA_AKSEN[aksen] ?: RONA_AKSEN.getValue(AKSEN_LALAI)
     MaterialTheme(
         colorScheme = if (gelap) skemaGelap(rona) else skemaCerah(rona),
+        typography = remember { taipMariSolat() },
         shapes = Shapes(
             extraSmall = RoundedCornerShape(12.dp), small = RoundedCornerShape(16.dp),
             medium = RoundedCornerShape(20.dp), large = BentukKad, extraLarge = BentukKad,
         ),
     ) {
-        CompositionLocalProvider(LocalPalet provides if (gelap) PALET_GELAP else PALET_CERAH, content = content)
+        CompositionLocalProvider(
+            LocalPalet provides if (gelap) PALET_GELAP else PALET_CERAH,
+            LocalGelap provides gelap,
+            LocalRona provides rona,
+            content = content,
+        )
     }
+}
+
+/** Warna widget (di luar tema Compose): token yang sama dengan skrin, ikut aksen dan mod. */
+class WarnaWidget(val kad: Color, val teks: Color, val redup: Color, val palet: Palet)
+
+fun warnaWidget(aksen: String, gelap: Boolean): WarnaWidget {
+    val rona = RONA_AKSEN[aksen] ?: RONA_AKSEN.getValue(AKSEN_LALAI)
+    val skema = if (gelap) skemaGelap(rona) else skemaCerah(rona)
+    return WarnaWidget(skema.surfaceContainer, skema.onSurface, skema.onSurfaceVariant, if (gelap) PALET_GELAP else PALET_CERAH)
 }

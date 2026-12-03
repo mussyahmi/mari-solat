@@ -8,8 +8,25 @@ import kotlin.math.sin
 /** OKLCH ke sRGB: OKLab, kemudian sRGB linear, kemudian gamma, dengan setiap saluran dikepit. `h` dalam darjah. */
 fun oklch(l: Double, c: Double, h: Double, alfa: Float = 1f): Color {
     val rad = Math.toRadians(h)
-    val a = c * cos(rad)
-    val b = c * sin(rad)
+    return oklab(l, c * cos(rad), c * sin(rad), alfa)
+}
+
+/** Satu warna dalam ruang OKLab, untuk `color-mix(in oklab, ...)` seperti di web. */
+data class Lab(val l: Double, val a: Double, val b: Double) {
+    fun campur(lain: Lab, peratus: Double) = Lab(
+        l * peratus + lain.l * (1 - peratus),
+        a * peratus + lain.a * (1 - peratus),
+        b * peratus + lain.b * (1 - peratus),
+    )
+    fun warna(alfa: Float = 1f) = oklab(l, a, b, alfa)
+}
+
+fun labDariOklch(l: Double, c: Double, h: Double): Lab {
+    val rad = Math.toRadians(h)
+    return Lab(l, c * cos(rad), c * sin(rad))
+}
+
+fun oklab(l: Double, a: Double, b: Double, alfa: Float = 1f): Color {
     val l_ = l + 0.3963377774 * a + 0.2158037573 * b
     val m_ = l - 0.1055613458 * a - 0.0638541728 * b
     val s_ = l - 0.0894841775 * a - 1.2914855480 * b

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- oklch(0.165 0.022 295) -->
-    <color name="latar">#0F0C17</color>
+    <!-- Neutral (oklch(0.165 0 0)); lihat values/colors.xml. -->
+    <color name="latar">#0E0E0E</color>
 </resources>
