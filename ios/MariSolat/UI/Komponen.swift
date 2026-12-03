@@ -1,0 +1,204 @@
+import SwiftUI
+import Teras
+
+/// Kad putih bersudut 24, seperti utiliti `kad` di web.
+let BENTUK_KAD = RoundedRectangle(cornerRadius: 24, style: .continuous)
+
+extension Tema {
+    /// Sempadan kad: `oklch(from var(--border) l c h / 0.7)`. Sintaks `from … / 0.7` MENGGANTI alfa,
+    /// jadi dalam mod gelap (border putih 10%) sempadan kad ialah putih 70%, sama dengan Android.
+    var warnaSempadan: Color {
+        dinamik(UIColor(oklch(0.905, 0.020, rona), alfa: 0.7), UIColor.white.withAlphaComponent(0.7))
+    }
+
+    /// Pembahagi `divide-border/50`: alfa token DIDARAB (gelap: 10% x 50% = 5%).
+    var warnaPembahagi: Color {
+        dinamik(UIColor(oklch(0.905, 0.020, rona), alfa: 0.5), UIColor.white.withAlphaComponent(0.05))
+    }
+}
+
+/// `--bayang-kad`: dua bayang lembut diwarnakan rona tema (cerah), satu bayang hitam nipis (gelap).
+private struct BayangKad: ViewModifier {
+    @Environment(Tema.self) private var tema
+    @Environment(\.colorScheme) private var skema
+
+    func body(content: Content) -> some View {
+        if skema == .dark {
+            content.shadow(color: .black.opacity(0.25), radius: 1, y: 1)
+        } else {
+            content
+                .shadow(color: tema.warnaBayang.opacity(0.05), radius: 1, y: 1)
+                .shadow(color: tema.warnaBayang.opacity(0.05), radius: 8, y: 4)
+        }
+    }
+}
+
+extension View {
+    func bayangKad() -> some View { modifier(BayangKad()) }
+}
+
+/// Utiliti `kad` web: permukaan putih (kad gelap dalam mod gelap) bersudut 24, sempadan nipis
+/// dan bayang lembut.
+struct Kad<Isi: View>: View {
+    @Environment(Tema.self) private var tema
+    var latar: Color?
+    var sempadan = true
+    var padding: CGFloat = 20
+    var jarak: CGFloat = 0
+    var onClick: (() -> Void)?
+    @ViewBuilder var isi: () -> Isi
+
+    var body: some View {
+        let asas = VStack(alignment: .leading, spacing: jarak) { isi() }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(padding)
+            .background(latar ?? tema.surfaceContainer, in: BENTUK_KAD)
+            .overlay { if sempadan { BENTUK_KAD.strokeBorder(tema.warnaSempadan, lineWidth: 1) } }
+            .contentShape(BENTUK_KAD)
+            .bayangKad()
+        if let onClick {
+            Button(action: onClick) { asas }.buttonStyle(.plain)
+        } else {
+            asas
+        }
+    }
+}
+
+/// Cip ikon berwarna (size-10, bulat). `ikon` ialah nama SF Symbol.
+struct CipIkon: View {
+    let ikon: String
+    let warna: Color
+    let lembut: Color
+    var saiz: CGFloat = 40
+    var saizIkon: CGFloat = 20
+
+    /// Warna palet ke-`i` (0 = w1 ... 5 = w6), seperti `palet(i)` di web.
+    init(_ ikon: String, i: Int, saiz: CGFloat = 40) {
+        self.init(ikon, warna: Palet.w[i], lembut: Palet.lembut[i], saiz: saiz)
+    }
+
+    init(_ ikon: String, warna: Color, lembut: Color, saiz: CGFloat = 40, saizIkon: CGFloat = 20) {
+        self.ikon = ikon; self.warna = warna; self.lembut = lembut; self.saiz = saiz; self.saizIkon = saizIkon
+    }
+
+    var body: some View {
+        Image(systemName: ikon)
+            .font(.system(size: saizIkon * 0.85, weight: .semibold))
+            .foregroundStyle(warna)
+            .frame(width: saiz, height: saiz)
+            .background(lembut, in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+/// `KepalaKad` web: cip ikon dan tajuk paparan text-xl.
+struct KepalaKad: View {
+    let ikon: String
+    let i: Int
+    let tajuk: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            CipIkon(ikon, i: i)
+            Text(tajuk).paparan(20).accessibilityAddTraits(.isHeader)
+        }
+    }
+}
+
+/// Tajuk bahagian halaman utama: cip w2 dan tajuk paparan text-2xl.
+struct TajukBahagian: View {
+    let ikon: String
+    let tajuk: String
+    var i = 1
+
+    var body: some View {
+        HStack(spacing: 12) {
+            CipIkon(ikon, i: i)
+            Text(tajuk).paparan(24).accessibilityAddTraits(.isHeader)
+        }
+    }
+}
+
+/// `PageShell` web: tajuk paparan text-4xl dan lede text-lg.
+struct TajukHalaman<Aksi: View>: View {
+    @Environment(Tema.self) private var tema
+    let tajuk: String
+    var lede: String?
+    @ViewBuilder var aksi: () -> Aksi
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(tajuk).paparan(36).accessibilityAddTraits(.isHeader)
+                if let lede {
+                    Text(lede).font(Fon.jakarta(18)).lineSpacing(11).foregroundStyle(tema.onSurfaceVariant)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            aksi()
+        }
+        .padding(.bottom, 16)
+    }
+}
+
+extension TajukHalaman where Aksi == EmptyView {
+    init(tajuk: String, lede: String? = nil) {
+        self.init(tajuk: tajuk, lede: lede) { EmptyView() }
+    }
+}
+
+/**
+ * Kawalan segmen berbentuk pil (pemilih hari, Bahasa, Mod): latar muted, pilihan aktif pada kad
+ * (accent dalam mod gelap) dengan teks tebal. `penuh`: setiap pil sama lebar dengan pad mendatar 8
+ * supaya "Bahasa Melayu" muat bersama ikon, dan label dibalut ke baris kedua, tidak dipotong.
+ */
+struct PilSegmen<Nilai: Hashable>: View {
+    @Environment(Tema.self) private var tema
+    @Environment(\.colorScheme) private var skema
+    let pilihan: [(Nilai, String)]
+    let terpilih: Nilai
+    var penuh = false
+    var padatMenegak: CGFloat = 8
+    /// Mod gelap: label aktif dalam accent-foreground (pil Tetapan) atau foreground (pemilih hari).
+    var teksAksenGelap = false
+    var ikon: ((Nilai, Bool) -> AnyView)?
+    let onPilih: (Nilai) -> Void
+
+    var body: some View {
+        let gelap = skema == .dark
+        HStack(spacing: 0) {
+            ForEach(Array(pilihan.enumerated()), id: \.offset) { _, p in
+                let (kod, label) = p
+                let aktif = kod == terpilih
+                let warna = !aktif ? tema.onSurfaceVariant
+                    : (gelap && teksAksenGelap ? tema.onPrimaryContainer : tema.onSurface)
+                Button { onPilih(kod) } label: {
+                    HStack(spacing: 6) {
+                        ikon?(kod, aktif)
+                        Text(label)
+                            .font(Fon.jakarta(14, aktif ? 600 : 400))
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .foregroundStyle(warna)
+                    .padding(.horizontal, penuh ? 8 : 16)
+                    .padding(.vertical, padatMenegak)
+                    .frame(maxWidth: penuh ? .infinity : nil, maxHeight: .infinity)
+                    .background {
+                        if aktif {
+                            Capsule().fill(gelap ? tema.primaryContainer : tema.surfaceContainer)
+                                .shadow(color: .black.opacity(0.08), radius: 1, y: 0.5)
+                        }
+                    }
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(aktif ? .isSelected : [])
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(4)
+        .background(tema.surfaceVariant, in: Capsule())
+    }
+}

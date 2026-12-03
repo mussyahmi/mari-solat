@@ -1,0 +1,2 @@
+/* Info.plist text in English. */
+"NSLocationWhenInUseUsageDescription" = "MariSolat uses your location once to choose the nearest prayer time zone.";
