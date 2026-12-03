@@ -8,7 +8,8 @@ import app.marisolat.AppContainer
 import app.marisolat.amalan.RepoAmalan
 import app.marisolat.amalan.SLOT
 import app.marisolat.amalan.adalahQuran
-import app.marisolat.amalan.kadarZikir
+import app.marisolat.amalan.Penanda
+import app.marisolat.amalan.slotLengkap
 import app.marisolat.lokasi.adaIzinLokasi
 import app.marisolat.lokasi.lokasiKasar
 import app.marisolat.solat.MYT
@@ -42,7 +43,7 @@ import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 
 /** Waktu untuk satu hari dipaparkan, ditambah hari berikutnya (untuk "seterusnya" selepas Isyak). */
-data class Muatan(val hari: WaktuHari?, val esok: WaktuHari?)
+data class Muatan(val hari: WaktuHari?, val esok: WaktuHari?, val semalam: WaktuHari? = null)
 
 /**
  * Paparkan apa yang ada di cakera dahulu. Hanya hari yang DIPILIH menunggu rangkaian jika
@@ -53,10 +54,12 @@ internal fun aliranMuatan(stor: StorWaktu, zon: String, tarikh: LocalDate): Flow
     val esokTarikh = tarikh.plusDays(1)
     var hari = stor.hari(zon, tarikh)
     val esok = stor.hari(zon, esokTarikh)
+    // Semalam hanya dari cakera: ia memperhalusi sempadan Isyak, tidak perlu ditunggu.
+    val semalam = stor.hari(zon, tarikh.minusDays(1))
     if (hari == null && stor.pastikan(zon, tarikh)) hari = stor.hari(zon, tarikh)
-    emit(Muatan(hari, esok))
+    emit(Muatan(hari, esok, semalam))
     if (hari != null && esok == null && stor.pastikan(zon, esokTarikh)) {
-        stor.hari(zon, esokTarikh)?.let { emit(Muatan(hari, it)) }
+        stor.hari(zon, esokTarikh)?.let { emit(Muatan(hari, it, semalam)) }
     }
 }
 
@@ -64,11 +67,13 @@ internal fun aliranMuatan(stor: StorWaktu, zon: String, tarikh: LocalDate): Flow
 data class StatusIbadah(
     val solat: Set<String>,
     val zikirAda: Boolean,
-    val zikirKadar: Double,
+    /** Waktu yang senarai zikirnya lengkap (`slotLengkap`, seperti StatusHariIni web). */
+    val zikirSiap: Set<String>,
     val quranAda: Boolean,
     val quranHalaman: Int,
     val quranSasaran: Int,
     val quranUnit: String?,
+    val quranPenanda: Penanda?,
 )
 
 enum class RalatLokasi { DITOLAK, GAGAL }
@@ -206,11 +211,15 @@ class HariIniViewModel(private val c: AppContainer) : ViewModel() {
                 StatusIbadah(
                     solat = ls[tarikh]?.solat?.filter { it in SLOT }?.toSet() ?: emptySet(),
                     zikirAda = zikir != null,
-                    zikirKadar = zikir?.let { kadarZikir(lz[tarikh], it.item?.size ?: 0) } ?: 0.0,
+                    zikirSiap = zikir?.let { z ->
+                        val n = z.item?.size ?: 0
+                        SLOT.filter { sl -> slotLengkap(lz[tarikh]?.copy(n = n), sl, n) }.toSet()
+                    } ?: emptySet(),
                     quranAda = quran != null,
                     quranHalaman = lq[tarikh]?.jumlah ?: 0,
                     quranSasaran = quran?.sasaran ?: 1,
                     quranUnit = quran?.unit,
+                    quranPenanda = quran?.penanda,
                 ) as StatusIbadah?
             }
         }.catch { emit(null) }

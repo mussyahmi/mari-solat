@@ -40,22 +40,32 @@ class SeterusnyaTest {
     }
 
     @Test
-    fun awalPagi_seterusnyaImsak() {
-        assertEquals(Waktu.IMSAK, seterusnya(hari(2), hari(3), pada(3, 0))!!.waktu)
+    fun awalPagi_seterusnyaSubuh_bukanImsak() {
+        // Sama dengan web: Imsak dan Dhuha tidak dikira detik.
+        assertEquals(Waktu.SUBUH, seterusnya(hari(2), hari(3), pada(3, 0))!!.waktu)
     }
 
     @Test
-    fun formatBaki_ms() {
-        assertEquals("1 jam 4 minit 22 saat", formatBaki(Duration.ofSeconds(3862), "ms"))
-        assertEquals("5 saat", formatBaki(Duration.ofSeconds(5), "ms"))
-        assertEquals("2 jam 0 saat", formatBaki(Duration.ofSeconds(7200), "ms"))
+    fun selepasSyuruk_seterusnyaZohor_bukanDhuha() {
+        val syuruk = hari(2).pada(Waktu.SYURUK).plusSeconds(60)
+        assertEquals(Waktu.ZOHOR, seterusnya(hari(2), hari(3), syuruk)!!.waktu)
     }
 
     @Test
-    fun formatBaki_en() {
-        assertEquals("1 minute 1 second", formatBaki(Duration.ofSeconds(61), "en"))
-        assertEquals("1 hour 4 minutes 22 seconds", formatBaki(Duration.ofSeconds(3862), "en"))
-        assertEquals("0 seconds", formatBaki(Duration.ofSeconds(-3), "en"))
+    fun formatBakiRingkas_sepertiWeb() {
+        assertEquals("1j 4m 22s", formatBakiRingkas(Duration.ofSeconds(3862), "ms"))
+        assertEquals("1h 0m 05s", formatBakiRingkas(Duration.ofSeconds(3605), "en"))
+        assertEquals("4m 02s", formatBakiRingkas(Duration.ofSeconds(242), "ms"))
+        assertEquals("5s", formatBakiRingkas(Duration.ofSeconds(5), "ms"))
+        assertEquals("sebentar lagi", formatBakiRingkas(Duration.ofMillis(400), "ms"))
+        assertEquals("any moment", formatBakiRingkas(Duration.ofSeconds(-3), "en"))
+    }
+
+    @Test
+    fun formatJamMinit_minitDibundarKeAtas() {
+        assertEquals("1j 5m", formatJamMinit(Duration.ofSeconds(3601 + 4 * 60), "ms"))
+        assertEquals("12m", formatJamMinit(Duration.ofSeconds(11 * 60 + 1), "en"))
+        assertEquals("2h", formatJamMinit(Duration.ofSeconds(2 * 3600 - 10), "en"))
     }
 
     @Test
