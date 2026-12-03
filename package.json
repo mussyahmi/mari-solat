@@ -6,9 +6,7 @@
     "node": "22"
   },
   "scripts": {
-    "predev": "node scripts/generate-sw.mjs",
     "dev": "next dev -p 3005",
-    "prebuild": "node scripts/generate-sw.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

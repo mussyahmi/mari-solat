@@ -34,7 +34,6 @@ const ms = {
         'Rekod Tracker Ibadah dan bilangan solat qada anda disimpan di Firestore. Ia peribadi dan hanya akaun anda yang boleh membacanya.',
         'Jika anda menyertai cabaran bulanan, statistik cabaran anda (seperti streak dan jumlah qada bulan itu) boleh dilihat oleh pengguna lain yang log masuk, bersama nama samaran anda.',
         'Mesej yang anda hantar dalam sembang Qada Solat boleh dibaca oleh pengguna lain yang log masuk, bersama nama samaran anda, bukan nama sebenar anda.',
-        'Jika anda menghidupkan notifikasi, token notifikasi peranti anda disimpan bersama zon, pilihan azan dan bahasa anda supaya kami dapat menghantar notifikasi pada waktu yang betul.',
       ],
     },
     {
@@ -42,7 +41,7 @@ const ms = {
       titik: [
         'Lokasi digunakan untuk mencari zon waktu solat anda dan arah kiblat. Anda boleh menolak kebenaran lokasi dan memilih zon sendiri.',
         'Dalam aplikasi Android, lokasi hanya digunakan pada telefon anda untuk mencari zon. Aplikasi hanya menghantar koordinat anda kepada api.waktusolat.app untuk mencari zon, dan tidak menyimpannya. Laman web berbuat demikian juga, dan turut merekodnya dalam statistik lawatan jika anda telah memberi kebenaran lokasi kepadanya (lihat di bawah).',
-        'Zon yang anda pilih disimpan pada peranti anda. Zon juga disertakan dalam tetapan notifikasi dan statistik lawatan yang diterangkan di atas dan di bawah.',
+        'Zon yang anda pilih disimpan pada peranti anda. Zon juga disertakan dalam statistik lawatan yang diterangkan di bawah.',
       ],
     },
     {
@@ -64,7 +63,7 @@ const ms = {
     {
       tajuk: 'Memadam data anda',
       titik: [
-        'Padam akaun dalam Tetapan aplikasi memadam rekod Tracker Ibadah dan Qada anda, nama samaran, mesej sembang, token notifikasi dan akaun log masuk anda.',
+        'Padam akaun dalam Tetapan aplikasi memadam rekod Tracker Ibadah dan Qada anda, nama samaran, mesej sembang dan akaun log masuk anda.',
         'Semua statistik lawatan laman web, dan penyertaan cabaran yang lebih lama daripada dua tahun, tidak dipadam secara automatik. Emel kami untuk memintanya dipadam.',
         'Anda boleh meminta pemadaman penuh dengan menghubungi kami di bawah.',
       ],
@@ -93,7 +92,6 @@ const en: typeof ms = {
         'Your Ibadah Tracker records and qada prayer counts are stored in Firestore. They are private and only your account can read them.',
         "If you join the monthly challenge, your challenge stats (such as streak and that month's qada total) can be seen by other signed-in users, together with your nickname.",
         'Messages you send in the Qada Prayers chat can be read by other signed-in users, together with your nickname, not your real name.',
-        'If you turn on notifications, your device notification token is stored with your zone, azan choices and language so we can send notifications at the right time.',
       ],
     },
     {
@@ -101,7 +99,7 @@ const en: typeof ms = {
       titik: [
         'Location is used to find your prayer time zone and the Qibla direction. You can decline the location permission and pick your zone yourself.',
         'In the Android app, location is only used on your phone to find your zone. The app only sends your coordinates to api.waktusolat.app to look up your zone, and does not store them. The website does the same, and also records them in visit statistics if you have given it location permission (see below).',
-        'The zone you choose is kept on your device. The zone is also included in the notification settings and visit statistics described above and below.',
+        'The zone you choose is kept on your device. The zone is also included in the visit statistics described below.',
       ],
     },
     {
@@ -123,7 +121,7 @@ const en: typeof ms = {
     {
       tajuk: 'Deleting your data',
       titik: [
-        'Delete account in the app Settings removes your Ibadah Tracker and Qada records, nickname, chat messages, notification tokens and sign-in account.',
+        'Delete account in the app Settings removes your Ibadah Tracker and Qada records, nickname, chat messages and sign-in account.',
         'All website visit statistics, and challenge entries older than two years, are not deleted automatically. Email us to have them removed.',
         'You can ask for full deletion by contacting us below.',
       ],

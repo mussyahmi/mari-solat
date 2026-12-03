@@ -40,12 +40,6 @@ export function setAzanEnabled(prayer: string, value: boolean): void {
   localStorage.setItem(`msolat_azan_${prayer}`, value ? 'true' : 'false');
 }
 
-export async function requestNotifPermission(): Promise<NotificationPermission> {
-  if (!('Notification' in window)) return 'denied';
-  if (Notification.permission === 'granted') return 'granted';
-  return Notification.requestPermission();
-}
-
 // Rujukan kepada azan yang sedang berbunyi. Tanpa ini tiada apa yang
 // memegang objek Audio, jadi setelah ia bermula tiada cara untuk
 // menghentikannya selain menutup tab — dan azan berbunyi beberapa minit.

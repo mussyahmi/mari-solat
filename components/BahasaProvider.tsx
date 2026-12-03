@@ -1,8 +1,6 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { doc, setDoc } from 'firebase/firestore';
-import { db } from '@/firebase';
 import { bahasaSemasa, KUNCI_BAHASA, type Bahasa, type Kamus } from '@/lib/bahasa';
 
 type Konteks = { bahasa: Bahasa; tukar: (b: Bahasa) => void };
@@ -36,10 +34,6 @@ export default function BahasaProvider({ children }: { children: React.ReactNode
   const tukar = useCallback((b: Bahasa) => {
     setBahasa(b);
     try { localStorage.setItem(KUNCI_BAHASA, b); } catch { /* storan disekat */ }
-    // Notifikasi tolak dikarang di pelayan, jadi token perlu tahu bahasanya.
-    // Gagal secara senyap: tiada token bermakna tiada notifikasi untuk diubah.
-    const token = (() => { try { return localStorage.getItem('msolat_fcm_token'); } catch { return null; } })();
-    if (token) setDoc(doc(db, 'fcm_tokens', token), { bahasa: b }, { merge: true }).catch(() => {});
   }, []);
 
   return <KonteksBahasa.Provider value={{ bahasa, tukar }}>{children}</KonteksBahasa.Provider>;

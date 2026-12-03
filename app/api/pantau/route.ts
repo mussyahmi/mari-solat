@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuth } from 'firebase-admin/auth';
 import type { Timestamp } from 'firebase-admin/firestore';
-import { adminApp, adminDb } from '@/lib/fcm-admin';
+import { adminApp, adminDb } from '@/lib/firebase-admin';
 
 /**
  * Data pelawat untuk /pantau.

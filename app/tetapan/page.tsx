@@ -23,12 +23,7 @@ import {
   AZAN_PRAYERS, PRAYER_LABELS,
   isGlobalAzanOn, setGlobalAzanOn,
   isAzanEnabled, setAzanEnabled,
-  requestNotifPermission,
 } from '@/lib/azan';
-import { getFCMToken } from '@/lib/fcm';
-import { auth, db } from '@/firebase';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { BAHASA, NAMA_BAHASA } from '@/lib/bahasa';
 import PemilihAksen from '@/components/PemilihAksen';
@@ -61,12 +56,6 @@ const ms = {
   lede: 'Zon menentukan setiap waktu yang dipaparkan dalam aplikasi ini.',
   zonDitetapkan: (d: string) => `Zon ditetapkan ke ${d}.`,
   zonDikesan: (d: string) => `Zon dikesan: ${d}.`,
-  notifDibenarkan: 'Notifikasi dibenarkan.',
-  notifTidakDibenarkan: 'Notifikasi tidak dibenarkan.',
-  benarkanDahulu: 'Benarkan notifikasi pelayar dahulu.',
-  gagalDaftar: 'Gagal mendaftar notifikasi. Cuba semula.',
-  tetapkanZonDahulu: 'Tetapkan zon waktu solat dahulu.',
-  gagalSimpan: 'Gagal menyimpan tetapan notifikasi.',
   zonAnda: 'Zon anda',
   belumDipilih: 'Belum dipilih',
   pilihZon: 'Pilih zon',
@@ -98,12 +87,6 @@ const en: typeof ms = {
   lede: 'Your zone sets every prayer time shown in this app.',
   zonDitetapkan: d => `Zone set to ${d}.`,
   zonDikesan: d => `Zone detected: ${d}.`,
-  notifDibenarkan: 'Notifications allowed.',
-  notifTidakDibenarkan: 'Notifications not allowed.',
-  benarkanDahulu: 'Allow browser notifications first.',
-  gagalDaftar: "Couldn't register for notifications. Please try again.",
-  tetapkanZonDahulu: 'Set your prayer time zone first.',
-  gagalSimpan: "Couldn't save notification settings.",
   zonAnda: 'Your zone',
   belumDipilih: 'Not chosen yet',
   pilihZon: 'Choose zone',
@@ -148,12 +131,6 @@ export default function TetapanPage() {
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [azanOn, setAzanOn] = useState(false);
   const [prayerToggles, setPrayerToggles] = useState<Record<string, boolean>>({});
-  const [notifPermission, setNotifPermission] = useState<NotificationPermission>('default');
-  const [user, setUser] = useState<User | null>(null);
-  const [pushAzanOn, setPushAzanOn] = useState(false);
-  const [pushQadaOn, setPushQadaOn] = useState(false);
-  const [pushLoading, setPushLoading] = useState(false);
-  const [fcmToken, setFcmToken] = useState<string | null>(null);
 
   // Senarai negeri dipotong tepat di sempadan baris pada skrin biasa, jadi
   // tiada petunjuk bahawa ada lagi di bawah. Pembayang ini hilang sebaik
@@ -182,24 +159,6 @@ export default function TetapanPage() {
 
     setAzanOn(isGlobalAzanOn());
     setPrayerToggles(Object.fromEntries(AZAN_PRAYERS.map(p => [p, isAzanEnabled(p)])));
-    if ('Notification' in window) setNotifPermission(Notification.permission);
-  }, []);
-
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async u => {
-      setUser(u);
-      if (!u) return;
-      // Load preferences using cached token — avoid calling getToken() on every page load
-      const cached = localStorage.getItem('msolat_fcm_token');
-      if (!cached) return;
-      setFcmToken(cached);
-      const snap = await getDoc(doc(db, 'fcm_tokens', cached)).catch(() => null);
-      if (snap?.exists()) {
-        setPushAzanOn(snap.data().azanEnabled ?? true);
-        setPushQadaOn(snap.data().qadaReminderEnabled ?? true);
-      }
-    });
-    return unsub;
   }, []);
 
   // Dahulunya kegagalan ini hanya toast, jadi dialog terbuka kosong tanpa
@@ -259,67 +218,9 @@ export default function TetapanPage() {
     );
   };
 
-  const handleRequestNotif = async () => {
-    const result = await requestNotifPermission();
-    setNotifPermission(result);
-    if (result === 'granted') toast.success(t.notifDibenarkan);
-    else toast.error(t.notifTidakDibenarkan);
-  };
-
   const togglePrayer = (prayer: string, value: boolean) => {
     setAzanEnabled(prayer, value);
     setPrayerToggles(prev => ({ ...prev, [prayer]: value }));
-  };
-
-  const savePushToken = async (azanEnabled: boolean, qadaEnabled: boolean) => {
-    if (!user) return;
-    setPushLoading(true);
-    try {
-      const permission = await requestNotifPermission();
-      if (permission !== 'granted') {
-        toast.error(t.benarkanDahulu);
-        setPushLoading(false);
-        return;
-      }
-      setNotifPermission('granted');
-
-      const token = fcmToken ?? await getFCMToken();
-      if (!token) {
-        toast.error(t.gagalDaftar);
-        setPushLoading(false);
-        return;
-      }
-      setFcmToken(token);
-      localStorage.setItem('msolat_fcm_token', token);
-
-      const zoneCode = localStorage.getItem('msolat_zone_code') ?? '';
-      if (azanEnabled && !zoneCode) {
-        toast.error(t.tetapkanZonDahulu);
-        setPushLoading(false);
-        return;
-      }
-
-      if (!azanEnabled && !qadaEnabled) {
-        await deleteDoc(doc(db, 'fcm_tokens', token));
-      } else {
-        await setDoc(doc(db, 'fcm_tokens', token), {
-          uid: user.uid,
-          zone: zoneCode,
-          azanEnabled,
-          azanPrayers: [...AZAN_PRAYERS],
-          qadaReminderEnabled: qadaEnabled,
-          bahasa,
-          updatedAt: new Date(),
-        });
-      }
-
-      setPushAzanOn(azanEnabled);
-      setPushQadaOn(qadaEnabled);
-    } catch {
-      toast.error(t.gagalSimpan);
-    } finally {
-      setPushLoading(false);
-    }
   };
 
   const negeriList = Array.from(new Set(allZones.map(z => z.negeri)));
@@ -487,7 +388,7 @@ export default function TetapanPage() {
         </section>
       </div>
 
-      {/* Tetapan azan dan notifikasi push di bawah dimatikan sebelum kerja ini
+      {/* Tetapan azan dalam halaman di bawah dimatikan sebelum kerja ini
           bermula, jadi ia dibiarkan seperti asal — bukan keputusan reka bentuk.
           Nyahkomen untuk menghidupkannya semula; gayanya perlu diselaraskan
           dengan senarai halaman lain jika itu berlaku. */}
@@ -500,11 +401,6 @@ export default function TetapanPage() {
             <p className="text-sm">Mainkan azan waktu solat</p>
             <Switch checked={azanOn} onCheckedChange={v => { setGlobalAzanOn(v); setAzanOn(v); }} />
           </div>
-          {notifPermission !== 'granted' && (
-            <Button variant="outline" size="sm" onClick={handleRequestNotif}>
-              Benarkan Notifikasi Pelayar
-            </Button>
-          )}
         </div>
       </div> */}
 
@@ -519,30 +415,6 @@ export default function TetapanPage() {
                 <Switch checked={prayerToggles[prayer] ?? true} onCheckedChange={v => togglePrayer(prayer, v)} />
               </div>
             ))}
-          </div>
-        </div>
-      )} */}
-
-      {/* Push notifications */}
-      {/* {user && (
-        <div className="py-4">
-          <p className="mb-1 text-sm font-semibold text-muted-foreground">Notifikasi Push</p>
-          <p className="text-xs text-muted-foreground mb-3">Terima notifikasi walaupun aplikasi ditutup.</p>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm">Azan waktu solat</p>
-                <p className="text-xs text-muted-foreground">Berdasarkan zon anda</p>
-              </div>
-              <Switch checked={pushAzanOn} disabled={pushLoading} onCheckedChange={v => savePushToken(v, pushQadaOn)} />
-            </div>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm">Peringatan qada harian</p>
-                <p className="text-xs text-muted-foreground">Setiap hari jam 9 malam</p>
-              </div>
-              <Switch checked={pushQadaOn} disabled={pushLoading} onCheckedChange={v => savePushToken(pushAzanOn, v)} />
-            </div>
           </div>
         </div>
       )} */}
