@@ -21,7 +21,8 @@ struct JejakSementara: View {
                 Task {
                     do {
                         try await repo.pastikanLalai(uid: uid)
-                        let senarai = await repo.amalan(uid: uid).first { _ in true } ?? []
+                        var senarai: [Amalan] = []
+                        for try await s in repo.amalan(uid: uid) { senarai = s; break }
                         guard let solat = senarai.first(where: { $0.jenis == "solat" }) else { status = "tiada amalan solat"; return }
                         try await repo.tulis(uid: uid, id: solat.id, tarikh: tarikhMyt(),
                                              log: LogHari(slot: ["subuh": ["solat"]], solat: ["subuh"]))

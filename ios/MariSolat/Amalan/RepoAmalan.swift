@@ -12,10 +12,10 @@ final class RepoAmalan: @unchecked Sendable {
         db.collection("users").document(uid).collection("amalan")
     }
 
-    func amalan(uid: String) -> AsyncStream<[Amalan]> {
-        AsyncStream { sambung in
+    func amalan(uid: String) -> AsyncThrowingStream<[Amalan], Error> {
+        AsyncThrowingStream { sambung in
             let reg = koleksi(uid).addSnapshotListener { snap, err in
-                if err != nil { sambung.finish(); return }
+                if let err { sambung.finish(throwing: err); return }
                 sambung.yield(snap?.documents.compactMap { Amalan.dariDokumen(id: $0.documentID, $0.data()) } ?? [])
             }
             sambung.onTermination = { _ in reg.remove() }
@@ -23,11 +23,11 @@ final class RepoAmalan: @unchecked Sendable {
     }
 
     /// Dokumen satu tahun: peta tarikh ke log.
-    func log(uid: String, id: String, tahun: Int) -> AsyncStream<[String: LogHari]> {
-        AsyncStream { sambung in
+    func log(uid: String, id: String, tahun: Int) -> AsyncThrowingStream<[String: LogHari], Error> {
+        AsyncThrowingStream { sambung in
             let reg = koleksi(uid).document(id).collection("tahun").document(String(tahun))
                 .addSnapshotListener { snap, err in
-                    if err != nil { sambung.finish(); return }
+                    if let err { sambung.finish(throwing: err); return }
                     var hasil: [String: LogHari] = [:]
                     for (k, v) in snap?.data() ?? [:] {
                         if let m = v as? [String: Any] { hasil[k] = LogHari.dariPeta(m) }
