@@ -54,3 +54,11 @@ public func pelanAzan(hari: [WaktuHari], t: Tetapan, kini: Date) -> [PermintaanA
         id: ID_AZAN_AKHIR, masa: terakhir.masa.addingTimeInterval(SELANG_PERINGATAN_AKHIR), waktu: nil,
         bunyi: nil, tajuk: TeksAzan.tajukPeringatanAkhir, isi: TeksAzan.peringatanAkhir(bahasa: t.bahasa))]
 }
+
+/// Id `azan-` yang menunggu tetapi tiada dalam pelan baharu. Pelan baharu ditambah dahulu (id sama
+/// menggantikan), kemudian hanya yang basi dibuang, supaya gangguan separuh jalan tidak meninggalkan
+/// jadual yang terpotong.
+public func idBasi(lama: [String], baharu: [String]) -> [String] {
+    let kekal = Set(baharu)
+    return lama.filter { $0.hasPrefix(AWALAN_ID_AZAN) && !kekal.contains($0) }
+}

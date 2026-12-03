@@ -1,6 +1,7 @@
 import Foundation
 import os
 import Teras
+import UIKit
 import UserNotifications
 import WidgetKit
 
@@ -31,9 +32,16 @@ final class PenjadualAzan: @unchecked Sendable {
         self.pusat = pusat
     }
 
-    /// Buang semua permintaan `azan-` dan tambah pelan baharu. Bersiri: panggilan serentak beratur.
+    /// Tambah pelan baharu, kemudian buang id `azan-` yang basi. Bersiri: panggilan serentak beratur.
     func jadualSemula() async {
+        // Minta masa latar supaya pengguna yang terus menutup aplikasi tidak memotong kerja ini.
+        let tugas = await MainActor.run {
+            UIApplication.shared.beginBackgroundTask(withName: "jadualSemula azan")
+        }
         await giliran.tambah { [self] in await laksana() }.value
+        if tugas != .invalid {
+            await MainActor.run { UIApplication.shared.endBackgroundTask(tugas) }
+        }
     }
 
     /// Minta izin pemberitahuan bila azan dihidupkan (suis dimiliki Tugas 12). Tiada lencana.
@@ -54,19 +62,19 @@ final class PenjadualAzan: @unchecked Sendable {
         }
         let pelan = pelanAzan(hari: hari, t: t, kini: kini)
 
-        let lama = await pusat.pendingNotificationRequests()
-            .map(\.identifier)
-            .filter { $0.hasPrefix(AWALAN_ID_AZAN) }
-        pusat.removePendingNotificationRequests(withIdentifiers: lama)
-
+        // Tambah dahulu (id sama menggantikan), kemudian buang yang basi sahaja: jika kerja terpotong
+        // separuh jalan, jadual lama masih utuh dan bukan separuh kosong.
         for p in pelan {
             do { try await pusat.add(Self.permintaan(p)) } catch {
                 logAzan.error("gagal tambah \(p.id, privacy: .public): \(error.localizedDescription, privacy: .public)")
             }
         }
+        let lama = await pusat.pendingNotificationRequests().map(\.identifier)
+        let basi = idBasi(lama: lama, baharu: pelan.map(\.id))
+        pusat.removePendingNotificationRequests(withIdentifiers: basi)
         WidgetCenter.shared.reloadAllTimelines()
         let menunggu = await pusat.pendingNotificationRequests()
-        logAzan.notice("jadualSemula: \(lama.count) dibuang, \(pelan.count) dijadual, \(menunggu.count) menunggu; asar=\(menunggu.contains { $0.identifier.hasSuffix("-asar") }, privacy: .public)")
+        logAzan.notice("jadualSemula: \(basi.count) dibuang, \(pelan.count) dijadual, \(menunggu.count) menunggu; asar=\(menunggu.contains { $0.identifier.hasSuffix("-asar") }, privacy: .public)")
     }
 
     static func permintaan(_ p: PermintaanAzan, pencetus: UNNotificationTrigger? = nil) -> UNNotificationRequest {

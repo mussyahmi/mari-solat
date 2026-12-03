@@ -10,12 +10,15 @@ enum TugasLatar {
     static func daftar(_ bekas: Bekas) {
         BGTaskScheduler.shared.register(forTaskWithIdentifier: id, using: nil) { tugas in
             jadual()
-            let kerja = Task {
+            let selesai = SekaliSahaja { tugas.setTaskCompleted(success: $0) }
+            // Pembatalan tidak sampai ke kerja dalam Giliran, jadi tamatkan tugas terus di sini.
+            // Jadual separuh siap tetap selamat: penjadual menambah dahulu, membuang kemudian.
+            tugas.expirationHandler = { selesai(false) }
+            Task {
                 await bekas.segarkan()
                 await bekas.penjadual.jadualSemula()
-                tugas.setTaskCompleted(success: !Task.isCancelled)
+                selesai(true)
             }
-            tugas.expirationHandler = { kerja.cancel() }
         }
     }
 
@@ -25,5 +28,22 @@ enum TugasLatar {
         do { try BGTaskScheduler.shared.submit(r) } catch {
             logAzan.error("tugas latar: \(error.localizedDescription, privacy: .public)")
         }
+    }
+}
+
+/// Panggil `kerja` sekali sahaja, walaupun dipanggil dari dua benang.
+private final class SekaliSahaja: @unchecked Sendable {
+    private let kunci = NSLock()
+    private var sudah = false
+    private let kerja: (Bool) -> Void
+
+    init(_ kerja: @escaping (Bool) -> Void) { self.kerja = kerja }
+
+    func callAsFunction(_ berjaya: Bool) {
+        kunci.lock()
+        let pertama = !sudah
+        sudah = true
+        kunci.unlock()
+        if pertama { kerja(berjaya) }
     }
 }

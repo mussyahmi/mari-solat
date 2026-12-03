@@ -105,4 +105,12 @@ final class PelanAzanTest: XCTestCase {
         // Bahasa tidak dikenali jatuh ke BM.
         XCTAssertEqual(TeksAzan.tajuk(.asar, bahasa: "xx"), "Waktu Asar")
     }
+
+    func testIdBasiHanyaAzanYangTiadaDalamPelanBaharu() {
+        let lama = ["azan-2026-12-02-asar", "azan-2026-12-02-isyak", "azan-akhir", "uji-azan", "lain"]
+        let baharu = ["azan-2026-12-02-isyak", "azan-akhir", "azan-2026-12-03-subuh"]
+        XCTAssertEqual(idBasi(lama: lama, baharu: baharu), ["azan-2026-12-02-asar"])
+        XCTAssertEqual(idBasi(lama: lama, baharu: []), ["azan-2026-12-02-asar", "azan-2026-12-02-isyak", "azan-akhir"])
+        XCTAssertEqual(idBasi(lama: [], baharu: baharu), [])
+    }
 }
