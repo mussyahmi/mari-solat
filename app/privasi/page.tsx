@@ -19,7 +19,7 @@ const ms = {
   lede: 'Apa yang MariSolat simpan tentang anda, mengapa, dan bagaimana anda boleh memadamnya.',
   kemaskini: (t: string) => `Dikemas kini ${t}`,
   pengenalan:
-    'Dasar ini meliputi laman web MariSolat dan aplikasi Android MariSolat. Kami tidak menjual data anda dan tidak memaparkan iklan.',
+    'Dasar ini meliputi laman web MariSolat dan aplikasi MariSolat untuk Android dan iPhone. Kami tidak menjual data anda dan tidak memaparkan iklan.',
   bahagian: [
     {
       tajuk: 'Akaun anda',
@@ -40,7 +40,7 @@ const ms = {
       tajuk: 'Lokasi',
       titik: [
         'Lokasi digunakan untuk mencari zon waktu solat anda dan arah kiblat. Anda boleh menolak kebenaran lokasi dan memilih zon sendiri.',
-        'Dalam aplikasi Android, lokasi hanya digunakan pada telefon anda untuk mencari zon. Aplikasi hanya menghantar koordinat anda kepada api.waktusolat.app untuk mencari zon, dan tidak menyimpannya. Laman web berbuat demikian juga, dan turut merekodnya dalam statistik lawatan jika anda telah memberi kebenaran lokasi kepadanya (lihat di bawah).',
+        'Dalam aplikasi Android dan iPhone, lokasi hanya dibaca pada telefon anda. Aplikasi hanya menghantar koordinat anda kepada api.waktusolat.app untuk mencari zon, dan tidak menyimpannya. Arah kiblat dikira pada telefon anda. Laman web berbuat demikian juga, dan turut merekodnya dalam statistik lawatan jika anda telah memberi kebenaran lokasi kepadanya (lihat di bawah).',
         'Zon yang anda pilih disimpan pada peranti anda. Zon juga disertakan dalam statistik lawatan yang diterangkan di bawah.',
       ],
     },
@@ -63,7 +63,7 @@ const ms = {
     {
       tajuk: 'Memadam data anda',
       titik: [
-        'Padam akaun dalam Tetapan aplikasi memadam rekod Tracker Ibadah dan Qada anda, nama samaran, mesej sembang dan akaun log masuk anda.',
+        'Padam akaun dalam Tetapan aplikasi Android atau iPhone memadam rekod Tracker Ibadah dan Qada anda, nama samaran, mesej sembang dan akaun log masuk anda.',
         'Semua statistik lawatan laman web, dan penyertaan cabaran yang lebih lama daripada dua tahun, tidak dipadam secara automatik. Emel kami untuk memintanya dipadam.',
         'Anda boleh meminta pemadaman penuh dengan menghubungi kami di bawah.',
       ],
@@ -77,7 +77,7 @@ const en: typeof ms = {
   lede: 'What MariSolat keeps about you, why, and how you can delete it.',
   kemaskini: t => `Last updated ${t}`,
   pengenalan:
-    'This policy covers the MariSolat website and the MariSolat Android app. We do not sell your data and we do not show ads.',
+    'This policy covers the MariSolat website and the MariSolat apps for Android and iPhone. We do not sell your data and we do not show ads.',
   bahagian: [
     {
       tajuk: 'Your account',
@@ -98,7 +98,7 @@ const en: typeof ms = {
       tajuk: 'Location',
       titik: [
         'Location is used to find your prayer time zone and the Qibla direction. You can decline the location permission and pick your zone yourself.',
-        'In the Android app, location is only used on your phone to find your zone. The app only sends your coordinates to api.waktusolat.app to look up your zone, and does not store them. The website does the same, and also records them in visit statistics if you have given it location permission (see below).',
+        'In the Android and iPhone apps, location is only read on your phone. The app only sends your coordinates to api.waktusolat.app to look up your zone, and does not store them. The Qibla direction is worked out on your phone. The website does the same, and also records them in visit statistics if you have given it location permission (see below).',
         'The zone you choose is kept on your device. The zone is also included in the visit statistics described below.',
       ],
     },
@@ -121,7 +121,7 @@ const en: typeof ms = {
     {
       tajuk: 'Deleting your data',
       titik: [
-        'Delete account in the app Settings removes your Ibadah Tracker and Qada records, nickname, chat messages and sign-in account.',
+        'Delete account in the Settings of the Android or iPhone app removes your Ibadah Tracker and Qada records, nickname, chat messages and sign-in account.',
         'All website visit statistics, and challenge entries older than two years, are not deleted automatically. Email us to have them removed.',
         'You can ask for full deletion by contacting us below.',
       ],
