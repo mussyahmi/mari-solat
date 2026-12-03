@@ -21,6 +21,32 @@ export type Entri = {
 
 export const CHANGELOG: Entri[] = [
   {
+    versi: '2.2.0',
+    tarikh: '2026-12-03',
+    perubahan: {
+      ms: [
+        'Bar navigasi bawah baharu berupa kaca: hanya ikon, penanda yang meluncur ke tab dipilih, dan mengecil apabila anda menatal ke bawah',
+        'Halaman Dasar privasi: data yang kami simpan, siapa boleh melihatnya dan cara memadamnya. Dibuka dari Tetapan',
+        'Notis kecil di halaman utama apabila dasar privasi berubah, dengan butang untuk membacanya',
+      ],
+      en: [
+        'A new glass bottom navigation bar: icons only, a marker that slides to the chosen tab, and it shrinks as you scroll down',
+        'Privacy policy page: what we store, who can see it and how to delete it. Opened from Settings',
+        'A small notice on the home page when the privacy policy changes, with a button to read it',
+      ],
+    },
+    baiki: {
+      ms: [
+        'Notifikasi tolak di laman web telah dibuang kerana tidak lagi dapat dihantar',
+        'Nama "Jejak Ibadah" kini sama di menu dan di halaman',
+      ],
+      en: [
+        'Web push notifications have been removed, as they can no longer be sent',
+        'The name "Ibadah Tracker" is now the same in the menu and on the page',
+      ],
+    },
+  },
+  {
     versi: '2.1.1',
     tarikh: '2026-11-30',
     perubahan: {
