@@ -14,6 +14,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import app.marisolat.ui.ruangBawah
 import app.marisolat.ui.TajukHalaman
 import app.marisolat.ui.bayangKad
 import app.marisolat.ui.tema.LocalPalet
@@ -123,7 +124,7 @@ fun JejakSkrin(bahasa: String) {
 
     Box(Modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 32.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = ruangBawah()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (pengguna != null) {
@@ -150,7 +151,7 @@ fun JejakSkrin(bahasa: String) {
                 Kandungan(vm, d, lokal, hariIni, dipilih, hijri, bahasa, konteks)
             }
         }
-        SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+        SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = ruangBawah()))
     }
 }
 

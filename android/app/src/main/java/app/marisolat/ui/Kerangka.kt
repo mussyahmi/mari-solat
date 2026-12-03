@@ -12,7 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -24,6 +24,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.material.icons.outlined.Explore
@@ -31,17 +35,14 @@ import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -59,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -90,6 +92,8 @@ import app.marisolat.ui.tema.TemaMariSolat
 import app.marisolat.ui.tema.modMalam
 import app.marisolat.ui.tema.paparan
 import app.marisolat.ui.tema.warnaBasuh
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -98,11 +102,11 @@ import java.time.Instant
 import java.time.LocalDate
 
 /** Empat tab spec; ikon sepadan dengan bar bawah web (Clock3, Sprout, Compass) dan gear untuk Tetapan. */
-private enum class Tab(val laluan: String, val label: Int, val ikon: ImageVector) {
-    HARI_INI("hari-ini", R.string.tab_hari_ini, Icons.Outlined.Schedule),
-    JEJAK("jejak", R.string.tab_jejak, Icons.Outlined.Eco),
-    KIBLAT("kiblat", R.string.tab_kiblat, Icons.Outlined.Explore),
-    TETAPAN("tetapan", R.string.tab_tetapan, Icons.Outlined.Settings),
+private enum class Tab(val laluan: String, val label: Int, val ikon: ImageVector, val ikonAktif: ImageVector) {
+    HARI_INI("hari-ini", R.string.tab_hari_ini, Icons.Outlined.Schedule, Icons.Filled.Schedule),
+    JEJAK("jejak", R.string.tab_jejak, Icons.Outlined.Eco, Icons.Filled.Eco),
+    KIBLAT("kiblat", R.string.tab_kiblat, Icons.Outlined.Explore, Icons.Filled.Explore),
+    TETAPAN("tetapan", R.string.tab_tetapan, Icons.Outlined.Settings, Icons.Filled.Settings),
 }
 
 @Composable
@@ -175,79 +179,69 @@ fun Kerangka() {
         }
         val skop = rememberCoroutineScope()
         val basuh = warnaBasuh(fasa, LocalRona.current, LocalGelap.current)
-        Box(
-            Modifier.fillMaxSize().background(latar).drawBehind {
-                // radial-gradient(ellipse 130% 95% at 50% -10%, warna 0%, transparent 78%)
-                val ry = size.height * 0.95f
-                val rx = size.width * 1.3f
-                val pusat = Offset(size.width / 2, -0.1f * size.height)
-                withTransform({ scale(rx / ry, 1f, pivot = pusat) }) {
-                    drawRect(
-                        Brush.radialGradient(0f to basuh, 0.78f to Color.Transparent, center = pusat, radius = ry),
-                        topLeft = Offset(pusat.x - ry, 0f),
-                        size = androidx.compose.ui.geometry.Size(2 * ry, size.height),
-                    )
-                }
-            },
-        ) {
-            Scaffold(
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onBackground,
-                topBar = {
-                    Kepala(
-                        bahasa = t.bahasa,
-                        gelap = gelap,
-                        onBahasa = { skop.launch { bekas.tetapan.ubah { it.copy(bahasa = if (t.bahasa == "ms") "en" else "ms") } } },
-                        onTema = { skop.launch { bekas.tetapan.ubah { it.copy(gelap = !gelap) } } },
-                        onAkaun = { ke(Tab.TETAPAN) },
-                        onLogo = { ke(Tab.HARI_INI) },
-                    )
+        val haze = rememberHazeState()
+        val keadaanBar = rememberKeadaanBar()
+        val laluanSemasa = sekarang?.destination?.route
+        // Tab baharu bermula dengan bar penuh, seperti halaman baharu di web.
+        LaunchedEffect(laluanSemasa) { keadaanBar.setSemula() }
+        Box(Modifier.fillMaxSize()) {
+            // Sumber kabur bar kaca: latar, basuhan dan kandungan, tetapi bukan bar itu sendiri.
+            Box(
+                Modifier.fillMaxSize().hazeSource(haze).background(latar).drawBehind {
+                    // radial-gradient(ellipse 130% 95% at 50% -10%, warna 0%, transparent 78%)
+                    val ry = size.height * 0.95f
+                    val rx = size.width * 1.3f
+                    val pusat = Offset(size.width / 2, -0.1f * size.height)
+                    withTransform({ scale(rx / ry, 1f, pivot = pusat) }) {
+                        drawRect(
+                            Brush.radialGradient(0f to basuh, 0.78f to Color.Transparent, center = pusat, radius = ry),
+                            topLeft = Offset(pusat.x - ry, 0f),
+                            size = androidx.compose.ui.geometry.Size(2 * ry, size.height),
+                        )
+                    }
                 },
-                bottomBar = {
-                    Column {
-                        HorizontalDivider(color = warnaSempadan())
-                        NavigationBar(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.9f),
-                            tonalElevation = 0.dp,
+            ) {
+                Scaffold(
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onBackground,
+                    topBar = {
+                        Kepala(
+                            bahasa = t.bahasa,
+                            gelap = gelap,
+                            onBahasa = { skop.launch { bekas.tetapan.ubah { it.copy(bahasa = if (t.bahasa == "ms") "en" else "ms") } } },
+                            onTema = { skop.launch { bekas.tetapan.ubah { it.copy(gelap = !gelap) } } },
+                            onAkaun = { ke(Tab.TETAPAN) },
+                            onLogo = { ke(Tab.HARI_INI) },
+                        )
+                    },
+                ) { padding ->
+                    // Kandungan memanjang ke tepi bawah dan ditatal di belakang bar kaca terapung;
+                    // setiap skrin menambah ruangBawah() supaya item terakhir boleh melepasi bar.
+                    val atas = PaddingValues(top = padding.calculateTopPadding())
+                    CompositionLocalProvider(LocalRuangBar provides ruangBarKaca()) {
+                        NavHost(
+                            nav, startDestination = Tab.HARI_INI.laluan,
+                            modifier = Modifier.padding(atas).consumeWindowInsets(atas).nestedScroll(keadaanBar.sambungan),
                         ) {
-                            Tab.entries.forEach { tab ->
-                                val aktif = sekarang?.destination?.route == tab.laluan
-                                NavigationBarItem(
-                                    selected = aktif,
-                                    onClick = { ke(tab) },
-                                    icon = { Icon(tab.ikon, contentDescription = null) },
-                                    label = {
-                                        Text(
-                                            stringResource(tab.label),
-                                            fontSize = 11.sp,
-                                            fontWeight = if (aktif) FontWeight.SemiBold else FontWeight.Normal,
-                                        )
-                                    },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    ),
-                                )
+                            composable(Tab.HARI_INI.laluan) {
+                                HariIniSkrin(t.bahasa, onBukaJejak = { ke(Tab.JEJAK) }, onBukaTetapan = { ke(Tab.TETAPAN) })
                             }
+                            composable(Tab.JEJAK.laluan) { JejakSkrin(t.bahasa) }
+                            composable(Tab.KIBLAT.laluan) { KiblatSkrin(t.bahasa) }
+                            composable(Tab.TETAPAN.laluan) { TetapanSkrin(t) }
                         }
                     }
-                },
-            ) { padding ->
-                NavHost(
-                    nav, startDestination = Tab.HARI_INI.laluan,
-                    modifier = Modifier.padding(padding).consumeWindowInsets(padding),
-                ) {
-                    composable(Tab.HARI_INI.laluan) {
-                        HariIniSkrin(t.bahasa, onBukaJejak = { ke(Tab.JEJAK) }, onBukaTetapan = { ke(Tab.TETAPAN) })
-                    }
-                    composable(Tab.JEJAK.laluan) { JejakSkrin(t.bahasa) }
-                    composable(Tab.KIBLAT.laluan) { KiblatSkrin(t.bahasa) }
-                    composable(Tab.TETAPAN.laluan) { TetapanSkrin(t) }
                 }
             }
+
+            BarKaca(
+                item = Tab.entries.map { ItemBar(it.ikon, it.ikonAktif, stringResource(it.label)) },
+                aktif = Tab.entries.indexOfFirst { it.laluan == laluanSemasa },
+                nampak = keadaanBar.nampak,
+                haze = haze,
+                onPilih = { ke(Tab.entries[it]) },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
     }
 }

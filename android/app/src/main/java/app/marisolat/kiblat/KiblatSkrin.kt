@@ -24,6 +24,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
+import app.marisolat.ui.ruangBawah
 import app.marisolat.ui.CipIkon
 import app.marisolat.ui.Kad
 import app.marisolat.ui.TajukHalaman
@@ -116,7 +117,7 @@ fun KiblatSkrin(bahasa: String) {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 32.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = ruangBawah()),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         TajukHalaman(stringResource(R.string.kiblat_tajuk), stringResource(R.string.kiblat_lede))
