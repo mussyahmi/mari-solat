@@ -1,21 +1,29 @@
 package app.marisolat.ui
 
 import android.animation.ValueAnimator
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.RenderEffect
+import android.graphics.RuntimeShader
+import android.graphics.Shader
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -25,16 +33,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -42,61 +51,73 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
-import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.marisolat.R
 import app.marisolat.ui.tema.LocalGelap
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 /*
- * Bar bawah kaca, meniru bar KiraPoket (src/components/layout/AppShell.tsx): bar terapung
- * bersudut 24dp, kaca kabur di atas kandungan yang ditatal di belakangnya, ikon sahaja, dan
- * "kanta" yang menggelongsor ke tab aktif. Menatal ke bawah mengecilkan bar ke arah pusatnya;
- * menatal ke atas atau berada dekat bahagian atas memulihkannya. Tiada getaran langsung.
+ * Bar bawah kaca cair, meniru bar tab iOS 26 (dan components/BarBawah.tsx di web): kapsul
+ * terapung di atas penunjuk rumah, ikon dan label kecil bagi setiap tab, pil kaca lebih cerah
+ * di belakang tab terpilih (ikon dan label berwarna tema), dan kaca yang mengabur, menepu dan
+ * membiaskan kandungan di tepinya. Menatal ke bawah mengecilkannya kepada kapsul kecil berisi
+ * ikon tab terpilih di sebelah kiri; menatal ke atas atau tiba dekat bahagian atas
+ * mengembangkannya semula. Tiada getaran langsung.
+ *
+ * Kaca dilukis sendiri (bukan Haze): kandungan di belakang dirakam ke dalam satu GraphicsLayer
+ * oleh [sumberKaca], dan bar melukis semula lapisan itu di kedudukannya dengan RenderEffect:
+ *  - API 33+: kabur + kanta tepi (AGSL RuntimeShader) + tepu.
+ *  - API 31-32: kabur + tepu (kaca beku, tanpa kanta).
+ *  - API < 31: tiada RenderEffect, jadi isian kad yang lebih pekat sahaja.
  */
 
-/** cubic-bezier(0.34,1.4,0.5,1) di web: lajak sedikit kemudian mendap, seperti spring. */
-private val Lantun = CubicBezierEasing(0.34f, 1.4f, 0.5f, 1f)
-
-/** cubic-bezier(0.5,0,0.2,1) untuk picit/regang kanta. */
-private val Picit = CubicBezierEasing(0.5f, 0f, 0.2f, 1f)
-
-private val BentukBar = RoundedCornerShape(24.dp)
-
-private val TINGGI_PENUH = 64.dp
+private val TINGGI_PENUH = 62.dp
 private val TINGGI_KECIL = 52.dp
-private val LEBAR_KECIL = 272.dp
-private val PAD_DALAM = 8.dp
+private val SISI = 20.dp
+private val PAD_DALAM = 4.dp
 
-/** Jarak bar dari tepi bawah: 20dp, atau di atas kawasan gerak isyarat + 8dp. */
+/** Lebar jalur tepi yang membiaskan dan anjakan maksimumnya (sama seperti web: 16px, 9px). */
+private val JALUR_KANTA = 16.dp
+private val KUASA_KANTA = 9.dp
+
+/** Jarak bar dari tepi bawah: 20dp, atau di atas kawasan gerak isyarat + 4dp (web: 1.25rem). */
 @Composable
 private fun asasBawah(): Dp =
-    max(20.dp, WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 8.dp)
+    max(20.dp, WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 4.dp)
 
 /**
  * Ruang yang diduduki bar terapung dari tepi bawah skrin. Disediakan oleh Kerangka supaya setiap
@@ -129,6 +150,12 @@ class KeadaanBar(private val ambang: Float, private val dekatAtas: Float) {
         terakhir = 0f
     }
 
+    /** Ketik pada kapsul kecil: kembang tanpa mengubah kedudukan tatal yang dianggar. */
+    fun kembang() {
+        nampak = true
+        terakhir = kedudukan
+    }
+
     val sambungan = object : NestedScrollConnection {
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
             // consumed.y negatif = kandungan bergerak ke atas = pengguna menatal ke bawah.
@@ -146,11 +173,34 @@ class KeadaanBar(private val ambang: Float, private val dekatAtas: Float) {
 
 @Composable
 fun rememberKeadaanBar(): KeadaanBar {
-    val ketumpatan = androidx.compose.ui.platform.LocalDensity.current
+    val ketumpatan = LocalDensity.current
     return remember(ketumpatan) {
         with(ketumpatan) { KeadaanBar(ambang = 4.dp.toPx(), dekatAtas = 50.dp.toPx()) }
     }
 }
+
+/**
+ * Kandungan di belakang bar: dirakam oleh [sumberKaca] dan dilukis semula (dikabur, dibias) oleh
+ * bar. [asal] ialah kedudukan sumber dalam tetingkap.
+ */
+@Stable
+class LatarKaca(internal val lapis: GraphicsLayer) {
+    internal var asal by mutableStateOf(Offset.Zero)
+}
+
+@Composable
+fun rememberLatarKaca(): LatarKaca {
+    val lapis = rememberGraphicsLayer()
+    return remember(lapis) { LatarKaca(lapis) }
+}
+
+/** Rakam kandungan ini supaya bar kaca boleh melukisnya semula di belakangnya. */
+fun Modifier.sumberKaca(latar: LatarKaca): Modifier =
+    onGloballyPositioned { latar.asal = it.positionInWindow() }
+        .drawWithContent {
+            latar.lapis.record { this@drawWithContent.drawContent() }
+            drawLayer(latar.lapis)
+        }
 
 /** "Buang animasi" / skala tempoh animator 0 dalam Tetapan sistem; disemak semula setiap kali disambung semula. */
 @Composable
@@ -163,14 +213,61 @@ private fun gerakDikurangkan(): Boolean {
     return kurang
 }
 
-class ItemBar(val ikon: ImageVector, val ikonAktif: ImageVector, val label: String)
+/**
+ * Kanta tepi: dalam jalur di tepi kapsul, setiap piksel mengambil sampel lebih ke dalam, jadi
+ * kandungan di tepi kelihatan dibesarkan dan dibengkokkan seperti kaca tebal.
+ */
+private const val AGSL_KANTA = """
+uniform shader isi;
+uniform float2 saiz;
+uniform float jalur;
+uniform float kuasa;
+
+half4 main(float2 p) {
+    float r = saiz.y * 0.5;
+    float2 v = p - float2(clamp(p.x, r, saiz.x - r), r);
+    float d = max(length(v), 0.001);
+    float dalam = r - d;
+    if (dalam > 0.0 && dalam < jalur) {
+        float k = 1.0 - dalam / jalur;
+        p -= (v / d) * (k * k * kuasa);
+    }
+    return isi.eval(p);
+}
+"""
+
+private fun tepu(nilai: Float) = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(nilai) })
+
+@RequiresApi(Build.VERSION_CODES.S)
+private fun kesanBeku(kaburPx: Float): RenderEffect = RenderEffect.createChainEffect(
+    RenderEffect.createColorFilterEffect(tepu(1.7f)),
+    RenderEffect.createBlurEffect(kaburPx, kaburPx, Shader.TileMode.CLAMP),
+)
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+private fun kesanKanta(w: Float, h: Float, kaburPx: Float, jalurPx: Float, kuasaPx: Float): RenderEffect {
+    val shader = RuntimeShader(AGSL_KANTA).apply {
+        setFloatUniform("saiz", w, h)
+        setFloatUniform("jalur", jalurPx)
+        setFloatUniform("kuasa", kuasaPx)
+    }
+    return RenderEffect.createChainEffect(
+        RenderEffect.createColorFilterEffect(tepu(1.7f)),
+        RenderEffect.createChainEffect(
+            RenderEffect.createRuntimeShaderEffect(shader, "isi"),
+            RenderEffect.createBlurEffect(kaburPx, kaburPx, Shader.TileMode.CLAMP),
+        ),
+    )
+}
+
+class ItemBar(val ikon: ImageVector, val label: String)
 
 @Composable
 fun BarKaca(
     item: List<ItemBar>,
     aktif: Int,
-    nampak: Boolean,
-    haze: HazeState,
+    keadaan: KeadaanBar,
+    latar: LatarKaca,
     onPilih: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -178,132 +275,198 @@ fun BarKaca(
     val gelap = LocalGelap.current
     val skema = MaterialTheme.colorScheme
     val utama = skema.primary
+    val penuh = keadaan.nampak
+    val ketumpatan = LocalDensity.current
 
-    val specBar: AnimationSpec<Dp> = if (kurang) snap() else tween(350, easing = Lantun)
-    val specPil: AnimationSpec<Dp> = if (kurang) snap() else tween(300, easing = FastOutSlowInEasing)
+    // Pegas sedikit kenyal untuk saiz bar, seperti bar iOS yang "melantun" bila mengecil/kembang.
+    val specBar: AnimationSpec<Dp> = if (kurang) snap() else spring(dampingRatio = 0.72f, stiffness = 420f)
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val lebarPenuh = maxWidth - 80.dp
-        val bawahAsas = asasBawah()
-        val lebar by animateDpAsState(if (nampak) lebarPenuh else min(LEBAR_KECIL, lebarPenuh), specBar, label = "lebar")
-        val tinggi by animateDpAsState(if (nampak) TINGGI_PENUH else TINGGI_KECIL, specBar, label = "tinggi")
-        // Angkat separuh kejatuhan tinggi supaya bar mengecil ke arah pusatnya.
-        val bawah by animateDpAsState(
-            if (nampak) bawahAsas else bawahAsas + (TINGGI_PENUH - TINGGI_KECIL) / 2, specBar, label = "bawah",
+        val lebarPenuh = maxWidth - SISI * 2
+        val bawah = asasBawah()
+        val lebar by animateDpAsState(if (penuh) lebarPenuh else TINGGI_KECIL, specBar, label = "lebar")
+        val tinggi by animateDpAsState(if (penuh) TINGGI_PENUH else TINGGI_KECIL, specBar, label = "tinggi")
+        val alfaPenuh by animateFloatAsState(
+            if (penuh) 1f else 0f, if (kurang) snap() else tween(if (penuh) 260 else 160, if (penuh) 120 else 0), label = "alfaPenuh",
         )
-        val pilL by animateDpAsState(if (nampak) 48.dp else 36.dp, specPil, label = "pilL")
-        val pilT by animateDpAsState(if (nampak) 36.dp else 28.dp, specPil, label = "pilT")
-        val ikonS by animateDpAsState(if (nampak) 24.dp else 20.dp, specPil, label = "ikon")
+        val alfaKecil by animateFloatAsState(
+            if (penuh) 0f else 1f, if (kurang) snap() else tween(if (penuh) 120 else 260, if (penuh) 0 else 140), label = "alfaKecil",
+        )
 
-        // Kanta: kedudukan dalam unit indeks tab, jadi ia kekal melekat pada pil semasa bar
-        // berubah saiz dan hanya beranimasi apabila tab benar-benar bertukar.
+        // Pil: kedudukan dalam unit indeks tab, digerakkan oleh pegas. Ia meregang mengikut
+        // halajunya (lebih laju, lebih panjang dan lebih nipis), jadi ia kelihatan anjal.
         val posisi = remember { Animatable(aktif.coerceAtLeast(0).toFloat()) }
-        val regang = remember { Animatable(1f) }
-        var keKanan by remember { mutableStateOf(true) }
-        var sebelum by remember { mutableIntStateOf(aktif) }
-        LaunchedEffect(aktif) {
-            val dulu = sebelum
-            sebelum = aktif
+        LaunchedEffect(aktif, kurang) {
             if (aktif < 0) return@LaunchedEffect
-            if (dulu < 0 || dulu == aktif || kurang) {
-                regang.snapTo(1f)
-                posisi.snapTo(aktif.toFloat())
-                return@LaunchedEffect
-            }
-            keKanan = aktif > dulu
-            launch { posisi.animateTo(aktif.toFloat(), tween(450, easing = Lantun)) }
-            launch { regang.animateTo(1.28f, tween(300, easing = Picit)) }
-            delay(230)
-            regang.animateTo(1f, tween(300, easing = Picit))
+            if (kurang) posisi.snapTo(aktif.toFloat())
+            else posisi.animateTo(aktif.toFloat(), spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMediumLow))
         }
 
-        val bayangJauh = if (gelap) Color.Black.copy(alpha = 0.62f) else Color(0xFF1E1712).copy(alpha = 0.18f)
-        val bayangDekat = if (gelap) Color.Black.copy(alpha = 0.20f) else Color(0xFF1E1712).copy(alpha = 0.04f)
-        val isi = Color.White.copy(alpha = if (gelap) 0.04f else 0.20f)
-        val garis = if (gelap) Color.White.copy(alpha = 0.06f) else Color.Black.copy(alpha = 0.06f)
-        val kilat = Brush.verticalGradient(
-            0f to Color.White.copy(alpha = if (gelap) 0.12f else 0.30f),
-            0.5f to Color.Transparent,
-            1f to Color.White.copy(alpha = if (gelap) 0.02f else 0.06f),
+        // Warna kaca. Dengan kabur (API 31+) isian lebih nipis; tanpanya isian lebih pekat.
+        val adaKabur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val isi = when {
+            !adaKabur -> skema.surfaceContainer.copy(alpha = 0.94f)
+            gelap -> skema.surfaceContainer.copy(alpha = 0.55f)
+            else -> Color.White.copy(alpha = 0.62f)
+        }
+        val bayangJauh = if (gelap) Color.Black.copy(alpha = 0.55f) else Color(0xFF1E1712).copy(alpha = 0.16f)
+        val bayangDekat = if (gelap) Color.Black.copy(alpha = 0.25f) else Color(0xFF1E1712).copy(alpha = 0.05f)
+        // Tepi spekular: terang di atas kiri, malap di tengah, sedikit terang semula di bawah kanan.
+        val tepi = Brush.linearGradient(
+            0f to Color.White.copy(alpha = if (gelap) 0.28f else 0.95f),
+            0.45f to Color.White.copy(alpha = if (gelap) 0.04f else 0.25f),
+            1f to Color.White.copy(alpha = if (gelap) 0.14f else 0.7f),
         )
-        val tepiTerang = Color.White.copy(alpha = if (gelap) 0.10f else 0.55f)
-        // API < 31 tiada kabur: tint kad yang lebih pekat supaya teks di belakang tidak bertembung.
-        val gayaKaca = HazeStyle(
-            backgroundColor = skema.background,
-            tint = HazeTint(isi),
-            blurRadius = 16.dp,
-            noiseFactor = 0f,
-            fallbackTint = HazeTint(skema.surfaceContainer.copy(alpha = 0.85f)),
+        val garisLuar = if (gelap) Color.Black.copy(alpha = 0.35f) else Color.Black.copy(alpha = 0.05f)
+        val kilau = Brush.verticalGradient(
+            0f to Color.White.copy(alpha = if (gelap) 0.07f else 0.35f),
+            0.55f to Color.Transparent,
         )
+        val warnaPil = if (gelap) Color.White.copy(alpha = 0.13f) else Color.Black.copy(alpha = 0.07f)
+
+        val lapisKaca = rememberGraphicsLayer()
+        var asalBar by remember { mutableStateOf(Offset.Zero) }
+        val kaburPx: Float
+        val jalurPx: Float
+        val kuasaPx: Float
+        with(ketumpatan) {
+            kaburPx = 10.dp.toPx()
+            jalurPx = JALUR_KANTA.toPx()
+            kuasaPx = KUASA_KANTA.toPx()
+        }
 
         Box(
             Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = bawah)
+                .align(Alignment.BottomStart)
+                .padding(start = SISI, bottom = bawah + (TINGGI_PENUH - tinggi) / 2)
                 .size(lebar, tinggi)
-                .dropShadow(BentukBar, Shadow(radius = 32.dp, color = bayangJauh, spread = (-12).dp, offset = DpOffset(0.dp, 20.dp)))
-                .dropShadow(BentukBar, Shadow(radius = 6.dp, color = bayangDekat, spread = (-2).dp, offset = DpOffset(0.dp, 2.dp)))
-                .clip(BentukBar)
-                .hazeEffect(haze, gayaKaca)
-                .background(kilat)
-                .innerShadow(BentukBar, Shadow(radius = 1.dp, color = tepiTerang, offset = DpOffset(0.dp, 1.dp)))
-                .border(1.dp, garis, BentukBar)
+                .dropShadow(CircleShape, Shadow(radius = 28.dp, color = bayangJauh, spread = (-10).dp, offset = DpOffset(0.dp, 14.dp)))
+                .dropShadow(CircleShape, Shadow(radius = 4.dp, color = bayangDekat, offset = DpOffset(0.dp, 1.dp)))
+                .onGloballyPositioned { asalBar = it.positionInWindow() }
+                .clip(CircleShape)
+                .drawBehind {
+                    // Kandungan di belakang, dilukis semula di sini dengan kesan kaca.
+                    if (adaKabur && size.minDimension > 1f) {
+                        lapisKaca.renderEffect = (
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                kesanKanta(size.width, size.height, kaburPx, jalurPx, kuasaPx)
+                            } else {
+                                kesanBeku(kaburPx)
+                            }
+                            ).asComposeRenderEffect()
+                        val anjak = asalBar - latar.asal
+                        lapisKaca.record(size = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())) {
+                            translate(-anjak.x, -anjak.y) { drawLayer(latar.lapis) }
+                        }
+                        drawLayer(lapisKaca)
+                    }
+                    drawRect(isi)
+                    drawRect(kilau)
+                }
+                .innerShadow(CircleShape, Shadow(radius = 2.dp, color = Color.White.copy(alpha = if (gelap) 0.06f else 0.5f), offset = DpOffset(0.dp, 1.dp)))
+                .border(1.dp, tepi, CircleShape)
+                .border(0.5.dp, garisLuar, CircleShape)
                 .semantics { traversalIndex = 1f },
         ) {
-            if (aktif >= 0) {
-                val slot = (lebar - PAD_DALAM * 2) / item.size
-                val x = PAD_DALAM + slot * (posisi.value + 0.5f) - pilL / 2
-                val y = (tinggi - pilT) / 2
-                Box(
-                    Modifier
-                        .offset(x, y)
-                        .size(pilL, pilT)
-                        .graphicsLayer {
-                            scaleX = regang.value
-                            transformOrigin = TransformOrigin(if (keKanan) 0f else 1f, 0.5f)
-                        }
-                        .background(utama.copy(alpha = if (gelap) 0.25f else 0.20f), CircleShape)
-                        .border(1.dp, utama.copy(alpha = if (gelap) 0.25f else 0.30f), CircleShape),
-                )
-            }
-            Row(Modifier.fillMaxSize().padding(horizontal = PAD_DALAM), verticalAlignment = Alignment.CenterVertically) {
-                item.forEachIndexed { i, it ->
-                    val dipilih = i == aktif
-                    val tekan = remember { MutableInteractionSource() }
-                    val ditekan by tekan.collectIsPressedAsState()
-                    val skala by animateFloatAsState(
-                        if (ditekan) 0.95f else 1f,
-                        if (kurang) snap() else tween(150),
-                        label = "tekan",
-                    )
+            // Baris penuh: lebarnya tetap supaya bar yang mengecil memotongnya dari kanan.
+            Box(
+                Modifier
+                    .wrapContentSize(Alignment.CenterStart, unbounded = true)
+                    .requiredSize(lebarPenuh, TINGGI_PENUH)
+                    .graphicsLayer { alpha = alfaPenuh }
+                    .then(if (penuh) Modifier else Modifier.clearAndSetSemantics { }),
+            ) {
+                if (aktif >= 0) {
+                    val slot = (lebarPenuh - PAD_DALAM * 2) / item.size
                     Box(
                         Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .clickable(interactionSource = tekan, indication = null, role = Role.Tab) {
-                                if (!dipilih) onPilih(i)
+                            .offset(x = PAD_DALAM, y = PAD_DALAM)
+                            .size(slot, TINGGI_PENUH - PAD_DALAM * 2)
+                            .graphicsLayer {
+                                translationX = slot.toPx() * posisi.value
+                                val regang = (abs(posisi.velocity) * 0.05f).coerceAtMost(0.32f)
+                                scaleX = 1f + regang
+                                scaleY = 1f - regang * 0.35f
                             }
-                            .semantics {
-                                selected = dipilih
-                                contentDescription = it.label
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(
-                            Modifier.size(pilL, pilT).graphicsLayer { scaleX = skala; scaleY = skala },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            // Aktif dibawa oleh bentuk (ikon penuh) serta warna, bukan warna sahaja.
-                            Icon(
-                                if (dipilih) it.ikonAktif else it.ikon,
-                                contentDescription = null,
-                                tint = if (dipilih) utama else skema.onSurfaceVariant,
-                                modifier = Modifier.size(ikonS),
-                            )
-                        }
+                            .clip(CircleShape)
+                            .drawBehind { drawRect(warnaPil) }
+                            .border(0.5.dp, Color.White.copy(alpha = if (gelap) 0.08f else 0.5f), CircleShape),
+                    )
+                }
+                Row(Modifier.fillMaxSize().padding(PAD_DALAM)) {
+                    item.forEachIndexed { i, it ->
+                        Tab(
+                            it,
+                            dipilih = i == aktif,
+                            boleh = penuh,
+                            kurang = kurang,
+                            warna = if (i == aktif) utama else skema.onSurface,
+                            onKlik = { if (i != aktif) onPilih(i) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
                     }
                 }
             }
+
+            // Kapsul kecil: ikon tab terpilih sahaja. Ketik untuk kembangkan.
+            if (aktif >= 0) {
+                val labelKembang = stringResource(R.string.bar_kembang)
+                Box(
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .size(TINGGI_KECIL)
+                        .graphicsLayer { alpha = alfaKecil }
+                        .then(
+                            if (penuh) {
+                                Modifier.clearAndSetSemantics { }
+                            } else {
+                                Modifier
+                                    .clickable(indication = null, interactionSource = null, role = Role.Button) { keadaan.kembang() }
+                                    .semantics { contentDescription = labelKembang }
+                            },
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(item[aktif].ikon, contentDescription = null, tint = utama, modifier = Modifier.size(24.dp))
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun Tab(
+    item: ItemBar,
+    dipilih: Boolean,
+    boleh: Boolean,
+    kurang: Boolean,
+    warna: Color,
+    onKlik: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val tekan = remember { MutableInteractionSource() }
+    val ditekan by tekan.collectIsPressedAsState()
+    // Kecut sedikit ketika ditekan: satu-satunya pengakuan ketikan (tiada getaran, tiada riak).
+    val skala by animateFloatAsState(if (ditekan) 0.92f else 1f, if (kurang) snap() else spring(0.6f, 600f), label = "tekan")
+    Column(
+        modifier
+            .clip(CircleShape)
+            .clickable(enabled = boleh, interactionSource = tekan, indication = null, role = Role.Tab, onClick = onKlik)
+            .semantics(mergeDescendants = true) { selected = dipilih }
+            .graphicsLayer { scaleX = skala; scaleY = skala },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(item.ikon, contentDescription = null, tint = warna, modifier = Modifier.size(24.dp))
+        Text(
+            item.label,
+            color = warna,
+            fontSize = 10.sp,
+            lineHeight = 12.sp,
+            fontWeight = if (dipilih) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 2.dp, start = 2.dp, end = 2.dp),
+        )
     }
 }
