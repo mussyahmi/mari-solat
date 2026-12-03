@@ -29,12 +29,8 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.Eco
-import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -92,8 +88,6 @@ import app.marisolat.ui.tema.TemaMariSolat
 import app.marisolat.ui.tema.modMalam
 import app.marisolat.ui.tema.paparan
 import app.marisolat.ui.tema.warnaBasuh
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -101,12 +95,12 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 
-/** Empat tab spec; ikon sepadan dengan bar bawah web (Clock3, Sprout, Compass) dan gear untuk Tetapan. */
-private enum class Tab(val laluan: String, val label: Int, val ikon: ImageVector, val ikonAktif: ImageVector) {
-    HARI_INI("hari-ini", R.string.tab_hari_ini, Icons.Outlined.Schedule, Icons.Filled.Schedule),
-    JEJAK("jejak", R.string.tab_jejak, Icons.Outlined.Eco, Icons.Filled.Eco),
-    KIBLAT("kiblat", R.string.tab_kiblat, Icons.Outlined.Explore, Icons.Filled.Explore),
-    TETAPAN("tetapan", R.string.tab_tetapan, Icons.Outlined.Settings, Icons.Filled.Settings),
+/** Empat tab spec; ikon penuh seperti SF Symbols di bar tab iOS (jam, daun, kompas, gear). */
+private enum class Tab(val laluan: String, val label: Int, val ikon: ImageVector) {
+    HARI_INI("hari-ini", R.string.tab_hari_ini, Icons.Filled.Schedule),
+    JEJAK("jejak", R.string.tab_jejak, Icons.Filled.Eco),
+    KIBLAT("kiblat", R.string.tab_kiblat, Icons.Filled.Explore),
+    TETAPAN("tetapan", R.string.tab_tetapan, Icons.Filled.Settings),
 }
 
 @Composable
@@ -179,7 +173,7 @@ fun Kerangka() {
         }
         val skop = rememberCoroutineScope()
         val basuh = warnaBasuh(fasa, LocalRona.current, LocalGelap.current)
-        val haze = rememberHazeState()
+        val latarKaca = rememberLatarKaca()
         val keadaanBar = rememberKeadaanBar()
         val laluanSemasa = sekarang?.destination?.route
         // Tab baharu bermula dengan bar penuh, seperti halaman baharu di web.
@@ -187,7 +181,7 @@ fun Kerangka() {
         Box(Modifier.fillMaxSize()) {
             // Sumber kabur bar kaca: latar, basuhan dan kandungan, tetapi bukan bar itu sendiri.
             Box(
-                Modifier.fillMaxSize().hazeSource(haze).background(latar).drawBehind {
+                Modifier.fillMaxSize().sumberKaca(latarKaca).background(latar).drawBehind {
                     // radial-gradient(ellipse 130% 95% at 50% -10%, warna 0%, transparent 78%)
                     val ry = size.height * 0.95f
                     val rx = size.width * 1.3f
@@ -235,10 +229,10 @@ fun Kerangka() {
             }
 
             BarKaca(
-                item = Tab.entries.map { ItemBar(it.ikon, it.ikonAktif, stringResource(it.label)) },
+                item = Tab.entries.map { ItemBar(it.ikon, stringResource(it.label)) },
                 aktif = Tab.entries.indexOfFirst { it.laluan == laluanSemasa },
-                nampak = keadaanBar.nampak,
-                haze = haze,
+                keadaan = keadaanBar,
+                latar = latarKaca,
                 onPilih = { ke(Tab.entries[it]) },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )

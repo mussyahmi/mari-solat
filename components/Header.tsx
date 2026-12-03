@@ -22,7 +22,7 @@ import CariMasjid from '@/components/CariMasjid';
 import NavLinks from '@/components/NavLinks';
 import ScrollableNav from '@/components/ScrollableNav';
 import ButangAkaun from '@/components/ButangAkaun';
-import { PERISTIWA_BUKA_MENU } from '@/components/BarBawah';
+import { PERISTIWA_BUKA_MENU, PERISTIWA_KEADAAN_MENU } from '@/components/BarBawah';
 import { APP_VERSION } from '@/lib/version';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { KOD_BAHASA } from '@/lib/bahasa';
@@ -60,6 +60,11 @@ export default function Header() {
     window.addEventListener(PERISTIWA_BUKA_MENU, buka);
     return () => window.removeEventListener(PERISTIWA_BUKA_MENU, buka);
   }, []);
+
+  // Beritahu tab "Lagi" sama ada laci terbuka (untuk aria-expanded).
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(PERISTIWA_KEADAAN_MENU, { detail: laciBuka }));
+  }, [laciBuka]);
 
   return (
     <header className="sticky top-0 z-50 w-full shrink-0 py-4">
