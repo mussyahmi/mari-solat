@@ -202,3 +202,26 @@ struct PilSegmen<Nilai: Hashable>: View {
         .background(tema.surfaceVariant, in: Capsule())
     }
 }
+
+/// Butang pil web: `utama` = latar primary dengan teks onPrimary; selain itu butang hantu.
+struct ButangPil: View {
+    @Environment(Tema.self) private var tema
+    @Environment(\.isEnabled) private var aktif
+    let label: String
+    var utama = true
+    let aksi: () -> Void
+
+    var body: some View {
+        Button(action: aksi) {
+            Text(label)
+                .font(Fon.jakarta(14, 500))
+                .foregroundStyle(utama ? tema.onPrimary : tema.onSurface)
+                .padding(.horizontal, 20)
+                .frame(minHeight: 40)
+                .background(utama ? tema.primary : .clear, in: Capsule())
+                .contentShape(Capsule())
+                .opacity(aktif ? 1 : 0.6)
+        }
+        .buttonStyle(.plain)
+    }
+}

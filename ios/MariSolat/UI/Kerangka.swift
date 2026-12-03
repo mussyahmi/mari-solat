@@ -87,7 +87,7 @@ struct Kerangka: View {
 
     @ViewBuilder private func kandungan(_ k: TabUtama) -> some View {
         switch k {
-        case .hariIni: SementaraHariIni()
+        case .hariIni: HariIniSkrin(onBukaJejak: { tab = .jejak }, onBukaTetapan: { tab = .tetapan })
         case .jejak: SementaraJejak()
         case .kiblat: SementaraTab(tab: .kiblat, ikon: "safari", i: 3)
         case .tetapan: SementaraTetapan()
@@ -202,7 +202,7 @@ private struct Kepala: View {
     }
 }
 
-// MARK: - Tab sementara (diganti oleh Tugas 9 hingga 12)
+// MARK: - Tab sementara (diganti oleh Tugas 10 hingga 12)
 
 /// SEMENTARA: tajuk tab sahaja sehingga skrin sebenar siap.
 private struct SementaraTab: View {
@@ -213,35 +213,6 @@ private struct SementaraTab: View {
     var body: some View {
         SkrolTab {
             Kad { KepalaKad(ikon: ikon, i: i, tajuk: T.teks(tab.kunciLabel)) }
-        }
-    }
-}
-
-/// SEMENTARA (Tugas 9): tajuk dan lapan waktu dengan warna WARNA_WAKTU.
-private struct SementaraHariIni: View {
-    @Environment(Tema.self) private var tema
-
-    var body: some View {
-        SkrolTab {
-            Kad(jarak: 16) {
-                KepalaKad(ikon: "clock", i: 0, tajuk: T.teks("tab_hari_ini"))
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                    ForEach(Waktu.allCases, id: \.self) { w in
-                        HStack(spacing: 10) {
-                            Circle().fill(warnaWaktu(w)).frame(width: 10, height: 10)
-                            Text(T.teks("waktu_\(w.rawValue)")).font(Fon.jakarta(15, 600))
-                            Spacer(minLength: 0)
-                        }
-                        .padding(12)
-                        .background(warnaWaktuLembut(w), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    }
-                }
-            }
-            #if DEBUG
-            ForEach(0..<12, id: \.self) { n in
-                Kad { KepalaKad(ikon: "sparkles", i: n % 6, tajuk: T.teks(n % 2 == 0 ? "hari_ini" : "hari_esok")) }
-            }
-            #endif
         }
     }
 }
