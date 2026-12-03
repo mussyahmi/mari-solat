@@ -31,6 +31,14 @@ enum class PadamKeadaan {
     SIAP,
 }
 
+/**
+ * Keadaan padam yang dibawa kepada pengguna semasa. Keadaan milik pengguna lain (uid berbeza)
+ * dibuang supaya mesej dan cuba semula tanpa dialog tidak bocor kepada akaun lain.
+ * Semasa belum log masuk (uid null), keadaan kekal supaya mesej "siap" masih kelihatan.
+ */
+fun keadaanUntuk(keadaan: PadamKeadaan, uidPadam: String?, uidSemasa: String?): PadamKeadaan =
+    if (uidSemasa != null && uidSemasa != uidPadam) PadamKeadaan.SEDIA else keadaan
+
 class TetapanViewModel(private val c: AppContainer) : ViewModel() {
     val api get() = c.api
     val akaun get() = c.akaun
@@ -42,8 +50,19 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
     val kesanGagal: StateFlow<Boolean> = _kesanGagal.asStateFlow()
     private val _padam = MutableStateFlow(PadamKeadaan.SEDIA)
     val padam: StateFlow<PadamKeadaan> = _padam.asStateFlow()
+    private var uidPadam: String? = null
     private val _logMasukGagal = MutableStateFlow(false)
     val logMasukGagal: StateFlow<Boolean> = _logMasukGagal.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            c.akaun.pengguna.collect { u ->
+                if (_padam.value != PadamKeadaan.MEMADAM) {
+                    _padam.value = keadaanUntuk(_padam.value, uidPadam, u?.uid)
+                }
+            }
+        }
+    }
 
     private fun ubah(f: (Tetapan) -> Tetapan) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -110,7 +129,10 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
         }
     }
 
-    fun logKeluar() = c.akaun.keluar()
+    fun logKeluar() {
+        if (_padam.value != PadamKeadaan.MEMADAM) _padam.value = PadamKeadaan.SEDIA
+        c.akaun.keluar()
+    }
 
     /**
      * Padam akaun. [sahkanSemula] hanya dipanggil selepas rekod dipadam, jadi jika ia gagal
@@ -119,6 +141,12 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
     fun padamAkaun(activity: Activity) {
         val user = c.akaun.pengguna.value ?: return
         if (_padam.value == PadamKeadaan.MEMADAM) return
+        // Cuba semula tanpa dialog hanya sah untuk pengguna yang rekodnya sudah dipadam.
+        if (_padam.value == PadamKeadaan.AKAUN_KEKAL && uidPadam != user.uid) {
+            _padam.value = PadamKeadaan.SEDIA
+            return
+        }
+        uidPadam = user.uid
         _padam.value = PadamKeadaan.MEMADAM
         viewModelScope.launch {
             var rekodDipadam = false
