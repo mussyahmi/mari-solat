@@ -48,7 +48,7 @@ The widget extension has its own manifest with `1C8F.1` only, because it only re
 
 ## Data deletion
 
-- **In the app:** Tetapan, Padam akaun (Delete account). This deletes the user's Ibadah Tracker records, alias, chat messages, notification tokens, challenge entries from the last 24 months, and the sign-in account itself. This satisfies Apple's rule that apps with account creation must offer deletion inside the app.
+- **In the app:** Tetapan, Padam akaun (Delete account). This deletes the user's Ibadah Tracker records, Qada prayer counts (saved from the website), chat moderation counters, alias, chat messages, notification tokens, challenge entries from the last 24 months, and the sign-in account itself. This satisfies Apple's rule that apps with account creation must offer deletion inside the app.
 - **On the web:** https://marisolat.web.app/privasi explains the same and how to request deletion.
 - **What is kept after in-app deletion:** website visit statistics, and challenge entries older than two years. Both can be deleted on request by email to mussyahmi31@gmail.com.
 

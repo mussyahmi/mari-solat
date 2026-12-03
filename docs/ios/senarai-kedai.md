@@ -35,10 +35,10 @@ Bilangan aksara: 165.
 ### Keywords (maks 100 aksara, tanpa ruang selepas koma)
 
 ```
-waktu solat,azan,kiblat,jakim,imsak,dhuha,subuh,zohor,solat,widget,tasbih,ibadah,malaysia,qada
+waktu solat,azan,kiblat,jakim,imsak,dhuha,subuh,zohor,solat,widget,ibadah,malaysia
 ```
 
-Bilangan aksara: 94.
+Bilangan aksara: 82.
 
 ### Penerangan (maks 4000 aksara)
 
@@ -105,10 +105,10 @@ Character count: 145.
 ### Keywords (max 100 characters, no spaces after commas)
 
 ```
-prayer times,azan,adhan,qibla,jakim,imsak,dhuha,fajr,salah,widget,ibadah,malaysia,qada,zikir
+prayer times,azan,adhan,qibla,jakim,imsak,dhuha,fajr,salah,widget,ibadah,malaysia
 ```
 
-Character count: 92.
+Character count: 81.
 
 ### Description (max 4000 characters)
 
