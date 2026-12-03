@@ -10,7 +10,10 @@ import {
 } from '@/lib/amalan';
 
 const HARI_INI = '2026-12-02';
-const KELUAR = 'android/app/src/test/resources/fixtur/amalan.json';
+const KELUAR = [
+  'android/app/src/test/resources/fixtur/amalan.json',
+  'ios/Teras/Tests/TerasTests/Resources/fixtur/amalan.json',
+];
 
 type Kes = {
   nama: string;
@@ -154,6 +157,9 @@ const masaDepan = bina('masa-depan', {
 
 const kes = [quranBaki, quranRentas, sedekah, zikir, solat, jadualHari, jadualHijri, masaDepan];
 
-mkdirSync(dirname(KELUAR), { recursive: true });
-writeFileSync(KELUAR, JSON.stringify({ hariIni: HARI_INI, kes }, null, 2) + '\n');
-console.log(`Ditulis ${kes.length} kes ke ${KELUAR}`);
+const isi = JSON.stringify({ hariIni: HARI_INI, kes }, null, 2) + '\n';
+for (const fail of KELUAR) {
+  mkdirSync(dirname(fail), { recursive: true });
+  writeFileSync(fail, isi);
+  console.log(`Ditulis ${kes.length} kes ke ${fail}`);
+}
