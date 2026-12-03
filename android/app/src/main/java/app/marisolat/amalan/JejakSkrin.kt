@@ -3,8 +3,6 @@ package app.marisolat.amalan
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.net.Uri
-import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -63,6 +61,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.marisolat.MariSolatApp
 import app.marisolat.R
+import app.marisolat.ui.bukaPautan
 import app.marisolat.ui.tema.BentukKad
 import app.marisolat.ui.tema.LocalPalet
 import app.marisolat.ui.tema.oklch
@@ -77,10 +76,6 @@ private fun Context.aktiviti(): Activity? {
         c = c.baseContext
     }
     return null
-}
-
-private fun bukaPautan(k: Context, url: String) {
-    CustomTabsIntent.Builder().build().launchUrl(k, Uri.parse(url))
 }
 
 @Composable
@@ -136,7 +131,7 @@ fun JejakSkrin(bahasa: String) {
 }
 
 @Composable
-private fun KadMasuk(sedang: Boolean, ralat: String?, onMasuk: () -> Unit) {
+private fun KadMasuk(sedang: Boolean, ralat: Boolean, onMasuk: () -> Unit) {
     Card(
         Modifier.fillMaxWidth(),
         shape = BentukKad,
@@ -146,8 +141,8 @@ private fun KadMasuk(sedang: Boolean, ralat: String?, onMasuk: () -> Unit) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.jejak_intro), style = MaterialTheme.typography.bodyLarge)
             Text(stringResource(R.string.jejak_peribadi), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (ralat != null) {
-                Text(stringResource(R.string.jejak_masuk_gagal, ralat), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            if (ralat) {
+                Text(stringResource(R.string.tetapan_log_masuk_gagal), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
             Button(onClick = onMasuk, enabled = !sedang, shape = CircleShape, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(if (sedang) R.string.jejak_masuk_sedang else R.string.jejak_masuk))

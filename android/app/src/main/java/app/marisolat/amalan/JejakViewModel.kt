@@ -76,8 +76,8 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
     private val _gagalSimpan = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
     val gagalSimpan: SharedFlow<Unit> = _gagalSimpan.asSharedFlow()
 
-    private val _ralatMasuk = MutableStateFlow<String?>(null)
-    val ralatMasuk: StateFlow<String?> = _ralatMasuk.asStateFlow()
+    private val _ralatMasuk = MutableStateFlow(false)
+    val ralatMasuk: StateFlow<Boolean> = _ralatMasuk.asStateFlow()
     private val _masuk = MutableStateFlow(false)
     val sedangMasuk: StateFlow<Boolean> = _masuk.asStateFlow()
 
@@ -174,7 +174,7 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
     fun masukGoogle(activity: Activity) {
         if (_masuk.value) return
         _masuk.value = true
-        _ralatMasuk.value = null
+        _ralatMasuk.value = false
         viewModelScope.launch {
             try {
                 c.akaun.masukGoogle(activity)
@@ -184,7 +184,8 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "masuk gagal", e)
-                _ralatMasuk.value = e.message ?: e.javaClass.simpleName
+                // Teks pengecualian mentah tidak ditunjukkan; mesej umum sahaja.
+                _ralatMasuk.value = true
             } finally {
                 _masuk.value = false
             }

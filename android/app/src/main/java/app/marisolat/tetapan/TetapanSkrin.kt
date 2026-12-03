@@ -12,12 +12,11 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -63,13 +62,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.marisolat.BuildConfig
 import app.marisolat.MariSolatApp
 import app.marisolat.R
 import app.marisolat.lokasi.adaIzinLokasi
+import app.marisolat.ui.bukaPautan
+import app.marisolat.ui.mulaAktiviti
+import app.marisolat.ui.niatButiranApl
 import app.marisolat.solat.WAKTU_FARDU
 import app.marisolat.solat.Waktu
 import app.marisolat.ui.tema.BentukKad
@@ -91,7 +92,7 @@ private fun Context.aktiviti(): Activity? {
 }
 
 private fun bukaLaman(k: Context, laluan: String) {
-    CustomTabsIntent.Builder().build().launchUrl(k, Uri.parse("$PANGKAL_WEB/$laluan"))
+    bukaPautan(k, "$PANGKAL_WEB/$laluan")
 }
 
 private fun perluIzinTepat(k: Context): Boolean =
@@ -192,16 +193,20 @@ fun TetapanSkrin(t: Tetapan) {
                 Text(stringResource(R.string.tetapan_azan_senyap), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (perluTepat) {
                     Nota(R.string.tetapan_tepat_isi, R.string.tetapan_tepat_butang) {
-                        konteks.startActivity(
+                        mulaAktiviti(
+                            konteks,
                             Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${konteks.packageName}")),
+                            niatButiranApl(konteks),
                         )
                     }
                 }
                 if (!notifBoleh) {
                     Nota(R.string.tetapan_notif_disekat, R.string.tetapan_notif_butang) {
-                        konteks.startActivity(
+                        mulaAktiviti(
+                            konteks,
                             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                                 .putExtra(Settings.EXTRA_APP_PACKAGE, konteks.packageName),
+                            niatButiranApl(konteks),
                         )
                     }
                 }
@@ -215,8 +220,7 @@ fun TetapanSkrin(t: Tetapan) {
                 listOf("ms" to R.string.bahasa_ms, "en" to R.string.bahasa_en),
                 terpilih = t.bahasa,
             ) {
-                // Bahasa aplikasi diterap serta-merta; penjadual dikira semula supaya teks notifikasi turut berubah.
-                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(it))
+                // Disimpan sahaja; Kerangka menerap bahasa (satu cipta semula) selepas tulisan ini.
                 vm.setBahasa(it)
             }
         }
@@ -224,8 +228,9 @@ fun TetapanSkrin(t: Tetapan) {
         // Rupa
         Seksyen(R.string.tetapan_rupa, LocalPalet.current.w1, LocalPalet.current.w1Lembut) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val gelap = t.gelap ?: isSystemInDarkTheme()
                 RONA_AKSEN.keys.forEach { id ->
-                    Swatch(id, t.aksen == id) { vm.setAksen(id) }
+                    Swatch(id, t.aksen == id, gelap) { vm.setAksen(id) }
                 }
             }
             Text(stringResource(R.string.tetapan_mod), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -382,9 +387,9 @@ private fun Pil(pilihan: List<Pair<String, Int>>, terpilih: String, onPilih: (St
 
 /** Bulatan warna aksen, dipaparkan dengan rona tema sendiri. */
 @Composable
-private fun Swatch(id: String, terpilih: Boolean, onKlik: () -> Unit) {
+private fun Swatch(id: String, terpilih: Boolean, gelap: Boolean, onKlik: () -> Unit) {
     val nama = stringResource(LABEL_AKSEN.getValue(id))
-    TemaMariSolat(aksen = id, gelap = androidx.compose.foundation.isSystemInDarkTheme()) {
+    TemaMariSolat(aksen = id, gelap = gelap) {
         val warna = MaterialTheme.colorScheme.primary
         Box(
             Modifier.size(44.dp).clip(CircleShape).background(warna)

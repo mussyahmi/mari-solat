@@ -1,6 +1,11 @@
 package app.marisolat.solat
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -96,5 +101,32 @@ class StorWaktuTest {
         stor.segarkan("SGR01", LocalDate.of(2026, 12, 31))
         assertTrue(File(tmp.root, "waktu-SGR01-2026-12.json").exists())
         assertTrue(!File(tmp.root, "waktu-SGR01-2027-01.json").exists())
+    }
+
+    @Test
+    fun segarkan_serentak_tidakBertindih() = runBlocking {
+        val aktif = AtomicInteger(0)
+        val maks = AtomicInteger(0)
+        val stor = StorWaktu(tmp.root) { _, _, b ->
+            maks.accumulateAndGet(aktif.incrementAndGet(), ::maxOf)
+            delay(20)
+            aktif.decrementAndGet()
+            if (b == 12) fixtur() else jan
+        }
+        (1..4).map { async(Dispatchers.Default) { stor.segarkan("SGR01", LocalDate.of(2026, 12, 2)) } }.awaitAll()
+        assertEquals(1, maks.get())
+        assertTrue(File(tmp.root, "waktu-SGR01-2026-12.json").exists())
+        assertTrue(File(tmp.root, "waktu-SGR01-2027-01.json").exists())
+        assertTrue(tmp.root.listFiles()!!.none { it.name.endsWith(".tmp") })
+    }
+
+    @Test
+    fun pastikan_ambilBulanLepasSekaliSahaja() = runBlocking {
+        val panggilan = mutableListOf<Int>()
+        val stor = StorWaktu(tmp.root) { _, _, b -> panggilan += b; fixtur() }
+        assertTrue(stor.pastikan("SGR01", LocalDate.of(2026, 11, 30)))
+        assertTrue(File(tmp.root, "waktu-SGR01-2026-11.json").exists())
+        assertTrue(stor.pastikan("SGR01", LocalDate.of(2026, 11, 30)))
+        assertEquals(listOf(11), panggilan)
     }
 }

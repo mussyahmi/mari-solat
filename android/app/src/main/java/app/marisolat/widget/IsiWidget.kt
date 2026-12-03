@@ -11,10 +11,14 @@ data class IsiWidget(val waktu: Waktu, val masa: Instant, val hariIni: List<Pair
     val nama get() = waktu.name
 }
 
-/** Waktu seterusnya dan lima waktu fardu hari ini; null jika tiada waktu seterusnya dalam simpanan. */
+/**
+ * Waktu seterusnya dan lima waktu fardu harinya: selepas Isyak senarai itu ialah hari esok,
+ * supaya Subuh yang disorot ialah Subuh esok. Null jika tiada waktu seterusnya dalam simpanan.
+ */
 fun isiWidget(hari: WaktuHari, esok: WaktuHari?, kini: Instant): IsiWidget? {
     val s = seterusnya(hari, esok, kini) ?: return null
-    return IsiWidget(s.waktu, s.masa, WAKTU_FARDU.map { it to hari.pada(it) })
+    val senarai = if (s.esok && esok != null) esok else hari
+    return IsiWidget(s.waktu, s.masa, WAKTU_FARDU.map { it to senarai.pada(it) })
 }
 
 private val SELANG_SEGAR: Duration = Duration.ofMinutes(15)

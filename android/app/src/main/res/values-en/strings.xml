@@ -83,7 +83,6 @@
     <string name="jejak_intro">Mark your prayers, zikir after prayer, Quran reading and sunnah practices each day. Between you and Allah, only istiqamah.</string>
     <string name="jejak_masuk">Sign in with Google</string>
     <string name="jejak_masuk_sedang">Signing in...</string>
-    <string name="jejak_masuk_gagal">Sign-in failed: %1$s</string>
     <string name="jejak_peribadi">Your records are private, stored only on your account and never compared with anyone.</string>
     <string name="jejak_urus">Manage practices</string>
     <string name="jejak_gagal_simpan">Couldn\'t save. Try again.</string>
@@ -170,4 +169,5 @@
     <string name="privasi_ringkasan">MariSolat now has a privacy policy explaining what is stored and how to delete it.</string>
     <string name="privasi_baca">Read it</string>
     <string name="privasi_tutup">Dismiss</string>
+    <string name="tiada_aplikasi">No app available to open it.</string>
 </resources>

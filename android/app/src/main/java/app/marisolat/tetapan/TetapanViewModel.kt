@@ -2,6 +2,7 @@ package app.marisolat.tetapan
 
 import android.app.Activity
 import android.content.Context
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -121,6 +122,8 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
         viewModelScope.launch {
             try {
                 c.akaun.masukGoogle(activity)
+            } catch (e: GetCredentialCancellationException) {
+                // Dibatalkan pengguna: tiada mesej, sama seperti Jejak.
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

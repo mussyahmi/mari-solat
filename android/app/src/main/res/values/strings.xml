@@ -88,7 +88,6 @@
     <string name="jejak_intro">Tandakan solat, zikir selepas solat, bacaan Al-Quran dan amalan sunat setiap hari. Antara kamu dan Allah, hanya istiqamah.</string>
     <string name="jejak_masuk">Masuk dengan Google</string>
     <string name="jejak_masuk_sedang">Sedang log masuk...</string>
-    <string name="jejak_masuk_gagal">Log masuk gagal: %1$s</string>
     <string name="jejak_peribadi">Rekod anda peribadi, disimpan pada akaun anda sahaja dan tidak dibandingkan dengan sesiapa.</string>
     <string name="jejak_urus">Urus amalan</string>
     <string name="jejak_gagal_simpan">Gagal menyimpan. Cuba lagi.</string>
@@ -175,4 +174,5 @@
     <string name="privasi_ringkasan">MariSolat kini mempunyai dasar privasi yang menerangkan data yang disimpan dan cara memadamkannya.</string>
     <string name="privasi_baca">Baca</string>
     <string name="privasi_tutup">Tutup</string>
+    <string name="tiada_aplikasi">Tiada aplikasi untuk membukanya.</string>
 </resources>

@@ -1,6 +1,8 @@
 package app.marisolat.solat
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.time.LocalDate
 import java.time.YearMonth
@@ -15,13 +17,25 @@ class StorWaktu(
 
     private val failZon get() = File(dir, "zon-terakhir")
 
-    suspend fun segarkan(zon: String, hariIni: LocalDate) {
+    /** Satu penulis pada satu masa: segarkan serentak (skrin, pekerja, penerima) tidak berlaga. */
+    private val kunci = Mutex()
+
+    suspend fun segarkan(zon: String, hariIni: LocalDate) = kunci.withLock {
         dir.mkdirs()
         val ini = YearMonth.from(hariIni)
         val zonBerubah = runCatching { failZon.readText() }.getOrNull() != zon
         val iniBerjaya = muat(zon, ini, paksa = zonBerubah)
         if (iniBerjaya) tulis(failZon, zon)
         muat(zon, ini.plusMonths(1), paksa = false)
+    }
+
+    /**
+     * Pastikan bulan [tarikh] ada di cakera (cth. Semalam pada 1hb memerlukan bulan lepas,
+     * yang [segarkan] tidak pernah ambil). True jika ada selepas panggilan ini.
+     */
+    suspend fun pastikan(zon: String, tarikh: LocalDate): Boolean = kunci.withLock {
+        dir.mkdirs()
+        muat(zon, YearMonth.from(tarikh), paksa = false)
     }
 
     /** True jika bulan itu ada di cakera selepas panggilan ini. */
@@ -41,7 +55,8 @@ class StorWaktu(
     }
 
     private fun tulis(f: File, isi: String) {
-        val sementara = File(f.parentFile, f.name + ".tmp")
+        // Nama sementara unik: walaupun ada dua penulis, mereka tidak berkongsi satu fail .tmp.
+        val sementara = File.createTempFile(f.name, ".tmp", f.parentFile)
         sementara.writeText(isi)
         if (!sementara.renameTo(f)) {
             f.delete()

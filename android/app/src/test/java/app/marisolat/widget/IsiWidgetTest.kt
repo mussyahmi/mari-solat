@@ -24,6 +24,14 @@ class IsiWidgetTest {
         assertEquals("SUBUH", i.waktu.name)
         assertEquals(hari(3).pada(Waktu.SUBUH), i.masa)
         assertEquals(WAKTU_FARDU, i.hariIni.map { it.first })
+        // Selepas Isyak, senarai lima waktu ialah esok: Subuh yang disorot ialah Subuh esok.
+        assertEquals(hari(3).pada(Waktu.SUBUH), i.hariIni.first { it.first == Waktu.SUBUH }.second)
+        assertEquals(hari(3).pada(Waktu.ISYAK), i.hariIni.last().second)
+    }
+
+    @Test fun tengahHari_senaraiHariIni() {
+        val i = isiWidget(hari(2), hari(3), pada(12, 0))!!
+        assertEquals(hari(2).pada(Waktu.SUBUH), i.hariIni.first().second)
     }
 
     @Test fun tengahHari_zohor() {

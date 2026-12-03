@@ -90,7 +90,10 @@ class HariIniViewModel(private val c: AppContainer) : ViewModel() {
     val akaun get() = c.akaun
 
     suspend fun muat(zon: String, tarikh: LocalDate): Muatan = withContext(Dispatchers.IO) {
-        Muatan(c.storWaktu.hari(zon, tarikh), c.storWaktu.hari(zon, tarikh.plusDays(1)))
+        suspend fun hari(d: LocalDate) =
+            c.storWaktu.hari(zon, d) ?: if (c.storWaktu.pastikan(zon, d)) c.storWaktu.hari(zon, d) else null
+        // Bulan yang tiada di cakera (cth. bulan lepas untuk Semalam pada 1hb) diambil sekarang.
+        Muatan(hari(tarikh), hari(tarikh.plusDays(1)))
     }
 
     private fun adaIzin(k: Context) = adaIzinLokasi(k)

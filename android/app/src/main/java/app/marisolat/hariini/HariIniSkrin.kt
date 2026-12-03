@@ -2,10 +2,8 @@ package app.marisolat.hariini
 
 import android.Manifest
 import android.content.Context
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -81,6 +79,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.marisolat.MariSolatApp
 import app.marisolat.R
+import app.marisolat.ui.bukaPautan
 import app.marisolat.amalan.SLOT
 import app.marisolat.amalan.unitPapar
 import app.marisolat.solat.Fasa
@@ -155,7 +154,7 @@ private val PAUTAN = listOf(
 )
 
 private fun bukaLaman(k: Context, laluan: String) {
-    CustomTabsIntent.Builder().build().launchUrl(k, Uri.parse("https://marisolat.web.app/$laluan"))
+    bukaPautan(k, "https://marisolat.web.app/$laluan")
 }
 
 @Composable

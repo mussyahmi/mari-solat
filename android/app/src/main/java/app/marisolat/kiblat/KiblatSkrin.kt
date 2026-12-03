@@ -8,8 +8,6 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.net.Uri
-import android.provider.Settings
 import android.view.Surface
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -28,7 +26,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -50,6 +47,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.marisolat.R
+import app.marisolat.ui.mulaAktiviti
+import app.marisolat.ui.niatButiranApl
 import app.marisolat.lokasi.adaIzinLokasi
 import app.marisolat.lokasi.lokasiKasar
 import app.marisolat.ui.tema.LocalPalet
@@ -95,10 +94,7 @@ fun KiblatSkrin(bahasa: String) {
                 Teks(stringResource(R.string.kiblat_perlu_lokasi_nota))
                 Button(onClick = {
                     if (ditolak) {
-                        ctx.startActivity(
-                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", ctx.packageName, null))
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                        )
+                        mulaAktiviti(ctx, niatButiranApl(ctx).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     } else {
                         minta.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
                     }
@@ -135,7 +131,8 @@ private fun Kompas(t: Titik, bahasa: String) {
     var ketepatan by remember { mutableIntStateOf(SensorManager.SENSOR_STATUS_ACCURACY_HIGH) }
 
     if (sensor != null) {
-        DisposableEffect(t) {
+        // Hanya semasa disambung: sensor berhenti bila aplikasi ke latar.
+        LifecycleResumeEffect(t) {
             val deklinasi = GeomagneticField(
                 t.lat.toFloat(), t.lng.toFloat(), t.altitud.toFloat(), System.currentTimeMillis(),
             ).declination
@@ -161,7 +158,7 @@ private fun Kompas(t: Titik, bahasa: String) {
                 override fun onAccuracyChanged(s: Sensor?, accuracy: Int) { ketepatan = accuracy }
             }
             pengurus.registerListener(pendengar, sensor, SensorManager.SENSOR_DELAY_UI)
-            onDispose { pengurus.unregisterListener(pendengar) }
+            onPauseOrDispose { pengurus.unregisterListener(pendengar) }
         }
     }
 
