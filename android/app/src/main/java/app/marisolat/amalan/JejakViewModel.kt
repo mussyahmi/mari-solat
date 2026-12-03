@@ -109,11 +109,13 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
                     lalaiDicuba = true
                     viewModelScope.launch {
                         try {
-                            r.pastikanLalai(senarai, tetapan.first().bahasa)
+                            r.pastikanLalai(tetapan.first().bahasa)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            Log.w(TAG, "pastikanLalai gagal", e)
+                            // Biasanya luar talian: cuba lagi pada snapshot seterusnya, tanpa mesej.
+                            Log.w(TAG, "pastikanLalai ditangguh", e)
+                            lalaiDicuba = false
                         }
                     }
                 }

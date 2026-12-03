@@ -2,6 +2,7 @@ package app.marisolat.amalan
 
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.Source
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -75,12 +76,18 @@ class RepoAmalan(private val db: FirebaseFirestore, private val uid: String) {
         amalanKoleksi.document(id).update("penanda", mapOf("surah" to surah, "ayat" to ayat)).await()
     }
 
-    /** Sekali setiap uid setiap proses; dilepaskan jika gagal. */
-    suspend fun pastikanLalai(sedia: List<Amalan>, bahasa: String) {
+    /**
+     * Sekali setiap uid setiap proses; dilepaskan jika gagal. Dibaca terus dari pelayan: snapshot
+     * cache kosong semasa luar talian akan menambah lalai berganda apabila talian pulih. Luar
+     * talian = ralat, kunci dilepaskan dan pemanggil cuba lagi pada snapshot seterusnya.
+     */
+    suspend fun pastikanLalai(bahasa: String) {
         val saya = CompletableDeferred<Unit>()
         val ada = sedang.putIfAbsent(uid, saya)
         if (ada != null) { ada.await(); return }
         try {
+            val sedia = amalanKoleksi.get(Source.SERVER).await().documents
+                .mapNotNull { d -> d.data?.let { Amalan.dariDokumen(d.id, it) } }
             val perlu = lalaiYangPerlu(sedia, LocalDate.now(MYT).toString(), bahasa)
             if (perlu.isNotEmpty()) {
                 val b = db.batch()
