@@ -1,19 +1,28 @@
+import FirebaseCore
+import GoogleSignIn
 import SwiftUI
 import Teras
 
 @main
 struct MariSolatApp: App {
-    private let kumpulan = FileManager.default
-        .containerURL(forSecurityApplicationGroupIdentifier: "group.app.marisolat")
+    @State private var akaun: Akaun
 
     init() {
-        print("MARISOLAT_CONTAINER_URL: \(kumpulan?.path ?? "nil")")
+        FirebaseApp.configure()
+        _akaun = State(initialValue: Akaun())
     }
 
     var body: some Scene {
         WindowGroup {
-            // Placeholder; paparan sebenar datang pada tugas kemudian.
-            Text(kumpulan?.path ?? "nil").font(.caption2)
+            Group {
+                #if DEBUG
+                JejakSementara()
+                #else
+                Text("MariSolat")
+                #endif
+            }
+            .environment(akaun)
+            .onOpenURL { GIDSignIn.sharedInstance.handle($0) }
         }
     }
 }

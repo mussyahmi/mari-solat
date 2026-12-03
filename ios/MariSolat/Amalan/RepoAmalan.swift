@@ -1,0 +1,85 @@
+import FirebaseFirestore
+import Foundation
+import Teras
+
+/// Repositori Firestore Jejak Ibadah: format sama dengan web dan Android.
+final class RepoAmalan: @unchecked Sendable {
+    private let db: Firestore
+
+    init(db: Firestore = Firestore.firestore()) { self.db = db }
+
+    private func koleksi(_ uid: String) -> CollectionReference {
+        db.collection("users").document(uid).collection("amalan")
+    }
+
+    func amalan(uid: String) -> AsyncStream<[Amalan]> {
+        AsyncStream { sambung in
+            let reg = koleksi(uid).addSnapshotListener { snap, err in
+                if err != nil { sambung.finish(); return }
+                sambung.yield(snap?.documents.compactMap { Amalan.dariDokumen(id: $0.documentID, $0.data()) } ?? [])
+            }
+            sambung.onTermination = { _ in reg.remove() }
+        }
+    }
+
+    /// Dokumen satu tahun: peta tarikh ke log.
+    func log(uid: String, id: String, tahun: Int) -> AsyncStream<[String: LogHari]> {
+        AsyncStream { sambung in
+            let reg = koleksi(uid).document(id).collection("tahun").document(String(tahun))
+                .addSnapshotListener { snap, err in
+                    if err != nil { sambung.finish(); return }
+                    var hasil: [String: LogHari] = [:]
+                    for (k, v) in snap?.data() ?? [:] {
+                        if let m = v as? [String: Any] { hasil[k] = LogHari.dariPeta(m) }
+                    }
+                    sambung.yield(hasil)
+                }
+            sambung.onTermination = { _ in reg.remove() }
+        }
+    }
+
+    /// `tahun/{yyyy}` dengan `merge`, hanya hari itu ditulis.
+    func tulis(uid: String, id: String, tarikh: String, log: LogHari) async throws {
+        try await koleksi(uid).document(id).collection("tahun").document(String(tarikh.prefix(4)))
+            .setData([tarikh: log.kePeta()], merge: true)
+    }
+
+    func kemasPenanda(uid: String, id: String, surah: Int, ayat: Int) async throws {
+        try await koleksi(uid).document(id).updateData(["penanda": ["surah": surah, "ayat": ayat]])
+    }
+
+    /// Sekali setiap uid setiap proses; dilepaskan jika gagal.
+    func pastikanLalai(uid: String, bahasa: String? = nil) async throws {
+        let (tugas, saya) = Self.daftar(uid) { [self] in
+            let sedia = try await koleksi(uid).getDocuments().documents
+                .compactMap { Amalan.dariDokumen(id: $0.documentID, $0.data()) }
+            let bhs = bahasa ?? StorTetapan(defaults: UserDefaults(suiteName: "group.app.marisolat") ?? .standard).baca().bahasa
+            let perlu = lalaiYangPerlu(sedia, hariIni: tarikhMyt(), bahasa: bhs)
+            if !perlu.isEmpty {
+                let b = db.batch()
+                for a in perlu { b.setData(a.kePeta(), forDocument: koleksi(uid).document()) }
+                try await b.commit()
+            }
+        }
+        do { try await tugas.value } catch {
+            if saya { Self.lepas(uid) }
+            throw error
+        }
+    }
+
+    private static let kunci = NSLock()
+    nonisolated(unsafe) private static var sedang: [String: Task<Void, Error>] = [:]
+
+    private static func daftar(_ uid: String, _ kerja: @escaping @Sendable () async throws -> Void) -> (Task<Void, Error>, Bool) {
+        kunci.lock(); defer { kunci.unlock() }
+        if let ada = sedang[uid] { return (ada, false) }
+        let t = Task { try await kerja() }
+        sedang[uid] = t
+        return (t, true)
+    }
+
+    private static func lepas(_ uid: String) {
+        kunci.lock(); defer { kunci.unlock() }
+        sedang[uid] = nil
+    }
+}
