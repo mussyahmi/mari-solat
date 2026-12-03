@@ -89,26 +89,22 @@ private fun ikonAmalan(a: Amalan): ImageVector = when {
 private fun KadDasar(a: Amalan, subtajuk: String?, content: @Composable () -> Unit) {
     val p = LocalPalet.current
     val i = indeksWarna(a)
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = BentukKad,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(p.lembut[i]), contentAlignment = Alignment.Center) {
-                    Icon(ikonAmalan(a), contentDescription = null, tint = p.w[i])
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(a.nama, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    if (subtajuk != null) {
-                        Text(subtajuk, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+    app.marisolat.ui.Kad(Modifier.fillMaxWidth(), jarak = 16.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Amalan lalai memakai warna tema (PALET_UTAMA web); yang lain warna paletnya sendiri.
+            if (adalahLalai(a)) {
+                app.marisolat.ui.CipIkon(ikonAmalan(a), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer, saiz = 44.dp)
+            } else {
+                app.marisolat.ui.CipIkon(ikonAmalan(a), p.w[i], p.lembut[i], saiz = 44.dp)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(a.nama, fontWeight = FontWeight.SemiBold)
+                if (subtajuk != null) {
+                    Text(subtajuk, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            content()
         }
+        content()
     }
 }
 

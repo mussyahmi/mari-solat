@@ -1,5 +1,24 @@
 package app.marisolat.amalan
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import app.marisolat.ui.TajukHalaman
+import app.marisolat.ui.bayangKad
+import app.marisolat.ui.tema.LocalPalet
+import app.marisolat.ui.tema.TABULAR
+import app.marisolat.ui.tema.paparan
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -104,14 +123,19 @@ fun JejakSkrin(bahasa: String) {
 
     Box(Modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.jejak_tajuk), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                if (pengguna != null) {
-                    TextButton(onClick = { bukaPautan(konteks, "https://marisolat.web.app/amalan") }) {
-                        Text(stringResource(R.string.jejak_urus))
+            if (pengguna != null) {
+                TajukHalaman(stringResource(R.string.jejak_tajuk), stringResource(R.string.jejak_subtajuk)) {
+                    Button(
+                        onClick = { bukaPautan(konteks, "https://marisolat.web.app/amalan") },
+                        shape = CircleShape,
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    ) {
+                        Text(stringResource(R.string.jejak_urus), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.width(6.dp))
+                        Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(14.dp))
                     }
                 }
             }
@@ -130,24 +154,25 @@ fun JejakSkrin(bahasa: String) {
     }
 }
 
+/** Belum log masuk: sama dengan halaman /amalan web (tajuk, pengenalan, butang Google, nota peribadi). */
 @Composable
 private fun KadMasuk(sedang: Boolean, ralat: Boolean, onMasuk: () -> Unit) {
-    Card(
-        Modifier.fillMaxWidth(),
-        shape = BentukKad,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.jejak_intro), style = MaterialTheme.typography.bodyLarge)
-            Text(stringResource(R.string.jejak_peribadi), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (ralat) {
-                Text(stringResource(R.string.tetapan_log_masuk_gagal), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            }
-            Button(onClick = onMasuk, enabled = !sedang, shape = CircleShape, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(if (sedang) R.string.jejak_masuk_sedang else R.string.jejak_masuk))
-            }
+    Column {
+        TajukHalaman(stringResource(R.string.jejak_tajuk), stringResource(R.string.jejak_intro))
+        if (ralat) {
+            Text(stringResource(R.string.tetapan_log_masuk_gagal), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         }
+        Button(
+            onClick = onMasuk, enabled = !sedang, shape = CircleShape,
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+            modifier = Modifier.padding(top = 16.dp),
+        ) {
+            Text(stringResource(if (sedang) R.string.jejak_masuk_sedang else R.string.jejak_masuk))
+        }
+        Text(
+            stringResource(R.string.jejak_peribadi), Modifier.padding(top = 16.dp),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -179,7 +204,15 @@ private fun Kandungan(
         return
     }
 
+    TajukHari(dipilih, hariIni, dari, vm::pilih)
     JalurHari(ringkas, dari, hariIni, dipilih, bahasa, vm::pilih)
+    if (dipilih != hariIni) {
+        Text(
+            stringResource(R.string.jejak_kembali),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.clip(CircleShape).clickable { vm.pilih(hariIni) },
+        )
+    }
 
     var seret = 0f
     Column(
@@ -196,8 +229,14 @@ private fun Kandungan(
         },
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TajukHari(dipilih, hariIni, bahasa)
         val nampak = susun.filter { dijadualkan(it, dipilih, hijri) }
+        if (nampak.isNotEmpty()) {
+            val siapHari = nampak.count { a ->
+                val p = nilai(a, log[a.id] ?: emptyMap(), dipilih, dipilih, hariIni, hijri).petak[dipilih]
+                p is Petak.Penuh || p is Petak.Qada
+            }
+            KadRingkasHari(siapHari, nampak.size)
+        }
         if (nampak.isEmpty()) {
             Text(stringResource(R.string.jejak_tiada_jadual), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -224,20 +263,62 @@ private fun Kandungan(
     }
 }
 
+/** Label kecil (Hari ini / Semalam) dan tarikh paparan, dengan anak panah hari sebelum dan selepas. */
 @Composable
-private fun TajukHari(dipilih: String, hariIni: String, bahasa: String) {
+private fun TajukHari(dipilih: String, hariIni: String, awal: String, onPilih: (String) -> Unit) {
     val bulan = stringArrayResource(R.array.nama_bulan)
+    val namaHari = stringArrayResource(R.array.nama_hari)
     val d = LocalDate.parse(dipilih)
-    val teks = "${d.dayOfMonth} ${bulan[d.monthValue - 1]} ${d.year}"
     val label = when (dipilih) {
         hariIni -> stringResource(R.string.hari_ini)
         tambahHari(hariIni, -1) -> stringResource(R.string.hari_semalam)
-        else -> null
+        else -> namaHari[d.dayOfWeek.value % 7]
     }
-    Text(
-        if (label != null) "$label · $teks" else teks,
-        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-    )
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                label.uppercase(Locale.ROOT), style = MaterialTheme.typography.bodySmall,
+                letterSpacing = 0.1.em, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            )
+            Text("${d.dayOfMonth} ${bulan[d.monthValue - 1]} ${d.year}", style = paparan(24.sp, 30.sp))
+        }
+        IconButton(onClick = { onPilih(tambahHari(dipilih, -1)) }, enabled = dipilih > awal) {
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, stringResource(R.string.jejak_hari_sebelum), Modifier.size(18.dp))
+        }
+        IconButton(onClick = { onPilih(tambahHari(dipilih, 1)) }, enabled = dipilih < hariIni) {
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, stringResource(R.string.jejak_hari_selepas), Modifier.size(18.dp))
+        }
+    }
+}
+
+/** Jalur ringkasan hari: kecerunan pelangi pastel (GRADIEN_PELANGI web) dan bar kemajuan. */
+@Composable
+private fun KadRingkasHari(siap: Int, jumlah: Int) {
+    val p = LocalPalet.current
+    val semua = siap == jumlah
+    val bentuk = RoundedCornerShape(28.dp)
+    Column(
+        Modifier.fillMaxWidth().bayangKad(bentuk).clip(bentuk)
+            .background(Brush.linearGradient(listOf(p.w4Lembut, p.w1Lembut, p.w6Lembut)))
+            .padding(20.dp),
+    ) {
+        Text(
+            stringResource(if (semua) R.string.jejak_semua_selesai else R.string.jejak_teruskan),
+            style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+        )
+        Text(
+            stringResource(R.string.jejak_selesai_daripada, siap, jumlah),
+            Modifier.padding(top = 4.dp), fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold,
+            style = TABULAR,
+        )
+        Box(Modifier.padding(top = 12.dp).fillMaxWidth().height(10.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.6f))) {
+            Box(
+                Modifier.fillMaxWidth(siap.toFloat() / jumlah).height(10.dp).clip(CircleShape)
+                    .background(Brush.horizontalGradient(listOf(p.w4, p.w1, p.w6))),
+            )
+        }
+    }
 }
 
 /** 30 hari terakhir, hari ini paling kanan; titik kecil seperti `JaluranHari` web. */
