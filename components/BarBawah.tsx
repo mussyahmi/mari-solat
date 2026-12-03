@@ -231,10 +231,12 @@ export default function BarBawah() {
         }}
         className={cn(
           'fixed z-40 overflow-hidden rounded-full lg:hidden',
-          // Kaca: isian nipis warna kad, dikaburkan dan ditepu (kaca beku untuk
-          // pelayar tanpa kanta; Chromium menimpanya dengan penapis SVG).
-          'bg-card/60 dark:bg-card/50',
-          'backdrop-blur-[6px] backdrop-saturate-[1.7]',
+          // Kaca: isian warna kad, dikaburkan dan ditepu. Dengan kanta (Chromium)
+          // isian lebih nipis kerana penapis SVG membiaskan kandungan; tanpa kanta
+          // (Safari, Firefox) kaca beku lebih tebal supaya teks di belakang tidak
+          // bersaing dengan label tab.
+          kantaSah ? 'bg-card/60 dark:bg-card/50' : 'bg-card/80 dark:bg-card/70',
+          'backdrop-blur-[16px] backdrop-saturate-[1.7]',
           'shadow-[var(--kaca-bayang),var(--kaca-tepi)]',
         )}
       >
