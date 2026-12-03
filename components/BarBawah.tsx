@@ -165,6 +165,7 @@ export default function BarBawah() {
   const IkonAktif = lagiAktif ? IkonLagi : TAB[indeksAktif].Ikon;
 
   const idPenapis = `kaca-${useId().replace(/:/g, '')}`;
+  const navRef = useRef<HTMLElement>(null);
   const barisRef = useRef<HTMLDivElement>(null);
   const kecilRef = useRef<HTMLButtonElement>(null);
   const fokusIkut = useRef(false);
@@ -206,6 +207,7 @@ export default function BarBawah() {
       // Jika fokus papan kekunci berada dalam lapisan yang akan disembunyikan, ia dipindahkan
       // ke lapisan yang kelihatan selepas bertukar (bukan jatuh ke <body>).
       if (!jadiPenuh && barisRef.current?.contains(document.activeElement)) fokusIkut.current = true;
+      if (jadiPenuh && document.activeElement === kecilRef.current) fokusIkut.current = true;
       setPenuh(jadiPenuh);
       tatalLalu.current = kini;
     };
@@ -227,6 +229,29 @@ export default function BarBawah() {
     fokusIkut.current = false;
     if (penuh) barisRef.current?.querySelector<HTMLElement>('[aria-current="page"], button')?.focus();
     else kecilRef.current?.focus();
+  }, [penuh]);
+
+  // Peta kanta kecil hanya dipakai selepas bar selesai mengecil. Kawasan penapis kecil tetap
+  // 54x54, jadi jika dipakai semasa bar masih lebar, bahagian kanan bar hilang kaburnya.
+  // Kembang terus memakai peta penuh (kawasannya meliputi bar yang sedang membesar).
+  const [kecilSedia, setKecilSedia] = useState(false);
+  if (penuh && kecilSedia) setKecilSedia(false);
+  useEffect(() => {
+    if (penuh) return;
+    const nav = navRef.current;
+    const siap = () => {
+      clearTimeout(pemasa);
+      setKecilSedia(true);
+    };
+    const tamat = (e: TransitionEvent) => {
+      if (e.target === nav && e.propertyName === 'width') siap();
+    };
+    nav?.addEventListener('transitionend', tamat);
+    const pemasa = setTimeout(siap, 520); // sandaran jika transitionend tidak tiba
+    return () => {
+      clearTimeout(pemasa);
+      nav?.removeEventListener('transitionend', tamat);
+    };
   }, [penuh]);
 
   // aria-expanded pada tab "Lagi" mengikut laci di Header.
@@ -268,7 +293,7 @@ export default function BarBawah() {
   }, []);
 
   const peralihan = (nilai: string) => (kurangGerak ? undefined : nilai);
-  const peta = kanta && (penuh ? kanta.penuh : kanta.kecil);
+  const jenisPeta = penuh || !(kecilSedia || kurangGerak) ? 'penuh' : 'kecil';
 
   return (
     <>
@@ -297,6 +322,7 @@ export default function BarBawah() {
         </svg>
       )}
       <nav
+        ref={navRef}
         aria-label={t.navigasi}
         data-penuh={penuh ? '' : undefined}
         style={{
@@ -305,7 +331,7 @@ export default function BarBawah() {
           width: penuh ? `calc(100vw - 2 * ${SISI})` : '3.375rem',
           height: penuh ? '3.875rem' : '3.375rem',
           transition: peralihan(`width 480ms ${PEGAS}, height 480ms ${PEGAS}`),
-          backdropFilter: peta ? `url(#${idPenapis}-${penuh ? 'penuh' : 'kecil'})` : undefined,
+          backdropFilter: kanta ? `url(#${idPenapis}-${jenisPeta})` : undefined,
         }}
         className={cn(
           'fixed z-40 overflow-hidden rounded-full lg:hidden',
