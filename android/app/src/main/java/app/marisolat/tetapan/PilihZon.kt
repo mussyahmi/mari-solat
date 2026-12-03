@@ -11,4 +11,11 @@ fun putuskanZon(semasa: Tetapan, dikesan: Zon?): Tetapan? {
 
 fun pilihManual(t: Tetapan, z: Zon) = t.copy(zon = z.jakimCode, namaZon = z.daerah, zonManual = true)
 
-fun kesanSemula(t: Tetapan) = t.copy(zonManual = false)
+/**
+ * "Kesan semula": zon yang dikesan menggantikan zon semasa DAN bendera manual dibuang, tetapi hanya
+ * jika pengesanan berjaya. Gagal (null) = tiada perubahan, zon dan bendera manual kekal.
+ */
+fun kesanSemula(t: Tetapan, dikesan: Zon?): Tetapan? {
+    if (dikesan == null) return null
+    return t.copy(zon = dikesan.jakimCode, namaZon = dikesan.daerah, zonManual = false)
+}

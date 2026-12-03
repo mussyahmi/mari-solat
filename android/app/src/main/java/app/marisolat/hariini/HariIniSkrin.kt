@@ -181,7 +181,7 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
             delay(1000)
         }
     }
-    val hariIni = LocalDate.ofInstant(kini, MYT)
+    val hariIni = kini.atZone(MYT).toLocalDate()
 
     var dialogZon by remember { mutableStateOf(false) }
     val minta = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->

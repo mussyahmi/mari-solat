@@ -1,0 +1,146 @@
+package app.marisolat.tetapan
+
+import android.app.Activity
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import app.marisolat.AppContainer
+import app.marisolat.akaun.padamAkaun
+import app.marisolat.lokasi.zonDikesan
+import app.marisolat.solat.MYT
+import app.marisolat.solat.Waktu
+import app.marisolat.solat.Zon
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+/** Keadaan pemadaman akaun. */
+enum class PadamKeadaan {
+    SEDIA, MEMADAM,
+    /** Rekod sudah dipadam tetapi akaun Auth belum (pengesahan semula dibatalkan atau gagal). */
+    AKAUN_KEKAL,
+    /** Gagal sebelum sebarang rekod dipadam, atau tidak diketahui. */
+    GAGAL,
+    SIAP,
+}
+
+class TetapanViewModel(private val c: AppContainer) : ViewModel() {
+    val api get() = c.api
+    val akaun get() = c.akaun
+    val tetapan = c.tetapan.aliran
+
+    private val _mengesan = MutableStateFlow(false)
+    val mengesan: StateFlow<Boolean> = _mengesan.asStateFlow()
+    private val _kesanGagal = MutableStateFlow(false)
+    val kesanGagal: StateFlow<Boolean> = _kesanGagal.asStateFlow()
+    private val _padam = MutableStateFlow(PadamKeadaan.SEDIA)
+    val padam: StateFlow<PadamKeadaan> = _padam.asStateFlow()
+    private val _logMasukGagal = MutableStateFlow(false)
+    val logMasukGagal: StateFlow<Boolean> = _logMasukGagal.asStateFlow()
+
+    private fun ubah(f: (Tetapan) -> Tetapan) {
+        viewModelScope.launch(Dispatchers.IO) {
+            c.tetapan.ubah(f)
+            c.penjadual.jadualSemula()
+        }
+    }
+
+    fun setAzan(hidup: Boolean) = ubah { it.copy(azanAktif = hidup) }
+
+    fun setWaktu(w: Waktu, hidup: Boolean) =
+        ubah { it.copy(azanWaktu = if (hidup) it.azanWaktu + w else it.azanWaktu - w) }
+
+    fun setBahasa(kod: String) = ubah { it.copy(bahasa = kod) }
+
+    fun setAksen(id: String) { viewModelScope.launch { c.tetapan.ubah { it.copy(aksen = id) } } }
+
+    fun setGelap(g: Boolean?) { viewModelScope.launch { c.tetapan.ubah { it.copy(gelap = g) } } }
+
+    fun jadualSemula() { viewModelScope.launch(Dispatchers.IO) { c.penjadual.jadualSemula() } }
+
+    fun pilihZon(z: Zon) {
+        _kesanGagal.value = false
+        viewModelScope.launch(Dispatchers.IO) {
+            c.tetapan.ubah { pilihManual(it, z) }
+            c.storWaktu.segarkan(z.jakimCode, LocalDate.now(MYT))
+            c.penjadual.jadualSemula()
+        }
+    }
+
+    /** "Kesan semula": bendera manual dibuang hanya jika zon berjaya dikesan dan disimpan. */
+    fun kesan(konteks: Context) {
+        val k = konteks.applicationContext
+        _kesanGagal.value = false
+        _mengesan.value = true
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val z = zonDikesan(k, c.api)
+                if (kesanSemula(c.tetapan.aliran.first(), z) == null) {
+                    _kesanGagal.value = true
+                } else {
+                    c.tetapan.ubah { kesanSemula(it, z) ?: it }
+                    c.storWaktu.segarkan(z!!.jakimCode, LocalDate.now(MYT))
+                    c.penjadual.jadualSemula()
+                }
+            } finally {
+                _mengesan.value = false
+            }
+        }
+    }
+
+    fun izinLokasiDitolak() { _kesanGagal.value = true }
+
+    fun logMasuk(activity: Activity) {
+        _logMasukGagal.value = false
+        viewModelScope.launch {
+            try {
+                c.akaun.masukGoogle(activity)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _logMasukGagal.value = true
+            }
+        }
+    }
+
+    fun logKeluar() = c.akaun.keluar()
+
+    /**
+     * Padam akaun. [sahkanSemula] hanya dipanggil selepas rekod dipadam, jadi jika ia gagal
+     * kita tahu rekod sudah hilang tetapi akaun kekal. Boleh dijalankan semula.
+     */
+    fun padamAkaun(activity: Activity) {
+        val user = c.akaun.pengguna.value ?: return
+        if (_padam.value == PadamKeadaan.MEMADAM) return
+        _padam.value = PadamKeadaan.MEMADAM
+        viewModelScope.launch {
+            var rekodDipadam = false
+            try {
+                padamAkaun(FirebaseFirestore.getInstance(), user) {
+                    rekodDipadam = true
+                    c.akaun.kelayakanGoogle(activity)
+                }
+                c.akaun.keluar()
+                _padam.value = PadamKeadaan.SIAP
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _padam.value = if (rekodDipadam) PadamKeadaan.AKAUN_KEKAL else PadamKeadaan.GAGAL
+            }
+        }
+    }
+
+    fun tutupPadam() { _padam.value = PadamKeadaan.SEDIA }
+
+    class Kilang(private val c: AppContainer) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = TetapanViewModel(c) as T
+    }
+}

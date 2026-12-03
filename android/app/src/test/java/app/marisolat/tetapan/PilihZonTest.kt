@@ -40,7 +40,20 @@ class PilihZonTest {
         assertEquals(true, h.zonManual)
     }
 
-    @Test fun kesanSemula_buangManual() {
-        assertFalse(kesanSemula(asas.copy(zonManual = true)).zonManual)
+    @Test fun kesanSemula_berjaya_buangManualDanTetapZon() {
+        val h = kesanSemula(asas.copy(zonManual = true), sgr)!!
+        assertEquals("SGR01", h.zon)
+        assertEquals("Gombak", h.namaZon)
+        assertFalse(h.zonManual)
+    }
+
+    @Test fun kesanSemula_zonSama_tetapBuangManual() {
+        val h = kesanSemula(asas.copy(zonManual = true), Zon("WLY01", "WP", "Kuala Lumpur"))!!
+        assertFalse(h.zonManual)
+    }
+
+    @Test fun kesanSemula_gagal_null_zonDanManualKekal() {
+        // null = tiada perubahan, jadi bendera manual tidak disentuh
+        assertNull(kesanSemula(asas.copy(zonManual = true), null))
     }
 }

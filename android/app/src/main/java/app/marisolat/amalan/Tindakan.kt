@@ -54,7 +54,7 @@ fun togolSelesai(log: LogHari?): LogHari {
 }
 
 /** "Hari ini" sentiasa mengikut MYT, bukan zon peranti. */
-fun tarikhMyt(kini: Instant = Instant.now()): String = LocalDate.ofInstant(kini, MYT).toString()
+fun tarikhMyt(kini: Instant = Instant.now()): String = kini.atZone(MYT).toLocalDate().toString()
 
 /** Setiap tahun dari tahun `mula` hingga tahun semasa, supaya baki Quran yang bermula tahun lalu sepadan dengan web. */
 fun tahunDimuat(mula: String, hariIni: String): List<Int> {

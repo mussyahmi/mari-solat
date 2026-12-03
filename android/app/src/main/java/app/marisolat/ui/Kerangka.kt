@@ -59,6 +59,7 @@ import app.marisolat.R
 import app.marisolat.amalan.JejakSkrin
 import app.marisolat.hariini.HariIniSkrin
 import app.marisolat.kiblat.KiblatSkrin
+import app.marisolat.tetapan.TetapanSkrin
 import app.marisolat.ui.tema.RONA_AKSEN
 import app.marisolat.ui.tema.TemaMariSolat
 import kotlinx.coroutines.launch
@@ -126,73 +127,8 @@ fun Kerangka() {
                 }
                 composable(Tab.JEJAK.laluan) { JejakSkrin(t.bahasa) }
                 composable(Tab.KIBLAT.laluan) { KiblatSkrin(t.bahasa) }
-                composable(Tab.TETAPAN.laluan) { TetapanSementara(bahasa = t.bahasa, aksen = t.aksen) }
+                composable(Tab.TETAPAN.laluan) { TetapanSkrin(t) }
             }
         }
     }
-}
-
-private val LABEL_AKSEN = mapOf(
-    "ungu" to R.string.aksen_ungu, "biru" to R.string.aksen_biru, "teal" to R.string.aksen_teal,
-    "hijau" to R.string.aksen_hijau, "merah" to R.string.aksen_merah, "jingga" to R.string.aksen_jingga,
-)
-
-/** Sementara: Tugas 12 menggantikannya. Cukup untuk menguji tema, bahasa dan azan ujian. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun TetapanSementara(bahasa: String, aksen: String) {
-    val bekas = (LocalContext.current.applicationContext as MariSolatApp).container
-    val skop = rememberCoroutineScope()
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(stringResource(R.string.tab_tetapan), style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(R.string.tetapan_bahasa), style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = spacedBy(8.dp)) {
-            listOf("ms" to R.string.bahasa_ms, "en" to R.string.bahasa_en).forEach { (kod, label) ->
-                FilterChip(
-                    selected = bahasa == kod,
-                    onClick = { skop.launch { bekas.tetapan.ubah { it.copy(bahasa = kod) } } },
-                    label = { Text(stringResource(label)) },
-                    shape = RoundedCornerShape(50),
-                )
-            }
-        }
-        Text(stringResource(R.string.tetapan_rupa), style = MaterialTheme.typography.titleMedium)
-        FlowRow(horizontalArrangement = spacedBy(8.dp)) {
-            RONA_AKSEN.keys.forEach { id ->
-                FilterChip(
-                    selected = aksen == id,
-                    onClick = { skop.launch { bekas.tetapan.ubah { it.copy(aksen = id) } } },
-                    label = { Text(stringResource(LABEL_AKSEN.getValue(id))) },
-                    shape = RoundedCornerShape(50),
-                )
-            }
-        }
-        if (BuildConfig.DEBUG) UjiAzan()
-    }
-}
-
-/** Hanya binaan nyahpepijat: menjadualkan azan ujian dalam seminit. */
-@Composable
-private fun UjiAzan() {
-    val konteks = LocalContext.current
-    val bekas = (konteks.applicationContext as MariSolatApp).container
-    val skop = rememberCoroutineScope()
-    var siap by remember { mutableStateOf(false) }
-    val jadual = {
-        skop.launch {
-            bekas.penjadual.uji()
-            siap = true
-        }
-        Unit
-    }
-    val minta = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { jadual() }
-    Button(onClick = {
-        val perlu = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            konteks.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        if (perlu) minta.launch(Manifest.permission.POST_NOTIFICATIONS) else jadual()
-    }) { Text(stringResource(R.string.uji_azan)) }
-    if (siap) Text(stringResource(R.string.uji_azan_siap))
 }

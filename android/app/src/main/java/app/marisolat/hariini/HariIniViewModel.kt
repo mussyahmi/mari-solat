@@ -15,6 +15,7 @@ import app.marisolat.solat.MYT
 import app.marisolat.solat.WaktuHari
 import app.marisolat.solat.Zon
 import app.marisolat.tetapan.pilihManual
+import app.marisolat.tetapan.kesanSemula
 import app.marisolat.tetapan.putuskanZon
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CancellationException
@@ -75,14 +76,7 @@ class HariIniViewModel(private val c: AppContainer) : ViewModel() {
 
     private fun adaIzin(k: Context) = adaIzinLokasi(k)
 
-    /** Zon terdekat dengan lokasi kasar, atau null jika tidak dapat dikesan. */
-    private suspend fun zonDikesan(k: Context): Zon? = try {
-        lokasiKasar(k)?.let { c.api.zonTerdekat(it.latitude, it.longitude) }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        null
-    }
+    private suspend fun zonDikesan(k: Context): Zon? = app.marisolat.lokasi.zonDikesan(k, c.api)
 
     private suspend fun bil(zon: String, tarikh: LocalDate) = c.storWaktu.julat(zon, tarikh, 62).size
 
@@ -121,12 +115,14 @@ class HariIniViewModel(private val c: AppContainer) : ViewModel() {
                 _ralatLokasi.value = null
                 _mengesan.value = true
                 try {
-                    c.tetapan.ubah { it.copy(zonManual = false) }
                     val z = zonDikesan(k)
-                    if (z == null) {
+                    val sedia = c.tetapan.aliran.first()
+                    if (kesanSemula(sedia, z) == null) {
+                        // Gagal: zon dan bendera manual kekal.
                         _ralatLokasi.value = RalatLokasi.GAGAL
                     } else {
-                        terapDikesan(z, LocalDate.now(MYT))
+                        c.tetapan.ubah { kesanSemula(it, z) ?: it }
+                        c.storWaktu.segarkan(z!!.jakimCode, LocalDate.now(MYT))
                         c.penjadual.jadualSemula()
                     }
                     _versi.value++
