@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import Header from '@/components/Header';
-import BarBawah from '@/components/BarBawah';
+import BarBawah, { ID_KANDUNGAN } from '@/components/BarBawah';
 import AkaunProvider from '@/components/AkaunProvider';
 import BahasaProvider from '@/components/BahasaProvider';
 import { bacaCacheWaktu, fasaPada, type Fasa } from '@/lib/solat';
@@ -46,7 +46,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           }}
         />
         <Header />
-        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-24 focus-visible:outline-none lg:pb-0" tabIndex={0}>
+        {/* Ruang bawah cukup untuk kandungan menatal melepasi bar kaca yang terapung. */}
+        <div
+          id={ID_KANDUNGAN}
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-[calc(7rem+env(safe-area-inset-bottom))] focus-visible:outline-none lg:pb-0"
+          tabIndex={0}
+        >
           {children}
         </div>
         <BarBawah />
