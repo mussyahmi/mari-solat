@@ -36,6 +36,8 @@ targets:
       properties:
         CFBundleDisplayName: MariSolat
         CFBundleDevelopmentRegion: ms
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [ms, en]
         UILaunchScreen: {}
         NSLocationWhenInUseUsageDescription: MariSolat menggunakan lokasi anda sekali sahaja untuk memilih zon waktu solat yang paling hampir.
@@ -71,6 +73,9 @@ targets:
       path: WidgetWaktu/Info.plist
       properties:
         CFBundleDisplayName: MariSolat
+        CFBundleDevelopmentRegion: ms
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     dependencies:

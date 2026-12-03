@@ -5,11 +5,11 @@ Prefix Xcode commands with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Devel
 ```bash
 cd ios && xcodegen generate
 cd ios/Teras && swift test
-cd ios && xcodebuild -scheme MariSolat -destination 'platform=iOS Simulator,name=iPhone 17' build
+cd ios && xcodebuild -scheme MariSolat -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build build
 
 # run on the simulator
 xcrun simctl boot "iPhone 17"
-xcrun simctl install booted <path to MariSolat.app>   # use -derivedDataPath build
+xcrun simctl install booted build/Build/Products/Debug-iphonesimulator/MariSolat.app
 xcrun simctl launch booted app.marisolat
 xcrun simctl io booted screenshot shot.png
 xcrun simctl shutdown booted
