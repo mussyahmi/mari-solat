@@ -35,7 +35,9 @@ import androidx.compose.material.icons.filled.Brightness4
 import androidx.compose.material.icons.filled.Brightness7
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.ListAlt
@@ -49,6 +51,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -166,6 +169,7 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
     val mengesan by vm.mengesan.collectAsState()
     val ralat by vm.ralatLokasi.collectAsState()
     val pengguna by vm.akaun.pengguna.collectAsState()
+    val tunjukPrivasi by vm.tunjukPrivasi.collectAsState(initial = false)
 
     LifecycleResumeEffect(Unit) {
         vm.disambung(konteks)
@@ -201,6 +205,12 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        if (tunjukPrivasi) {
+            NotisPrivasi(
+                onBaca = { vm.tandaPrivasiDilihat(); bukaLaman(konteks, "privasi") },
+                onTutup = { vm.tandaPrivasiDilihat() },
+            )
+        }
         if (zon == null) {
             PromptZon(mengesan, ralat, kesanLokasi, { dialogZon = true })
         } else {
@@ -234,6 +244,29 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
             onPilih = { z -> dialogZon = false; vm.pilihZon(z) },
             onTutup = { dialogZon = false },
         )
+    }
+}
+
+/** Dasar privasi berubah: bukan pintu, hanya memberitahu dan menawarkan bacaan. */
+@Composable
+private fun NotisPrivasi(onBaca: () -> Unit, onTutup: () -> Unit) {
+    val palet = LocalPalet.current
+    Kad(Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(start = 16.dp, top = 16.dp, bottom = 16.dp, end = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(16.dp)).background(palet.w1Lembut), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Shield, null, tint = palet.w1)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.privasi_tajuk), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.privasi_ringkasan), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Button(onClick = onBaca, shape = CircleShape) { Text(stringResource(R.string.privasi_baca)) }
+            }
+            IconButton(onClick = onTutup) {
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.privasi_tutup))
+            }
+        }
     }
 }
 

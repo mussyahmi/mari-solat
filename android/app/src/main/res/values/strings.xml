@@ -171,4 +171,8 @@
     <string name="tetapan_versi">Versi %1$s</string>
     <string name="tetapan_apa_baru">Apa yang baru</string>
     <string name="tetapan_privasi">Dasar privasi</string>
+    <string name="privasi_tajuk">Dasar privasi dikemas kini</string>
+    <string name="privasi_ringkasan">MariSolat kini mempunyai dasar privasi yang menerangkan data yang disimpan dan cara memadamkannya.</string>
+    <string name="privasi_baca">Baca</string>
+    <string name="privasi_tutup">Tutup</string>
 </resources>

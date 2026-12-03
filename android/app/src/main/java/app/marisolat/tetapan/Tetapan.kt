@@ -32,9 +32,17 @@ class StorTetapan(private val ds: DataStore<Preferences>) {
         val bahasa = stringPreferencesKey("msolat_bahasa")
         val aksen = stringPreferencesKey("msolat_aksen")
         val gelap = booleanPreferencesKey("msolat_gelap")
+        val privasiDilihat = stringPreferencesKey("msolat_privasi_dilihat")
     }
 
     val aliran: Flow<Tetapan> = ds.data.map { baca(it) }
+
+    /** Tarikh dasar privasi yang terakhir dilihat, atau null jika belum pernah ditetapkan. */
+    val privasiDilihat: Flow<String?> = ds.data.map { it[K.privasiDilihat] }
+
+    suspend fun tandaPrivasiDilihat() {
+        ds.edit { it[K.privasiDilihat] = PRIVASI_BERKUAT }
+    }
 
     suspend fun ubah(f: (Tetapan) -> Tetapan) {
         ds.edit { p ->

@@ -14,6 +14,8 @@ import app.marisolat.lokasi.lokasiKasar
 import app.marisolat.solat.MYT
 import app.marisolat.solat.WaktuHari
 import app.marisolat.solat.Zon
+import app.marisolat.tetapan.KeputusanPrivasi
+import app.marisolat.tetapan.keputusanPrivasi
 import app.marisolat.tetapan.pilihManual
 import app.marisolat.tetapan.kesanSemula
 import app.marisolat.tetapan.putuskanZon
@@ -30,6 +32,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -54,6 +57,22 @@ enum class RalatLokasi { DITOLAK, GAGAL }
 
 class HariIniViewModel(private val c: AppContainer) : ViewModel() {
     val tetapan = c.tetapan.aliran
+
+    /** Notis dasar privasi: tunjuk hanya bila dasar berubah sejak kali terakhir dilihat. */
+    val tunjukPrivasi: Flow<Boolean> = c.tetapan.privasiDilihat.map { keputusanPrivasi(it) == KeputusanPrivasi.TUNJUK }
+
+    fun tandaPrivasiDilihat() {
+        viewModelScope.launch { c.tetapan.tandaPrivasiDilihat() }
+    }
+
+    init {
+        // Pemasangan baharu bermula pada dasar semasa, jadi tiada notis.
+        viewModelScope.launch {
+            if (keputusanPrivasi(c.tetapan.privasiDilihat.first()) == KeputusanPrivasi.TANDA_DIAM) {
+                c.tetapan.tandaPrivasiDilihat()
+            }
+        }
+    }
 
     private val _versi = MutableStateFlow(0)
     /** Bertambah setiap kali data waktu di cakera mungkin berubah. */

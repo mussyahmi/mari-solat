@@ -166,4 +166,8 @@
     <string name="tetapan_versi">Version %1$s</string>
     <string name="tetapan_apa_baru">What\'s new</string>
     <string name="tetapan_privasi">Privacy policy</string>
+    <string name="privasi_tajuk">Privacy policy updated</string>
+    <string name="privasi_ringkasan">MariSolat now has a privacy policy explaining what is stored and how to delete it.</string>
+    <string name="privasi_baca">Read it</string>
+    <string name="privasi_tutup">Dismiss</string>
 </resources>
