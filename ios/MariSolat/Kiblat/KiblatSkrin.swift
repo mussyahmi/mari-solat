@@ -18,7 +18,7 @@ final class Kompas: NSObject, CLLocationManagerDelegate {
     private(set) var heading: Double?
     private(set) var perluKalibrasi = false
     @ObservationIgnored private let pengurus = CLLocationManager()
-    @ObservationIgnored private var berjalan = false
+    @ObservationIgnored private(set) var berjalan = false
 
     override init() {
         super.init()
@@ -111,6 +111,9 @@ struct KiblatSkrin: View {
     @Environment(\.scenePhase) private var fasaApl
     @State private var model = KiblatModel()
     @State private var kompas = Kompas()
+    /// TabView menyimpan tab yang pernah dilawati, jadi pengendali di bawah boleh berjalan semasa
+    /// tab ini tersembunyi; kompas hanya dimulakan bila tab Kiblat kelihatan.
+    @State private var kelihatan = false
 
     var body: some View {
         SkrolTab(jarak: 20) {
@@ -137,13 +140,16 @@ struct KiblatSkrin: View {
                 KandunganKiblat(bearing: bearingKiblat(lat: lat, lng: lng), kompas: kompas)
             }
         }
-        .onAppear { model.disambung(); kompas.mula() }
-        .onDisappear { kompas.henti() }
+        .onAppear { kelihatan = true; model.disambung(); kompas.mula() }
+        .onDisappear { kelihatan = false; kompas.henti() }
         .onChange(of: fasaApl) { _, f in
+            guard kelihatan else { return }
             if f == .active { model.disambung(); kompas.mula() } else if f == .background { kompas.henti() }
         }
         .onChange(of: model.keadaan) { _, _ in
-            // Izin baru diberi: mulakan semula supaya kemas kini lokasi (trueHeading) turut berjalan.
+            // Izin baru diberi: mulakan semula supaya kemas kini lokasi (trueHeading) turut berjalan,
+            // tetapi hanya jika kompas sedang berjalan (tab kelihatan).
+            guard kelihatan, kompas.berjalan else { return }
             kompas.henti(); kompas.mula()
         }
     }

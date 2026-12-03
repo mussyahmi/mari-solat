@@ -6,7 +6,8 @@ import Teras
 @MainActor
 final class LokasiKasar: NSObject, CLLocationManagerDelegate {
     private let pengurus = CLLocationManager()
-    private var izinMenunggu: CheckedContinuation<Bool, Never>?
+    /// Semua pemanggil yang menunggu satu permintaan izin; panggilan kedua menyertai yang pertama.
+    private var izinMenunggu: [CheckedContinuation<Bool, Never>] = []
     private var lokasiMenunggu: CheckedContinuation<CLLocation?, Never>?
     /// Pemasa 15 s permintaan semasa; dibatalkan dalam `selesai` supaya pemasa lama tidak
     /// menamatkan permintaan yang lebih baharu terlalu awal.
@@ -26,8 +27,9 @@ final class LokasiKasar: NSObject, CLLocationManagerDelegate {
     func mintaIzin() async -> Bool {
         if status != .notDetermined { return adaIzin }
         return await withCheckedContinuation { c in
-            izinMenunggu = c
-            pengurus.requestWhenInUseAuthorization()
+            let pertama = izinMenunggu.isEmpty
+            izinMenunggu.append(c)
+            if pertama { pengurus.requestWhenInUseAuthorization() }
         }
     }
 
@@ -71,9 +73,10 @@ final class LokasiKasar: NSObject, CLLocationManagerDelegate {
 
     nonisolated func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
         Task { @MainActor in
-            guard self.status != .notDetermined, let c = self.izinMenunggu else { return }
-            self.izinMenunggu = nil
-            c.resume(returning: self.adaIzin)
+            guard self.status != .notDetermined, !self.izinMenunggu.isEmpty else { return }
+            let semua = self.izinMenunggu
+            self.izinMenunggu = []
+            for c in semua { c.resume(returning: self.adaIzin) }
         }
     }
 }
