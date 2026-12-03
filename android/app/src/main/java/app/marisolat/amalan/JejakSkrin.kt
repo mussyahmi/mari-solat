@@ -1,5 +1,6 @@
 package app.marisolat.amalan
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -344,7 +345,9 @@ private fun JalurHari(ringkas: Map<String, Double?>, dari: String, hariIni: Stri
             }
             val label = stringResource(R.string.jejak_hari, "${d.dayOfMonth}/${d.monthValue}")
             Column(
-                Modifier.clip(RoundedCornerShape(16.dp))
+                // Lebar minimum sama supaya "1" dan "26" sama besar.
+                Modifier.widthIn(min = 48.dp)
+                    .clip(RoundedCornerShape(16.dp))
                     .background(if (pilih) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer)
                     .clickable { onPilih(s) }
                     .padding(horizontal = 10.dp, vertical = 8.dp)

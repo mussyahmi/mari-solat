@@ -1,5 +1,6 @@
 package app.marisolat.ui
 
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -169,8 +170,9 @@ fun <T> PilSegmen(
                         },
                     )
                     .clickable { onPilih(kod) }
-                    .padding(horizontal = 16.dp, vertical = padatMenegak),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    // Lebar penuh: pad kecil supaya "Bahasa Melayu" muat bersama ikon tanda.
+                    .padding(horizontal = if (penuh) 8.dp else 16.dp, vertical = padatMenegak),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val warna = when {
@@ -184,7 +186,10 @@ fun <T> PilSegmen(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (aktif) FontWeight.SemiBold else FontWeight.Normal,
                     color = warna,
-                    maxLines = 1,
+                    // Teks besar sistem: balut ke baris kedua, jangan potong.
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
             }
         }
