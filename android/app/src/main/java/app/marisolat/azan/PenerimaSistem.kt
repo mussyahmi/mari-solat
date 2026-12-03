@@ -27,6 +27,8 @@ class PenerimaSistem : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in TINDAKAN) return
         val app = context.applicationContext as MariSolatApp
+        // Proses mungkin bermula semasa but langsung (sebelum dibuka kunci); mulakan yang tertangguh.
+        app.mulaBiasa()
         val selesai = goAsync()
         skop.launch {
             try {

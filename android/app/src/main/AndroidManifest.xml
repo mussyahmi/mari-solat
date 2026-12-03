@@ -35,9 +35,20 @@
                 android:value="true" />
         </service>
 
+        <!-- directBootAware: azan berbunyi selepas but semula walaupun telefon belum dibuka kunci. -->
         <receiver
             android:name=".azan.PenerimaAzan"
+            android:directBootAware="true"
             android:exported="false" />
+
+        <receiver
+            android:name=".azan.PenerimaButKunci"
+            android:directBootAware="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".azan.PenerimaSistem"
@@ -68,6 +79,7 @@
 
         <service
             android:name=".azan.KhidmatAzan"
+            android:directBootAware="true"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
     </application>

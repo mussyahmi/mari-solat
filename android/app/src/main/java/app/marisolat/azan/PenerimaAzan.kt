@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import androidx.core.app.NotificationManagerCompat
 import app.marisolat.MariSolatApp
 import app.marisolat.solat.Waktu
 import kotlinx.coroutines.CoroutineScope
@@ -35,7 +36,8 @@ class PenerimaAzan : BroadcastReceiver() {
         when (intent.action) {
             TINDAKAN_BERHENTI -> {
                 val id = intent.getIntExtra(EKSTRA_ID, 0)
-                ctx.stopService(Intent(ctx, KhidmatAzan::class.java))
+                // Berhenti/leret pada pemberitahuan lama tidak menghentikan azan lain yang sedang dimainkan.
+                if (KhidmatAzan.idDimainkan == id) ctx.stopService(Intent(ctx, KhidmatAzan::class.java))
                 ctx.getSystemService(NotificationManager::class.java).cancel(id)
             }
             TINDAKAN_AZAN -> {
@@ -54,7 +56,12 @@ class PenerimaAzan : BroadcastReceiver() {
     }
 
     private suspend fun azan(ctx: Context, intent: Intent) {
-        val t = (ctx as MariSolatApp).container.tetapan.aliran.first()
+        // Sebelum dibuka kunci selepas but, storan biasa tidak boleh dibaca: guna salinan pelan DP.
+        val t = if (penggunaTerbuka(ctx)) {
+            (ctx as MariSolatApp).container.tetapan.aliran.first()
+        } else {
+            StorPelanDP.baca(ctx)?.tetapan() ?: return
+        }
         val nm = ctx.getSystemService(NotificationManager::class.java)
         val uji = intent.getBooleanExtra(EKSTRA_UJI, false)
         NotifAzan.cipta(ctx)
@@ -82,6 +89,10 @@ class PenerimaAzan : BroadcastReceiver() {
         // Pemberitahuan senyap dahulu, supaya ia tetap muncul walaupun khidmat gagal bermula.
         nm.notify(id, NotifAzan.azan(ctx, id, w, t.bahasa))
         if (keputusan == KeputusanAzan.SENYAP) return
+        // Tanpa pemberitahuan yang kelihatan, tiada butang Berhenti: jangan bunyikan azan langsung.
+        if (!NotificationManagerCompat.from(ctx).areNotificationsEnabled() ||
+            nm.getNotificationChannel(NotifAzan.saluran(w))?.importance == NotificationManager.IMPORTANCE_NONE
+        ) return
         try {
             ctx.startForegroundService(
                 Intent(ctx, KhidmatAzan::class.java)

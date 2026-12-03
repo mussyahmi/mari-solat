@@ -2,18 +2,41 @@ package app.marisolat
 
 import android.app.Application
 import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
 import app.marisolat.azan.KerjaHarian
 import app.marisolat.azan.NotifAzan
+import app.marisolat.azan.penggunaTerbuka
+import app.marisolat.ui.tema.modMalam
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import java.util.concurrent.atomic.AtomicBoolean
 
 class MariSolatApp : Application() {
-    lateinit var container: AppContainer
-        private set
+    /**
+     * Malas: semasa but langsung (telefon belum dibuka kunci) proses boleh bermula untuk penerima
+     * azan, dan DataStore, Firebase serta WorkManager belum boleh digunakan.
+     */
+    val container: AppContainer by lazy { AppContainer(this) }
+
+    private val dimulakan = AtomicBoolean(false)
 
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer(this)
         NotifAzan.cipta(this)
+        if (penggunaTerbuka(this)) mulaBiasa()
+    }
+
+    /**
+     * Permulaan yang memerlukan storan biasa. Dipanggil sekali: dari onCreate, atau dari
+     * BOOT_COMPLETED jika proses bermula sebelum telefon dibuka kunci.
+     */
+    fun mulaBiasa() {
+        if (!dimulakan.compareAndSet(false, true)) return
+        // Mod gelap dalam aplikasi diterap sebelum aktiviti pertama, supaya bar sistem dan latar
+        // tetingkap sepadan dari awal tanpa kelipan atau cipta semula.
+        runCatching { runBlocking { container.tetapan.aliran.first().gelap } }
+            .onSuccess { AppCompatDelegate.setDefaultNightMode(modMalam(it)) }
         KerjaHarian.daftar(this)
         container.skop.launch {
             runCatching { container.penjadual.jadualSemula() }

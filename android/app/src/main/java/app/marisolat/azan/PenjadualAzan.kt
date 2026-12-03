@@ -40,6 +40,33 @@ class PenjadualAzan(
         const val ID_UJI = 999_998
         val K_IDS = stringSetPreferencesKey("msolat_azan_ids")
         val K_PERLU_IZIN_TEPAT = booleanPreferencesKey("msolat_perlu_izin_tepat")
+
+        fun bolehTepat(ctx: Context) = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            ctx.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+
+        private fun niat(ctx: Context) =
+            Intent(ctx, PenerimaAzan::class.java).setAction(PenerimaAzan.TINDAKAN_AZAN)
+
+        /** Pasang satu penggera. Juga digunakan oleh [PenerimaButKunci] sebelum telefon dibuka kunci. */
+        fun pasang(ctx: Context, p: Penggera, tepat: Boolean, uji: Boolean = false) {
+            val am = ctx.getSystemService(AlarmManager::class.java)
+            val i = niat(ctx)
+                .putExtra(PenerimaAzan.EKSTRA_ID, p.id)
+                .putExtra(PenerimaAzan.EKSTRA_MASA, p.masa.toEpochMilli())
+                .putExtra(PenerimaAzan.EKSTRA_AKHIR, p.peringatanAkhir)
+                .putExtra(PenerimaAzan.EKSTRA_UJI, uji)
+            p.waktu?.let { i.putExtra(PenerimaAzan.EKSTRA_WAKTU, it.name) }
+            p.hingga?.let { i.putExtra(PenerimaAzan.EKSTRA_HINGGA, it.toEpochMilli()) }
+            val pi = PendingIntent.getBroadcast(
+                ctx, p.id, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            val bila = p.masa.toEpochMilli()
+            if (tepat) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, bila, pi)
+            } else {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, bila, pi)
+            }
+        }
     }
 
     /** Kira semula pelan, batal yang hilang, set yang baharu. Selamat dipanggil berulang kali. */
@@ -56,8 +83,10 @@ class PenjadualAzan(
                 pelanAzan(hari, t, kini, BIL_HARI)
             }
             idDibatal(lama, baru).forEach { batal(it) }
-            val tepat = bolehTepat()
-            baru.forEach { set(it, tepat) }
+            val tepat = bolehTepat(ctx)
+            baru.forEach { pasang(ctx, it, tepat) }
+            // Salinan untuk but langsung: azan masih berbunyi selepas but semula sebelum dibuka kunci.
+            StorPelanDP.simpan(ctx, pelanDP(t, baru))
             ds.edit {
                 it[K_IDS] = baru.map { p -> p.id.toString() }.toSet()
                 it[K_PERLU_IZIN_TEPAT] = !tepat
@@ -68,38 +97,14 @@ class PenjadualAzan(
 
     /** Penggera ujian sekali (butang debug), melalui laluan penerima yang sama. */
     suspend fun uji(selepas: Duration = Duration.ofSeconds(60)) {
-        val tepat = bolehTepat()
-        set(Penggera(ID_UJI, jam().plus(selepas), Waktu.ZOHOR, false), tepat, uji = true)
+        val tepat = bolehTepat(ctx)
+        pasang(ctx, Penggera(ID_UJI, jam().plus(selepas), Waktu.ZOHOR, false), tepat, uji = true)
         ds.edit { it[K_PERLU_IZIN_TEPAT] = !tepat }
-    }
-
-    private fun bolehTepat() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()
-
-    private fun niat() =
-        Intent(ctx, PenerimaAzan::class.java).setAction(PenerimaAzan.TINDAKAN_AZAN)
-
-    private fun set(p: Penggera, tepat: Boolean, uji: Boolean = false) {
-        val i = niat()
-            .putExtra(PenerimaAzan.EKSTRA_ID, p.id)
-            .putExtra(PenerimaAzan.EKSTRA_MASA, p.masa.toEpochMilli())
-            .putExtra(PenerimaAzan.EKSTRA_AKHIR, p.peringatanAkhir)
-            .putExtra(PenerimaAzan.EKSTRA_UJI, uji)
-        p.waktu?.let { i.putExtra(PenerimaAzan.EKSTRA_WAKTU, it.name) }
-        p.hingga?.let { i.putExtra(PenerimaAzan.EKSTRA_HINGGA, it.toEpochMilli()) }
-        val pi = PendingIntent.getBroadcast(
-            ctx, p.id, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val bila = p.masa.toEpochMilli()
-        if (tepat) {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, bila, pi)
-        } else {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, bila, pi)
-        }
     }
 
     private fun batal(id: Int) {
         val pi = PendingIntent.getBroadcast(
-            ctx, id, niat(), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            ctx, id, niat(ctx), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         am.cancel(pi)
         pi.cancel()

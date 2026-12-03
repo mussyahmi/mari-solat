@@ -4,6 +4,7 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.IBinder
@@ -17,7 +18,19 @@ import app.marisolat.solat.Waktu
  * Bunyi hanya dalam mod dering biasa tanpa Jangan Ganggu; selainnya berhenti serta-merta.
  */
 class KhidmatAzan : Service() {
+    companion object {
+        /** Id pemberitahuan azan yang sedang dimainkan; Berhenti dengan id lain diabaikan. */
+        @Volatile
+        var idDimainkan: Int? = null
+            private set
+    }
+
     private var pemain: MediaPlayer? = null
+    private var fokus: AudioFocusRequest? = null
+    private val atribut: AudioAttributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -39,13 +52,14 @@ class KhidmatAzan : Service() {
         }
 
         lepas()
+        idDimainkan = id
+        // Fokus audio sementara: muzik/podcast lain berhenti seketika. Azan tetap dimainkan walaupun
+        // permintaan ditolak: Android 15+ menolak fokus untuk khidmat yang dimulakan dari latar
+        // (penggera), dan azan yang senyap kerana itu lebih buruk daripada bertindih dengan muzik.
+        mintaFokus()
         pemain = try {
             MediaPlayer.create(
-                this, NotifAzan.bunyi(w),
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build(),
+                this, NotifAzan.bunyi(w), atribut,
                 getSystemService(AudioManager::class.java).generateAudioSessionId(),
             )
         } catch (e: Exception) {
@@ -70,7 +84,28 @@ class KhidmatAzan : Service() {
         stopSelf()
     }
 
+    private fun mintaFokus() {
+        val am = getSystemService(AudioManager::class.java)
+        val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            .setAudioAttributes(atribut)
+            .setOnAudioFocusChangeListener { perubahan ->
+                when (perubahan) {
+                    // Hilang fokus (panggilan, aplikasi lain main): hentikan azan.
+                    AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> selesai()
+                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> pemain?.setVolume(0.2f, 0.2f)
+                    AudioManager.AUDIOFOCUS_GAIN -> pemain?.setVolume(1f, 1f)
+                }
+            }
+            .build()
+        fokus = req
+        val hasil = am.requestAudioFocus(req)
+        if (hasil != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) Log.i("KhidmatAzan", "Fokus audio tidak diberi ($hasil)")
+    }
+
     private fun lepas() {
+        fokus?.let { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) }
+        fokus = null
+        idDimainkan = null
         pemain?.run {
             setOnCompletionListener(null)
             setOnErrorListener(null)
