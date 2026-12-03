@@ -88,7 +88,7 @@ struct Kerangka: View {
     @ViewBuilder private func kandungan(_ k: TabUtama) -> some View {
         switch k {
         case .hariIni: HariIniSkrin(onBukaJejak: { tab = .jejak }, onBukaTetapan: { tab = .tetapan })
-        case .jejak: SementaraJejak()
+        case .jejak: JejakSkrin()
         case .kiblat: SementaraTab(tab: .kiblat, ikon: "safari", i: 3)
         case .tetapan: SementaraTetapan()
         }
@@ -202,7 +202,7 @@ private struct Kepala: View {
     }
 }
 
-// MARK: - Tab sementara (diganti oleh Tugas 10 hingga 12)
+// MARK: - Tab sementara (diganti oleh Tugas 11 dan 12)
 
 /// SEMENTARA: tajuk tab sahaja sehingga skrin sebenar siap.
 private struct SementaraTab: View {
@@ -213,18 +213,6 @@ private struct SementaraTab: View {
     var body: some View {
         SkrolTab {
             Kad { KepalaKad(ikon: ikon, i: i, tajuk: T.teks(tab.kunciLabel)) }
-        }
-    }
-}
-
-/// SEMENTARA (Tugas 10): pemegang tempat Jejak Ibadah.
-private struct SementaraJejak: View {
-    var body: some View {
-        SkrolTab {
-            Kad { KepalaKad(ikon: "leaf", i: 2, tajuk: T.teks("tab_jejak")) }
-            #if DEBUG
-            JejakSementara()
-            #endif
         }
     }
 }

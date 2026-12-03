@@ -1,0 +1,204 @@
+import Foundation
+import GoogleSignIn
+import Observation
+import Teras
+
+/// Data yang dimuatkan untuk satu pengguna. `memuat` sehingga snapshot pertama setiap log tiba.
+struct DataJejak: Equatable {
+    var amalan: [Amalan] = []
+    var log: [String: LogTahun] = [:]
+    var memuat = true
+    var gagal = false
+}
+
+/// Kunci tulisan optimis: (id amalan, tarikh).
+struct KunciLog: Hashable {
+    let id: String
+    let tarikh: String
+}
+
+/// Kotak kongsi bagi log setiap (amalan, tahun) semasa aliran dimuatkan (MainActor sahaja).
+@MainActor
+private final class HimpunLog {
+    var tahun: [String: [Int: LogTahun]] = [:]
+    var diterima = Set<KunciLog>()
+}
+
+/**
+ * Port JejakViewModel Android: dengar amalan dan log (setiap tahun dari `mula` hingga tahun
+ * semasa, supaya baki Quran yang bermula tahun lalu sepadan dengan web), tindih tulisan optimis
+ * (`logEfektif`) dan bersihkan selepas berjaya (`bersihkanTertunda`), dan `pastikanLalai` sekali
+ * selepas log masuk.
+ */
+@MainActor @Observable
+final class JejakModel {
+    private(set) var hariIni = tarikhMyt()
+    private var dipilihMentah: String?
+    private(set) var hijri = Hijri(ofset: 0)
+    private(set) var data: DataJejak?
+    private(set) var lokal: [KunciLog: LogHari] = [:]
+    /// Bertambah setiap kali tulisan gagal (paparan menunjukkan mesej sebentar).
+    private(set) var gagalSimpan = 0
+    private(set) var ralatMasuk = false
+    private(set) var sedangMasuk = false
+    /// Bertambah apabila pengguna menekan "Cuba lagi" selepas gagal dimuatkan.
+    private(set) var cubaan = 0
+
+    @ObservationIgnored private let repo = RepoAmalan()
+    @ObservationIgnored private var uid: String?
+
+    /// Tarikh dipilih; lalai hari ini, dan sentiasa dalam 30 hari terakhir.
+    var dipilih: String {
+        if let d = dipilihMentah, d <= hariIni, d >= tambahHari(hariIni, -29) { return d }
+        return hariIni
+    }
+
+    var awal: String { tambahHari(hariIni, -29) }
+
+    func pilih(_ tarikh: String) { dipilihMentah = tarikh }
+
+    /// Panggil setiap kali skrin disambung: hari MYT mungkin sudah bertukar.
+    func segarkanHari() {
+        let h = tarikhMyt()
+        if h != hariIni { hariIni = h }
+    }
+
+    func cubaLagi() { cubaan += 1 }
+
+    /// Hijri hari ini dari data waktu zon semasa di cakera; tiada data = ofset 0.
+    func muatHijri(zon: String?) async {
+        let h = hariIni
+        var baru = Hijri(ofset: 0)
+        if let zon, let w = await Bekas.kongsi.waktu.hari(zon: zon, tarikh: h) {
+            baru = Hijri.dariApi(w.hijri, hariIni: h)
+        }
+        if baru.ofset != hijri.ofset { hijri = baru }
+    }
+
+    /// Dengar data `uid` sehingga tugas dibatalkan (uid, tahun atau cubaan bertukar).
+    func pantau(uid: String?, bahasa: String) async {
+        lokal = [:]
+        self.uid = uid
+        guard let uid else { data = nil; return }
+        data = DataJejak()
+        let tahunSemasa = String(hariIni.prefix(4))
+        var lalaiDicuba = false
+        var dalaman: Task<Void, Never>?
+        defer { dalaman?.cancel() }
+        do {
+            for try await senarai in repo.amalan(uid: uid) {
+                if !lalaiDicuba {
+                    lalaiDicuba = true
+                    let repo = repo
+                    Task {
+                        do { try await repo.pastikanLalai(uid: uid, bahasa: bahasa) } catch {
+                            print("JejakModel: pastikanLalai gagal: \(error)")
+                        }
+                    }
+                }
+                dalaman?.cancel()
+                dalaman = Task { [weak self] in await self?.muatLog(uid: uid, senarai: senarai, hari: "\(tahunSemasa)-01-01") }
+            }
+        } catch {
+            if !Task.isCancelled {
+                print("JejakModel: muat gagal: \(error)")
+                data = DataJejak(memuat: false, gagal: true)
+            }
+        }
+    }
+
+    /// Satu aliran bagi setiap (amalan, tahun); diterbitkan selepas setiap satu tiba sekurang-kurangnya sekali.
+    private func muatLog(uid: String, senarai: [Amalan], hari: String) async {
+        let kerja = senarai.flatMap { a in tahunDimuat(a.mula, hari).map { KunciLog(id: a.id, tarikh: String($0)) } }
+        let himpun = HimpunLog()
+        let terbit = { [weak self] in
+            guard let self, !Task.isCancelled, himpun.diterima.count == kerja.count else { return }
+            var log: [String: LogTahun] = [:]
+            for a in senarai {
+                var gabung: LogTahun = [:]
+                for (_, l) in (himpun.tahun[a.id] ?? [:]).sorted(by: { $0.key < $1.key }) { gabung.merge(l) { _, b in b } }
+                log[a.id] = gabung
+            }
+            self.data = DataJejak(amalan: senarai, log: log, memuat: false)
+        }
+        if kerja.isEmpty { terbit(); return }
+        let repo = repo
+        do {
+            try await withThrowingTaskGroup(of: Void.self) { g in
+                for k in kerja {
+                    g.addTask { @MainActor in
+                        let tahun = Int(k.tarikh) ?? 0
+                        for try await l in repo.log(uid: uid, id: k.id, tahun: tahun) {
+                            himpun.tahun[k.id, default: [:]][tahun] = l
+                            himpun.diterima.insert(k)
+                            terbit()
+                        }
+                    }
+                }
+                try await g.waitForAll()
+            }
+        } catch {
+            if !Task.isCancelled {
+                print("JejakModel: log gagal: \(error)")
+                data = DataJejak(memuat: false, gagal: true)
+            }
+        }
+    }
+
+    /// Log efektif bagi satu amalan: data Firestore ditindih tulisan optimis.
+    func logEfektifAmalan(_ id: String) -> LogTahun {
+        var l = data?.log[id] ?? [:]
+        for (k, v) in lokal where k.id == id { l[k.tarikh] = v }
+        return l
+    }
+
+    /// Kemas kini optimis, kemudian tulis; jika gagal, pulihkan dan beritahu.
+    func ubah(_ id: String, _ tarikh: String, _ reducer: (LogHari?) throws -> LogHari) {
+        guard let uid, let d = data, !d.memuat, !d.gagal else { return }
+        let kunci = KunciLog(id: id, tarikh: tarikh)
+        guard let baru = try? reducer(logEfektif(d.log[id]?[tarikh], lokal[kunci])) else { return }
+        lokal[kunci] = baru
+        let repo = repo
+        Task { [weak self] in
+            do {
+                try await repo.tulis(uid: uid, id: id, tarikh: tarikh, log: baru)
+                guard let self, self.uid == uid else { return }
+                self.lokal = bersihkanTertunda(self.lokal, kunci, baru)
+            } catch {
+                print("JejakModel: tulis gagal: \(error)")
+                guard let self, self.uid == uid else { return }
+                if self.lokal[kunci] == baru { self.lokal[kunci] = nil }
+                self.gagalSimpan += 1
+            }
+        }
+    }
+
+    func simpanPenanda(_ id: String, surah: Int, ayat: Int) {
+        guard let uid else { return }
+        let repo = repo
+        Task { [weak self] in
+            do { try await repo.kemasPenanda(uid: uid, id: id, surah: surah, ayat: ayat) } catch {
+                print("JejakModel: penanda gagal: \(error)")
+                self?.gagalSimpan += 1
+            }
+        }
+    }
+
+    func masukGoogle(_ akaun: Akaun) {
+        guard !sedangMasuk else { return }
+        sedangMasuk = true
+        ralatMasuk = false
+        Task {
+            defer { sedangMasuk = false }
+            do {
+                try await akaun.masukGoogle()
+            } catch let e as GIDSignInError where e.code == .canceled {
+                // Dibatalkan pengguna: tiada mesej.
+            } catch {
+                print("JejakModel: masuk gagal: \(error)")
+                // Teks pengecualian mentah tidak ditunjukkan; mesej umum sahaja.
+                ralatMasuk = true
+            }
+        }
+    }
+}

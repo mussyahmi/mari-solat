@@ -298,51 +298,6 @@ private struct Kecerunan160: View {
     }
 }
 
-/// Susun atur aliran (FlowRow): item dibalut ke baris baharu, setiap baris dipusat menegak.
-private struct Alir: Layout {
-    var jarak: CGFloat = 6
-    var jarakBaris: CGFloat = 6
-
-    private func baris(_ lebar: CGFloat, _ sv: Subviews) -> [(indeks: [Int], lebar: CGFloat, tinggi: CGFloat)] {
-        var hasil: [(indeks: [Int], lebar: CGFloat, tinggi: CGFloat)] = []
-        var semasa: [Int] = [], x: CGFloat = 0, tinggi: CGFloat = 0
-        for (i, v) in sv.enumerated() {
-            let s = v.sizeThatFits(.unspecified)
-            let w = min(s.width, lebar)
-            if !semasa.isEmpty && x + jarak + w > lebar {
-                hasil.append((semasa, x, tinggi))
-                semasa = []; x = 0; tinggi = 0
-            }
-            x += (semasa.isEmpty ? 0 : jarak) + w
-            tinggi = max(tinggi, s.height)
-            semasa.append(i)
-        }
-        if !semasa.isEmpty { hasil.append((semasa, x, tinggi)) }
-        return hasil
-    }
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let b = baris(proposal.width ?? .infinity, subviews)
-        let h = b.map(\.tinggi).reduce(0, +) + jarakBaris * CGFloat(max(b.count - 1, 0))
-        return CGSize(width: proposal.width ?? (b.map(\.lebar).max() ?? 0), height: h)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var y = bounds.minY
-        for r in baris(bounds.width, subviews) {
-            var x = bounds.minX
-            for i in r.indeks {
-                let s = subviews[i].sizeThatFits(.unspecified)
-                let w = min(s.width, bounds.width)
-                subviews[i].place(at: CGPoint(x: x, y: y + (r.tinggi - s.height) / 2),
-                                  proposal: ProposedViewSize(width: w, height: s.height))
-                x += w + jarak
-            }
-            y += r.tinggi + jarakBaris
-        }
-    }
-}
-
 /// Kad langit (HeroLangit web): tajuk kiraan detik, baris zon, cip kategori dan ⅓ malam, dan lengkung matahari.
 private struct KadLangit: View {
     let hari: WaktuHari

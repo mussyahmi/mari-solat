@@ -1,0 +1,350 @@
+import SwiftUI
+import Teras
+
+/// (tahun, bulan, hari) bagi "yyyy-MM-dd".
+private func bahagian(_ s: String) -> (Int, Int, Int) {
+    let p = s.split(separator: "-").compactMap { Int($0) }
+    return p.count == 3 ? (p[0], p[1], p[2]) : (1970, 1, 1)
+}
+
+/// Hari dalam minggu: 0 = Ahad.
+private func hariMinggu(_ s: String) -> Int {
+    let (y, m, d) = bahagian(s)
+    guard let t = kalendarMYT.date(from: DateComponents(year: y, month: m, day: d, hour: 12)) else { return 0 }
+    return kalendarMYT.component(.weekday, from: t) - 1
+}
+
+/// Huruf hari (TextStyle.NARROW Android) mengikut bahasa aplikasi.
+private func hurufHari(_ s: String, bahasa: String) -> String {
+    let f = DateFormatter()
+    f.locale = Locale(identifier: bahasa)
+    let simbol = f.veryShortStandaloneWeekdaySymbols ?? []
+    let i = hariMinggu(s)
+    return simbol.indices.contains(i) ? simbol[i] : ""
+}
+
+/// Senarai tarikh dari `dari` hingga `hingga` (inklusif).
+private func senaraiHari(_ dari: String, _ hingga: String) -> [String] {
+    var hasil: [String] = []
+    var s = dari
+    while s <= hingga { hasil.append(s); s = tambahHari(s, 1) }
+    return hasil
+}
+
+private struct KunciPantau: Hashable {
+    let uid: String?
+    let tahun: Substring
+    let cubaan: Int
+}
+
+/**
+ * Jejak Ibadah (port JejakSkrin Android, sepadan dengan /amalan web): log masuk Google, jalur 30
+ * hari, kad ringkasan, solat, zikir, Quran dengan baki dan penanda, serta amalan sendiri.
+ */
+struct JejakSkrin: View {
+    @Environment(Tema.self) private var tema
+    @Environment(Akaun.self) private var akaun
+    @Environment(\.scenePhase) private var fasaApl
+    @State private var model = JejakModel()
+    @State private var tunjukGagal = false
+    @State private var tugasGagal: Task<Void, Never>?
+
+    var body: some View {
+        let t = tema.tetapan
+        SkrolTab {
+            if akaun.pengguna == nil {
+                KadMasuk(sedang: model.sedangMasuk, ralat: model.ralatMasuk) { model.masukGoogle(akaun) }
+            } else {
+                TajukHalaman(tajuk: T.teks("jejak_tajuk"), lede: T.teks("jejak_subtajuk")) { butangUrus }
+                if let d = model.data, !d.memuat {
+                    if d.gagal {
+                        VStack(alignment: .leading, spacing: 16) {
+                            Text(T.teks("jejak_gagal_muat")).foregroundStyle(tema.error)
+                            ButangPil(label: T.teks("data_cuba_lagi")) { model.cubaLagi() }
+                        }
+                    } else {
+                        Kandungan(model: model, d: d, bahasa: t.bahasa)
+                    }
+                } else {
+                    ProgressView().tint(tema.primary).frame(maxWidth: .infinity).padding(32)
+                }
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if tunjukGagal {
+                Text(T.teks("jejak_gagal_simpan"))
+                    .font(Fon.jakarta(14, 500))
+                    .foregroundStyle(tema.background)
+                    .padding(.horizontal, 20).padding(.vertical, 12)
+                    .background(tema.onSurface, in: Capsule())
+                    .padding(.bottom, 16)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .task(id: KunciPantau(uid: akaun.pengguna?.uid, tahun: model.hariIni.prefix(4), cubaan: model.cubaan)) {
+            await model.pantau(uid: akaun.pengguna?.uid, bahasa: t.bahasa)
+        }
+        .task(id: "\(t.zon ?? "")|\(model.hariIni)") { await model.muatHijri(zon: t.zon) }
+        .onAppear { model.segarkanHari() }
+        .onChange(of: fasaApl) { _, f in if f == .active { model.segarkanHari() } }
+        .onChange(of: model.gagalSimpan) { _, _ in
+            tugasGagal?.cancel()
+            withAnimation { tunjukGagal = true }
+            tugasGagal = Task {
+                try? await Task.sleep(for: .seconds(3))
+                if !Task.isCancelled { withAnimation { tunjukGagal = false } }
+            }
+        }
+    }
+
+    private var butangUrus: some View {
+        Button {
+            if let url = URL(string: "https://marisolat.web.app/amalan") { bukaPautan(url) }
+        } label: {
+            HStack(spacing: 6) {
+                Text(T.teks("jejak_urus")).font(Fon.jakarta(14, 600))
+                Image(systemName: "arrow.up.right.square").font(.system(size: 13, weight: .semibold))
+            }
+            .foregroundStyle(tema.onPrimary)
+            .padding(.horizontal, 16).frame(minHeight: 40)
+            .background(tema.primary, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+    }
+}
+
+/// Belum log masuk: sama dengan halaman /amalan web (tajuk, pengenalan, butang Google, nota peribadi).
+private struct KadMasuk: View {
+    @Environment(Tema.self) private var tema
+    let sedang: Bool
+    let ralat: Bool
+    let onMasuk: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            TajukHalaman(tajuk: T.teks("jejak_tajuk"), lede: T.teks("jejak_intro"))
+            if ralat {
+                Text(T.teks("tetapan_log_masuk_gagal")).font(Fon.kecil).foregroundStyle(tema.error)
+            }
+            ButangPil(label: T.teks(sedang ? "jejak_masuk_sedang" : "jejak_masuk"), aksi: onMasuk)
+                .disabled(sedang)
+            Text(T.teks("jejak_peribadi")).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+        }
+    }
+}
+
+private struct Kandungan: View {
+    @Environment(Tema.self) private var tema
+    let model: JejakModel
+    let d: DataJejak
+    let bahasa: String
+
+    var body: some View {
+        let hariIni = model.hariIni
+        let dipilih = model.dipilih
+        let hijri = model.hijri
+        let dari = model.awal
+        let susun = susunAmalan(d.amalan)
+        // Log efektif: data Firestore ditindih tulisan optimis.
+        let log = Dictionary(uniqueKeysWithValues: susun.map { ($0.id, model.logEfektifAmalan($0.id)) })
+        let nilaian = Dictionary(uniqueKeysWithValues: susun.map { a in
+            (a.id, nilai(a, log[a.id] ?? [:], dari: dari, hingga: hariIni, hariIni: hariIni, hijri: hijri))
+        })
+        let hari = senaraiHari(dari, hariIni)
+        let ringkas = Dictionary(uniqueKeysWithValues: hari.map { s in
+            (s, ringkasHari(nilaian.values.compactMap { $0.petak[s] }))
+        })
+
+        if susun.isEmpty {
+            Text(T.teks("jejak_kosong")).foregroundStyle(tema.onSurfaceVariant)
+        } else {
+            TajukHari(dipilih: dipilih, hariIni: hariIni, awal: dari, onPilih: model.pilih)
+            JalurHari(hari: hari, ringkas: ringkas, hariIni: hariIni, dipilih: dipilih, bahasa: bahasa, onPilih: model.pilih)
+            if dipilih != hariIni {
+                Button { model.pilih(hariIni) } label: {
+                    Text(T.teks("jejak_kembali")).font(Fon.kecil).foregroundStyle(tema.primary)
+                        .frame(minHeight: 32).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            kad(susun: susun, log: log, nilaian: nilaian, dipilih: dipilih, hariIni: hariIni, dari: dari, hijri: hijri)
+        }
+    }
+
+    @ViewBuilder
+    private func kad(susun: [Amalan], log: [String: LogTahun], nilaian: [String: Nilaian],
+                     dipilih: String, hariIni: String, dari: String, hijri: Hijri) -> some View {
+        let nampak = susun.filter { dijadualkan($0, dipilih, hijri) }
+        VStack(alignment: .leading, spacing: 12) {
+            if nampak.isEmpty {
+                Text(T.teks("jejak_tiada_jadual")).foregroundStyle(tema.onSurfaceVariant)
+            } else {
+                let siap = nampak.filter { a in
+                    switch nilai(a, log[a.id] ?? [:], dari: dipilih, hingga: dipilih, hariIni: hariIni, hijri: hijri).petak[dipilih] {
+                    case .penuh, .qada: return true
+                    default: return false
+                    }
+                }.count
+                KadRingkasHari(siap: siap, jumlah: nampak.count)
+            }
+            ForEach(nampak, id: \.id) { a in
+                let l = log[a.id]?[dipilih]
+                let ubah = { (r: (LogHari?) throws -> LogHari) in model.ubah(a.id, dipilih, r) }
+                if a.jenis == "solat" {
+                    KadSolat(a: a, log: l) { w in ubah { try togolSolat($0, w) } }
+                } else if a.jenis == "zikir" {
+                    let ids = (a.item ?? []).map(\.id)
+                    KadZikir(a: a, log: l) { w, id in ubah { try togolZikir($0, w, id, ids) } }
+                } else if adalahQuran(a) {
+                    let baki = dipilih <= hariIni ? bakiSebelum(a, log[a.id] ?? [:], dipilih, hariIni: hariIni, hijri: hijri) : 0
+                    let dilunas: Int = { if case .qada(let n) = nilaian[a.id]?.petak[dipilih] { return n }; return 0 }()
+                    KadQuran(a: a, log: l, bahasa: bahasa, baki: baki, dilunas: dilunas,
+                             onUbah: { dlt in ubah { ubahJumlah($0, dlt) } },
+                             onSimpanPenanda: { s, y in model.simpanPenanda(a.id, surah: s, ayat: y) })
+                } else if a.jenis == "jadual" {
+                    KadJadual(a: a, log: l) { ubah { togolSelesai($0) } }
+                } else {
+                    KadSasaran(a: a, log: l, bahasa: bahasa) { dlt in ubah { ubahJumlah($0, dlt) } }
+                }
+            }
+        }
+        .contentShape(Rectangle())
+        // Seret ke kanan = hari sebelum; ke kiri = hari selepas.
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 24).onEnded { g in
+                let dx = g.translation.width, dy = g.translation.height
+                guard abs(dx) > 50, abs(dx) > abs(dy) * 1.5 else { return }
+                withAnimation(.easeOut(duration: 0.2)) {
+                    if dx > 0, dipilih > dari { model.pilih(tambahHari(dipilih, -1)) }
+                    else if dx < 0, dipilih < hariIni { model.pilih(tambahHari(dipilih, 1)) }
+                }
+            }
+        )
+    }
+}
+
+/// Label kecil (Hari ini / Semalam / nama hari) dan tarikh paparan, dengan anak panah hari sebelum dan selepas.
+private struct TajukHari: View {
+    @Environment(Tema.self) private var tema
+    let dipilih: String
+    let hariIni: String
+    let awal: String
+    let onPilih: (String) -> Void
+
+    var body: some View {
+        let (y, m, d) = bahagian(dipilih)
+        let label = dipilih == hariIni ? T.teks("hari_ini")
+            : dipilih == tambahHari(hariIni, -1) ? T.teks("hari_semalam")
+            : T.teks("nama_hari.\(hariMinggu(dipilih))")
+        HStack(alignment: .bottom, spacing: 0) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(label.uppercased()).font(Fon.jakarta(12, 500)).tracking(1.2)
+                    .foregroundStyle(tema.onSurfaceVariant.opacity(0.6))
+                Text(verbatim: "\(d) \(T.teks("nama_bulan.\(m - 1)")) \(y)").paparan(24)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            anak("chevron.left", T.teks("jejak_hari_sebelum"), aktif: dipilih > awal) { onPilih(tambahHari(dipilih, -1)) }
+            anak("chevron.right", T.teks("jejak_hari_selepas"), aktif: dipilih < hariIni) { onPilih(tambahHari(dipilih, 1)) }
+        }
+    }
+
+    private func anak(_ ikon: String, _ label: String, aktif: Bool, _ aksi: @escaping () -> Void) -> some View {
+        Button(action: aksi) {
+            Image(systemName: ikon).font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(tema.onSurface.opacity(aktif ? 1 : 0.3))
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!aktif)
+        .accessibilityLabel(label)
+    }
+}
+
+/// Jalur ringkasan hari: kecerunan pelangi pastel (GRADIEN_PELANGI web) dan bar kemajuan.
+private struct KadRingkasHari: View {
+    @Environment(Tema.self) private var tema
+    let siap: Int
+    let jumlah: Int
+
+    var body: some View {
+        let bentuk = RoundedRectangle(cornerRadius: 28, style: .continuous)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T.teks(siap == jumlah ? "jejak_semua_selesai" : "jejak_teruskan"))
+                .font(Fon.jakarta(14, 500)).foregroundStyle(tema.onSurface.opacity(0.7))
+            Text(T.teks("jejak_selesai_daripada", siap, jumlah))
+                .font(Fon.jakarta(30, 800)).monospacedDigit()
+                .padding(.top, 4)
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.white.opacity(0.6))
+                    Capsule()
+                        .fill(LinearGradient(colors: [Palet.w[3], Palet.w[0], Palet.w[5]], startPoint: .leading, endPoint: .trailing))
+                        .frame(width: g.size.width * CGFloat(siap) / CGFloat(max(jumlah, 1)))
+                }
+            }
+            .frame(height: 10)
+            .padding(.top, 12)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LinearGradient(colors: [Palet.lembut[3], Palet.lembut[0], Palet.lembut[5]],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing), in: bentuk)
+        .bayangKad()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// 30 hari terakhir, hari ini paling kanan; titik kecil seperti `JaluranHari` web.
+private struct JalurHari: View {
+    @Environment(Tema.self) private var tema
+    let hari: [String]
+    let ringkas: [String: Double?]
+    let hariIni: String
+    let dipilih: String
+    let bahasa: String
+    let onPilih: (String) -> Void
+
+    var body: some View {
+        ScrollViewReader { proksi in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(hari, id: \.self) { s in pil(s).id(s) }
+                }
+            }
+            .onAppear { proksi.scrollTo(dipilih, anchor: .trailing) }
+            .onChange(of: dipilih) { _, s in withAnimation { proksi.scrollTo(s, anchor: .center) } }
+        }
+    }
+
+    private func pil(_ s: String) -> some View {
+        let (_, m, d) = bahagian(s)
+        let k = ringkas[s] ?? nil
+        let pilih = s == dipilih
+        let teks = pilih ? tema.onPrimary : tema.onSurface
+        let titik: Color = {
+            if pilih { return teks }
+            if let k, k == 1 { return tema.primary }
+            if let k, k > 0 { return tema.primary.opacity(0.4) }
+            return tema.onSurfaceVariant.opacity(0.3)
+        }()
+        return Button { onPilih(s) } label: {
+            VStack(spacing: 2) {
+                Text(hurufHari(s, bahasa: bahasa)).font(Fon.jakarta(11, 500))
+                    .foregroundStyle(pilih ? teks : tema.onSurfaceVariant)
+                Text(verbatim: "\(d)").font(Fon.jakarta(14, s == hariIni ? 700 : 500)).monospacedDigit()
+                    .foregroundStyle(teks)
+                Circle().fill(k == nil ? Color.clear : titik).frame(width: 6, height: 6)
+            }
+            // Lebar sama supaya "1" dan "26" sama besar.
+            .frame(width: 48)
+            .padding(.vertical, 8)
+            .background(pilih ? tema.primary : tema.surfaceContainer, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T.teks("jejak_hari", "\(d)/\(m)"))
+        .accessibilityAddTraits(pilih ? .isSelected : [])
+    }
+}
