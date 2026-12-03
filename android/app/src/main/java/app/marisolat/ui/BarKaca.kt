@@ -244,20 +244,43 @@ private fun kesanBeku(kaburPx: Float): RenderEffect = RenderEffect.createChainEf
     RenderEffect.createBlurEffect(kaburPx, kaburPx, Shader.TileMode.CLAMP),
 )
 
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private fun kesanKanta(w: Float, h: Float, kaburPx: Float, jalurPx: Float, kuasaPx: Float): RenderEffect {
-    val shader = RuntimeShader(AGSL_KANTA).apply {
-        setFloatUniform("saiz", w, h)
-        setFloatUniform("jalur", jalurPx)
-        setFloatUniform("kuasa", kuasaPx)
+/** Shader kanta dikompil sekali; gagal (pemacu GPU pelik) = null, jadi kaca beku digunakan. */
+private fun binaShaderKanta(): RuntimeShader? =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) runCatching { RuntimeShader(AGSL_KANTA) }.getOrNull() else null
+
+/**
+ * Kesan kaca yang disimpan mengikut saiz: shader tidak dikompil semula, dan RenderEffect hanya
+ * dibina semula apabila saiz bar berubah (semasa animasi kecil/kembang sahaja).
+ */
+private class KesanKaca(private val shader: RuntimeShader?, private val kaburPx: Float, private val jalurPx: Float, private val kuasaPx: Float) {
+    private var w = -1f
+    private var h = -1f
+    private var kesan: androidx.compose.ui.graphics.RenderEffect? = null
+
+    @RequiresApi(Build.VERSION_CODES.S)
+    fun untuk(lebar: Float, tinggi: Float): androidx.compose.ui.graphics.RenderEffect {
+        kesan?.let { if (lebar == w && tinggi == h) return it }
+        w = lebar
+        h = tinggi
+        val s = shader
+        val kanta = if (s != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            runCatching {
+                s.setFloatUniform("saiz", lebar, tinggi)
+                s.setFloatUniform("jalur", jalurPx)
+                s.setFloatUniform("kuasa", kuasaPx)
+                RenderEffect.createChainEffect(
+                    RenderEffect.createColorFilterEffect(tepu(1.7f)),
+                    RenderEffect.createChainEffect(
+                        RenderEffect.createRuntimeShaderEffect(s, "isi"),
+                        RenderEffect.createBlurEffect(kaburPx, kaburPx, Shader.TileMode.CLAMP),
+                    ),
+                )
+            }.getOrNull()
+        } else {
+            null
+        }
+        return (kanta ?: kesanBeku(kaburPx)).asComposeRenderEffect().also { kesan = it }
     }
-    return RenderEffect.createChainEffect(
-        RenderEffect.createColorFilterEffect(tepu(1.7f)),
-        RenderEffect.createChainEffect(
-            RenderEffect.createRuntimeShaderEffect(shader, "isi"),
-            RenderEffect.createBlurEffect(kaburPx, kaburPx, Shader.TileMode.CLAMP),
-        ),
-    )
 }
 
 class ItemBar(val ikon: ImageVector, val label: String)
@@ -326,13 +349,8 @@ fun BarKaca(
 
         val lapisKaca = rememberGraphicsLayer()
         var asalBar by remember { mutableStateOf(Offset.Zero) }
-        val kaburPx: Float
-        val jalurPx: Float
-        val kuasaPx: Float
-        with(ketumpatan) {
-            kaburPx = 10.dp.toPx()
-            jalurPx = JALUR_KANTA.toPx()
-            kuasaPx = KUASA_KANTA.toPx()
+        val kesanKaca = remember(ketumpatan) {
+            with(ketumpatan) { KesanKaca(binaShaderKanta(), 10.dp.toPx(), JALUR_KANTA.toPx(), KUASA_KANTA.toPx()) }
         }
 
         Box(
@@ -347,13 +365,8 @@ fun BarKaca(
                 .drawBehind {
                     // Kandungan di belakang, dilukis semula di sini dengan kesan kaca.
                     if (adaKabur && size.minDimension > 1f) {
-                        lapisKaca.renderEffect = (
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                kesanKanta(size.width, size.height, kaburPx, jalurPx, kuasaPx)
-                            } else {
-                                kesanBeku(kaburPx)
-                            }
-                            ).asComposeRenderEffect()
+                        val kesan = kesanKaca.untuk(size.width, size.height)
+                        if (lapisKaca.renderEffect !== kesan) lapisKaca.renderEffect = kesan
                         val anjak = asalBar - latar.asal
                         lapisKaca.record(size = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())) {
                             translate(-anjak.x, -anjak.y) { drawLayer(latar.lapis) }
