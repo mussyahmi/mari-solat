@@ -40,7 +40,7 @@ const ms = {
       tajuk: 'Lokasi',
       titik: [
         'Lokasi digunakan untuk mencari zon waktu solat anda dan arah kiblat. Anda boleh menolak kebenaran lokasi dan memilih zon sendiri.',
-        'Dalam aplikasi Android, lokasi hanya digunakan pada telefon anda untuk mencari zon. Ia tidak disimpan oleh aplikasi. Laman web dan aplikasi menghantar koordinat anda kepada api.waktusolat.app sahaja, untuk mencari zon.',
+        'Dalam aplikasi Android, lokasi hanya digunakan pada telefon anda untuk mencari zon. Aplikasi hanya menghantar koordinat anda kepada api.waktusolat.app untuk mencari zon, dan tidak menyimpannya. Laman web berbuat demikian juga, dan turut merekodnya dalam statistik lawatan jika anda telah memberi kebenaran lokasi kepadanya (lihat di bawah).',
         'Zon yang anda pilih disimpan pada peranti anda sahaja.',
       ],
     },
@@ -64,7 +64,7 @@ const ms = {
       tajuk: 'Memadam data anda',
       titik: [
         'Padam akaun dalam Tetapan aplikasi memadam rekod Tracker Ibadah dan Qada anda, nama samaran, mesej sembang, token notifikasi dan akaun log masuk anda.',
-        'Statistik lawatan laman web dan penyertaan cabaran yang lebih lama daripada dua tahun tidak dipadam secara automatik. Emel kami untuk memintanya dipadam.',
+        'Semua statistik lawatan laman web, dan penyertaan cabaran yang lebih lama daripada dua tahun, tidak dipadam secara automatik. Emel kami untuk memintanya dipadam.',
         'Anda boleh meminta pemadaman penuh dengan menghubungi kami di bawah.',
       ],
     },
@@ -99,7 +99,7 @@ const en: typeof ms = {
       tajuk: 'Location',
       titik: [
         'Location is used to find your prayer time zone and the Qibla direction. You can decline the location permission and pick your zone yourself.',
-        'In the Android app, location is only used on your phone to find your zone. The app does not store it. Both the website and the app send your coordinates only to api.waktusolat.app, to look up the zone.',
+        'In the Android app, location is only used on your phone to find your zone. The app only sends your coordinates to api.waktusolat.app to look up your zone, and does not store them. The website does the same, and also records them in visit statistics if you have given it location permission (see below).',
         'The zone you choose is stored on your device only.',
       ],
     },
@@ -123,7 +123,7 @@ const en: typeof ms = {
       tajuk: 'Deleting your data',
       titik: [
         'Delete account in the app Settings removes your Ibadah Tracker and Qada records, nickname, chat messages, notification tokens and sign-in account.',
-        'Website visit statistics and challenge entries older than two years are not deleted automatically. Email us to have them removed.',
+        'All website visit statistics, and challenge entries older than two years, are not deleted automatically. Email us to have them removed.',
         'You can ask for full deletion by contacting us below.',
       ],
     },
