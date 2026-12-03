@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>140213746226-u9rsr7eiu4vgu7t2ijl9s9kocui8bo2q.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.140213746226-u9rsr7eiu4vgu7t2ijl9s9kocui8bo2q</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>140213746226-7up9n5sgd6rbf9f63gfqjj4pichnojtu.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyC9CP26SizgXKqvHNq_5Ikk9JB60ZAKsl4</string>
+	<key>GCM_SENDER_ID</key>
+	<string>140213746226</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>app.marisolat</string>
+	<key>PROJECT_ID</key>
+	<string>mari-solat</string>
+	<key>STORAGE_BUCKET</key>
+	<string>mari-solat.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:140213746226:ios:dc00f8c9e77f584a5d5a2b</string>
+</dict>
+</plist>

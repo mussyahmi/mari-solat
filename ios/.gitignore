@@ -1,0 +1,5 @@
+MariSolat.xcodeproj/
+build/
+DerivedData/
+*.xcuserstate
+.build/
