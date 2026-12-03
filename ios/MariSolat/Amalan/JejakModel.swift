@@ -17,6 +17,10 @@ struct KunciLog: Hashable {
     let tarikh: String
 }
 
+/// Sama ada `pastikanLalai` sedang/sudah dicuba dalam satu `pantau`; dilepaskan jika gagal.
+@MainActor
+private final class BenderaLalai { var dicuba = false }
+
 /// Kotak kongsi bagi log setiap (amalan, tahun) semasa aliran dimuatkan (MainActor sahaja).
 @MainActor
 private final class HimpunLog {
@@ -82,17 +86,19 @@ final class JejakModel {
         guard let uid else { data = nil; return }
         data = DataJejak()
         let tahunSemasa = String(hariIni.prefix(4))
-        var lalaiDicuba = false
+        let lalai = BenderaLalai()
         var dalaman: Task<Void, Never>?
         defer { dalaman?.cancel() }
         do {
             for try await senarai in repo.amalan(uid: uid) {
-                if !lalaiDicuba {
-                    lalaiDicuba = true
+                if !lalai.dicuba {
+                    lalai.dicuba = true
                     let repo = repo
                     Task {
                         do { try await repo.pastikanLalai(uid: uid, bahasa: bahasa) } catch {
-                            print("JejakModel: pastikanLalai gagal: \(error)")
+                            // Biasanya luar talian: cuba lagi pada snapshot seterusnya, tanpa mesej kepada pengguna.
+                            print("JejakModel: pastikanLalai ditangguh: \(error)")
+                            lalai.dicuba = false
                         }
                     }
                 }

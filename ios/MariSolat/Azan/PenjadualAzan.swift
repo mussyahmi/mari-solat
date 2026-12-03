@@ -19,6 +19,18 @@ private actor Giliran {
     }
 }
 
+/// Pengecam tugas latar yang ditamatkan sekali sahaja (oleh kerja atau pengendali tamat masa).
+@MainActor
+private final class MasaLatar {
+    var id: UIBackgroundTaskIdentifier = .invalid
+
+    func tamat() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
+    }
+}
+
 /// Jadualkan azan sebagai pemberitahuan setempat (klip 30 saat), paling banyak 61 menunggu.
 final class PenjadualAzan: @unchecked Sendable {
     private let tetapan: StorTetapan
@@ -35,13 +47,14 @@ final class PenjadualAzan: @unchecked Sendable {
     /// Tambah pelan baharu, kemudian buang id `azan-` yang basi. Bersiri: panggilan serentak beratur.
     func jadualSemula() async {
         // Minta masa latar supaya pengguna yang terus menutup aplikasi tidak memotong kerja ini.
-        let tugas = await MainActor.run {
-            UIApplication.shared.beginBackgroundTask(withName: "jadualSemula azan")
+        // Tamat sama ada kerja selesai atau masa tamat dahulu, tepat sekali.
+        let latar = await MainActor.run { () -> MasaLatar in
+            let l = MasaLatar()
+            l.id = UIApplication.shared.beginBackgroundTask(withName: "jadualSemula azan") { [l] in l.tamat() }
+            return l
         }
         await giliran.tambah { [self] in await laksana() }.value
-        if tugas != .invalid {
-            await MainActor.run { UIApplication.shared.endBackgroundTask(tugas) }
-        }
+        await MainActor.run { latar.tamat() }
     }
 
     /// Minta izin pemberitahuan bila azan dihidupkan (suis dimiliki Tugas 12). Tiada lencana.

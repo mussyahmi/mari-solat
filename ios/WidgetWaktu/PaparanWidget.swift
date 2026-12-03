@@ -11,6 +11,8 @@ struct EntriWaktu: TimelineEntry {
     let aksen: String
     /// Nil = ikut mod sistem (`colorScheme` widget).
     let gelap: Bool?
+    /// Zon sudah dipilih; menentukan teks apabila `isi` nil.
+    var adaZon = false
 }
 
 /// Pautan yang dibuka apabila widget diketik: tab Hari ini.
@@ -42,7 +44,7 @@ struct PaparanWidget: View {
             if let isi = e.isi {
                 if keluarga == .systemMedium { sederhana(isi, w) } else { kecil(isi, w) }
             } else {
-                Text(TeksWidget.pilihZon(bahasa: e.bahasa))
+                Text(e.adaZon ? TeksWidget.kemasKini(bahasa: e.bahasa) : TeksWidget.pilihZon(bahasa: e.bahasa))
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(warna(w.teks))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

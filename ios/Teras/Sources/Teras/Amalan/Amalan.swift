@@ -85,11 +85,19 @@ private func int(_ x: Any?) -> Int? {
     if let i = x as? Int { return i }
     if let n = x as? NSNumber {
         if CFGetTypeID(n) == CFBooleanGetTypeID() { return nil }
-        let d = n.doubleValue
-        return d.isFinite ? Int(d) : nil
+        return intTepu(n.doubleValue)
     }
-    if let d = x as? Double { return d.isFinite ? Int(d) : nil }
+    if let d = x as? Double { return intTepu(d) }
     return nil
+}
+
+/// Pangkas ke arah sifar dan tepu pada had Int seperti `Double.toInt()` Kotlin (`Int(d)` akan ranap
+/// bagi nilai di luar julat). Bukan nombor terhingga = nil.
+func intTepu(_ d: Double) -> Int? {
+    guard d.isFinite else { return nil }
+    if d >= Double(Int.max) { return Int.max }
+    if d <= Double(Int.min) { return Int.min }
+    return Int(d)
 }
 
 private func senaraiInt(_ x: Any?) -> [Int] { (x as? [Any])?.compactMap(int) ?? [] }

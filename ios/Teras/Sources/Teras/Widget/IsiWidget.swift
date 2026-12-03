@@ -72,11 +72,13 @@ public enum TeksWidget {
         "ms": [
             "dalam": "dalam",
             "pilihZon": "Buka MariSolat untuk memilih zon",
+            "kemasKini": "Buka MariSolat untuk mengemas kini waktu",
             "penerangan": "Waktu solat seterusnya dan baki masa",
         ],
         "en": [
             "dalam": "in",
             "pilihZon": "Open MariSolat to choose a zone",
+            "kemasKini": "Open MariSolat to update the times",
             "penerangan": "Next prayer time and time remaining",
         ],
     ]
@@ -86,5 +88,7 @@ public enum TeksWidget {
     /// Sebelum pemasa detik: "dalam 1:05:22" / "in 1:05:22".
     public static func dalam(bahasa: String) -> String { t("dalam", bahasa) }
     public static func pilihZon(bahasa: String) -> String { t("pilihZon", bahasa) }
+    /// Ada zon tetapi tiada waktu di cakera (cache lapuk atau belum dimuat).
+    public static func kemasKini(bahasa: String) -> String { t("kemasKini", bahasa) }
     public static func penerangan(bahasa: String) -> String { t("penerangan", bahasa) }
 }

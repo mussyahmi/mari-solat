@@ -25,7 +25,8 @@ struct Penyedia: TimelineProvider {
     }
 
     private func entri(_ d: Date, _ t: Tetapan, _ hari: [WaktuHari]) -> EntriWaktu {
-        EntriWaktu(date: d, isi: isiPada(d, hari: hari), bahasa: t.bahasa, aksen: t.aksen, gelap: t.gelap)
+        EntriWaktu(date: d, isi: isiPada(d, hari: hari), bahasa: t.bahasa, aksen: t.aksen, gelap: t.gelap,
+                   adaZon: t.zon != nil)
     }
 
     func placeholder(in context: Context) -> EntriWaktu { Self.contoh(kini: .now) }

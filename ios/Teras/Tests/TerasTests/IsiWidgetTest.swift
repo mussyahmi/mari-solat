@@ -83,8 +83,11 @@ final class IsiWidgetTest: XCTestCase {
         XCTAssertEqual(TeksWidget.dalam(bahasa: "en"), "in")
         XCTAssertEqual(TeksWidget.pilihZon(bahasa: "en"), "Open MariSolat to choose a zone")
         XCTAssertEqual(TeksWidget.pilihZon(bahasa: "xx"), "Buka MariSolat untuk memilih zon")
+        XCTAssertEqual(TeksWidget.kemasKini(bahasa: "ms"), "Buka MariSolat untuk mengemas kini waktu")
+        XCTAssertEqual(TeksWidget.kemasKini(bahasa: "en"), "Open MariSolat to update the times")
         for b in ["ms", "en"] {
-            for s in [TeksWidget.dalam(bahasa: b), TeksWidget.pilihZon(bahasa: b), TeksWidget.penerangan(bahasa: b)] {
+            for s in [TeksWidget.dalam(bahasa: b), TeksWidget.pilihZon(bahasa: b), TeksWidget.kemasKini(bahasa: b),
+                      TeksWidget.penerangan(bahasa: b)] {
                 XCTAssertFalse(s.contains("\u{2014}"))
             }
         }

@@ -49,9 +49,11 @@ final class RepoAmalan: @unchecked Sendable {
     }
 
     /// Sekali setiap uid setiap proses; dilepaskan jika gagal.
+    /// Dibaca terus dari pelayan: cache kosong semasa luar talian akan menambah lalai berganda
+    /// apabila talian pulih. Luar talian = ralat, kunci dilepaskan dan pemanggil cuba lagi kemudian.
     func pastikanLalai(uid: String, bahasa: String? = nil) async throws {
         let (tugas, saya) = Self.daftar(uid) { [self] in
-            let sedia = try await koleksi(uid).getDocuments().documents
+            let sedia = try await koleksi(uid).getDocuments(source: .server).documents
                 .compactMap { Amalan.dariDokumen(id: $0.documentID, $0.data()) }
             let bhs = bahasa ?? StorTetapan(defaults: UserDefaults(suiteName: "group.app.marisolat") ?? .standard).baca().bahasa
             let perlu = lalaiYangPerlu(sedia, hariIni: tarikhMyt(), bahasa: bhs)

@@ -15,6 +15,17 @@ final class PetaTest: XCTestCase {
         XCTAssertNil(LogHari.dariPeta(["jumlah": true]).jumlah)
     }
 
+    /// Nombor besar dari Firestore tidak boleh meranapkan aplikasi; tepu seperti `toInt()` Kotlin.
+    func testNomborLuarJulatTepu() {
+        XCTAssertEqual(LogHari.dariPeta(["jumlah": 1e20]).jumlah, Int.max)
+        XCTAssertEqual(LogHari.dariPeta(["jumlah": NSNumber(value: 1e20)]).jumlah, Int.max)
+        XCTAssertEqual(LogHari.dariPeta(["jumlah": -1e20]).jumlah, Int.min)
+        XCTAssertEqual(LogHari.dariPeta(["n": 2.9]).n, 2)
+        XCTAssertNil(LogHari.dariPeta(["jumlah": Double.infinity]).jumlah)
+        XCTAssertNil(LogHari.dariPeta(["jumlah": Double.nan]).jumlah)
+        XCTAssertEqual(Amalan.dariPeta(id: "x", ["nama": "a", "jenis": "solat", "mula": "2026-01-01", "susunan": 1e20]).susunan, Int.max)
+    }
+
     func testAmalanPusingan() {
         let semua = [
             Amalan(id: "x", nama: "Zikir", jenis: "zikir", item: [ItemZikir(id: "i1", nama: "A")], warna: 1, mula: "2026-01-01", susunan: -3),
