@@ -36,7 +36,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: { ms: 'Amalan', en: 'Practices' },
     links: [
-      { href: '/amalan', label: { ms: 'Jejak Amalan', en: 'Ibadah Tracker' } },
+      { href: '/amalan', label: { ms: 'Jejak Ibadah', en: 'Ibadah Tracker' } },
       { href: '/peringatan', label: { ms: 'Peringatan', en: 'Reminders' } },
       { href: '/tasbih', label: { ms: 'Tasbih', en: 'Tasbih' } },
       { href: '/istighfar', label: { ms: 'Nafas Istighfar', en: 'Istighfar Breathing' } },

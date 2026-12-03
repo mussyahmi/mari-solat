@@ -63,7 +63,7 @@ const ms = {
   gagalPadam: 'Amalan tidak dapat dipadam.',
   gagalSusun: 'Susunan tidak dapat disimpan.',
   gagalCadangan: 'Cadangan tidak dapat ditambah.',
-  tajuk: 'Jejak Amalan',
+  tajuk: 'Jejak Ibadah',
   pengenalan: 'Tandakan bacaan Al-Quran, zikir selepas solat dan puasa sunat setiap hari. Lihat semula konsistensi anda sepanjang minggu, bulan dan tahun.',
   logMasuk: 'Log masuk dengan Google',
   peribadi: 'Rekod anda peribadi, disimpan pada akaun anda sahaja dan tidak dibandingkan dengan sesiapa.',
