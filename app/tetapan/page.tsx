@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  CheckIcon, ChevronDownIcon, ChevronRightIcon, ExternalLinkIcon, GiftIcon, InfoIcon, LanguagesIcon, LayoutGridIcon,
+  CheckIcon, ChevronDownIcon, ChevronRightIcon, ExternalLinkIcon, GiftIcon, InfoIcon, ShieldCheckIcon, LanguagesIcon, LayoutGridIcon,
   Loader2Icon, LocateFixedIcon, MapPinIcon, PaletteIcon, PencilIcon, type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -82,6 +82,8 @@ const ms = {
   rupa: 'Rupa',
   aplikasiLain: 'Aplikasi lain',
   apaBaru: 'Apa yang baru',
+  privasi: 'Dasar privasi',
+  privasiHuraian: 'Data yang kami simpan dan cara memadamnya',
   versi: (v: string) => `Versi ${v}`,
   kiraPoket: 'Jejak perbelanjaan mengikut kitaran gaji, bukan bulan kalendar.',
   semuaNegeri: '← Semua negeri',
@@ -117,6 +119,8 @@ const en: typeof ms = {
   rupa: 'Appearance',
   aplikasiLain: 'Other apps',
   apaBaru: "What's new",
+  privasi: 'Privacy policy',
+  privasiHuraian: 'The data we keep and how to delete it',
   versi: v => `Version ${v}`,
   kiraPoket: 'Track spending by pay cycle, not calendar month.',
   semuaNegeri: '← All states',
@@ -430,6 +434,17 @@ export default function TetapanPage() {
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{t.apaBaru}</span>
             <span className="block text-sm text-muted-foreground">{t.versi(APP_VERSION)}</span>
+          </span>
+          <ChevronRightIcon className="size-4 text-muted-foreground" />
+        </Link>
+
+        <Link href="/privasi" className="kad flex items-center gap-3 p-5 transition-colors hover:bg-muted/40">
+          <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-2xl', palet(4).lembut, palet(4).teks)}>
+            <ShieldCheckIcon className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{t.privasi}</span>
+            <span className="block text-sm text-muted-foreground">{t.privasiHuraian}</span>
           </span>
           <ChevronRightIcon className="size-4 text-muted-foreground" />
         </Link>
