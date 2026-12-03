@@ -277,7 +277,7 @@ private fun Kompas(t: Titik, bahasa: String) {
         val cip = listOf(Icons.Outlined.ElectricalServices to 3, Icons.Outlined.AllInclusive to 0, Icons.Outlined.Smartphone to 1)
         Column(Modifier.padding(top = 12.dp)) {
             petua.forEachIndexed { i, p ->
-                if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                if (i > 0) HorizontalDivider(color = app.marisolat.ui.warnaPembahagi())
                 Row(
                     Modifier.padding(top = 16.dp, bottom = if (i == petua.lastIndex) 0.dp else 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),

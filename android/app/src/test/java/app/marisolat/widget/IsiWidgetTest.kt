@@ -53,8 +53,8 @@ class IsiWidgetTest {
 
     @Test
     fun teksBaki_unitRingkasSepertiWeb() {
-        org.junit.Assert.assertEquals("dalam 1j 5m", teksBaki(java.time.Duration.ofSeconds(3600 + 4 * 60 + 1), "ms"))
-        org.junit.Assert.assertEquals("in 2h", teksBaki(java.time.Duration.ofHours(2), "en"))
-        org.junit.Assert.assertEquals("dalam 1m", teksBaki(java.time.Duration.ofSeconds(5), "ms"))
+        org.junit.Assert.assertEquals("dalam 1j 5m", teksBaki(java.time.Duration.ofSeconds(3600 + 4 * 60 + 1), "j") { "dalam $it" })
+        org.junit.Assert.assertEquals("in 2h", teksBaki(java.time.Duration.ofHours(2), "h") { "in $it" })
+        org.junit.Assert.assertEquals("dalam 1m", teksBaki(java.time.Duration.ofSeconds(5), "j") { "dalam $it" })
     }
 }

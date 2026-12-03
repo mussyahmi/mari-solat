@@ -27,12 +27,10 @@ private val SELANG_SEGAR: Duration = Duration.ofMinutes(15)
 fun masaKemasSeterusnya(kini: Instant, sempadan: Instant): Instant =
     minOf(sempadan, kini.plus(SELANG_SEGAR))
 
-/** "dalam 5m" / "in 1h 5m" (dibundar ke atas ke minit), unit ringkas seperti kad langit web. */
-fun teksBaki(d: Duration, bahasa: String): String {
+/** "dalam 5m" / "in 1h 5m"; [jam] dan [dalam] dari sumber rentetan (dibundar ke atas ke minit), unit ringkas seperti kad langit web. */
+fun teksBaki(d: Duration, jam: String, dalam: (String) -> String): String {
     val minit = maxOf((d.seconds + 59) / 60, 1)
     val j = minit / 60
     val m = minit % 60
-    val jam = if (bahasa == "en") "h" else "j"
-    val isi = if (j > 0) (if (m > 0) "$j$jam ${m}m" else "$j$jam") else "${m}m"
-    return (if (bahasa == "en") "in " else "dalam ") + isi
+    return dalam(if (j > 0) (if (m > 0) "$j$jam ${m}m" else "$j$jam") else "${m}m")
 }

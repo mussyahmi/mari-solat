@@ -254,7 +254,7 @@ fun TetapanSkrin(t: Tetapan) {
                 ) mintaNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
             if (t.azanAktif) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                HorizontalDivider(color = app.marisolat.ui.warnaPembahagi())
                 WAKTU_FARDU.forEach { w ->
                     BarisSuis(stringResource(labelWaktu(w)), w in t.azanWaktu, warna = warnaWaktu(w)) { vm.setWaktu(w, it) }
                 }
@@ -290,6 +290,7 @@ fun TetapanSkrin(t: Tetapan) {
                 terpilih = t.bahasa,
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 penuh = true,
+                teksAksenGelap = true,
                 ikon = { _, aktif -> if (aktif) Icon(Icons.Filled.Check, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary) },
             ) {
                 // Disimpan sahaja; Kerangka menerap bahasa (satu cipta semula) selepas tulisan ini.
@@ -314,6 +315,7 @@ fun TetapanSkrin(t: Tetapan) {
                 terpilih = when (t.gelap) { false -> "cerah"; true -> "gelap"; null -> "sistem" },
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 penuh = true,
+                teksAksenGelap = true,
                 ikon = { kod, _ ->
                     Icon(
                         when (kod) { "cerah" -> Icons.Outlined.LightMode; "gelap" -> Icons.Outlined.DarkMode; else -> Icons.Outlined.BrightnessAuto },

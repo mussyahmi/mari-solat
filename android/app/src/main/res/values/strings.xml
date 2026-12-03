@@ -47,8 +47,8 @@
     <string name="zon_gagal_kesan">Lokasi tidak dapat dikesan. Cuba lagi atau pilih zon sendiri.</string>
     <string name="zon_dialog_tajuk">Pilih zon</string>
     <string name="zon_cari">Cari zon atau negeri</string>
-    <string name="zon_memuat">Memuat senarai zon…</string>
-    <string name="zon_senarai_gagal">Senarai zon tidak dapat dimuat. Semak sambungan internet anda.</string>
+    <string name="zon_memuat">Memuatkan senarai zon…</string>
+    <string name="zon_senarai_gagal">Senarai zon tidak dapat dimuatkan. Semak sambungan internet anda, kemudian cuba sekali lagi.</string>
     <string name="zon_tutup">Tutup</string>
     <string name="zon_tiada_padanan">Tiada zon yang sepadan</string>
     <string name="data_gagal_tajuk">Waktu solat tidak dapat dimuatkan</string>
@@ -226,4 +226,9 @@
         <item>Berdiri jauh sedikit daripada struktur besi, dan pegang telefon rata.</item>
     </string-array>
     <string name="tetapan_sistem">Sistem</string>
+    <string name="unit_jam">j</string>
+    <string name="baki_sekejap">sebentar lagi</string>
+    <string name="widget_dalam">dalam %1$s</string>
+    <string name="zon_pilih_negeri">Pilih negeri dahulu.</string>
+    <string name="zon_semua_negeri">← Semua negeri</string>
 </resources>

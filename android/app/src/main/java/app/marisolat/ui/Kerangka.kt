@@ -307,8 +307,10 @@ private fun Kepala(
         IconButton(onClick = onAkaun) {
             val huruf = (u?.displayName ?: u?.email)?.trim()?.firstOrNull()?.uppercaseChar()
             if (u != null && huruf != null) {
+                val labelAkaun = stringResource(R.string.kepala_akaun)
                 Box(
-                    Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
+                    Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+                        .semantics(mergeDescendants = true) { contentDescription = labelAkaun },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(

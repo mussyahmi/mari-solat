@@ -18,16 +18,16 @@ fun seterusnya(hariIni: WaktuHari, esok: WaktuHari?, kini: Instant): Seterusnya?
 }
 
 /**
+ * [jam] ialah unit jam (R.string.unit_jam: "j" / "h"), [sekejap] untuk baki di bawah sesaat.
  * Baki untuk tajuk kad langit, sama dengan `jamMinitSaat` di HeroLangit web:
  * "1j 42m 05s" / "1h 42m 05s", "42m 05s", "5s"; di bawah sesaat "sebentar lagi".
  */
-fun formatBakiRingkas(d: Duration, bahasa: String): String {
+fun formatBakiRingkas(d: Duration, jam: String, sekejap: String): String {
     val ms = d.toMillis()
-    if (ms < 1000) return if (bahasa == "en") "any moment" else "sebentar lagi"
+    if (ms < 1000) return sekejap
     val j = ms / 3_600_000
     val m = (ms % 3_600_000) / 60_000
     val sa = (ms % 60_000) / 1000
-    val jam = if (bahasa == "en") "h" else "j"
     return buildString {
         if (j > 0) append("$j$jam ")
         if (j > 0 || m > 0) append("${m}m ")
@@ -37,11 +37,10 @@ fun formatBakiRingkas(d: Duration, bahasa: String): String {
 }
 
 /** Jam dan minit sahaja (minit dibundarkan ke atas) untuk cip kategori: "1j 5m", "12m", "2j". */
-fun formatJamMinit(d: Duration, bahasa: String): String {
+fun formatJamMinit(d: Duration, jam: String): String {
     val ms = maxOf(d.toMillis(), 0)
     val j = ms / 3_600_000
     val m = (ms % 3_600_000 + 59_999) / 60_000
-    val jam = if (bahasa == "en") "h" else "j"
     return if (m == 60L) "${j + 1}$jam" else (if (j > 0) "$j$jam " else "") + "${m}m"
 }
 

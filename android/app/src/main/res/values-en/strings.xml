@@ -47,8 +47,8 @@
     <string name="zon_gagal_kesan">Your location could not be detected. Try again or choose a zone yourself.</string>
     <string name="zon_dialog_tajuk">Choose zone</string>
     <string name="zon_cari">Search zone or state</string>
-    <string name="zon_memuat">Loading zones…</string>
-    <string name="zon_senarai_gagal">The zone list could not be loaded. Check your internet connection.</string>
+    <string name="zon_memuat">Loading zone list…</string>
+    <string name="zon_senarai_gagal">The zone list couldn\'t be loaded. Check your internet connection, then try again.</string>
     <string name="zon_tutup">Close</string>
     <string name="zon_tiada_padanan">No matching zones</string>
     <string name="data_gagal_tajuk">Prayer times couldn\'t be loaded</string>
@@ -221,4 +221,9 @@
         <item>Stand a little away from metal structures, and hold your phone flat.</item>
     </string-array>
     <string name="tetapan_sistem">System</string>
+    <string name="unit_jam">h</string>
+    <string name="baki_sekejap">any moment</string>
+    <string name="widget_dalam">in %1$s</string>
+    <string name="zon_pilih_negeri">Choose a state first.</string>
+    <string name="zon_semua_negeri">← All states</string>
 </resources>

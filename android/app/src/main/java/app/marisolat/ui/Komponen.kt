@@ -44,9 +44,19 @@ fun Modifier.bayangKad(bentuk: Shape = BentukKad): Modifier {
     return shadow(if (LocalGelap.current) 1.dp else 3.dp, bentuk, clip = false, ambientColor = warna, spotColor = warna)
 }
 
-/** Sempadan kad: `oklch(from var(--border) l c h / 0.7)`. */
+/**
+ * Sempadan kad: `oklch(from var(--border) l c h / 0.7)`. Sintaks `from … / 0.7` MENGGANTI alfa
+ * (bukan mendarab), jadi dalam mod gelap (border putih 10%) sempadan kad ialah putih 70%.
+ */
 @Composable
-fun warnaSempadan(): Color = MaterialTheme.colorScheme.outlineVariant.let { it.copy(alpha = it.alpha * 0.7f) }
+fun warnaSempadan(): Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+
+/**
+ * Pembahagi `divide-border/50`: pengubah legap Tailwind ialah `color-mix(… 50%, transparent)`, iaitu
+ * alfa token DIDARAB (gelap: 10% x 50% = 5%).
+ */
+@Composable
+fun warnaPembahagi(): Color = MaterialTheme.colorScheme.outlineVariant.let { it.copy(alpha = it.alpha * 0.5f) }
 
 /**
  * Utiliti `kad` web: permukaan putih (kad gelap dalam mod gelap) bersudut 24dp, sempadan
@@ -138,6 +148,8 @@ fun <T> PilSegmen(
     modifier: Modifier = Modifier,
     penuh: Boolean = false,
     padatMenegak: Dp = 8.dp,
+    /** Mod gelap: label aktif dalam accent-foreground (pil Tetapan) atau foreground (pemilih hari). */
+    teksAksenGelap: Boolean = false,
     ikon: (@Composable (T, Boolean) -> Unit)? = null,
     onPilih: (T) -> Unit,
 ) {
@@ -163,7 +175,7 @@ fun <T> PilSegmen(
             ) {
                 val warna = when {
                     !aktif -> MaterialTheme.colorScheme.onSurfaceVariant
-                    gelap -> MaterialTheme.colorScheme.onPrimaryContainer
+                    gelap && teksAksenGelap -> MaterialTheme.colorScheme.onPrimaryContainer
                     else -> MaterialTheme.colorScheme.onSurface
                 }
                 CompositionLocalProvider(LocalContentColor provides warna) { ikon?.invoke(kod, aktif) }

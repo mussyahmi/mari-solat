@@ -451,7 +451,7 @@ private fun KadLangit(
             sterus == null -> Text(stringResource(R.string.langit_selesai), style = tajukGaya)
             else -> {
                 val nama = stringResource(labelWaktu(sterus.waktu))
-                Text(stringResource(R.string.langit_dalam, nama, formatBakiRingkas(Duration.between(kini, sterus.masa), bahasa)), style = tajukGaya)
+                Text(stringResource(R.string.langit_dalam, nama, formatBakiRingkas(Duration.between(kini, sterus.masa), stringResource(R.string.unit_jam), stringResource(R.string.baki_sekejap))), style = tajukGaya)
                 FlowRow(
                     Modifier.padding(top = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -478,7 +478,7 @@ private fun KadLangit(
                                 Box(Modifier.size(8.dp).clip(CircleShape).background(Color.White))
                                 Text(k.nama, fontWeight = FontWeight.SemiBold)
                                 Text(
-                                    "· " + stringResource(R.string.langit_bertukar, formatJamMinit(Duration.between(kini, tamat), bahasa)),
+                                    "· " + stringResource(R.string.langit_bertukar, formatJamMinit(Duration.between(kini, tamat), stringResource(R.string.unit_jam))),
                                     color = Color.White.copy(alpha = 0.9f),
                                 )
                             }
@@ -872,7 +872,7 @@ private fun BarisStatus(
     isi: @Composable () -> Unit,
 ) {
     if (!pertama) {
-        Box(Modifier.fillMaxWidth().padding(vertical = 14.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)))
+        Box(Modifier.fillMaxWidth().padding(vertical = 14.dp).height(1.dp).background(app.marisolat.ui.warnaPembahagi()))
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

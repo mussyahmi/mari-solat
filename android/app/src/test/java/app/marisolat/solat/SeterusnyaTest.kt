@@ -53,19 +53,19 @@ class SeterusnyaTest {
 
     @Test
     fun formatBakiRingkas_sepertiWeb() {
-        assertEquals("1j 4m 22s", formatBakiRingkas(Duration.ofSeconds(3862), "ms"))
-        assertEquals("1h 0m 05s", formatBakiRingkas(Duration.ofSeconds(3605), "en"))
-        assertEquals("4m 02s", formatBakiRingkas(Duration.ofSeconds(242), "ms"))
-        assertEquals("5s", formatBakiRingkas(Duration.ofSeconds(5), "ms"))
-        assertEquals("sebentar lagi", formatBakiRingkas(Duration.ofMillis(400), "ms"))
-        assertEquals("any moment", formatBakiRingkas(Duration.ofSeconds(-3), "en"))
+        assertEquals("1j 4m 22s", formatBakiRingkas(Duration.ofSeconds(3862), "j", "sebentar lagi"))
+        assertEquals("1h 0m 05s", formatBakiRingkas(Duration.ofSeconds(3605), "h", "any moment"))
+        assertEquals("4m 02s", formatBakiRingkas(Duration.ofSeconds(242), "j", "sebentar lagi"))
+        assertEquals("5s", formatBakiRingkas(Duration.ofSeconds(5), "j", "sebentar lagi"))
+        assertEquals("sebentar lagi", formatBakiRingkas(Duration.ofMillis(400), "j", "sebentar lagi"))
+        assertEquals("any moment", formatBakiRingkas(Duration.ofSeconds(-3), "h", "any moment"))
     }
 
     @Test
     fun formatJamMinit_minitDibundarKeAtas() {
-        assertEquals("1j 5m", formatJamMinit(Duration.ofSeconds(3601 + 4 * 60), "ms"))
-        assertEquals("12m", formatJamMinit(Duration.ofSeconds(11 * 60 + 1), "en"))
-        assertEquals("2h", formatJamMinit(Duration.ofSeconds(2 * 3600 - 10), "en"))
+        assertEquals("1j 5m", formatJamMinit(Duration.ofSeconds(3601 + 4 * 60), "j"))
+        assertEquals("12m", formatJamMinit(Duration.ofSeconds(11 * 60 + 1), "h"))
+        assertEquals("2h", formatJamMinit(Duration.ofSeconds(2 * 3600 - 10), "h"))
     }
 
     @Test

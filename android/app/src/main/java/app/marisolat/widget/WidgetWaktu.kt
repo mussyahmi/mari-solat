@@ -164,7 +164,7 @@ private fun Kandungan(ctx: Context, k: Keadaan) {
             )
         } else {
             val i = indeksWaktu(isi.waktu)
-            val baki = teksBaki(Duration.between(k.kini, isi.masa), k.bahasa)
+            val baki = teksBaki(Duration.between(k.kini, isi.masa), ctx.getString(R.string.unit_jam)) { ctx.getString(R.string.widget_dalam, it) }
             Column(GlanceModifier.fillMaxWidth()) {
                 // Tajuk seperti kad langit: "Zohor dalam 1j 5m", nama dalam warna waktunya.
                 Row(verticalAlignment = Alignment.CenterVertically) {

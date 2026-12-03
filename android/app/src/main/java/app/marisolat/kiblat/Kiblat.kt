@@ -25,7 +25,8 @@ private fun norm360(d: Double) = ((d % 360.0) + 360.0) % 360.0
 /** Beza bertanda bearing - heading dalam [-180, 180). */
 fun selisih(bearing: Double, heading: Double): Double = norm360(bearing - heading + 180.0) - 180.0
 
-fun menghadap(selisih: Double): Boolean = abs(selisih) <= 3.0
+/** Menghadap kiblat dalam 5°, sama dengan halaman /arah-kiblat web. */
+fun menghadap(selisih: Double): Boolean = abs(selisih) <= 5.0
 
 /** Pelicinan laluan rendah pada bulatan: bergerak [alfa] ke arah [baru] ikut jalan terpendek. */
 fun lancarkanSudut(lama: Double, baru: Double, alfa: Double): Double =

@@ -14,9 +14,9 @@ class KiblatTest {
     @Test fun selisihSetengahPusingan() = assertEquals(-180.0, selisih(0.0, 180.0), 1e-9)
 
     @Test fun menghadapDalamToleransi() {
-        assertTrue(menghadap(3.0))
-        assertTrue(menghadap(-2.9))
-        assertFalse(menghadap(3.1))
+        assertTrue(menghadap(5.0))
+        assertTrue(menghadap(-4.9))
+        assertFalse(menghadap(5.1))
     }
 
     @Test fun namaArahMs() {
