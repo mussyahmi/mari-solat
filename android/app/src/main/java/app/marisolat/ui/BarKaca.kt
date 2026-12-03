@@ -9,13 +9,10 @@ import android.graphics.Shader
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -33,9 +30,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -66,15 +61,10 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
@@ -86,7 +76,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import app.marisolat.R
 import app.marisolat.ui.tema.LocalGelap
 import kotlin.math.abs
 
@@ -94,9 +83,8 @@ import kotlin.math.abs
  * Bar bawah kaca cair, meniru bar tab iOS 26 (dan components/BarBawah.tsx di web): kapsul
  * terapung di atas penunjuk rumah, ikon dan label kecil bagi setiap tab, pil kaca lebih cerah
  * di belakang tab terpilih (ikon dan label berwarna tema), dan kaca yang mengabur, menepu dan
- * membiaskan kandungan di tepinya. Menatal ke bawah mengecilkannya kepada kapsul kecil berisi
- * ikon tab terpilih di sebelah kiri; menatal ke atas atau tiba dekat bahagian atas
- * mengembangkannya semula. Tiada getaran langsung.
+ * membiaskan kandungan di tepinya. Seperti bar tab aplikasi iPhone, ia kekal saiz penuh semasa
+ * menatal supaya setiap tab sentiasa boleh diketik. Tiada getaran langsung.
  *
  * Kaca dilukis sendiri (bukan Haze): kandungan di belakang dirakam ke dalam satu GraphicsLayer
  * oleh [sumberKaca], dan bar melukis semula lapisan itu di kedudukannya dengan RenderEffect:
@@ -105,8 +93,7 @@ import kotlin.math.abs
  *  - API < 31: tiada RenderEffect, jadi isian kad yang lebih pekat sahaja.
  */
 
-private val TINGGI_PENUH = 62.dp
-private val TINGGI_KECIL = 52.dp
+private val TINGGI = 62.dp
 private val SISI = 20.dp
 private val PAD_DALAM = 4.dp
 
@@ -130,96 +117,7 @@ val LocalRuangBar = staticCompositionLocalOf { 0.dp }
 fun ruangBawah(): Dp = LocalRuangBar.current + 16.dp
 
 @Composable
-internal fun ruangBarKaca(): Dp = TINGGI_PENUH + asasBawah()
-
-/**
- * Pengesan tatal untuk bar: setiap skrin tab menghantar tatalnya melalui [sambungan]. Kedudukan
- * dianggar daripada jumlah tatal yang digunakan (dikepit pada 0), kerana sambungan tatal bersarang
- * tidak memberi kedudukan sebenar. Lantunan/regangan tatal lampau tidak dikira.
- */
-@Stable
-class KeadaanBar(
-    private val ambang: Float,
-    private val dekatAtas: Float,
-    /** Jarak tatal ke bawah (selepas ketik) yang diperlukan sebelum bar mengecil semula. */
-    private val ambangSelepasKetik: Float = dekatAtas * 1.6f,
-) {
-    var nampak by mutableStateOf(true)
-        private set
-    private var kedudukan = 0f
-    private var terakhir = 0f
-
-    // Selepas ketik pada kapsul: baki lungsur (fling) diabaikan sehingga ada seretan baharu.
-    private var tahan = false
-    private var segar = false
-    private var dasar = 0f
-
-    fun setSemula() {
-        nampak = true
-        kedudukan = 0f
-        terakhir = 0f
-        tahan = false
-        segar = false
-    }
-
-    /** Ketik pada kapsul kecil: kembang serta-merta dan abaikan baki lungsur yang sedang berjalan. */
-    fun kembang() {
-        nampak = true
-        terakhir = kedudukan
-        tahan = true
-        segar = false
-    }
-
-    /**
-     * [dimakan] ialah jumlah tatal yang digunakan (negatif = kandungan ke atas = menatal ke bawah),
-     * [tersedia] baki yang tidak digunakan, [daripadaPengguna] benar bagi seretan jari
-     * (NestedScrollSource.UserInput), palsu bagi lungsur/kesan sampingan.
-     */
-    internal fun tatal(dimakan: Float, tersedia: Float, daripadaPengguna: Boolean) {
-        val sebelum = kedudukan
-        // consumed.y negatif = kandungan bergerak ke atas = pengguna menatal ke bawah.
-        kedudukan = (kedudukan - dimakan).coerceAtLeast(0f)
-        // Baki tarikan ke bawah bermakna sudah di bahagian atas.
-        if (tersedia > 0f) kedudukan = 0f
-        if (tahan) {
-            if (!segar) {
-                if (!daripadaPengguna) {
-                    terakhir = kedudukan
-                    return
-                }
-                segar = true
-                dasar = sebelum
-            }
-            if (kedudukan < dasar) dasar = kedudukan
-            terakhir = kedudukan
-            if (kedudukan - dasar >= ambangSelepasKetik && kedudukan >= dekatAtas) {
-                tahan = false
-                segar = false
-                nampak = false
-            }
-            return
-        }
-        val delta = kedudukan - terakhir
-        if (abs(delta) < ambang) return
-        nampak = delta < 0 || kedudukan < dekatAtas
-        terakhir = kedudukan
-    }
-
-    val sambungan = object : NestedScrollConnection {
-        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-            tatal(consumed.y, available.y, source == NestedScrollSource.UserInput)
-            return Offset.Zero
-        }
-    }
-}
-
-@Composable
-fun rememberKeadaanBar(): KeadaanBar {
-    val ketumpatan = LocalDensity.current
-    return remember(ketumpatan) {
-        with(ketumpatan) { KeadaanBar(ambang = 4.dp.toPx(), dekatAtas = 50.dp.toPx(), ambangSelepasKetik = 80.dp.toPx()) }
-    }
-}
+internal fun ruangBarKaca(): Dp = TINGGI + asasBawah()
 
 /**
  * Kandungan di belakang bar: dirakam oleh [sumberKaca] dan dilukis semula (dikabur, dibias) oleh
@@ -292,7 +190,7 @@ private fun binaShaderKanta(): RuntimeShader? =
 
 /**
  * Kesan kaca yang disimpan mengikut saiz: shader tidak dikompil semula, dan RenderEffect hanya
- * dibina semula apabila saiz bar berubah (semasa animasi kecil/kembang sahaja).
+ * dibina semula apabila saiz bar berubah (putaran skrin).
  */
 private class KesanKaca(private val shader: RuntimeShader?, private val kaburPx: Float, private val jalurPx: Float, private val kuasaPx: Float) {
     private var w = -1f
@@ -331,7 +229,6 @@ class ItemBar(val ikon: ImageVector, val label: String)
 fun BarKaca(
     item: List<ItemBar>,
     aktif: Int,
-    keadaan: KeadaanBar,
     latar: LatarKaca,
     onPilih: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -340,23 +237,11 @@ fun BarKaca(
     val gelap = LocalGelap.current
     val skema = MaterialTheme.colorScheme
     val utama = skema.primary
-    val penuh = keadaan.nampak
     val ketumpatan = LocalDensity.current
 
-    // Pegas sedikit kenyal untuk saiz bar, seperti bar iOS yang "melantun" bila mengecil/kembang.
-    val specBar: AnimationSpec<Dp> = if (kurang) snap() else spring(dampingRatio = 0.72f, stiffness = 420f)
-
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val lebarPenuh = maxWidth - SISI * 2
+        val lebar = maxWidth - SISI * 2
         val bawah = asasBawah()
-        val lebar by animateDpAsState(if (penuh) lebarPenuh else TINGGI_KECIL, specBar, label = "lebar")
-        val tinggi by animateDpAsState(if (penuh) TINGGI_PENUH else TINGGI_KECIL, specBar, label = "tinggi")
-        val alfaPenuh by animateFloatAsState(
-            if (penuh) 1f else 0f, if (kurang) snap() else tween(if (penuh) 260 else 160, if (penuh) 120 else 0), label = "alfaPenuh",
-        )
-        val alfaKecil by animateFloatAsState(
-            if (penuh) 0f else 1f, if (kurang) snap() else tween(if (penuh) 120 else 260, if (penuh) 0 else 140), label = "alfaKecil",
-        )
 
         // Pil: kedudukan dalam unit indeks tab, digerakkan oleh pegas. Ia meregang mengikut
         // halajunya (lebih laju, lebih panjang dan lebih nipis), jadi ia kelihatan anjal.
@@ -398,8 +283,8 @@ fun BarKaca(
         Box(
             Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = SISI, bottom = bawah + (TINGGI_PENUH - tinggi) / 2)
-                .size(lebar, tinggi)
+                .padding(start = SISI, bottom = bawah)
+                .size(lebar, TINGGI)
                 .dropShadow(CircleShape, Shadow(radius = 28.dp, color = bayangJauh, spread = (-10).dp, offset = DpOffset(0.dp, 14.dp)))
                 .dropShadow(CircleShape, Shadow(radius = 4.dp, color = bayangDekat, offset = DpOffset(0.dp, 1.dp)))
                 .onGloballyPositioned { asalBar = it.positionInWindow() }
@@ -423,66 +308,33 @@ fun BarKaca(
                 .border(0.5.dp, garisLuar, CircleShape)
                 .semantics { traversalIndex = 1f },
         ) {
-            // Baris penuh: lebarnya tetap supaya bar yang mengecil memotongnya dari kanan.
-            Box(
-                Modifier
-                    .wrapContentSize(Alignment.CenterStart, unbounded = true)
-                    .requiredSize(lebarPenuh, TINGGI_PENUH)
-                    .graphicsLayer { alpha = alfaPenuh }
-                    .then(if (penuh) Modifier else Modifier.clearAndSetSemantics { }),
-            ) {
-                if (aktif >= 0) {
-                    val slot = (lebarPenuh - PAD_DALAM * 2) / item.size
-                    Box(
-                        Modifier
-                            .offset(x = PAD_DALAM, y = PAD_DALAM)
-                            .size(slot, TINGGI_PENUH - PAD_DALAM * 2)
-                            .graphicsLayer {
-                                translationX = slot.toPx() * posisi.value
-                                val regang = (abs(posisi.velocity) * 0.05f).coerceAtMost(0.32f)
-                                scaleX = 1f + regang
-                                scaleY = 1f - regang * 0.35f
-                            }
-                            .clip(CircleShape)
-                            .drawBehind { drawRect(warnaPil) }
-                            .border(0.5.dp, Color.White.copy(alpha = if (gelap) 0.08f else 0.5f), CircleShape),
-                    )
-                }
-                Row(Modifier.fillMaxSize().padding(PAD_DALAM)) {
-                    item.forEachIndexed { i, it ->
-                        Tab(
-                            it,
-                            dipilih = i == aktif,
-                            boleh = penuh,
-                            kurang = kurang,
-                            warna = if (i == aktif) utama else skema.onSurface,
-                            onKlik = { if (i != aktif) onPilih(i) },
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                    }
-                }
-            }
-
-            // Kapsul kecil: ikon tab terpilih sahaja. Ketik untuk kembangkan.
             if (aktif >= 0) {
-                val labelKembang = stringResource(R.string.bar_kembang)
+                val slot = (lebar - PAD_DALAM * 2) / item.size
                 Box(
                     Modifier
-                        .align(Alignment.CenterStart)
-                        .size(TINGGI_KECIL)
-                        .graphicsLayer { alpha = alfaKecil }
-                        .then(
-                            if (penuh) {
-                                Modifier.clearAndSetSemantics { }
-                            } else {
-                                Modifier
-                                    .clickable(indication = null, interactionSource = null, role = Role.Button) { keadaan.kembang() }
-                                    .semantics { contentDescription = labelKembang }
-                            },
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(item[aktif].ikon, contentDescription = null, tint = utama, modifier = Modifier.size(24.dp))
+                        .offset(x = PAD_DALAM, y = PAD_DALAM)
+                        .size(slot, TINGGI - PAD_DALAM * 2)
+                        .graphicsLayer {
+                            translationX = slot.toPx() * posisi.value
+                            val regang = (abs(posisi.velocity) * 0.05f).coerceAtMost(0.32f)
+                            scaleX = 1f + regang
+                            scaleY = 1f - regang * 0.35f
+                        }
+                        .clip(CircleShape)
+                        .drawBehind { drawRect(warnaPil) }
+                        .border(0.5.dp, Color.White.copy(alpha = if (gelap) 0.08f else 0.5f), CircleShape),
+                )
+            }
+            Row(Modifier.fillMaxSize().padding(PAD_DALAM)) {
+                item.forEachIndexed { i, it ->
+                    Tab(
+                        it,
+                        dipilih = i == aktif,
+                        kurang = kurang,
+                        warna = if (i == aktif) utama else skema.onSurface,
+                        onKlik = { if (i != aktif) onPilih(i) },
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
                 }
             }
         }
@@ -493,7 +345,6 @@ fun BarKaca(
 private fun Tab(
     item: ItemBar,
     dipilih: Boolean,
-    boleh: Boolean,
     kurang: Boolean,
     warna: Color,
     onKlik: () -> Unit,
@@ -506,7 +357,7 @@ private fun Tab(
     Column(
         modifier
             .clip(CircleShape)
-            .clickable(enabled = boleh, interactionSource = tekan, indication = null, role = Role.Tab, onClick = onKlik)
+            .clickable(interactionSource = tekan, indication = null, role = Role.Tab, onClick = onKlik)
             .semantics(mergeDescendants = true) { selected = dipilih }
             .graphicsLayer { scaleX = skala; scaleY = skala },
         horizontalAlignment = Alignment.CenterHorizontally,

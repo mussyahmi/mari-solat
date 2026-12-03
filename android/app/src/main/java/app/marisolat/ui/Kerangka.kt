@@ -56,7 +56,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -174,10 +173,7 @@ fun Kerangka() {
         val skop = rememberCoroutineScope()
         val basuh = warnaBasuh(fasa, LocalRona.current, LocalGelap.current)
         val latarKaca = rememberLatarKaca()
-        val keadaanBar = rememberKeadaanBar()
         val laluanSemasa = sekarang?.destination?.route
-        // Tab baharu bermula dengan bar penuh, seperti halaman baharu di web.
-        LaunchedEffect(laluanSemasa) { keadaanBar.setSemula() }
         Box(Modifier.fillMaxSize()) {
             // Sumber kabur bar kaca: latar, basuhan dan kandungan, tetapi bukan bar itu sendiri.
             Box(
@@ -215,7 +211,7 @@ fun Kerangka() {
                     CompositionLocalProvider(LocalRuangBar provides ruangBarKaca()) {
                         NavHost(
                             nav, startDestination = Tab.HARI_INI.laluan,
-                            modifier = Modifier.padding(atas).consumeWindowInsets(atas).nestedScroll(keadaanBar.sambungan),
+                            modifier = Modifier.padding(atas).consumeWindowInsets(atas),
                         ) {
                             composable(Tab.HARI_INI.laluan) {
                                 HariIniSkrin(t.bahasa, onBukaJejak = { ke(Tab.JEJAK) }, onBukaTetapan = { ke(Tab.TETAPAN) })
@@ -231,7 +227,6 @@ fun Kerangka() {
             BarKaca(
                 item = Tab.entries.map { ItemBar(it.ikon, stringResource(it.label)) },
                 aktif = Tab.entries.indexOfFirst { it.laluan == laluanSemasa },
-                keadaan = keadaanBar,
                 latar = latarKaca,
                 onPilih = { ke(Tab.entries[it]) },
                 modifier = Modifier.align(Alignment.BottomCenter),

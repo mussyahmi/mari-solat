@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useId, useState, type ReactElement } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTeks } from '@/components/BahasaProvider';
@@ -11,7 +11,7 @@ export const PERISTIWA_BUKA_MENU = 'msolat-buka-menu';
 /** Dihantar oleh Header apabila laci dibuka/ditutup (detail: boolean), untuk aria-expanded. */
 export const PERISTIWA_KEADAAN_MENU = 'msolat-keadaan-menu';
 
-/** id bekas kandungan yang menatal (dalam AppShell); bar mendengar tatalnya. */
+/** id bekas kandungan yang menatal (dalam AppShell). */
 export const ID_KANDUNGAN = 'kandungan-utama';
 
 const ms = {
@@ -21,7 +21,6 @@ const ms = {
   kiblat: 'Kiblat',
   lagi: 'Lagi',
   navigasi: 'Navigasi utama',
-  kembang: 'Tunjuk semua tab',
 };
 const en: typeof ms = {
   waktu: 'Times',
@@ -30,7 +29,6 @@ const en: typeof ms = {
   kiblat: 'Qibla',
   lagi: 'More',
   navigasi: 'Main navigation',
-  kembang: 'Show all tabs',
 };
 const TEKS = { ms, en };
 
@@ -91,12 +89,8 @@ const PEGAS = 'cubic-bezier(0.34,1.45,0.55,1)';
 /** Jarak bar dari tepi skrin, seperti bar tab iOS 26 (kira-kira 21pt). */
 const SISI = '1.25rem';
 const SISI_REM = 1.25;
-const TINGGI_PENUH_REM = 3.875;
-const SAIZ_KECIL_REM = 3.375;
+const TINGGI_REM = 3.875;
 const BAWAH = 'max(1.25rem, calc(env(safe-area-inset-bottom) + 0.25rem))';
-
-/** Jarak tatal ke bawah (px) selepas ketik kapsul sebelum bar boleh mengecil semula. */
-const AMBANG_SELEPAS_KETIK = 80;
 
 /** Anjakan maksimum kanta di tepi kaca, dalam piksel. */
 const KANTA_PX = 9;
@@ -152,28 +146,23 @@ function bolehKanta(): boolean {
   return !!uad?.brands?.some(b => b.brand === 'Chromium');
 }
 
+
 /**
  * Bar tab bawah untuk telefon, meniru bar tab kaca cair iOS 26: kapsul
  * terapung dengan ikon dan label kecil, pil kaca lebih cerah di belakang tab
  * terpilih (ikon dan label berwarna tema), dan kaca yang membiaskan kandungan
- * di tepinya (Chromium) atau kaca beku (Safari, Firefox). Menatal ke bawah
- * mengecilkannya kepada satu kapsul kecil berisi ikon tab terpilih di sebelah
- * kiri; menatal ke atas atau tiba di atas mengembangkannya semula.
+ * di tepinya (Chromium) atau kaca beku (Safari, Firefox). Seperti bar tab
+ * aplikasi iPhone, ia kekal saiz penuh semasa menatal supaya setiap tab
+ * sentiasa boleh diketik.
  */
 export default function BarBawah() {
   const pathname = usePathname();
   const t = useTeks(TEKS);
   const lagiAktif = !TAB.some(tab => isActivePath(pathname, tab.href));
   const indeksAktif = lagiAktif ? INDEKS_LAGI : TAB.findIndex(tab => isActivePath(pathname, tab.href));
-  const IkonAktif = lagiAktif ? IkonLagi : TAB[indeksAktif].Ikon;
 
   const idPenapis = `kaca-${useId().replace(/:/g, '')}`;
-  const navRef = useRef<HTMLElement>(null);
-  const barisRef = useRef<HTMLDivElement>(null);
-  const kecilRef = useRef<HTMLButtonElement>(null);
-  const fokusIkut = useRef(false);
-  type Peta = { url: string; w: number; h: number };
-  const [kanta, setKanta] = useState<{ penuh: Peta; kecil: Peta } | null>(null);
+  const [kanta, setKanta] = useState<{ url: string; w: number; h: number } | null>(null);
   const [laciBuka, setLaciBuka] = useState(false);
   const [kurangGerak, setKurangGerak] = useState(false);
 
@@ -185,82 +174,6 @@ export default function BarBawah() {
     setRegang(r => ({ kiraan: r.kiraan + 1, keKanan: indeksAktif > indeksLalu }));
   }
 
-  const [penuh, setPenuh] = useState(true);
-  const tatalLalu = useRef(0);
-  /**
-   * Selepas ketik pada kapsul: baki momentum tatal diabaikan. Pengawal dilepaskan apabila gerak
-   * isyarat baharu bermula (wheel/touchstart/pointerdown) atau tatal senyap lebih 500ms; selepas
-   * itu bar hanya mengecil bila tatal ke bawah melepasi ambang daripada garis dasar.
-   */
-  const jaga = useRef<{ segar: boolean; dasar: number; akhir: number } | null>(null);
-  // Halaman baharu bermula dengan bar penuh (dilaras semasa render, bukan kesan).
-  const [laluanLalu, setLaluanLalu] = useState(pathname);
-  if (laluanLalu !== pathname) {
-    setLaluanLalu(pathname);
-    setPenuh(true);
-  }
-
-  // Kandungan menatal dalam bekasnya sendiri, bukan tetingkap.
-  useEffect(() => {
-    const el = document.getElementById(ID_KANDUNGAN);
-    if (!el) return;
-    tatalLalu.current = el.scrollTop;
-    const kedudukan = () => Math.min(Math.max(el.scrollTop, 0), Math.max(0, el.scrollHeight - el.clientHeight));
-    const urus = () => {
-      // Lantunan getah iOS melaporkan kedudukan di luar julat; dikepit supaya
-      // bar tidak bertukar berulang kali.
-      const kini = kedudukan();
-      const j = jaga.current;
-      if (j) {
-        const sekarang = performance.now();
-        // Tatal senyap lama: momentum sudah tamat, ini tatal baharu.
-        if (!j.segar && sekarang - j.akhir > 500) {
-          j.segar = true;
-          j.dasar = tatalLalu.current;
-        }
-        j.akhir = sekarang;
-        if (!j.segar) {
-          tatalLalu.current = kini;
-          return;
-        }
-        if (kini < j.dasar) j.dasar = kini;
-        if (kini - j.dasar < AMBANG_SELEPAS_KETIK) {
-          tatalLalu.current = kini;
-          return;
-        }
-        jaga.current = null;
-      }
-      const beza = kini - tatalLalu.current;
-      if (Math.abs(beza) < 4) return;
-      const jadiPenuh = beza < 0 || kini < 50;
-      // Jika fokus papan kekunci berada dalam lapisan yang akan disembunyikan, ia dipindahkan
-      // ke lapisan yang kelihatan selepas bertukar (bukan jatuh ke <body>).
-      if (!jadiPenuh && barisRef.current?.contains(document.activeElement)) fokusIkut.current = true;
-      if (jadiPenuh && document.activeElement === kecilRef.current) fokusIkut.current = true;
-      setPenuh(jadiPenuh);
-      tatalLalu.current = kini;
-    };
-    // Gerak isyarat baharu menamatkan momentum: garis dasar ialah kedudukan semasa.
-    const segar = () => {
-      const j = jaga.current;
-      if (!j || j.segar) return;
-      j.segar = true;
-      j.dasar = kedudukan();
-      tatalLalu.current = j.dasar;
-    };
-    el.addEventListener('scroll', urus, { passive: true });
-    el.addEventListener('wheel', segar, { passive: true });
-    el.addEventListener('touchstart', segar, { passive: true });
-    el.addEventListener('pointerdown', segar, { passive: true });
-    return () => {
-      el.removeEventListener('scroll', urus);
-      el.removeEventListener('wheel', segar);
-      el.removeEventListener('touchstart', segar);
-      el.removeEventListener('pointerdown', segar);
-      jaga.current = null;
-    };
-  }, [pathname]);
-
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (!mq) return;
@@ -270,36 +183,6 @@ export default function BarBawah() {
     return () => mq.removeEventListener('change', segerak);
   }, []);
 
-  useEffect(() => {
-    if (!fokusIkut.current) return;
-    fokusIkut.current = false;
-    if (penuh) barisRef.current?.querySelector<HTMLElement>('[aria-current="page"], button')?.focus();
-    else kecilRef.current?.focus();
-  }, [penuh]);
-
-  // Peta kanta kecil hanya dipakai selepas bar selesai mengecil. Kawasan penapis kecil tetap
-  // 54x54, jadi jika dipakai semasa bar masih lebar, bahagian kanan bar hilang kaburnya.
-  // Kembang terus memakai peta penuh (kawasannya meliputi bar yang sedang membesar).
-  const [kecilSedia, setKecilSedia] = useState(false);
-  if (penuh && kecilSedia) setKecilSedia(false);
-  useEffect(() => {
-    if (penuh) return;
-    const nav = navRef.current;
-    const siap = () => {
-      clearTimeout(pemasa);
-      setKecilSedia(true);
-    };
-    const tamat = (e: TransitionEvent) => {
-      if (e.target === nav && e.propertyName === 'width') siap();
-    };
-    nav?.addEventListener('transitionend', tamat);
-    const pemasa = setTimeout(siap, 520); // sandaran jika transitionend tidak tiba
-    return () => {
-      clearTimeout(pemasa);
-      nav?.removeEventListener('transitionend', tamat);
-    };
-  }, [penuh]);
-
   // aria-expanded pada tab "Lagi" mengikut laci di Header.
   useEffect(() => {
     const ikut = (e: Event) => setLaciBuka(!!(e as CustomEvent<boolean>).detail);
@@ -307,9 +190,8 @@ export default function BarBawah() {
     return () => window.removeEventListener(PERISTIWA_KEADAAN_MENU, ikut);
   }, []);
 
-  // Dua peta kanta (penuh dan kecil) dibina daripada saiz SASARAN, bukan saiz semasa, jadi
-  // kaca tidak bertukar rupa semasa bar mengecil/kembang. Dibina semula apabila lebar tetingkap
-  // berubah (putaran) atau saiz fon akar berubah.
+  // Peta kanta dibina mengikut saiz bar. Dibina semula apabila lebar tetingkap berubah
+  // (putaran) atau saiz fon akar berubah.
   useEffect(() => {
     if (!bolehKanta()) return;
     let pemasa: ReturnType<typeof setTimeout> | undefined;
@@ -317,14 +199,12 @@ export default function BarBawah() {
     const bina = () => {
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const w = Math.round(window.innerWidth - 2 * SISI_REM * rem);
-      const h = Math.round(TINGGI_PENUH_REM * rem);
-      const k = Math.round(SAIZ_KECIL_REM * rem);
-      const kunci = `${w}x${h}x${k}`;
+      const h = Math.round(TINGGI_REM * rem);
+      const kunci = `${w}x${h}`;
       if (kunci === kunciLalu || w < 8) return;
       kunciLalu = kunci;
-      const urlPenuh = petaKanta(w, h);
-      const urlKecil = petaKanta(k, k);
-      if (urlPenuh && urlKecil) setKanta({ penuh: { url: urlPenuh, w, h }, kecil: { url: urlKecil, w: k, h: k } });
+      const url = petaKanta(w, h);
+      if (url) setKanta({ url, w, h });
     };
     const tunda = () => {
       clearTimeout(pemasa);
@@ -338,53 +218,41 @@ export default function BarBawah() {
     };
   }, []);
 
-  const peralihan = (nilai: string) => (kurangGerak ? undefined : nilai);
-  const jenisPeta = penuh || !(kecilSedia || kurangGerak) ? 'penuh' : 'kecil';
-
   return (
     <>
       {kanta && (
         <svg aria-hidden width="0" height="0" className="pointer-events-none absolute">
-          {(['penuh', 'kecil'] as const).map(jenis => {
-            const { url, w, h } = kanta[jenis];
-            return (
-              <filter
-                key={jenis}
-                id={`${idPenapis}-${jenis}`}
-                x="0"
-                y="0"
-                width={w}
-                height={h}
-                filterUnits="userSpaceOnUse"
-                colorInterpolationFilters="sRGB"
-              >
-                <feImage href={url} x="0" y="0" width={w} height={h} preserveAspectRatio="none" result="peta" />
-                <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="kabur" />
-                <feDisplacementMap in="kabur" in2="peta" scale={KANTA_PX * 2} xChannelSelector="R" yChannelSelector="G" result="biasan" />
-                <feColorMatrix in="biasan" type="saturate" values="1.7" />
-              </filter>
-            );
-          })}
+          <filter
+            id={idPenapis}
+            x="0"
+            y="0"
+            width={kanta.w}
+            height={kanta.h}
+            filterUnits="userSpaceOnUse"
+            colorInterpolationFilters="sRGB"
+          >
+            <feImage href={kanta.url} x="0" y="0" width={kanta.w} height={kanta.h} preserveAspectRatio="none" result="peta" />
+            <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="kabur" />
+            <feDisplacementMap in="kabur" in2="peta" scale={KANTA_PX * 2} xChannelSelector="R" yChannelSelector="G" result="biasan" />
+            <feColorMatrix in="biasan" type="saturate" values="1.7" />
+          </filter>
         </svg>
       )}
       <nav
-        ref={navRef}
         aria-label={t.navigasi}
-        data-penuh={penuh ? '' : undefined}
         style={{
           left: SISI,
           bottom: BAWAH,
-          width: penuh ? `calc(100vw - 2 * ${SISI})` : '3.375rem',
-          height: penuh ? '3.875rem' : '3.375rem',
-          transition: peralihan(`width 480ms ${PEGAS}, height 480ms ${PEGAS}`),
-          backdropFilter: kanta ? `url(#${idPenapis}-${jenisPeta})` : undefined,
+          width: `calc(100vw - 2 * ${SISI})`,
+          height: `${TINGGI_REM}rem`,
+          backdropFilter: kanta ? `url(#${idPenapis})` : undefined,
         }}
         className={cn(
           'fixed z-40 overflow-hidden rounded-full lg:hidden',
           // Kaca: isian warna kad, dikaburkan dan ditepu. Dengan kanta (Chromium)
           // isian lebih nipis kerana penapis SVG membiaskan kandungan; tanpa kanta
           // (Safari, Firefox) kaca beku lebih tebal supaya teks di belakang tidak
-          // bersaing dengan label tab. Pilihan ini tetap dalam kedua-dua saiz.
+          // bersaing dengan label tab.
           kanta ? 'bg-card/60 dark:bg-card/50' : 'bg-card/80 dark:bg-card/70',
           'backdrop-blur-[16px] backdrop-saturate-[1.7]',
           'shadow-[var(--kaca-bayang),var(--kaca-tepi)]',
@@ -396,18 +264,7 @@ export default function BarBawah() {
           className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(120%_90%_at_20%_0%,rgb(255_255_255/0.45),transparent_60%)] dark:bg-[radial-gradient(120%_90%_at_20%_0%,rgb(255_255_255/0.08),transparent_60%)]"
         />
 
-        {/* Baris tab penuh. Lebarnya tetap supaya bar yang mengecil memotongnya
-            dari kanan, bukan memicitnya. */}
-        <div
-          ref={barisRef}
-          inert={!penuh}
-          className="absolute inset-y-0 left-0 flex px-1 py-1"
-          style={{
-            width: `calc(100vw - 2 * ${SISI})`,
-            opacity: penuh ? 1 : 0,
-            transition: peralihan(`opacity ${penuh ? '260ms 120ms' : '160ms'} ease-out`),
-          }}
-        >
+        <div className="absolute inset-0 flex px-1 py-1">
           {/* Pil pilihan: lebar satu tab, meluncur dengan pegas dan meregang */}
           <span
             aria-hidden
@@ -415,7 +272,7 @@ export default function BarBawah() {
             style={{
               width: `calc((100% - 0.5rem) / ${BILANGAN})`,
               transform: `translateX(${indeksAktif * 100}%)`,
-              transition: peralihan(`transform 520ms ${PEGAS}`),
+              transition: kurangGerak ? undefined : `transform 520ms ${PEGAS}`,
             }}
           >
             <span
@@ -433,7 +290,7 @@ export default function BarBawah() {
               key={href}
               href={href}
               aria-current={i === indeksAktif ? 'page' : undefined}
-              className="relative z-10 flex-1 rounded-full"
+              className="relative z-10 min-w-0 flex-1 rounded-full"
             >
               <Isi Ikon={Ikon} label={t[kunci]} aktif={i === indeksAktif} />
             </Link>
@@ -443,36 +300,11 @@ export default function BarBawah() {
             aria-haspopup="dialog"
             aria-expanded={laciBuka}
             onClick={() => window.dispatchEvent(new Event(PERISTIWA_BUKA_MENU))}
-            className="relative z-10 flex-1 rounded-full"
+            className="relative z-10 min-w-0 flex-1 rounded-full"
           >
             <Isi Ikon={IkonLagi} label={t.lagi} aktif={lagiAktif} />
           </button>
         </div>
-
-        {/* Kapsul kecil: hanya ikon tab terpilih. Ketik untuk kembangkan. */}
-        <button
-          ref={kecilRef}
-          type="button"
-          aria-label={t.kembang}
-          inert={penuh}
-          onClick={() => {
-            fokusIkut.current = true;
-            const el = document.getElementById(ID_KANDUNGAN);
-            if (el) {
-              const kini = Math.min(Math.max(el.scrollTop, 0), Math.max(0, el.scrollHeight - el.clientHeight));
-              tatalLalu.current = kini;
-              jaga.current = { segar: false, dasar: kini, akhir: performance.now() };
-            }
-            setPenuh(true);
-          }}
-          className="absolute inset-y-0 left-0 flex w-[3.375rem] items-center justify-center rounded-full text-primary active:scale-90"
-          style={{
-            opacity: penuh ? 0 : 1,
-            transition: peralihan(`opacity ${penuh ? '120ms' : '260ms 140ms'} ease-out, transform 200ms ease-out`),
-          }}
-        >
-          <IkonAktif className="size-6" />
-        </button>
       </nav>
     </>
   );
