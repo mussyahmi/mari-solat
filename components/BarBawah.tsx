@@ -95,6 +95,9 @@ const TINGGI_PENUH_REM = 3.875;
 const SAIZ_KECIL_REM = 3.375;
 const BAWAH = 'max(1.25rem, calc(env(safe-area-inset-bottom) + 0.25rem))';
 
+/** Jarak tatal ke bawah (px) selepas ketik kapsul sebelum bar boleh mengecil semula. */
+const AMBANG_SELEPAS_KETIK = 80;
+
 /** Anjakan maksimum kanta di tepi kaca, dalam piksel. */
 const KANTA_PX = 9;
 /** Lebar jalur tepi yang membiaskan, dalam piksel. */
@@ -184,6 +187,12 @@ export default function BarBawah() {
 
   const [penuh, setPenuh] = useState(true);
   const tatalLalu = useRef(0);
+  /**
+   * Selepas ketik pada kapsul: baki momentum tatal diabaikan. Pengawal dilepaskan apabila gerak
+   * isyarat baharu bermula (wheel/touchstart/pointerdown) atau tatal senyap lebih 500ms; selepas
+   * itu bar hanya mengecil bila tatal ke bawah melepasi ambang daripada garis dasar.
+   */
+  const jaga = useRef<{ segar: boolean; dasar: number; akhir: number } | null>(null);
   // Halaman baharu bermula dengan bar penuh (dilaras semasa render, bukan kesan).
   const [laluanLalu, setLaluanLalu] = useState(pathname);
   if (laluanLalu !== pathname) {
@@ -196,11 +205,31 @@ export default function BarBawah() {
     const el = document.getElementById(ID_KANDUNGAN);
     if (!el) return;
     tatalLalu.current = el.scrollTop;
+    const kedudukan = () => Math.min(Math.max(el.scrollTop, 0), Math.max(0, el.scrollHeight - el.clientHeight));
     const urus = () => {
       // Lantunan getah iOS melaporkan kedudukan di luar julat; dikepit supaya
       // bar tidak bertukar berulang kali.
-      const maks = Math.max(0, el.scrollHeight - el.clientHeight);
-      const kini = Math.min(Math.max(el.scrollTop, 0), maks);
+      const kini = kedudukan();
+      const j = jaga.current;
+      if (j) {
+        const sekarang = performance.now();
+        // Tatal senyap lama: momentum sudah tamat, ini tatal baharu.
+        if (!j.segar && sekarang - j.akhir > 500) {
+          j.segar = true;
+          j.dasar = tatalLalu.current;
+        }
+        j.akhir = sekarang;
+        if (!j.segar) {
+          tatalLalu.current = kini;
+          return;
+        }
+        if (kini < j.dasar) j.dasar = kini;
+        if (kini - j.dasar < AMBANG_SELEPAS_KETIK) {
+          tatalLalu.current = kini;
+          return;
+        }
+        jaga.current = null;
+      }
       const beza = kini - tatalLalu.current;
       if (Math.abs(beza) < 4) return;
       const jadiPenuh = beza < 0 || kini < 50;
@@ -211,8 +240,25 @@ export default function BarBawah() {
       setPenuh(jadiPenuh);
       tatalLalu.current = kini;
     };
+    // Gerak isyarat baharu menamatkan momentum: garis dasar ialah kedudukan semasa.
+    const segar = () => {
+      const j = jaga.current;
+      if (!j || j.segar) return;
+      j.segar = true;
+      j.dasar = kedudukan();
+      tatalLalu.current = j.dasar;
+    };
     el.addEventListener('scroll', urus, { passive: true });
-    return () => el.removeEventListener('scroll', urus);
+    el.addEventListener('wheel', segar, { passive: true });
+    el.addEventListener('touchstart', segar, { passive: true });
+    el.addEventListener('pointerdown', segar, { passive: true });
+    return () => {
+      el.removeEventListener('scroll', urus);
+      el.removeEventListener('wheel', segar);
+      el.removeEventListener('touchstart', segar);
+      el.removeEventListener('pointerdown', segar);
+      jaga.current = null;
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -411,6 +457,12 @@ export default function BarBawah() {
           inert={penuh}
           onClick={() => {
             fokusIkut.current = true;
+            const el = document.getElementById(ID_KANDUNGAN);
+            if (el) {
+              const kini = Math.min(Math.max(el.scrollTop, 0), Math.max(0, el.scrollHeight - el.clientHeight));
+              tatalLalu.current = kini;
+              jaga.current = { segar: false, dasar: kini, akhir: performance.now() };
+            }
             setPenuh(true);
           }}
           className="absolute inset-y-0 left-0 flex w-[3.375rem] items-center justify-center rounded-full text-primary active:scale-90"

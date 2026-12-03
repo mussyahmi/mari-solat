@@ -138,34 +138,76 @@ internal fun ruangBarKaca(): Dp = TINGGI_PENUH + asasBawah()
  * tidak memberi kedudukan sebenar. Lantunan/regangan tatal lampau tidak dikira.
  */
 @Stable
-class KeadaanBar(private val ambang: Float, private val dekatAtas: Float) {
+class KeadaanBar(
+    private val ambang: Float,
+    private val dekatAtas: Float,
+    /** Jarak tatal ke bawah (selepas ketik) yang diperlukan sebelum bar mengecil semula. */
+    private val ambangSelepasKetik: Float = dekatAtas * 1.6f,
+) {
     var nampak by mutableStateOf(true)
         private set
     private var kedudukan = 0f
     private var terakhir = 0f
 
+    // Selepas ketik pada kapsul: baki lungsur (fling) diabaikan sehingga ada seretan baharu.
+    private var tahan = false
+    private var segar = false
+    private var dasar = 0f
+
     fun setSemula() {
         nampak = true
         kedudukan = 0f
         terakhir = 0f
+        tahan = false
+        segar = false
     }
 
-    /** Ketik pada kapsul kecil: kembang tanpa mengubah kedudukan tatal yang dianggar. */
+    /** Ketik pada kapsul kecil: kembang serta-merta dan abaikan baki lungsur yang sedang berjalan. */
     fun kembang() {
         nampak = true
+        terakhir = kedudukan
+        tahan = true
+        segar = false
+    }
+
+    /**
+     * [dimakan] ialah jumlah tatal yang digunakan (negatif = kandungan ke atas = menatal ke bawah),
+     * [tersedia] baki yang tidak digunakan, [daripadaPengguna] benar bagi seretan jari
+     * (NestedScrollSource.UserInput), palsu bagi lungsur/kesan sampingan.
+     */
+    internal fun tatal(dimakan: Float, tersedia: Float, daripadaPengguna: Boolean) {
+        val sebelum = kedudukan
+        // consumed.y negatif = kandungan bergerak ke atas = pengguna menatal ke bawah.
+        kedudukan = (kedudukan - dimakan).coerceAtLeast(0f)
+        // Baki tarikan ke bawah bermakna sudah di bahagian atas.
+        if (tersedia > 0f) kedudukan = 0f
+        if (tahan) {
+            if (!segar) {
+                if (!daripadaPengguna) {
+                    terakhir = kedudukan
+                    return
+                }
+                segar = true
+                dasar = sebelum
+            }
+            if (kedudukan < dasar) dasar = kedudukan
+            terakhir = kedudukan
+            if (kedudukan - dasar >= ambangSelepasKetik && kedudukan >= dekatAtas) {
+                tahan = false
+                segar = false
+                nampak = false
+            }
+            return
+        }
+        val delta = kedudukan - terakhir
+        if (abs(delta) < ambang) return
+        nampak = delta < 0 || kedudukan < dekatAtas
         terakhir = kedudukan
     }
 
     val sambungan = object : NestedScrollConnection {
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-            // consumed.y negatif = kandungan bergerak ke atas = pengguna menatal ke bawah.
-            kedudukan = (kedudukan - consumed.y).coerceAtLeast(0f)
-            // Baki tarikan ke bawah bermakna sudah di bahagian atas.
-            if (available.y > 0f) kedudukan = 0f
-            val delta = kedudukan - terakhir
-            if (abs(delta) < ambang) return Offset.Zero
-            nampak = delta < 0 || kedudukan < dekatAtas
-            terakhir = kedudukan
+            tatal(consumed.y, available.y, source == NestedScrollSource.UserInput)
             return Offset.Zero
         }
     }
@@ -175,7 +217,7 @@ class KeadaanBar(private val ambang: Float, private val dekatAtas: Float) {
 fun rememberKeadaanBar(): KeadaanBar {
     val ketumpatan = LocalDensity.current
     return remember(ketumpatan) {
-        with(ketumpatan) { KeadaanBar(ambang = 4.dp.toPx(), dekatAtas = 50.dp.toPx()) }
+        with(ketumpatan) { KeadaanBar(ambang = 4.dp.toPx(), dekatAtas = 50.dp.toPx(), ambangSelepasKetik = 80.dp.toPx()) }
     }
 }
 
