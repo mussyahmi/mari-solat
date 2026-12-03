@@ -62,6 +62,7 @@ import app.marisolat.kiblat.KiblatSkrin
 import app.marisolat.tetapan.TetapanSkrin
 import app.marisolat.ui.tema.RONA_AKSEN
 import app.marisolat.ui.tema.TemaMariSolat
+import app.marisolat.ui.tema.modMalam
 import kotlinx.coroutines.launch
 
 private enum class Tab(val laluan: String, val label: Int, val ikon: ImageVector) {
@@ -77,11 +78,25 @@ fun Kerangka() {
     val tetapan by bekas.tetapan.aliran.collectAsState(initial = null)
     val t = tetapan ?: return // tunggu bacaan pertama supaya tiada kelipan tema lalai
 
+    // Mod gelap dalam aplikasi turut menentukan bar sistem dan latar tetingkap (bukan Compose sahaja).
+    // Nilai sama tidak berbuat apa-apa, jadi tiada gelung cipta semula.
+    LaunchedEffect(t.gelap) { AppCompatDelegate.setDefaultNightMode(modMalam(t.gelap)) }
+
     // Bahasa aplikasi mengikut Tetapan; jadual semula supaya teks notifikasi turut berubah.
+    // Semasa aktiviti mula, bahasa yang dipilih di pemilih bahasa sistem (Android 13+) diterima
+    // ke dalam Tetapan, bukan dibatalkan.
+    val mula = remember { booleanArrayOf(true) }
     LaunchedEffect(t.bahasa) {
-        val sasaran = LocaleListCompat.forLanguageTags(t.bahasa)
-        if (AppCompatDelegate.getApplicationLocales().toLanguageTags() != sasaran.toLanguageTags()) {
-            AppCompatDelegate.setApplicationLocales(sasaran)
+        val semasa = AppCompatDelegate.getApplicationLocales()[0]?.language
+        if (mula[0]) {
+            mula[0] = false
+            if ((semasa == "ms" || semasa == "en") && semasa != t.bahasa) {
+                bekas.tetapan.ubah { it.copy(bahasa = semasa) }
+                return@LaunchedEffect // kesan ini bermula semula dengan bahasa baharu
+            }
+        }
+        if (semasa != t.bahasa) {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(t.bahasa))
         }
         bekas.penjadual.jadualSemula()
     }

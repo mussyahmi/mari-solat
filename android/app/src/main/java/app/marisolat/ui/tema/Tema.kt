@@ -1,5 +1,6 @@
 package app.marisolat.ui.tema
 
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -12,6 +13,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import app.marisolat.solat.Waktu
+
+/** Mod malam AppCompat untuk pilihan Rupa: Cerah, Gelap atau ikut sistem (null). */
+fun modMalam(gelap: Boolean?): Int = when (gelap) {
+    true -> AppCompatDelegate.MODE_NIGHT_YES
+    false -> AppCompatDelegate.MODE_NIGHT_NO
+    null -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+}
 
 /** Rona tema pilihan pengguna, sepadan dengan AKSEN dalam lib/aksen.ts. */
 val RONA_AKSEN = mapOf(
