@@ -6,6 +6,7 @@ import {
 import PageShell from '@/components/PageShell';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { BULAN } from '@/lib/bahasa';
+import { PRIVASI_BERKUAT } from '@/lib/privasi';
 import { palet } from '@/lib/aksen';
 import { cn } from '@/lib/utils';
 
@@ -138,7 +139,8 @@ const IKON: LucideIcon[] = [UsersIcon, DatabaseIcon, MapPinIcon, DatabaseIcon, B
 export default function PrivasiPage() {
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
-  const tarikh = `3 ${BULAN[bahasa][11]} 2026`;
+  const [y, m, d] = PRIVASI_BERKUAT.split('-').map(Number);
+  const tarikh = `${d} ${BULAN[bahasa][m - 1]} ${y}`;
 
   return (
     <PageShell tajuk={t.tajuk} lede={t.lede}>

@@ -14,6 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import NotisPrivasi from "@/components/NotisPrivasi";
 import PeringatanHariIni from "@/components/PeringatanHariIni";
 import KadIstighfar from "@/components/KadIstighfar";
 import HeroLangit from "@/components/HeroLangit";
@@ -331,6 +332,7 @@ export default function HalamanUtama() {
     <main
       className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-4 px-5 pb-8 lg:gap-5 lg:px-10"
     >
+      <NotisPrivasi />
       {(
         <div className="flex shrink-0 items-center justify-between gap-4">
           <div className="flex items-center rounded-full bg-muted p-1">
