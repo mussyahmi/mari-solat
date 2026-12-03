@@ -37,11 +37,21 @@
 				<string>com.googleusercontent.apps.140213746226-u9rsr7eiu4vgu7t2ijl9s9kocui8bo2q</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>app.marisolat</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>marisolat</string>
+			</array>
+		</dict>
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>MariSolat menggunakan lokasi anda sekali sahaja untuk memilih zon waktu solat yang paling hampir.</string>
+	<string>MariSolat menggunakan lokasi anda untuk memilih zon waktu solat yang paling hampir dan mengira arah kiblat.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

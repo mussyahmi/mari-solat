@@ -1,2 +1,2 @@
 /* Teks Info.plist dalam Bahasa Melayu. */
-"NSLocationWhenInUseUsageDescription" = "MariSolat menggunakan lokasi anda sekali sahaja untuk memilih zon waktu solat yang paling hampir.";
+"NSLocationWhenInUseUsageDescription" = "MariSolat menggunakan lokasi anda untuk memilih zon waktu solat yang paling hampir dan mengira arah kiblat.";

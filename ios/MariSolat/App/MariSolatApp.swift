@@ -1,5 +1,4 @@
 import FirebaseCore
-import GoogleSignIn
 import SwiftUI
 import Teras
 import UserNotifications
@@ -25,7 +24,6 @@ struct MariSolatApp: App {
             Kerangka()
                 .environment(tema)
                 .environment(akaun)
-                .onOpenURL { GIDSignIn.sharedInstance.handle($0) }
         }
         .onChange(of: fasa) { _, f in
             switch f {

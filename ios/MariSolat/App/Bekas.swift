@@ -1,6 +1,7 @@
 import Foundation
 import Teras
 import UIKit
+import WidgetKit
 
 /// Satu StorTetapan, satu StorWaktu dan satu penjadual bagi setiap proses. Widget hanya membaca.
 @MainActor
@@ -48,7 +49,12 @@ final class Bekas {
         }
         Task { [tetapan, penjadual] in
             var lama: KunciJadual?
+            var rupaLama: KunciRupa?
             for await t in tetapan.aliran() {
+                // Aksen dan mod tidak menjadual semula azan, tetapi widget mesti dilukis semula.
+                let rupa = KunciRupa(aksen: t.aksen, gelap: t.gelap)
+                if let rupaLama, rupaLama != rupa { WidgetCenter.shared.reloadAllTimelines() }
+                rupaLama = rupa
                 let baru = KunciJadual(t)
                 defer { lama = baru }
                 guard let lama, lama != baru else { continue }
@@ -78,4 +84,10 @@ private struct KunciJadual: Equatable {
     init(_ t: Tetapan) {
         zon = t.zon; azanAktif = t.azanAktif; azanWaktu = t.azanWaktu; bahasa = t.bahasa
     }
+}
+
+/// Medan yang hanya mengubah rupa widget.
+private struct KunciRupa: Equatable {
+    let aksen: String
+    let gelap: Bool?
 }

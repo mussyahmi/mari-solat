@@ -8,6 +8,9 @@ final class LokasiKasar: NSObject, CLLocationManagerDelegate {
     private let pengurus = CLLocationManager()
     private var izinMenunggu: CheckedContinuation<Bool, Never>?
     private var lokasiMenunggu: CheckedContinuation<CLLocation?, Never>?
+    /// Pemasa 15 s permintaan semasa; dibatalkan dalam `selesai` supaya pemasa lama tidak
+    /// menamatkan permintaan yang lebih baharu terlalu awal.
+    private var pemasa: Task<Void, Never>?
 
     override init() {
         super.init()
@@ -34,8 +37,9 @@ final class LokasiKasar: NSObject, CLLocationManagerDelegate {
         let hasil: CLLocation? = await withCheckedContinuation { c in
             lokasiMenunggu = c
             pengurus.requestLocation()
-            Task { @MainActor [weak self] in
+            pemasa = Task { @MainActor [weak self] in
                 try? await Task.sleep(nanoseconds: 15_000_000_000)
+                guard !Task.isCancelled else { return }
                 self?.selesai(nil)
             }
         }
@@ -49,6 +53,8 @@ final class LokasiKasar: NSObject, CLLocationManagerDelegate {
     }
 
     private func selesai(_ l: CLLocation?) {
+        pemasa?.cancel()
+        pemasa = nil
         let c = lokasiMenunggu
         lokasiMenunggu = nil
         c?.resume(returning: l)

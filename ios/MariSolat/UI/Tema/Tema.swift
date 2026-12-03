@@ -9,16 +9,9 @@ import UIKit
  * mod paparan tetingkap tanpa perlu dibina semula; hanya rona tema mencipta skema baharu.
  */
 
-/// Rona tema pilihan pengguna, sepadan dengan AKSEN dalam lib/aksen.ts.
-let RONA_AKSEN: [String: Double] = [
-    "ungu": 295, "biru": 255, "teal": 200,
-    "hijau": 162, "merah": 355, "jingga": 55,
-]
-let AKSEN_LALAI = "ungu"
+// RONA_AKSEN, AKSEN_LALAI, ronaAksen dan indeksWaktu kini dalam Teras (Warna/Palet.swift), dikongsi dengan widget.
 /// Susunan pilihan dalam Tetapan.
 let SUSUNAN_AKSEN = ["ungu", "biru", "teal", "hijau", "merah", "jingga"]
-
-func ronaAksen(_ aksen: String) -> Double { RONA_AKSEN[aksen] ?? RONA_AKSEN[AKSEN_LALAI]! }
 
 extension UIColor {
     convenience init(_ c: RGB, alfa: Double = 1) {
@@ -33,37 +26,10 @@ func dinamik(_ cerah: UIColor, _ gelap: UIColor) -> Color {
 
 func dinamik(_ cerah: RGB, _ gelap: RGB) -> Color { dinamik(UIColor(cerah), UIColor(gelap)) }
 
-/// Palet enam rona. Tetap, tidak mengikut rona tema.
+/// Palet enam rona. Tetap, tidak mengikut rona tema. Nilai dalam Teras `PaletRGB`.
 enum Palet {
-    static let w: [Color] = [
-        dinamik(oklch(0.58, 0.19, 295), oklch(0.76, 0.14, 295)),
-        dinamik(oklch(0.62, 0.11, 195), oklch(0.80, 0.10, 195)),
-        dinamik(oklch(0.62, 0.15, 150), oklch(0.80, 0.14, 150)),
-        dinamik(oklch(0.62, 0.19, 350), oklch(0.78, 0.14, 350)),
-        dinamik(oklch(0.70, 0.15, 65), oklch(0.83, 0.13, 70)),
-        dinamik(oklch(0.58, 0.16, 255), oklch(0.76, 0.12, 255)),
-    ]
-    static let lembut: [Color] = [
-        dinamik(oklch(0.94, 0.04, 295), oklch(0.30, 0.07, 295)),
-        dinamik(oklch(0.94, 0.035, 195), oklch(0.29, 0.05, 195)),
-        dinamik(oklch(0.94, 0.045, 150), oklch(0.29, 0.06, 150)),
-        dinamik(oklch(0.945, 0.035, 350), oklch(0.30, 0.07, 350)),
-        dinamik(oklch(0.95, 0.045, 75), oklch(0.31, 0.06, 70)),
-        dinamik(oklch(0.94, 0.035, 255), oklch(0.29, 0.06, 255)),
-    ]
-}
-
-/// Indeks ke palet, sama dengan WARNA_WAKTU dalam lib/aksen.ts.
-func indeksWaktu(_ w: Waktu) -> Int {
-    switch w {
-    case .imsak: return 5
-    case .subuh: return 0
-    case .syuruk, .dhuha: return 4
-    case .zohor: return 1
-    case .asar: return 2
-    case .maghrib: return 3
-    case .isyak: return 5
-    }
+    static let w: [Color] = zip(PaletRGB.wCerah, PaletRGB.wGelap).map { dinamik($0, $1) }
+    static let lembut: [Color] = zip(PaletRGB.lembutCerah, PaletRGB.lembutGelap).map { dinamik($0, $1) }
 }
 
 func warnaWaktu(_ w: Waktu) -> Color { Palet.w[indeksWaktu(w)] }

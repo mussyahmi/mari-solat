@@ -1,6 +1,10 @@
+import GoogleSignIn
 import SwiftUI
 import Teras
 import UIKit
+
+/// Skema URL aplikasi; widget memakai `marisolat://hari-ini`.
+let SKEMA_URL = "marisolat"
 
 /// Empat tab; ikon sepadan dengan bar bawah web (Clock3, Sprout, Compass) dan gear untuk Tetapan.
 enum TabUtama: Int, CaseIterable {
@@ -50,6 +54,10 @@ struct Kerangka: View {
             .task(id: t.zon) { await jejakFasa(zon: t.zon) }
             .preferredColorScheme(t.gelap.map { $0 ? .dark : .light })
             .onChange(of: t.gelap, initial: true) { _, g in modTetingkap(g) }
+            .onOpenURL { url in
+                // Widget (marisolat://hari-ini) membuka Hari ini; selebihnya pautan log masuk Google.
+                if url.scheme == SKEMA_URL { tab = .hariIni } else { GIDSignIn.sharedInstance.handle(url) }
+            }
     }
 
     @ViewBuilder private var tabView: some View {
@@ -89,7 +97,7 @@ struct Kerangka: View {
         switch k {
         case .hariIni: HariIniSkrin(onBukaJejak: { tab = .jejak }, onBukaTetapan: { tab = .tetapan })
         case .jejak: JejakSkrin()
-        case .kiblat: SementaraTab(tab: .kiblat, ikon: "safari", i: 3)
+        case .kiblat: KiblatSkrin()
         case .tetapan: SementaraTetapan()
         }
     }
@@ -202,20 +210,7 @@ private struct Kepala: View {
     }
 }
 
-// MARK: - Tab sementara (diganti oleh Tugas 11 dan 12)
-
-/// SEMENTARA: tajuk tab sahaja sehingga skrin sebenar siap.
-private struct SementaraTab: View {
-    let tab: TabUtama
-    let ikon: String
-    let i: Int
-
-    var body: some View {
-        SkrolTab {
-            Kad { KepalaKad(ikon: ikon, i: i, tajuk: T.teks(tab.kunciLabel)) }
-        }
-    }
-}
+// MARK: - Tab sementara (diganti oleh Tugas 12)
 
 /// SEMENTARA (Tugas 12): bahasa, mod dan warna tema, serta butang uji azan (DEBUG).
 private struct SementaraTetapan: View {
