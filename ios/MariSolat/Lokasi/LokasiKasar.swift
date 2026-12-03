@@ -1,0 +1,73 @@
+import CoreLocation
+import Teras
+
+/// Lokasi kasar semasa (sama dengan Android `lokasiKasar`): izin `whenInUse` sahaja, ketepatan
+/// dikurangkan, had 15 saat, lokasi terakhir sebagai sandaran. Tiada lokasi latar.
+@MainActor
+final class LokasiKasar: NSObject, CLLocationManagerDelegate {
+    private let pengurus = CLLocationManager()
+    private var izinMenunggu: CheckedContinuation<Bool, Never>?
+    private var lokasiMenunggu: CheckedContinuation<CLLocation?, Never>?
+
+    override init() {
+        super.init()
+        pengurus.delegate = self
+        pengurus.desiredAccuracy = kCLLocationAccuracyReduced
+    }
+
+    var status: CLAuthorizationStatus { pengurus.authorizationStatus }
+    var adaIzin: Bool { status == .authorizedWhenInUse || status == .authorizedAlways }
+    var ditolak: Bool { status == .denied || status == .restricted }
+
+    /// Minta izin jika belum ditentukan. True jika dibenarkan.
+    func mintaIzin() async -> Bool {
+        if status != .notDetermined { return adaIzin }
+        return await withCheckedContinuation { c in
+            izinMenunggu = c
+            pengurus.requestWhenInUseAuthorization()
+        }
+    }
+
+    /// Lokasi semasa, atau nil (tiada izin / tamat masa 15 s tanpa lokasi terakhir).
+    func lokasi() async -> CLLocation? {
+        guard adaIzin, lokasiMenunggu == nil else { return nil }
+        let hasil: CLLocation? = await withCheckedContinuation { c in
+            lokasiMenunggu = c
+            pengurus.requestLocation()
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 15_000_000_000)
+                self?.selesai(nil)
+            }
+        }
+        return hasil ?? pengurus.location
+    }
+
+    /// Zon terdekat dengan lokasi kasar, atau nil.
+    func zonDikesan(api: ApiSolat) async -> Zon? {
+        guard let l = await lokasi() else { return nil }
+        return try? await api.zonTerdekat(lat: l.coordinate.latitude, lng: l.coordinate.longitude)
+    }
+
+    private func selesai(_ l: CLLocation?) {
+        let c = lokasiMenunggu
+        lokasiMenunggu = nil
+        c?.resume(returning: l)
+    }
+
+    nonisolated func locationManager(_ m: CLLocationManager, didUpdateLocations l: [CLLocation]) {
+        let akhir = l.last
+        Task { @MainActor in self.selesai(akhir) }
+    }
+
+    nonisolated func locationManager(_ m: CLLocationManager, didFailWithError e: Error) {
+        Task { @MainActor in self.selesai(nil) }
+    }
+
+    nonisolated func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
+        Task { @MainActor in
+            guard self.status != .notDetermined, let c = self.izinMenunggu else { return }
+            self.izinMenunggu = nil
+            c.resume(returning: self.adaIzin)
+        }
+    }
+}

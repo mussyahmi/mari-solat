@@ -158,7 +158,7 @@ private struct Kepala: View {
             .buttonStyle(.plain)
             Spacer(minLength: 8)
             Button(action: onBahasa) {
-                Text(bahasa == "ms" ? "EN" : "BM")
+                Text(verbatim: bahasa == "ms" ? "EN" : "BM")
                     .font(Fon.jakarta(12, 600))
                     .tracking(0.5)
                     .foregroundStyle(tema.onSurface)
