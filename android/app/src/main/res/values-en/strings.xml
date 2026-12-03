@@ -221,15 +221,4 @@
         <item>Stand a little away from metal structures, and hold your phone flat.</item>
     </string-array>
     <string name="tetapan_sistem">System</string>
-    <string name="langit_pada_esok">at %1$s, tomorrow</string>
-    <string name="status_halaman">%1$d / %2$d %3$s</string>
-    <string name="kiblat_perlu_lokasi">Allow location for the Qibla direction</string>
-    <string name="kiblat_perlu_lokasi_nota">Only approximate location is used, just to work out the direction.</string>
-    <string name="kiblat_gagal">Could not detect your location</string>
-    <string name="kiblat_utara">N</string>
-    <string name="tetapan_zon_semasa">Current zone</string>
-    <string name="tetapan_zon_manual">Chosen by you</string>
-    <string name="tetapan_zon_auto">Detected from location</string>
-    <string name="tetapan_ikut_sistem">Follow system</string>
-    <string name="tetapan_tentang">About</string>
 </resources>

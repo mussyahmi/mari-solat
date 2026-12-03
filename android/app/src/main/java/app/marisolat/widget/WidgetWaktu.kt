@@ -38,13 +38,17 @@ import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
 import app.marisolat.MainActivity
 import app.marisolat.MariSolatApp
 import app.marisolat.R
 import app.marisolat.solat.MYT
 import app.marisolat.solat.Waktu
-import app.marisolat.ui.tema.oklch
+import app.marisolat.ui.tema.WarnaWidget
+import app.marisolat.ui.tema.indeksWaktu
+import app.marisolat.ui.tema.warnaWidget
+import androidx.glance.color.ColorProvider
+import androidx.glance.layout.size
+import androidx.glance.layout.width
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -57,16 +61,18 @@ private val KECIL = DpSize(110.dp, 40.dp)
 private val SEDERHANA = DpSize(250.dp, 110.dp)
 
 /** Keadaan yang dilukis widget. [isi] null bermakna tiada zon atau tiada data. */
-private data class Keadaan(val bahasa: String, val isi: IsiWidget?, val kini: Instant)
+private data class Keadaan(val bahasa: String, val isi: IsiWidget?, val kini: Instant, val aksen: String, val gelap: Boolean?)
 
 /** Isi widget daripada tetapan dan simpanan waktu; null jika tiada zon atau data. */
-internal suspend fun muatIsi(ctx: Context, kini: Instant): Pair<String, IsiWidget?> = withContext(Dispatchers.IO) {
+internal suspend fun muatIsi(ctx: Context, kini: Instant): Pair<String, IsiWidget?> = muatSemua(ctx, kini).let { it.first.bahasa to it.second }
+
+private suspend fun muatSemua(ctx: Context, kini: Instant): Pair<app.marisolat.tetapan.Tetapan, IsiWidget?> = withContext(Dispatchers.IO) {
     val c = (ctx.applicationContext as MariSolatApp).container
     val t = c.tetapan.aliran.first()
-    val zon = t.zon ?: return@withContext t.bahasa to null
+    val zon = t.zon ?: return@withContext t to null
     val tarikh = kini.atZone(MYT).toLocalDate()
-    val hari = c.storWaktu.hari(zon, tarikh) ?: return@withContext t.bahasa to null
-    t.bahasa to isiWidget(hari, c.storWaktu.hari(zon, tarikh.plusDays(1)), kini)
+    val hari = c.storWaktu.hari(zon, tarikh) ?: return@withContext t to null
+    t to isiWidget(hari, c.storWaktu.hari(zon, tarikh.plusDays(1)), kini)
 }
 
 class WidgetWaktu : GlanceAppWidget() {
@@ -74,12 +80,13 @@ class WidgetWaktu : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val kini = Instant.now()
-        val (bahasa, isi) = muatIsi(context, kini)
+        val (t, isi) = muatSemua(context, kini)
+        val bahasa = t.bahasa
         // Konteks dengan bahasa pilihan pengguna, bukan bahasa peranti.
         val tempatan = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(bahasa)) }
         val ctx = context.createConfigurationContext(tempatan)
         provideContent {
-            GlanceTheme { Kandungan(ctx, Keadaan(bahasa, isi, kini)) }
+            GlanceTheme { Kandungan(ctx, Keadaan(bahasa, isi, kini, t.aksen, t.gelap)) }
         }
     }
 }
@@ -117,11 +124,6 @@ class PenerimaWidgetWaktu : GlanceAppWidgetReceiver() {
     }
 }
 
-private val UNGU = oklch(0.50, 0.15, 295.0)
-private val UNGU_LEMBUT = oklch(0.94, 0.04, 295.0)
-private val TEKS = oklch(0.205, 0.03, 295.0)
-private val TEKS_REDUP = oklch(0.50, 0.03, 295.0)
-
 private fun nama(ctx: Context, w: Waktu) = ctx.getString(
     when (w) {
         Waktu.IMSAK -> R.string.waktu_imsak; Waktu.SUBUH -> R.string.waktu_subuh
@@ -131,64 +133,90 @@ private fun nama(ctx: Context, w: Waktu) = ctx.getString(
     },
 )
 
-private val JAM = DateTimeFormatter.ofPattern("HH:mm")
+/** "1:06 PM" dalam MYT, sama dengan skrin Hari ini dan web. */
+private val JAM = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)
 private fun jam(i: Instant) = JAM.format(i.atZone(MYT))
+
+/**
+ * Warna mengikut tema aplikasi (aksen, cerah/gelap). Bila mod ikut sistem, Glance memilih
+ * warna siang atau malam sendiri.
+ */
+private class Warna(aksen: String, gelap: Boolean?) {
+    private val siang = warnaWidget(aksen, gelap ?: false)
+    private val malam = warnaWidget(aksen, gelap ?: true)
+    fun dari(f: (WarnaWidget) -> Color): androidx.glance.unit.ColorProvider = ColorProvider(day = f(siang), night = f(malam))
+}
 
 @Composable
 private fun Kandungan(ctx: Context, k: Keadaan) {
     val besar = LocalSize.current.height >= SEDERHANA.height
+    val w = Warna(k.aksen, k.gelap)
     Box(
-        GlanceModifier.fillMaxSize().background(ColorProvider(Color.White)).cornerRadius(24.dp)
-            .padding(if (besar) 12.dp else 8.dp).clickable(actionStartActivity(ComponentName(ctx, MainActivity::class.java))),
+        GlanceModifier.fillMaxSize().background(w.dari { it.kad }).cornerRadius(24.dp)
+            .padding(if (besar) 12.dp else 10.dp).clickable(actionStartActivity(ComponentName(ctx, MainActivity::class.java))),
         contentAlignment = Alignment.CenterStart,
     ) {
         val isi = k.isi
         if (isi == null) {
             Text(
                 ctx.getString(R.string.widget_pilih_zon),
-                style = TextStyle(color = ColorProvider(TEKS), fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                style = TextStyle(color = w.dari { it.teks }, fontSize = 13.sp, fontWeight = FontWeight.Medium),
             )
         } else {
+            val i = indeksWaktu(isi.waktu)
+            val baki = teksBaki(Duration.between(k.kini, isi.masa), k.bahasa)
             Column(GlanceModifier.fillMaxWidth()) {
-                if (besar) {
+                // Tajuk seperti kad langit: "Zohor dalam 1j 5m", nama dalam warna waktunya.
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        ctx.getString(R.string.widget_seterusnya) + " " + nama(ctx, isi.waktu),
-                        style = TextStyle(color = ColorProvider(UNGU), fontSize = 12.sp, fontWeight = FontWeight.Medium),
+                        nama(ctx, isi.waktu),
+                        style = TextStyle(color = w.dari { it.palet.w[i] }, fontSize = if (besar) 14.sp else 13.sp, fontWeight = FontWeight.Bold),
                         maxLines = 1,
                     )
                     Text(
-                        jam(isi.masa),
-                        style = TextStyle(color = ColorProvider(TEKS), fontSize = 26.sp, fontWeight = FontWeight.Bold),
-                    )
-                } else {
-                    Text(
-                        nama(ctx, isi.waktu) + " " + jam(isi.masa),
-                        style = TextStyle(color = ColorProvider(TEKS), fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                        " $baki",
+                        style = TextStyle(color = w.dari { it.redup }, fontSize = if (besar) 14.sp else 12.sp),
                         maxLines = 1,
                     )
                 }
                 Text(
-                    teksBaki(Duration.between(k.kini, isi.masa), k.bahasa),
-                    style = TextStyle(color = ColorProvider(TEKS_REDUP), fontSize = 12.sp),
+                    jam(isi.masa),
+                    style = TextStyle(color = w.dari { it.teks }, fontSize = if (besar) 26.sp else 18.sp, fontWeight = FontWeight.Bold),
                     maxLines = 1,
                 )
                 if (besar) {
                     Spacer(GlanceModifier.height(8.dp))
-                    // Waktu fardu pertama pada atau selepas waktu seterusnya (Imsak, Syuruk, Dhuha menunjuk ke fardu terdekat).
+                    // Waktu fardu pertama pada atau selepas waktu seterusnya, disorot seperti grid Hari ini.
                     val disorot = (isi.hariIni.firstOrNull { !it.second.isBefore(isi.masa) } ?: isi.hariIni.first()).first
                     Row(GlanceModifier.fillMaxWidth()) {
-                        isi.hariIni.forEach { (w, m) ->
-                            val aktif = w == disorot
+                        isi.hariIni.forEach { (wk, m) ->
+                            val aktif = wk == disorot
+                            val iw = indeksWaktu(wk)
                             Column(
-                                GlanceModifier.defaultWeight().cornerRadius(14.dp)
-                                    .background(ColorProvider(if (aktif) UNGU else UNGU_LEMBUT)).padding(vertical = 6.dp),
+                                GlanceModifier.defaultWeight().cornerRadius(16.dp)
+                                    .background(if (aktif) w.dari { it.palet.lembut[iw] } else w.dari { it.kad })
+                                    .padding(vertical = 6.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
-                                val warna = if (aktif) Color.White else TEKS
-                                Text(nama(ctx, w), style = TextStyle(color = ColorProvider(warna), fontSize = 11.sp), maxLines = 1)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(GlanceModifier.size(6.dp).cornerRadius(3.dp).background(w.dari { it.palet.w[iw] })) {}
+                                    Spacer(GlanceModifier.width(3.dp))
+                                    Text(
+                                        nama(ctx, wk),
+                                        style = TextStyle(
+                                            color = if (aktif) w.dari { it.palet.w[iw] } else w.dari { it.redup },
+                                            fontSize = 11.sp, fontWeight = if (aktif) FontWeight.Bold else FontWeight.Normal,
+                                        ),
+                                        maxLines = 1,
+                                    )
+                                }
                                 Text(
-                                    jam(m),
-                                    style = TextStyle(color = ColorProvider(warna), fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                                    jam(m).removeSuffix(" AM").removeSuffix(" PM"),
+                                    style = TextStyle(
+                                        color = if (aktif) w.dari { it.palet.w[iw] } else w.dari { it.teks },
+                                        fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                                    ),
+                                    maxLines = 1,
                                 )
                             }
                         }

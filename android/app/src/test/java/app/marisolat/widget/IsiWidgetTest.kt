@@ -50,4 +50,11 @@ class IsiWidgetTest {
         val dekat = kini.plusSeconds(60)
         assertEquals(dekat, masaKemasSeterusnya(kini, dekat))
     }
+
+    @Test
+    fun teksBaki_unitRingkasSepertiWeb() {
+        org.junit.Assert.assertEquals("dalam 1j 5m", teksBaki(java.time.Duration.ofSeconds(3600 + 4 * 60 + 1), "ms"))
+        org.junit.Assert.assertEquals("in 2h", teksBaki(java.time.Duration.ofHours(2), "en"))
+        org.junit.Assert.assertEquals("dalam 1m", teksBaki(java.time.Duration.ofSeconds(5), "ms"))
+    }
 }

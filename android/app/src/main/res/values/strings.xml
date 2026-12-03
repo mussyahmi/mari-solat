@@ -226,15 +226,4 @@
         <item>Berdiri jauh sedikit daripada struktur besi, dan pegang telefon rata.</item>
     </string-array>
     <string name="tetapan_sistem">Sistem</string>
-    <string name="langit_pada_esok">pada %1$s, esok</string>
-    <string name="status_halaman">%1$d / %2$d %3$s</string>
-    <string name="kiblat_perlu_lokasi">Benarkan lokasi untuk arah kiblat</string>
-    <string name="kiblat_perlu_lokasi_nota">Lokasi kasar sahaja digunakan, hanya untuk mengira arah.</string>
-    <string name="kiblat_gagal">Lokasi tidak dapat dikesan</string>
-    <string name="kiblat_utara">U</string>
-    <string name="tetapan_zon_semasa">Zon semasa</string>
-    <string name="tetapan_zon_manual">Dipilih sendiri</string>
-    <string name="tetapan_zon_auto">Dikesan dari lokasi</string>
-    <string name="tetapan_ikut_sistem">Ikut sistem</string>
-    <string name="tetapan_tentang">Tentang</string>
 </resources>
