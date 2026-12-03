@@ -3,3 +3,7 @@ build/
 local.properties
 *.jks
 .idea/
+
+# Tetapan penandatanganan keluaran (rahsia)
+keystore.properties
+*.keystore
