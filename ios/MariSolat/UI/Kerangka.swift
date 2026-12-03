@@ -75,7 +75,7 @@ struct Kerangka: View {
             }
         }
         if #available(iOS 26.0, *) {
-            v.tabBarMinimizeBehavior(.onScrollDown)
+            v.tabBarMinimizeBehavior(.never)
         } else {
             v
         }
