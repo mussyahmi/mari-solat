@@ -41,7 +41,7 @@ const ms = {
       titik: [
         'Lokasi digunakan untuk mencari zon waktu solat anda dan arah kiblat. Anda boleh menolak kebenaran lokasi dan memilih zon sendiri.',
         'Dalam aplikasi Android, lokasi hanya digunakan pada telefon anda untuk mencari zon. Aplikasi hanya menghantar koordinat anda kepada api.waktusolat.app untuk mencari zon, dan tidak menyimpannya. Laman web berbuat demikian juga, dan turut merekodnya dalam statistik lawatan jika anda telah memberi kebenaran lokasi kepadanya (lihat di bawah).',
-        'Zon yang anda pilih disimpan pada peranti anda sahaja.',
+        'Zon yang anda pilih disimpan pada peranti anda. Zon juga disertakan dalam tetapan notifikasi dan statistik lawatan yang diterangkan di atas dan di bawah.',
       ],
     },
     {
@@ -100,7 +100,7 @@ const en: typeof ms = {
       titik: [
         'Location is used to find your prayer time zone and the Qibla direction. You can decline the location permission and pick your zone yourself.',
         'In the Android app, location is only used on your phone to find your zone. The app only sends your coordinates to api.waktusolat.app to look up your zone, and does not store them. The website does the same, and also records them in visit statistics if you have given it location permission (see below).',
-        'The zone you choose is stored on your device only.',
+        'The zone you choose is kept on your device. The zone is also included in the notification settings and visit statistics described above and below.',
       ],
     },
     {
