@@ -1,5 +1,41 @@
 package app.marisolat.tetapan
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.BrightnessAuto
+import androidx.compose.material.icons.outlined.CardGiftcard
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.sp
+import app.marisolat.ui.CipIkon
+import app.marisolat.ui.Kad
+import app.marisolat.ui.KepalaKad
+import app.marisolat.ui.PilSegmen
+import app.marisolat.ui.TajukHalaman
+import app.marisolat.ui.bayangKad
+import app.marisolat.ui.tema.oklch
+import app.marisolat.ui.tema.paparan
 import android.Manifest
 import android.app.Activity
 import android.app.AlarmManager
@@ -144,25 +180,42 @@ fun TetapanSkrin(t: Tetapan) {
     }
 
     Column(
-        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(stringResource(R.string.tab_tetapan), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        TajukHalaman(stringResource(R.string.tab_tetapan), stringResource(R.string.tetapan_lede))
 
-        // Zon
-        Seksyen(R.string.tetapan_zon, LocalPalet.current.w2, LocalPalet.current.w2Lembut) {
-            Text(stringResource(R.string.tetapan_zon_semasa), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(t.namaZon ?: stringResource(R.string.tetapan_zon_tiada), style = MaterialTheme.typography.titleLarge)
-            if (t.zon != null) {
+        // Zon: satu-satunya fakta utama halaman ini, dipaparkan sebesar tajuk.
+        Kad(Modifier.fillMaxWidth()) {
+            KepalaKad(Icons.Outlined.LocationOn, 2, stringResource(R.string.tetapan_zon_anda))
+            Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val nama = t.namaZon
                 Text(
-                    stringResource(if (t.zonManual) R.string.tetapan_zon_manual else R.string.tetapan_zon_auto),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    nama ?: stringResource(R.string.tetapan_zon_tiada),
+                    style = paparan(36.sp, 38.sp),
+                    color = if (nama == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 )
+                t.zon?.let {
+                    Text(
+                        it, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                    )
+                }
+                if (kesanGagal) {
+                    Text(stringResource(R.string.tetapan_kesan_gagal), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                }
             }
-            if (kesanGagal) {
-                Text(stringResource(R.string.tetapan_kesan_gagal), color = MaterialTheme.colorScheme.error)
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                Modifier.padding(top = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Button(onClick = { dialogZon = true }, shape = CircleShape, contentPadding = PaddingValues(horizontal = 24.dp, vertical = 10.dp)) {
+                    Icon(Icons.Outlined.Edit, null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.zon_pilih))
+                }
                 Button(
                     onClick = {
                         if (adaIzinLokasi(konteks)) vm.kesan(konteks)
@@ -170,15 +223,30 @@ fun TetapanSkrin(t: Tetapan) {
                     },
                     enabled = !mengesan,
                     shape = CircleShape,
-                ) { Text(stringResource(if (mengesan) R.string.zon_kesan_sedang else R.string.tetapan_kesan_semula)) }
-                OutlinedButton(onClick = { dialogZon = true }, shape = CircleShape) {
-                    Text(stringResource(R.string.zon_pilih))
+                    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 10.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
+                ) {
+                    if (mengesan) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    else Icon(Icons.Outlined.MyLocation, null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(if (mengesan) R.string.tetapan_mengesan else R.string.tetapan_kesan_semula))
                 }
             }
         }
 
-        // Azan
-        Seksyen(R.string.tetapan_azan, LocalPalet.current.w4, LocalPalet.current.w4Lembut) {
+        Kad(Modifier.fillMaxWidth()) {
+            KepalaKad(Icons.Outlined.Info, 5, stringResource(R.string.tetapan_cara_tajuk))
+            Text(stringResource(R.string.tetapan_cara1), Modifier.padding(top = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp))
+            Text(stringResource(R.string.tetapan_cara2), Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp))
+        }
+
+        // Azan: khusus aplikasi (azan web dimatikan), gaya kad yang sama.
+        Kad(Modifier.fillMaxWidth(), jarak = 12.dp) {
+            KepalaKad(Icons.Outlined.NotificationsActive, 1, stringResource(R.string.tetapan_azan))
+            Spacer(Modifier.height(4.dp))
             BarisSuis(stringResource(R.string.tetapan_azan_utama), t.azanAktif, warna = null) { hidup ->
                 vm.setAzan(hidup)
                 if (hidup && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -186,11 +254,11 @@ fun TetapanSkrin(t: Tetapan) {
                 ) mintaNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
             if (t.azanAktif) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 WAKTU_FARDU.forEach { w ->
                     BarisSuis(stringResource(labelWaktu(w)), w in t.azanWaktu, warna = warnaWaktu(w)) { vm.setWaktu(w, it) }
                 }
-                Text(stringResource(R.string.tetapan_azan_senyap), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.tetapan_azan_senyap), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 if (perluTepat) {
                     Nota(R.string.tetapan_tepat_isi, R.string.tetapan_tepat_butang) {
                         mulaAktiviti(
@@ -215,10 +283,14 @@ fun TetapanSkrin(t: Tetapan) {
         }
 
         // Bahasa
-        Seksyen(R.string.tetapan_bahasa, LocalPalet.current.w6, LocalPalet.current.w6Lembut) {
-            Pil(
-                listOf("ms" to R.string.bahasa_ms, "en" to R.string.bahasa_en),
+        Kad(Modifier.fillMaxWidth()) {
+            KepalaKad(Icons.Outlined.Translate, 0, stringResource(R.string.tetapan_bahasa))
+            PilSegmen(
+                listOf("ms" to stringResource(R.string.bahasa_ms), "en" to stringResource(R.string.bahasa_en)),
                 terpilih = t.bahasa,
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                penuh = true,
+                ikon = { _, aktif -> if (aktif) Icon(Icons.Filled.Check, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary) },
             ) {
                 // Disimpan sahaja; Kerangka menerap bahasa (satu cipta semula) selepas tulisan ini.
                 vm.setBahasa(it)
@@ -226,22 +298,35 @@ fun TetapanSkrin(t: Tetapan) {
         }
 
         // Rupa
-        Seksyen(R.string.tetapan_rupa, LocalPalet.current.w1, LocalPalet.current.w1Lembut) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                val gelap = t.gelap ?: isSystemInDarkTheme()
-                RONA_AKSEN.keys.forEach { id ->
-                    Swatch(id, t.aksen == id, gelap) { vm.setAksen(id) }
-                }
+        Kad(Modifier.fillMaxWidth()) {
+            KepalaKad(Icons.Outlined.Palette, 3, stringResource(R.string.tetapan_rupa))
+            Text(stringResource(R.string.tetapan_warna_tema), Modifier.padding(top = 16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                RONA_AKSEN.forEach { (id, rona) -> Swatch(id, rona, t.aksen == id) { vm.setAksen(id) } }
             }
-            Text(stringResource(R.string.tetapan_mod), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Pil(
-                listOf("cerah" to R.string.tetapan_cerah, "gelap" to R.string.tetapan_gelap, "sistem" to R.string.tetapan_ikut_sistem),
+            Text(stringResource(R.string.tetapan_mod), Modifier.padding(top = 20.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            PilSegmen(
+                listOf(
+                    "cerah" to stringResource(R.string.tetapan_cerah),
+                    "gelap" to stringResource(R.string.tetapan_gelap),
+                    "sistem" to stringResource(R.string.tetapan_sistem),
+                ),
                 terpilih = when (t.gelap) { false -> "cerah"; true -> "gelap"; null -> "sistem" },
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                penuh = true,
+                ikon = { kod, _ ->
+                    Icon(
+                        when (kod) { "cerah" -> Icons.Outlined.LightMode; "gelap" -> Icons.Outlined.DarkMode; else -> Icons.Outlined.BrightnessAuto },
+                        null, Modifier.size(16.dp),
+                    )
+                },
             ) { vm.setGelap(when (it) { "cerah" -> false; "gelap" -> true; else -> null }) }
         }
 
-        // Akaun
-        Seksyen(R.string.tetapan_akaun, LocalPalet.current.w3, LocalPalet.current.w3Lembut) {
+        // Akaun: di web ia di butang avatar kepala; di sini satu kad.
+        Kad(Modifier.fillMaxWidth(), jarak = 12.dp) {
+            KepalaKad(Icons.Outlined.Person, 5, stringResource(R.string.tetapan_akaun))
+            Spacer(Modifier.height(4.dp))
             when (padam) {
                 PadamKeadaan.MEMADAM -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -255,19 +340,26 @@ fun TetapanSkrin(t: Tetapan) {
             val u = pengguna
             if (u == null) {
                 if (padam != PadamKeadaan.SIAP) {
-                    Text(stringResource(R.string.tetapan_akaun_tiada), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.tetapan_akaun_tiada), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 }
                 if (logMasukGagal) Text(stringResource(R.string.tetapan_log_masuk_gagal), color = MaterialTheme.colorScheme.error)
                 Button(
                     onClick = { konteks.aktiviti()?.let(vm::logMasuk) },
                     shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 10.dp),
                 ) { Text(stringResource(R.string.tetapan_log_masuk)) }
             } else {
-                u.displayName?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-                u.email?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                u.displayName?.takeIf { it.isNotBlank() }?.let { Text(it, fontWeight = FontWeight.SemiBold) }
+                u.email?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
                 val sibuk = padam == PadamKeadaan.MEMADAM
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = vm::logKeluar, enabled = !sibuk, shape = CircleShape) {
+                    Button(
+                        onClick = vm::logKeluar, enabled = !sibuk, shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
+                    ) {
                         Text(stringResource(R.string.tetapan_log_keluar))
                     }
                     OutlinedButton(
@@ -287,15 +379,38 @@ fun TetapanSkrin(t: Tetapan) {
             }
         }
 
-        // Tentang
-        Seksyen(R.string.tetapan_tentang, LocalPalet.current.w5, LocalPalet.current.w5Lembut) {
-            Text(stringResource(R.string.tetapan_versi, BuildConfig.VERSION_NAME), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { bukaLaman(konteks, "apa-baru") }, shape = CircleShape) {
-                    Text(stringResource(R.string.tetapan_apa_baru))
+        KadPautan(Icons.Outlined.CardGiftcard, 2, stringResource(R.string.tetapan_apa_baru), stringResource(R.string.tetapan_versi, BuildConfig.VERSION_NAME)) {
+            bukaLaman(konteks, "apa-baru")
+        }
+        KadPautan(Icons.Outlined.VerifiedUser, 4, stringResource(R.string.tetapan_privasi), stringResource(R.string.tetapan_privasi_huraian)) {
+            bukaLaman(konteks, "privasi")
+        }
+
+        // Aplikasi lain: satu-satunya rujukan kepada aplikasi lain, di Tetapan sahaja (seperti web).
+        Kad(Modifier.fillMaxWidth()) {
+            KepalaKad(Icons.Outlined.GridView, 4, stringResource(R.string.tetapan_aplikasi_lain))
+            Row(
+                Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                    .clickable { bukaPautan(konteks, "https://kirapoket.web.app") }.padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Image(
+                    painterResource(R.drawable.kirapoket), null,
+                    Modifier.size(44.dp).clip(RoundedCornerShape(16.dp)),
+                )
+                Column(Modifier.weight(1f)) {
+                    Text("KiraPoket", fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(R.string.tetapan_kirapoket), Modifier.padding(top = 2.dp),
+                        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 23.sp), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-                OutlinedButton(onClick = { bukaLaman(konteks, "privasi") }, shape = CircleShape) {
-                    Text(stringResource(R.string.tetapan_privasi))
+                Box(
+                    Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -327,27 +442,10 @@ fun TetapanSkrin(t: Tetapan) {
 }
 
 @Composable
-private fun Seksyen(judul: Int, warna: Color, lembut: Color, isi: @Composable () -> Unit) {
-    Card(
-        shape = BentukKad,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.size(12.dp).clip(CircleShape).background(warna))
-                Text(stringResource(judul), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = warna)
-            }
-            isi()
-        }
-    }
-}
-
-@Composable
 private fun BarisSuis(label: String, hidup: Boolean, warna: Color?, onUbah: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         warna?.let { Box(Modifier.size(10.dp).clip(CircleShape).background(it)) }
-        Text(label, Modifier.weight(1f).padding(start = if (warna != null) 12.dp else 0.dp), style = MaterialTheme.typography.bodyLarge)
+        Text(label, Modifier.weight(1f).padding(start = if (warna != null) 12.dp else 0.dp))
         Switch(checked = hidup, onCheckedChange = onUbah)
     }
 }
@@ -355,50 +453,45 @@ private fun BarisSuis(label: String, hidup: Boolean, warna: Color?, onUbah: (Boo
 @Composable
 private fun Nota(isi: Int, butang: Int, onKlik: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(LocalPalet.current.w5Lembut).padding(12.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(LocalPalet.current.w5Lembut).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(stringResource(isi))
+        Text(stringResource(isi), style = MaterialTheme.typography.bodyMedium)
         OutlinedButton(onClick = onKlik, shape = CircleShape) { Text(stringResource(butang)) }
     }
 }
 
-/** Pil pilihan tunggal, gaya sama dengan pemilih hari di skrin Hari ini. */
+/** Kad pautan (Apa yang baru, Dasar privasi): cip ikon, tajuk, huraian dan anak panah. */
 @Composable
-private fun Pil(pilihan: List<Pair<String, Int>>, terpilih: String, onPilih: (String) -> Unit) {
-    Row(Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).padding(4.dp)) {
-        pilihan.forEach { (kod, label) ->
-            val aktif = kod == terpilih
-            Box(
-                Modifier.clip(CircleShape)
-                    .background(if (aktif) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent)
-                    .clickable { onPilih(kod) }
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-            ) {
-                Text(
-                    stringResource(label),
-                    fontWeight = if (aktif) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (aktif) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+private fun KadPautan(ikon: ImageVector, i: Int, tajuk: String, huraian: String, onKlik: () -> Unit) {
+    Kad(Modifier.fillMaxWidth(), onClick = onKlik) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CipIkon(ikon, i)
+            Column(Modifier.weight(1f)) {
+                Text(tajuk, fontWeight = FontWeight.SemiBold)
+                Text(huraian, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
-/** Bulatan warna aksen, dipaparkan dengan rona tema sendiri. */
+/** Bulatan warna tema seperti PemilihAksen web: `oklch(0.6 0.15 rona)`, cincin bila dipilih. */
 @Composable
-private fun Swatch(id: String, terpilih: Boolean, gelap: Boolean, onKlik: () -> Unit) {
+private fun Swatch(id: String, rona: Double, terpilih: Boolean, onKlik: () -> Unit) {
     val nama = stringResource(LABEL_AKSEN.getValue(id))
-    TemaMariSolat(aksen = id, gelap = gelap) {
-        val warna = MaterialTheme.colorScheme.primary
-        Box(
-            Modifier.size(44.dp).clip(CircleShape).background(warna)
-                .then(if (terpilih) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
-                .clickable(onClickLabel = nama) { onKlik() },
-            contentAlignment = Alignment.Center,
-        ) {
-            if (terpilih) Icon(Icons.Filled.Check, contentDescription = nama, tint = MaterialTheme.colorScheme.onPrimary)
-        }
+    Box(
+        Modifier.size(44.dp)
+            .then(if (terpilih) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
+            .padding(4.dp)
+            .bayangKad(CircleShape)
+            .clip(CircleShape)
+            .background(oklch(0.6, 0.15, rona))
+            .clickable(onClickLabel = nama) { onKlik() }
+            .semantics { contentDescription = nama; selected = terpilih },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (terpilih) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
     }
 }
 
