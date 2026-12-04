@@ -25,10 +25,12 @@ export const CHANGELOG: Entri[] = [
     tarikh: '2026-12-04',
     perubahan: {
       ms: [
-        'Bar atas kini menjadi kaca seperti iPhone apabila anda menatal, dan kembali biasa di bahagian paling atas halaman',
+        'Bar atas kini menjadi kaca beku apabila anda menatal, dan kembali biasa di bahagian paling atas halaman',
+        'Semua tetingkap timbul, menu dan mesej kini kaca beku seperti iPhone, dan teks kekal mudah dibaca',
       ],
       en: [
-        'The top bar now turns into iPhone-style glass as you scroll, and returns to normal at the very top of the page',
+        'The top bar now turns into frosted glass as you scroll, and returns to normal at the very top of the page',
+        'Every pop-up, menu and message is now iPhone-style frosted glass, with text kept easy to read',
       ],
     },
     baiki: {
