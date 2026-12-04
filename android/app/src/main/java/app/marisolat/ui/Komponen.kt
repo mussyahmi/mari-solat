@@ -50,11 +50,10 @@ fun Modifier.bayangKad(bentuk: Shape = BentukKad): Modifier {
 }
 
 /**
- * Sempadan kad: `oklch(from var(--border) l c h / 0.7)`. Sintaks `from … / 0.7` MENGGANTI alfa
- * (bukan mendarab), jadi dalam mod gelap (border putih 10%) sempadan kad ialah putih 70%.
+ * Sempadan kad: alfa token `--border` didarab 0.7 (cerah: 70%; gelap: putih 10% x 0.7 = 7%).
  */
 @Composable
-fun warnaSempadan(): Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+fun warnaSempadan(): Color = MaterialTheme.colorScheme.outlineVariant.let { it.copy(alpha = it.alpha * 0.7f) }
 
 /**
  * Pembahagi `divide-border/50`: pengubah legap Tailwind ialah `color-mix(… 50%, transparent)`, iaitu

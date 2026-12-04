@@ -8,7 +8,7 @@ extension Tema {
     /// Sempadan kad: `oklch(from var(--border) l c h / 0.7)`. Sintaks `from … / 0.7` MENGGANTI alfa,
     /// jadi dalam mod gelap (border putih 10%) sempadan kad ialah putih 70%, sama dengan Android.
     var warnaSempadan: Color {
-        dinamik(UIColor(oklch(0.905, 0.020, rona), alfa: 0.7), UIColor.white.withAlphaComponent(0.7))
+        dinamik(UIColor(oklch(0.905, 0.020, rona), alfa: 0.7), UIColor.white.withAlphaComponent(0.07))
     }
 
     /// Pembahagi `divide-border/50`: alfa token DIDARAB (gelap: 10% x 50% = 5%).

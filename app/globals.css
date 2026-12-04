@@ -267,7 +267,8 @@
   background-color: var(--card);
   color: var(--card-foreground);
   border-radius: 1.5rem;
-  border: 1px solid oklch(from var(--border) l c h / 0.7);
+  /* Alfa token DIDARAB 0.7 (gelap: putih 10% x 0.7 = 7%), bukan diganti dengan 0.7. */
+  border: 1px solid oklch(from var(--border) l c h / calc(alpha * 0.7));
   box-shadow: var(--bayang-kad);
 }
 
