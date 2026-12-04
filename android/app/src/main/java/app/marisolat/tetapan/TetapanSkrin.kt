@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
+import app.marisolat.ui.ruangAtas
 import app.marisolat.ui.ruangBawah
 import app.marisolat.ui.CipIkon
 import app.marisolat.ui.Kad
@@ -181,7 +182,7 @@ fun TetapanSkrin(t: Tetapan) {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = ruangBawah()),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = ruangAtas() + 16.dp, bottom = ruangBawah()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         TajukHalaman(stringResource(R.string.tab_tetapan), stringResource(R.string.tetapan_lede))

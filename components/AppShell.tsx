@@ -35,7 +35,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <MotionConfig reducedMotion="user">
       <BahasaProvider>
       <AkaunProvider>
-      <div className="flex h-dvh flex-col">
+      <div className="relative flex h-dvh flex-col">
         <div
           aria-hidden
           className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-screen transition-colors duration-1000"
@@ -46,10 +46,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           }}
         />
         <Header />
-        {/* Ruang bawah cukup untuk kandungan menatal melepasi bar kaca yang terapung. */}
+        {/* Kepala terapung di atas kandungan, jadi kandungan bermula di bawahnya (--tinggi-kepala,
+            diukur oleh Header) dan menatal di belakangnya. Ruang bawah cukup untuk kandungan
+            menatal melepasi bar kaca yang terapung. */}
         <div
           id={ID_KANDUNGAN}
-          className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-[calc(7rem+env(safe-area-inset-bottom))] focus-visible:outline-none lg:pb-0"
+          className="min-h-0 min-w-0 flex-1 scroll-pt-[var(--tinggi-kepala,4.5rem)] overflow-y-auto pt-[var(--tinggi-kepala,4.5rem)] pb-[calc(7rem+env(safe-area-inset-bottom))] focus-visible:outline-none lg:pb-0"
           tabIndex={0}
         >
           {children}

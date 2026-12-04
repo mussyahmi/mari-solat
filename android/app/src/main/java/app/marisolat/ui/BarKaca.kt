@@ -19,6 +19,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -144,7 +145,7 @@ fun Modifier.sumberKaca(latar: LatarKaca): Modifier =
 
 /** "Buang animasi" / skala tempoh animator 0 dalam Tetapan sistem; disemak semula setiap kali disambung semula. */
 @Composable
-private fun gerakDikurangkan(): Boolean {
+internal fun gerakDikurangkan(): Boolean {
     var kurang by remember { mutableStateOf(!ValueAnimator.areAnimatorsEnabled()) }
     LifecycleResumeEffect(Unit) {
         kurang = !ValueAnimator.areAnimatorsEnabled()
@@ -223,6 +224,75 @@ private class KesanKaca(private val shader: RuntimeShader?, private val kaburPx:
     }
 }
 
+/**
+ * Kapsul kaca cair yang dikongsi oleh bar bawah dan kepala: kandungan di belakang ([latar])
+ * dilukis semula dikabur, dibias di tepi (API 33+) dan ditepu, kemudian isian, kilauan, tepi
+ * spekular dan bayang lembut. [kandungan] dilukis di atas kaca.
+ */
+@Composable
+internal fun KapsulKaca(
+    latar: LatarKaca,
+    modifier: Modifier = Modifier,
+    kandungan: @Composable BoxScope.() -> Unit = {},
+) {
+    val gelap = LocalGelap.current
+    val skema = MaterialTheme.colorScheme
+    val ketumpatan = LocalDensity.current
+
+    // Warna kaca. Dengan kabur (API 31+) isian lebih nipis; tanpanya isian lebih pekat.
+    val adaKabur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val isi = when {
+        !adaKabur -> skema.surfaceContainer.copy(alpha = 0.94f)
+        gelap -> skema.surfaceContainer.copy(alpha = 0.55f)
+        else -> Color.White.copy(alpha = 0.62f)
+    }
+    val bayangJauh = if (gelap) Color.Black.copy(alpha = 0.55f) else Color(0xFF1E1712).copy(alpha = 0.16f)
+    val bayangDekat = if (gelap) Color.Black.copy(alpha = 0.25f) else Color(0xFF1E1712).copy(alpha = 0.05f)
+    // Tepi spekular: terang di atas kiri, malap di tengah, sedikit terang semula di bawah kanan.
+    val tepi = Brush.linearGradient(
+        0f to Color.White.copy(alpha = if (gelap) 0.28f else 0.95f),
+        0.45f to Color.White.copy(alpha = if (gelap) 0.04f else 0.25f),
+        1f to Color.White.copy(alpha = if (gelap) 0.14f else 0.7f),
+    )
+    val garisLuar = if (gelap) Color.Black.copy(alpha = 0.35f) else Color.Black.copy(alpha = 0.05f)
+    val kilau = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = if (gelap) 0.07f else 0.35f),
+        0.55f to Color.Transparent,
+    )
+
+    val lapisKaca = rememberGraphicsLayer()
+    var asalKaca by remember { mutableStateOf(Offset.Zero) }
+    val kesanKaca = remember(ketumpatan) {
+        with(ketumpatan) { KesanKaca(binaShaderKanta(), 10.dp.toPx(), JALUR_KANTA.toPx(), KUASA_KANTA.toPx()) }
+    }
+
+    Box(
+        modifier
+            .dropShadow(CircleShape, Shadow(radius = 28.dp, color = bayangJauh, spread = (-10).dp, offset = DpOffset(0.dp, 14.dp)))
+            .dropShadow(CircleShape, Shadow(radius = 4.dp, color = bayangDekat, offset = DpOffset(0.dp, 1.dp)))
+            .onGloballyPositioned { asalKaca = it.positionInWindow() }
+            .clip(CircleShape)
+            .drawBehind {
+                // Kandungan di belakang, dilukis semula di sini dengan kesan kaca.
+                if (adaKabur && size.minDimension > 1f) {
+                    val kesan = kesanKaca.untuk(size.width, size.height)
+                    if (lapisKaca.renderEffect !== kesan) lapisKaca.renderEffect = kesan
+                    val anjak = asalKaca - latar.asal
+                    lapisKaca.record(size = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())) {
+                        translate(-anjak.x, -anjak.y) { drawLayer(latar.lapis) }
+                    }
+                    drawLayer(lapisKaca)
+                }
+                drawRect(isi)
+                drawRect(kilau)
+            }
+            .innerShadow(CircleShape, Shadow(radius = 2.dp, color = Color.White.copy(alpha = if (gelap) 0.06f else 0.5f), offset = DpOffset(0.dp, 1.dp)))
+            .border(1.dp, tepi, CircleShape)
+            .border(0.5.dp, garisLuar, CircleShape),
+        content = kandungan,
+    )
+}
+
 class ItemBar(val ikon: ImageVector, val label: String)
 
 @Composable
@@ -237,7 +307,6 @@ fun BarKaca(
     val gelap = LocalGelap.current
     val skema = MaterialTheme.colorScheme
     val utama = skema.primary
-    val ketumpatan = LocalDensity.current
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val lebar = maxWidth - SISI * 2
@@ -252,60 +321,14 @@ fun BarKaca(
             else posisi.animateTo(aktif.toFloat(), spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMediumLow))
         }
 
-        // Warna kaca. Dengan kabur (API 31+) isian lebih nipis; tanpanya isian lebih pekat.
-        val adaKabur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-        val isi = when {
-            !adaKabur -> skema.surfaceContainer.copy(alpha = 0.94f)
-            gelap -> skema.surfaceContainer.copy(alpha = 0.55f)
-            else -> Color.White.copy(alpha = 0.62f)
-        }
-        val bayangJauh = if (gelap) Color.Black.copy(alpha = 0.55f) else Color(0xFF1E1712).copy(alpha = 0.16f)
-        val bayangDekat = if (gelap) Color.Black.copy(alpha = 0.25f) else Color(0xFF1E1712).copy(alpha = 0.05f)
-        // Tepi spekular: terang di atas kiri, malap di tengah, sedikit terang semula di bawah kanan.
-        val tepi = Brush.linearGradient(
-            0f to Color.White.copy(alpha = if (gelap) 0.28f else 0.95f),
-            0.45f to Color.White.copy(alpha = if (gelap) 0.04f else 0.25f),
-            1f to Color.White.copy(alpha = if (gelap) 0.14f else 0.7f),
-        )
-        val garisLuar = if (gelap) Color.Black.copy(alpha = 0.35f) else Color.Black.copy(alpha = 0.05f)
-        val kilau = Brush.verticalGradient(
-            0f to Color.White.copy(alpha = if (gelap) 0.07f else 0.35f),
-            0.55f to Color.Transparent,
-        )
         val warnaPil = if (gelap) Color.White.copy(alpha = 0.13f) else Color.Black.copy(alpha = 0.07f)
 
-        val lapisKaca = rememberGraphicsLayer()
-        var asalBar by remember { mutableStateOf(Offset.Zero) }
-        val kesanKaca = remember(ketumpatan) {
-            with(ketumpatan) { KesanKaca(binaShaderKanta(), 10.dp.toPx(), JALUR_KANTA.toPx(), KUASA_KANTA.toPx()) }
-        }
-
-        Box(
+        KapsulKaca(
+            latar,
             Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = SISI, bottom = bawah)
                 .size(lebar, TINGGI)
-                .dropShadow(CircleShape, Shadow(radius = 28.dp, color = bayangJauh, spread = (-10).dp, offset = DpOffset(0.dp, 14.dp)))
-                .dropShadow(CircleShape, Shadow(radius = 4.dp, color = bayangDekat, offset = DpOffset(0.dp, 1.dp)))
-                .onGloballyPositioned { asalBar = it.positionInWindow() }
-                .clip(CircleShape)
-                .drawBehind {
-                    // Kandungan di belakang, dilukis semula di sini dengan kesan kaca.
-                    if (adaKabur && size.minDimension > 1f) {
-                        val kesan = kesanKaca.untuk(size.width, size.height)
-                        if (lapisKaca.renderEffect !== kesan) lapisKaca.renderEffect = kesan
-                        val anjak = asalBar - latar.asal
-                        lapisKaca.record(size = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())) {
-                            translate(-anjak.x, -anjak.y) { drawLayer(latar.lapis) }
-                        }
-                        drawLayer(lapisKaca)
-                    }
-                    drawRect(isi)
-                    drawRect(kilau)
-                }
-                .innerShadow(CircleShape, Shadow(radius = 2.dp, color = Color.White.copy(alpha = if (gelap) 0.06f else 0.5f), offset = DpOffset(0.dp, 1.dp)))
-                .border(1.dp, tepi, CircleShape)
-                .border(0.5.dp, garisLuar, CircleShape)
                 .semantics { traversalIndex = 1f },
         ) {
             if (aktif >= 0) {

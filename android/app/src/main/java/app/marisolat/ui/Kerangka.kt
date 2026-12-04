@@ -6,16 +6,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,7 +35,7 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,9 +44,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,9 +58,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -87,12 +95,12 @@ import app.marisolat.ui.tema.TemaMariSolat
 import app.marisolat.ui.tema.modMalam
 import app.marisolat.ui.tema.paparan
 import app.marisolat.ui.tema.warnaBasuh
+import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.Instant
-import java.time.LocalDate
 
 /** Empat tab spec; ikon penuh seperti SF Symbols di bar tab iOS (jam, daun, kompas, gear). */
 private enum class Tab(val laluan: String, val label: Int, val ikon: ImageVector) {
@@ -174,6 +182,10 @@ fun Kerangka() {
         val basuh = warnaBasuh(fasa, LocalRona.current, LocalGelap.current)
         val latarKaca = rememberLatarKaca()
         val laluanSemasa = sekarang?.destination?.route
+        val laluanKini by rememberUpdatedState(laluanSemasa)
+        val keadaanKepala = remember { KeadaanKepala { laluanKini } }
+        val ketumpatan = LocalDensity.current
+        var ruangKepala by remember { mutableStateOf(0.dp) }
         Box(Modifier.fillMaxSize()) {
             // Sumber kabur bar kaca: latar, basuhan dan kandungan, tetapi bukan bar itu sendiri.
             Box(
@@ -191,27 +203,15 @@ fun Kerangka() {
                     }
                 },
             ) {
-                Scaffold(
-                    containerColor = Color.Transparent,
-                    contentColor = MaterialTheme.colorScheme.onBackground,
-                    topBar = {
-                        Kepala(
-                            bahasa = t.bahasa,
-                            gelap = gelap,
-                            onBahasa = { skop.launch { bekas.tetapan.ubah { it.copy(bahasa = if (t.bahasa == "ms") "en" else "ms") } } },
-                            onTema = { skop.launch { bekas.tetapan.ubah { it.copy(gelap = !gelap) } } },
-                            onAkaun = { ke(Tab.TETAPAN) },
-                            onLogo = { ke(Tab.HARI_INI) },
-                        )
-                    },
-                ) { padding ->
-                    // Kandungan memanjang ke tepi bawah dan ditatal di belakang bar kaca terapung;
-                    // setiap skrin menambah ruangBawah() supaya item terakhir boleh melepasi bar.
-                    val atas = PaddingValues(top = padding.calculateTopPadding())
-                    CompositionLocalProvider(LocalRuangBar provides ruangBarKaca()) {
+                // Tiada Scaffold: kepala dan bar kedua-duanya terapung, jadi tiada padding untuk diagihkan.
+                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+                    // Kandungan memanjang ke kedua-dua tepi dan ditatal di belakang kepala serta bar
+                    // kaca terapung; setiap skrin menambah ruangAtas() dan ruangBawah() supaya item
+                    // pertama bermula di bawah kepala dan item terakhir boleh melepasi bar.
+                    CompositionLocalProvider(LocalRuangBar provides ruangBarKaca(), LocalRuangKepala provides ruangKepala) {
                         NavHost(
                             nav, startDestination = Tab.HARI_INI.laluan,
-                            modifier = Modifier.padding(atas).consumeWindowInsets(atas),
+                            modifier = Modifier.nestedScroll(keadaanKepala.sambungan),
                         ) {
                             composable(Tab.HARI_INI.laluan) {
                                 HariIniSkrin(t.bahasa, onBukaJejak = { ke(Tab.JEJAK) }, onBukaTetapan = { ke(Tab.TETAPAN) })
@@ -223,6 +223,19 @@ fun Kerangka() {
                     }
                 }
             }
+
+            // Kepala terapung: biasa di bahagian paling atas, kaca cair sebaik sahaja ditatal.
+            Kepala(
+                bahasa = t.bahasa,
+                gelap = gelap,
+                kaca = keadaanKepala.ditatal(laluanSemasa),
+                latar = latarKaca,
+                onBahasa = { skop.launch { bekas.tetapan.ubah { it.copy(bahasa = if (t.bahasa == "ms") "en" else "ms") } } },
+                onTema = { skop.launch { bekas.tetapan.ubah { it.copy(gelap = !gelap) } } },
+                onAkaun = { ke(Tab.TETAPAN) },
+                onLogo = { ke(Tab.HARI_INI) },
+                modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { ruangKepala = with(ketumpatan) { it.height.toDp() } },
+            )
 
             BarKaca(
                 item = Tab.entries.map { ItemBar(it.ikon, stringResource(it.label)) },
@@ -243,15 +256,59 @@ fun Kerangka() {
 private fun Kepala(
     bahasa: String,
     gelap: Boolean,
+    kaca: Boolean,
+    latar: LatarKaca,
+    onBahasa: () -> Unit,
+    onTema: () -> Unit,
+    onAkaun: () -> Unit,
+    onLogo: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val bekas = (LocalContext.current.applicationContext as MariSolatApp).container
+    val pengguna by bekas.akaun.pengguna.collectAsState()
+    val kurang = gerakDikurangkan()
+    val alfa by animateFloatAsState(if (kaca) 1f else 0f, if (kurang) snap() else tween(220), label = "kaca")
+    val warnaLatar = MaterialTheme.colorScheme.background
+    Box(
+        modifier.fillMaxWidth().drawBehind {
+            // Kesan tepi tatal (seperti iOS 26): kandungan yang lalu di belakang bar status dan di
+            // celah sekitar kapsul dipudar ke warna latar, jadi ia tidak kelihatan tajam.
+            if (alfa > 0f) {
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to warnaLatar.copy(alpha = 0.92f * alfa),
+                        0.6f to warnaLatar.copy(alpha = 0.5f * alfa),
+                        1f to Color.Transparent,
+                    ),
+                )
+            }
+        },
+    ) {
+        Box(Modifier.fillMaxWidth().statusBarsPadding()) {
+            // Kapsul kaca di belakang kandungan kepala; hanya dilukis bila kelihatan.
+            if (alfa > 0f) {
+                KapsulKaca(
+                    latar,
+                    Modifier.matchParentSize().padding(horizontal = 8.dp, vertical = 6.dp).graphicsLayer { alpha = alfa },
+                )
+            }
+            KandunganKepala(bahasa, gelap, pengguna, onBahasa, onTema, onAkaun, onLogo)
+        }
+    }
+}
+
+@Composable
+private fun KandunganKepala(
+    bahasa: String,
+    gelap: Boolean,
+    pengguna: com.google.firebase.auth.FirebaseUser?,
     onBahasa: () -> Unit,
     onTema: () -> Unit,
     onAkaun: () -> Unit,
     onLogo: () -> Unit,
 ) {
-    val bekas = (LocalContext.current.applicationContext as MariSolatApp).container
-    val pengguna by bekas.akaun.pengguna.collectAsState()
     Row(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
