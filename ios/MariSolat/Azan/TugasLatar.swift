@@ -4,7 +4,7 @@ import Foundation
 /// Segar semula waktu dan jadual azan di latar kira-kira setiap 6 jam, supaya tetingkap 12 hari
 /// terus bergerak walaupun aplikasi tidak dibuka.
 enum TugasLatar {
-    static let id = "app.marisolat.segarkan"
+    static let id = "my.marisolat.segarkan"
 
     /// Mesti dipanggil sebelum pelancaran aplikasi selesai.
     static func daftar(_ bekas: Bekas) {

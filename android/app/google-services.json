@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "140213746226-g6de8v63ki6g6iefuaulekhgeumtii87.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.marisolat",
+            "certificate_hash": "00dba6f287fcae0557e817e3cbce757a4abc3aef"
+          }
+        },
+        {
           "client_id": "140213746226-8khke0vl3a30906k1qvvoudsq9lc7ks1.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -37,6 +45,65 @@
             {
               "client_id": "140213746226-8khke0vl3a30906k1qvvoudsq9lc7ks1.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "140213746226-3nu0nkredqs5ecr6t7ss2r16ut0tiqls.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "my.marisolat"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:140213746226:android:87ec349124a613955d5a2b",
+        "android_client_info": {
+          "package_name": "my.marisolat"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "140213746226-28hh98l5v9kmo9oo39rvr2tvb3hk4eha.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "my.marisolat",
+            "certificate_hash": "00dba6f287fcae0557e817e3cbce757a4abc3aef"
+          }
+        },
+        {
+          "client_id": "140213746226-m0ainelcll2m5cf7mo3rkmlnrqdado3v.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "my.marisolat",
+            "certificate_hash": "5eb3176f165344c6028bfd2fe369d97cff23e611"
+          }
+        },
+        {
+          "client_id": "140213746226-8khke0vl3a30906k1qvvoudsq9lc7ks1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnHjAvJKWO2W49Nf0FUSm8ajGdbJF80J0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "140213746226-8khke0vl3a30906k1qvvoudsq9lc7ks1.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "140213746226-3nu0nkredqs5ecr6t7ss2r16ut0tiqls.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "my.marisolat"
+              }
             }
           ]
         }

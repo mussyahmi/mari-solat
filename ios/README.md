@@ -10,7 +10,7 @@ cd ios && xcodebuild -scheme MariSolat -destination 'platform=iOS Simulator,name
 # run on the simulator
 xcrun simctl boot "iPhone 17"
 xcrun simctl install booted build/Build/Products/Debug-iphonesimulator/MariSolat.app
-xcrun simctl launch booted app.marisolat
+xcrun simctl launch booted my.marisolat
 xcrun simctl io booted screenshot shot.png
 xcrun simctl shutdown booted
 ```
@@ -20,4 +20,4 @@ xcrun simctl shutdown booted
 - firebase-ios-sdk 13.2.0 (exact)
 - GoogleSignIn-iOS 10.1.0 (exact)
 
-Firebase iOS app id: `1:140213746226:ios:dc00f8c9e77f584a5d5a2b` (bundle `app.marisolat`).
+Firebase iOS app id: `1:140213746226:ios:4e84cf140811bd3b5d5a2b` (bundle `my.marisolat`).

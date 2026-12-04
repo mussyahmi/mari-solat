@@ -55,7 +55,7 @@ final class RepoAmalan: @unchecked Sendable {
         let (tugas, saya) = Self.daftar(uid) { [self] in
             let sedia = try await koleksi(uid).getDocuments(source: .server).documents
                 .compactMap { Amalan.dariDokumen(id: $0.documentID, $0.data()) }
-            let bhs = bahasa ?? StorTetapan(defaults: UserDefaults(suiteName: "group.app.marisolat") ?? .standard).baca().bahasa
+            let bhs = bahasa ?? StorTetapan(defaults: UserDefaults(suiteName: "group.my.marisolat") ?? .standard).baca().bahasa
             let perlu = lalaiYangPerlu(sedia, hariIni: tarikhMyt(), bahasa: bhs)
             if !perlu.isEmpty {
                 let b = db.batch()

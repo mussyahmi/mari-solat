@@ -16,8 +16,8 @@ final class Bekas {
     private var dimulakan = false
 
     private init() {
-        let defaults = UserDefaults(suiteName: "group.app.marisolat")!
-        let akar = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.app.marisolat")
+        let defaults = UserDefaults(suiteName: "group.my.marisolat")!
+        let akar = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.my.marisolat")
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         tetapan = StorTetapan(defaults: defaults)
         waktu = StorWaktu(akar: akar, ambilBulan: { try await ApiSolat().bulan(zon: $0, tahun: $1, bulan: $2) })

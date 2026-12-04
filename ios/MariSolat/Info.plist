@@ -4,7 +4,7 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>app.marisolat.segarkan</string>
+		<string>my.marisolat.segarkan</string>
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>ms</string>
@@ -34,14 +34,14 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.140213746226-u9rsr7eiu4vgu7t2ijl9s9kocui8bo2q</string>
+				<string>com.googleusercontent.apps.140213746226-3nu0nkredqs5ecr6t7ss2r16ut0tiqls</string>
 			</array>
 		</dict>
 		<dict>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>CFBundleURLName</key>
-			<string>app.marisolat</string>
+			<string>my.marisolat</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>marisolat</string>

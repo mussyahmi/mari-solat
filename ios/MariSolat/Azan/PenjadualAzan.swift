@@ -5,7 +5,7 @@ import UIKit
 import UserNotifications
 import WidgetKit
 
-let logAzan = Logger(subsystem: "app.marisolat", category: "azan")
+let logAzan = Logger(subsystem: "my.marisolat", category: "azan")
 
 /// Satu kerja pada satu masa: setiap panggilan menunggu yang sebelumnya selesai.
 private actor Giliran {

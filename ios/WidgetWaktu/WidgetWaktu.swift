@@ -3,9 +3,9 @@ import SwiftUI
 import Teras
 import WidgetKit
 
-private let KUMPULAN = "group.app.marisolat"
+private let KUMPULAN = "group.my.marisolat"
 #if DEBUG
-private let logWidget = Logger(subsystem: "app.marisolat.widget", category: "timeline")
+private let logWidget = Logger(subsystem: "my.marisolat.widget", category: "timeline")
 #endif
 
 /**
@@ -89,7 +89,7 @@ struct PaparanEntri: View {
 struct WidgetWaktu: Widget {
     var body: some WidgetConfiguration {
         let bahasa = StorTetapan(defaults: UserDefaults(suiteName: KUMPULAN) ?? .standard).baca().bahasa
-        return StaticConfiguration(kind: "app.marisolat.widget", provider: Penyedia()) { PaparanEntri(e: $0) }
+        return StaticConfiguration(kind: "my.marisolat.widget", provider: Penyedia()) { PaparanEntri(e: $0) }
             .configurationDisplayName("MariSolat")
             .description(TeksWidget.penerangan(bahasa: bahasa))
             .supportedFamilies([.systemSmall, .systemMedium])

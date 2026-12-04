@@ -42,7 +42,7 @@ Notes on each row:
 | API category | Reason | Why |
 |---|---|---|
 | UserDefaults | CA92.1 | The app reads and writes its own settings (zone, azan choices, language, colour) in its own defaults. |
-| UserDefaults | 1C8F.1 | The app and the home-screen widget share those settings through the App Group `group.app.marisolat`. |
+| UserDefaults | 1C8F.1 | The app and the home-screen widget share those settings through the App Group `group.my.marisolat`. |
 
 The widget extension has its own manifest with `1C8F.1` only, because it only reads the shared suite. The code does not read file timestamps, system boot time, disk space or active keyboards, so no other category is declared. Firebase and GoogleSignIn ship their own manifests, which Xcode merges into the privacy report.
 

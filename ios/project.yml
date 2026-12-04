@@ -1,6 +1,6 @@
 name: MariSolat
 options:
-  bundleIdPrefix: app.marisolat
+  bundleIdPrefix: my.marisolat
   deploymentTarget:
     iOS: "17.0"
 settings:
@@ -26,7 +26,7 @@ targets:
       - MariSolat
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.marisolat
+        PRODUCT_BUNDLE_IDENTIFIER: my.marisolat
         CODE_SIGN_ENTITLEMENTS: MariSolat/MariSolat.entitlements
         INFOPLIST_FILE: MariSolat/Info.plist
         GENERATE_INFOPLIST_FILE: NO
@@ -42,14 +42,14 @@ targets:
         CFBundleLocalizations: [ms, en]
         UILaunchScreen: {}
         NSLocationWhenInUseUsageDescription: MariSolat menggunakan lokasi anda untuk memilih zon waktu solat yang paling hampir dan mengira arah kiblat.
-        BGTaskSchedulerPermittedIdentifiers: [app.marisolat.segarkan]
+        BGTaskSchedulerPermittedIdentifiers: [my.marisolat.segarkan]
         UIBackgroundModes: [fetch]
         CFBundleURLTypes:
           - CFBundleTypeRole: Editor
             CFBundleURLSchemes:
-              - com.googleusercontent.apps.140213746226-u9rsr7eiu4vgu7t2ijl9s9kocui8bo2q
+              - com.googleusercontent.apps.140213746226-3nu0nkredqs5ecr6t7ss2r16ut0tiqls
           - CFBundleTypeRole: Viewer
-            CFBundleURLName: app.marisolat
+            CFBundleURLName: my.marisolat
             CFBundleURLSchemes:
               - marisolat
     dependencies:
@@ -69,7 +69,7 @@ targets:
       - WidgetWaktu
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.marisolat.widget
+        PRODUCT_BUNDLE_IDENTIFIER: my.marisolat.widget
         CODE_SIGN_ENTITLEMENTS: WidgetWaktu/WidgetWaktu.entitlements
         INFOPLIST_FILE: WidgetWaktu/Info.plist
         GENERATE_INFOPLIST_FILE: NO
