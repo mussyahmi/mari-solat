@@ -60,8 +60,10 @@ import java.util.function.Consumer
  * tetingkap boleh dimatikan oleh sistem (penjimat bateri, GPU lemah); ketika itu, dan di bawah
  * API 31, permukaan dilukis hampir legap supaya teks kekal jelas.
  *
- * Kelegapan sengaja tinggi (80% cerah, 78% gelap, sama seperti web): pop timbul membawa teks,
- * jadi latar yang sibuk hanya tinggal kabur lembut di belakangnya.
+ * Peraturan: setiap pop timbul mesti kekal mudah dibaca. Dengan kabur, permukaan 88% (latar yang
+ * sibuk hanya tinggal kabur lembut). Tanpa kabur (API < 31, penjimat bateri, binaan OEM, atau
+ * "kurangkan ketelusan"), permukaan legap sepenuhnya dan tirai lebih malap: pada 97% pun teks
+ * kontras tinggi di belakang masih kelihatan sebagai teks hantu di telefon sebenar.
  */
 
 /** Bucu dialog (web: rounded-[28px]). */
@@ -70,8 +72,14 @@ val BentukDialogKaca = RoundedCornerShape(28.dp)
 /** Bucu menu lungsur (web: 20 hingga 24px). */
 val BentukMenuKaca = RoundedCornerShape(20.dp)
 
-private val KABUR_LATAR = 32.dp
+private val KABUR_LATAR = 40.dp
 private val KABUR_TIRAI = 4.dp
+
+/** Kelegapan permukaan pop timbul bila sistem mengaburkan di belakangnya. */
+internal const val ALFA_POP_KABUR = 0.88f
+
+/** Kelegapan permukaan pop timbul tanpa kabur: legap, supaya tiada teks hantu dari belakang. */
+internal const val ALFA_POP_TANPA_KABUR = 1f
 
 @RequiresApi(Build.VERSION_CODES.S)
 private object KaburSilang {
@@ -96,12 +104,10 @@ internal fun kaburSilangAktif(): Boolean {
     return aktif
 }
 
-/** Isian kaca: separa lut sinar bila ada kabur di belakangnya, hampir legap bila tiada. */
+/** Isian kaca: separa lut sinar bila ada kabur di belakangnya, legap bila tiada. */
 @Composable
-internal fun isiKacaPop(kabur: Boolean): Color {
-    val asas = MaterialTheme.colorScheme.surfaceContainer
-    return asas.copy(alpha = if (!kabur) 0.97f else if (LocalGelap.current) 0.78f else 0.8f)
-}
+internal fun isiKacaPop(kabur: Boolean): Color =
+    MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (kabur) ALFA_POP_KABUR else ALFA_POP_TANPA_KABUR)
 
 /**
  * Isian, garis rambut (hitam 6% cerah, putih 10% gelap) dan tepi atas bercahaya (`--kaca-tepi`).
@@ -138,9 +144,13 @@ fun DialogKaca(
     Dialog(
         onDismissRequest = onTutup,
         properties = DialogProperties(
-            blurBehindRadius = KABUR_TIRAI,
-            backgroundBlurRadius = KABUR_LATAR,
-            scrimAlpha = if (gelap) 0.32f else 0.22f,
+            blurBehindRadius = if (kabur) KABUR_TIRAI else 0.dp,
+            backgroundBlurRadius = if (kabur) KABUR_LATAR else 0.dp,
+            // Tanpa kabur, tirai lebih malap supaya skrin di belakang jelas surut.
+            scrimAlpha = when {
+                kabur -> if (gelap) 0.32f else 0.22f
+                else -> if (gelap) 0.5f else 0.36f
+            },
             windowShape = BentukDialogKaca,
         ),
     ) {
@@ -209,7 +219,14 @@ internal fun SnackKaca(data: SnackbarData, latar: LatarKaca, modifier: Modifier 
             .dropShadow(bentuk, Shadow(radius = 4.dp, color = bayangDekat, offset = DpOffset(0.dp, 1.dp)))
             .clip(bentuk),
     ) {
-        LatarKacaRata(latar, isi = isiKacaPop(kabur), modifier = Modifier.matchParentSize())
+        // Kabur dalam tetingkap (RenderEffect) tidak bergantung pada kabur merentas tetingkap.
+        // Tanpa RenderEffect (API < 31), isian 95% supaya teks di belakang tidak terbaca.
+        LatarKacaRata(
+            latar,
+            isi = isiKacaPop(kabur),
+            isiTanpaKabur = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f),
+            modifier = Modifier.matchParentSize(),
+        )
         Row(
             Modifier.border(1.dp, tepi, bentuk).border(0.5.dp, garis, bentuk)
                 .padding(start = 22.dp, end = if (data.visuals.actionLabel != null) 8.dp else 22.dp, top = 6.dp, bottom = 6.dp),

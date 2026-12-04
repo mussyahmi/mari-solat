@@ -290,7 +290,8 @@ private fun Kepala(
     // animasi dibuang dalam Tetapan sistem).
     val alfa by animateFloatAsState(if (kaca) 1f else 0f, if (kurang) snap() else tween(300), label = "kaca")
     val isi = MaterialTheme.colorScheme.background.copy(alpha = 0.6f)
-    val garis = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+    // Web: border-border/60, iaitu alfa token --border DIDARAB 0.6 (gelap: putih 10% x 0.6 = 6%).
+    val garis = MaterialTheme.colorScheme.outlineVariant.let { it.copy(alpha = it.alpha * 0.6f) }
     Box(
         // TalkBack membaca kepala dahulu walaupun ia dilukis selepas kandungan.
         modifier.fillMaxWidth().semantics { isTraversalGroup = true; traversalIndex = -1f },

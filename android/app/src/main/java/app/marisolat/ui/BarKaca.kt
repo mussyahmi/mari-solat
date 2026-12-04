@@ -244,7 +244,12 @@ internal fun rememberKesanKaca(): KesanKaca {
  * isian sahaja, lebih pekat supaya teks di belakang tidak bertembung dengan kepala.
  */
 @Composable
-internal fun LatarKacaRata(latar: LatarKaca, isi: Color, modifier: Modifier = Modifier) {
+internal fun LatarKacaRata(
+    latar: LatarKaca,
+    isi: Color,
+    modifier: Modifier = Modifier,
+    isiTanpaKabur: Color = isi.copy(alpha = 0.94f),
+) {
     val adaKabur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val ketumpatan = LocalDensity.current
     val kesan = remember(ketumpatan, adaKabur) {
@@ -260,7 +265,7 @@ internal fun LatarKacaRata(latar: LatarKaca, isi: Color, modifier: Modifier = Mo
     }
     val lapis = rememberGraphicsLayer()
     var asal by remember { mutableStateOf(Offset.Zero) }
-    val warna = if (adaKabur) isi else isi.copy(alpha = 0.94f)
+    val warna = if (adaKabur) isi else isiTanpaKabur
     // Pad rakaman di luar bar: kira-kira 3 sigma kabur 24dp.
     val pad = with(ketumpatan) { 36.dp.toPx() }
     Box(

@@ -273,7 +273,7 @@ private fun DialogPenanda(asal: Penanda?, onSimpan: (Int, Int) -> Unit, onTutup:
                     DropdownMenu(
                         expanded = menu,
                         onDismissRequest = { menu = false },
-                        // Menu ialah tetingkap timbul tanpa kabur latar, jadi isian hampir legap.
+                        // Menu ialah tetingkap timbul tanpa kabur latar, jadi isian legap.
                         shape = BentukMenuKaca,
                         containerColor = isiKacaPop(kabur = false),
                         border = BorderStroke(0.5.dp, if (LocalGelap.current) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.06f)),
