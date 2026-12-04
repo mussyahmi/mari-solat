@@ -55,6 +55,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import android.view.Window
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import kotlinx.coroutines.launch
 import app.marisolat.ui.tema.LocalGelap
@@ -217,17 +218,12 @@ fun LembaranKaca(
         skop.launch { keadaan.hide() }.invokeOnCompletion { selepas(); onTutup() }
     }
     val bentuk = BentukLembaranKaca
-    val garis = if (gelap) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.06f)
-    val tepi = Brush.verticalGradient(
-        0f to Color.White.copy(alpha = if (gelap) 0.22f else 0.85f),
-        0.12f to Color.White.copy(alpha = if (gelap) 0.04f else 0.2f),
-        1f to Color.White.copy(alpha = if (gelap) 0.06f else 0.35f),
-    )
     val redup = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
     ModalBottomSheet(
         onDismissRequest = onTutup,
         sheetState = keadaan,
-        modifier = Modifier.border(1.dp, tepi, bentuk).border(0.5.dp, garis, bentuk),
+        // Ruang di bawah bar status seperti helaian iOS (halaman di belakang masih kelihatan di atas).
+        modifier = Modifier.statusBarsPadding().padding(top = 10.dp),
         shape = bentuk,
         containerColor = isiKacaPop(kabur),
         contentColor = MaterialTheme.colorScheme.onSurface,
