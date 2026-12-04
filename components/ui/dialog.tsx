@@ -46,13 +46,21 @@ function DialogOverlay({
   )
 }
 
+// Helaian iOS pada telefon: rapat ke bawah, bucu atas 32, ruang 10px di bawah bar status,
+// meluncur naik dan turun. Skrin sm ke atas kekal dialog di tengah.
+const LEMBARAN =
+  "max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:translate-x-0 max-sm:translate-y-0 max-sm:max-w-none max-sm:rounded-b-none max-sm:rounded-t-[32px] max-sm:border-b-0 max-sm:pt-8 max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-sm:max-h-[calc(100dvh-env(safe-area-inset-top)-10px)] max-sm:overflow-y-auto max-sm:duration-300 max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=closed]:zoom-out-100 max-sm:data-[state=open]:slide-in-from-bottom max-sm:data-[state=closed]:slide-out-to-bottom max-sm:[&_[data-slot=dialog-header]]:text-left"
+
 function DialogContent({
   className,
   children,
   showCloseButton = true,
+  lembaran = false,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  /** Helaian dari bawah pada telefon (seperti iOS); tetap di tengah pada skrin lebar. */
+  lembaran?: boolean
 }) {
   return (
     <DialogPortal data-slot="dialog-portal">
@@ -61,10 +69,14 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           "kaca-pop data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-[28px] p-6 duration-200 outline-none sm:max-w-lg",
+          lembaran && LEMBARAN,
           className
         )}
         {...props}
       >
+        {lembaran && (
+          <div aria-hidden className="absolute top-2 left-1/2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-muted-foreground/40 sm:hidden" />
+        )}
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close

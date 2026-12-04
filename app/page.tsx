@@ -683,7 +683,7 @@ function KiraanDhuha({ subuh, syuruk, dhuha }: { subuh: string; syuruk: string; 
   const satuPertiga = Math.round(beza / 3);
 
   return (
-    <DialogContent className="sm:max-w-lg">
+    <DialogContent lembaran className="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle className="paparan text-2xl">{t.dhuhaTajuk}</DialogTitle>
         <DialogDescription className="sr-only">

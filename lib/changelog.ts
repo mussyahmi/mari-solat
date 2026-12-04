@@ -36,9 +36,11 @@ export const CHANGELOG: Entri[] = [
     baiki: {
       ms: [
         'Bar navigasi bawah kini kekal saiz penuh semasa menatal, sama seperti iPhone, supaya setiap tab sentiasa mudah diketik',
+        'Maklumat Dhuha, pemilih zon dan penanda bacaan Al-Quran kini muncul dari bawah skrin pada telefon, sama seperti aplikasi MariSolat',
       ],
       en: [
         'The bottom navigation bar now stays full size while scrolling, just like iPhone, so every tab is always easy to tap',
+        'Dhuha info, the zone picker and the Quran bookmark now slide up from the bottom of the screen on phones, just like the MariSolat app',
       ],
     },
   },

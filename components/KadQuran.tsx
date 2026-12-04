@@ -170,6 +170,7 @@ export default function KadQuran({
 
       <Dialog open={ubahPenanda} onOpenChange={setUbahPenanda}>
         <DialogContent
+          lembaran
           className="sm:max-w-sm"
           // Radix fokus kawalan pertama, iaitu <select> surah; pada telefon itu
           // terus membuka pemilih sistem. Fokus dialog itu sendiri sebaliknya.

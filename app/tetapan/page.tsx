@@ -421,7 +421,7 @@ export default function TetapanPage() {
 
       {/* Pemilih zon */}
       <Dialog open={showZoneSelector} onOpenChange={open => { setShowZoneSelector(open); if (!open) setSelectedNegeri(''); }}>
-        <DialogContent className="flex max-h-[80vh] max-w-lg flex-col overflow-hidden">
+        <DialogContent lembaran className="flex max-h-[80vh] max-w-lg flex-col overflow-hidden max-sm:h-[calc(100dvh-env(safe-area-inset-top)-10px)] max-sm:overflow-hidden">
           <DialogHeader>
             <DialogTitle className="paparan text-2xl">
               {selectedNegeri || t.pilihZon}
