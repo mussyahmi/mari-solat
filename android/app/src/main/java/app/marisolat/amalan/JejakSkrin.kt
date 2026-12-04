@@ -1,17 +1,23 @@
 package app.marisolat.amalan
 
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import app.marisolat.ui.ButangPil
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.abs
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -48,7 +54,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -121,23 +126,31 @@ fun JejakSkrin(bahasa: String) {
 
     val snack = LocalSnackKaca.current
     val mesejGagal = stringResource(R.string.jejak_gagal_simpan)
-    LaunchedEffect(Unit) { vm.gagalSimpan.collect { snack.showSnackbar(mesejGagal) } }
+    // Toast kaca 3 saat seperti iOS; kegagalan baharu memulakan semula pemasa.
+    LaunchedEffect(Unit) {
+        vm.gagalSimpan.collectLatest {
+            withTimeoutOrNull(3000) { snack.showSnackbar(mesejGagal, duration = SnackbarDuration.Indefinite) }
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala()).padding(start = 20.dp, end = 20.dp, top = ruangAtas() + 16.dp, bottom = ruangBawah()),
+            Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala()).padding(start = 16.dp, end = 16.dp, top = ruangAtas() + 16.dp, bottom = ruangBawah()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (pengguna != null) {
                 TajukHalaman(stringResource(R.string.jejak_tajuk), stringResource(R.string.jejak_subtajuk)) {
-                    Button(
-                        onClick = { bukaPautan(konteks, "https://marisolat.web.app/amalan") },
-                        shape = CircleShape,
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    // Butang Urus iOS: pil primary, teks 14/600, ikon 13, tinggi minimum 40.
+                    Row(
+                        Modifier.heightIn(min = 40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+                            .clickable(role = Role.Button) { bukaPautan(konteks, "https://marisolat.web.app/amalan") }
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Text(stringResource(R.string.jejak_urus), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.width(6.dp))
-                        Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(14.dp))
+                        val warna = MaterialTheme.colorScheme.onPrimary
+                        Text(stringResource(R.string.jejak_urus), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = warna)
+                        Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(13.dp), tint = warna)
                     }
                 }
             }
@@ -147,7 +160,10 @@ fun JejakSkrin(bahasa: String) {
             } else if (d == null || d.memuat) {
                 Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             } else if (d.gagal) {
-                Text(stringResource(R.string.jejak_gagal_muat), color = MaterialTheme.colorScheme.error)
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text(stringResource(R.string.jejak_gagal_muat), color = MaterialTheme.colorScheme.error)
+                    ButangPil(stringResource(R.string.data_cuba_lagi), onClick = vm::cubaLagi)
+                }
             } else {
                 Kandungan(vm, d, lokal, hariIni, dipilih, hijri, bahasa, konteks)
             }
@@ -158,20 +174,15 @@ fun JejakSkrin(bahasa: String) {
 /** Belum log masuk: sama dengan halaman /amalan web (tajuk, pengenalan, butang Google, nota peribadi). */
 @Composable
 private fun KadMasuk(sedang: Boolean, ralat: Boolean, onMasuk: () -> Unit) {
-    Column {
+    // iOS: jarak 16 antara setiap bahagian, ralat dan nota pada saiz kecil (14).
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         TajukHalaman(stringResource(R.string.jejak_tajuk), stringResource(R.string.jejak_intro))
         if (ralat) {
             Text(stringResource(R.string.tetapan_log_masuk_gagal), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         }
-        Button(
-            onClick = onMasuk, enabled = !sedang, shape = CircleShape,
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-            modifier = Modifier.padding(top = 16.dp),
-        ) {
-            Text(stringResource(if (sedang) R.string.jejak_masuk_sedang else R.string.jejak_masuk))
-        }
+        ButangPil(stringResource(if (sedang) R.string.jejak_masuk_sedang else R.string.jejak_masuk), enabled = !sedang, onClick = onMasuk)
         Text(
-            stringResource(R.string.jejak_peribadi), Modifier.padding(top = 16.dp),
+            stringResource(R.string.jejak_peribadi),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -208,23 +219,31 @@ private fun Kandungan(
     TajukHari(dipilih, hariIni, dari, vm::pilih)
     JalurHari(ringkas, dari, hariIni, dipilih, bahasa, vm::pilih)
     if (dipilih != hariIni) {
-        Text(
-            stringResource(R.string.jejak_kembali),
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.clip(CircleShape).clickable { vm.pilih(hariIni) },
-        )
+        Box(
+            Modifier.heightIn(min = 32.dp).clip(CircleShape).clickable(role = Role.Button) { vm.pilih(hariIni) },
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Text(stringResource(R.string.jejak_kembali), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        }
     }
 
-    var seret = 0f
     Column(
         Modifier.fillMaxWidth().pointerInput(dipilih, hariIni) {
+            // Seperti iOS: sekurang-kurangnya 50dp mendatar, dan mendatar >= 1.5 x menegak.
+            val ambang = 50.dp.toPx()
+            var mula = Offset.Zero
+            var akhir = Offset.Zero
             detectHorizontalDragGestures(
-                onDragStart = { seret = 0f },
-                onHorizontalDrag = { _, dx -> seret += dx },
+                onDragStart = { mula = it; akhir = it },
+                onHorizontalDrag = { c, _ -> akhir = c.position },
                 onDragEnd = {
-                    // Seret ke kanan = hari sebelum; ke kiri = hari selepas.
-                    if (seret > 120f && dipilih > dari) vm.pilih(tambahHari(dipilih, -1))
-                    else if (seret < -120f && dipilih < hariIni) vm.pilih(tambahHari(dipilih, 1))
+                    val dx = akhir.x - mula.x
+                    val dy = akhir.y - mula.y
+                    if (abs(dx) > ambang && abs(dx) >= abs(dy) * 1.5f) {
+                        // Seret ke kanan = hari sebelum; ke kiri = hari selepas.
+                        if (dx > 0 && dipilih > dari) vm.pilih(tambahHari(dipilih, -1))
+                        else if (dx < 0 && dipilih < hariIni) vm.pilih(tambahHari(dipilih, 1))
+                    }
                 },
             )
         },
@@ -278,17 +297,29 @@ private fun TajukHari(dipilih: String, hariIni: String, awal: String, onPilih: (
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                label.uppercase(Locale.ROOT), style = MaterialTheme.typography.bodySmall,
-                letterSpacing = 0.1.em, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                label.uppercase(Locale.ROOT), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium,
+                letterSpacing = 1.2.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             )
             Text("${d.dayOfMonth} ${bulan[d.monthValue - 1]} ${d.year}", style = paparan(24.sp, 30.sp))
         }
-        IconButton(onClick = { onPilih(tambahHari(dipilih, -1)) }, enabled = dipilih > awal) {
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, stringResource(R.string.jejak_hari_sebelum), Modifier.size(18.dp))
+        AnakPanah(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.jejak_hari_sebelum), aktif = dipilih > awal) {
+            onPilih(tambahHari(dipilih, -1))
         }
-        IconButton(onClick = { onPilih(tambahHari(dipilih, 1)) }, enabled = dipilih < hariIni) {
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, stringResource(R.string.jejak_hari_selepas), Modifier.size(18.dp))
+        AnakPanah(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.jejak_hari_selepas), aktif = dipilih < hariIni) {
+            onPilih(tambahHari(dipilih, 1))
         }
+    }
+}
+
+/** Anak panah hari (iOS): sasaran 44, chevron 15, 30% bila tidak boleh ditekan. */
+@Composable
+private fun AnakPanah(ikon: androidx.compose.ui.graphics.vector.ImageVector, label: String, aktif: Boolean, onKlik: () -> Unit) {
+    Box(
+        Modifier.size(44.dp).clip(CircleShape).clickable(enabled = aktif, role = Role.Button, onClick = onKlik)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(ikon, null, Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (aktif) 1f else 0.3f))
     }
 }
 
@@ -328,7 +359,15 @@ private fun JalurHari(ringkas: Map<String, Double?>, dari: String, hariIni: Stri
     val hari = remember(dari, hariIni) { generateSequence(dari) { if (it < hariIni) tambahHari(it, 1) else null }.toList() }
     val keadaan = rememberLazyListState(initialFirstVisibleItemIndex = maxOf(hari.size - 1, 0))
     val indeksDipilih by remember(hari, dipilih) { derivedStateOf { hari.indexOf(dipilih) } }
-    LaunchedEffect(indeksDipilih) { if (indeksDipilih >= 0) keadaan.animateScrollToItem(indeksDipilih) }
+    // Seperti iOS: hari dipilih ditatal ke tengah jalur (hari ini kekal di hujung kanan).
+    LaunchedEffect(indeksDipilih) {
+        if (indeksDipilih < 0) return@LaunchedEffect
+        if (keadaan.layoutInfo.visibleItemsInfo.none { it.index == indeksDipilih }) keadaan.animateScrollToItem(indeksDipilih)
+        val item = keadaan.layoutInfo.visibleItemsInfo.firstOrNull { it.index == indeksDipilih } ?: return@LaunchedEffect
+        val info = keadaan.layoutInfo
+        val tengah = (info.viewportStartOffset + info.viewportEndOffset) / 2
+        keadaan.animateScrollBy((item.offset + item.size / 2 - tengah).toFloat())
+    }
     val locale = Locale.forLanguageTag(bahasa)
     LazyRow(state = keadaan, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         items(hari, key = { it }) { s ->
@@ -345,12 +384,12 @@ private fun JalurHari(ringkas: Map<String, Double?>, dari: String, hariIni: Stri
             val label = stringResource(R.string.jejak_hari, "${d.dayOfMonth}/${d.monthValue}")
             Column(
                 // Lebar minimum sama supaya "1" dan "26" sama besar.
-                Modifier.widthIn(min = 48.dp)
+                Modifier.width(48.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(if (pilih) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer)
                     .clickable { onPilih(s) }
-                    .padding(horizontal = 10.dp, vertical = 8.dp)
-                    .semantics { contentDescription = label },
+                    .padding(vertical = 8.dp)
+                    .semantics { contentDescription = label; selected = pilih },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
@@ -360,7 +399,7 @@ private fun JalurHari(ringkas: Map<String, Double?>, dari: String, hariIni: Stri
                     color = if (pilih) teks else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    d.dayOfMonth.toString(), color = teks, style = MaterialTheme.typography.titleSmall,
+                    d.dayOfMonth.toString(), color = teks, style = MaterialTheme.typography.titleSmall.merge(TABULAR),
                     fontWeight = if (s == hariIni) FontWeight.Bold else FontWeight.Medium,
                 )
                 Box(Modifier.size(6.dp).background(if (k == null) Color.Transparent else titik, CircleShape))

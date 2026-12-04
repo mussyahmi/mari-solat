@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -130,11 +131,20 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
         }.catch { Log.w(TAG, "muat gagal", it); emit(DataJejak(memuat = false, gagal = true)) }
     }
 
+    /** Bertambah setiap kali pengguna menekan "Cuba lagi" selepas muatan gagal. */
+    private val cubaan = MutableStateFlow(0)
+
+    /** Dengar semula data pengguna (iOS `cubaLagi`): memuat semula dari awal. */
+    fun cubaLagi() { cubaan.value++ }
+
     /** Data pengguna semasa digabung dengan tulisan optimis. */
-    val data: Flow<DataJejak?> = c.akaun.pengguna.map { it?.uid }.distinctUntilChanged().flatMapLatest { uid ->
-        lokal.value = emptyMap()
-        if (uid == null) { repo = null; terkini = null; flowOf(null) } else kuncian(uid).onEach { terkini = it }
-    }
+    val data: Flow<DataJejak?> = combine(c.akaun.pengguna.map { it?.uid }.distinctUntilChanged(), cubaan) { uid, _ -> uid }
+        .flatMapLatest { uid ->
+            lokal.value = emptyMap()
+            if (uid == null) { repo = null; terkini = null; flowOf(null) }
+            // Memuat dahulu supaya percubaan semula menunjukkan penunjuk, bukan ralat lama.
+            else kuncian(uid).onStart { emit(DataJejak()) }.onEach { terkini = it }
+        }
 
     val tulisanLokal: StateFlow<Map<Pair<String, String>, LogHari>> get() = lokal.asStateFlow()
 

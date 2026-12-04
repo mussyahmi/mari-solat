@@ -113,6 +113,14 @@ private fun skemaGelap(h: Double) = darkColorScheme(
     outlineVariant = Color.White.copy(alpha = 0.10f),
 )
 
+/** `--amaran` dalam globals.css (baki Quran, nota kiblat): kuning ambar, tetap tanpa rona tema. */
+@Composable
+fun warnaAmaran(): Color = if (LocalGelap.current) oklch(0.84, 0.12, 80.0) else oklch(0.62, 0.15, 70.0)
+
+/** `--amaran-lembut` dalam globals.css. */
+@Composable
+fun warnaAmaranLembut(): Color = if (LocalGelap.current) oklch(0.32, 0.06, 75.0) else oklch(0.93, 0.06, 80.0)
+
 /** Kad putih bersudut 24dp, seperti utiliti `kad` di web. */
 val BentukKad = RoundedCornerShape(24.dp)
 

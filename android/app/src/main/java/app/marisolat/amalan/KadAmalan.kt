@@ -2,17 +2,24 @@ package app.marisolat.amalan
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
@@ -21,49 +28,50 @@ import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.TrackChanges
+import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material.icons.filled.WbTwilight
-import app.marisolat.ui.AlertKaca
-import app.marisolat.ui.BentukMenuKaca
-import app.marisolat.ui.isiKacaPop
-import app.marisolat.ui.tema.LocalGelap
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.integerArrayResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.marisolat.R
 import app.marisolat.solat.WAKTU_FARDU
 import app.marisolat.solat.Waktu
-import app.marisolat.ui.tema.BentukKad
+import app.marisolat.ui.BentukMenuKaca
+import app.marisolat.ui.ButangPil
+import app.marisolat.ui.LembaranKaca
+import app.marisolat.ui.isiKacaPop
+import app.marisolat.ui.tema.LocalGelap
 import app.marisolat.ui.tema.LocalPalet
+import app.marisolat.ui.tema.TABULAR
+import app.marisolat.ui.tema.paparan
+import app.marisolat.ui.tema.warnaAmaran
 import app.marisolat.ui.tema.warnaWaktu
 import app.marisolat.ui.tema.warnaWaktuLembut
 
@@ -100,7 +108,7 @@ private fun KadDasar(a: Amalan, subtajuk: String?, content: @Composable () -> Un
             } else {
                 app.marisolat.ui.CipIkon(ikonAmalan(a), p.w[i], p.lembut[i], saiz = 44.dp)
             }
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(a.nama, fontWeight = FontWeight.SemiBold)
                 if (subtajuk != null) {
                     Text(subtajuk, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -108,6 +116,48 @@ private fun KadDasar(a: Amalan, subtajuk: String?, content: @Composable () -> Un
             }
         }
         content()
+    }
+}
+
+/**
+ * Cip togol berbentuk pil (CipTogol iOS, FilterChip web): tanda semak apabila aktif. Tinggi
+ * minimum 34, teks 14/500, tanda 12 tebal, pad 10 di kiri bila aktif (14 bila tidak).
+ */
+@Composable
+private fun CipTogol(
+    label: String,
+    aktif: Boolean,
+    latarAktif: Color,
+    teksAktif: Color,
+    ikonAktif: Color,
+    sempadan: Color,
+    sempadanAktif: Color,
+    labelAksesibiliti: String? = null,
+    aksi: () -> Unit,
+) {
+    val bentuk = CircleShape
+    Row(
+        Modifier
+            .heightIn(min = 34.dp)
+            .clip(bentuk)
+            .background(if (aktif) latarAktif else Color.Transparent)
+            .border(1.dp, if (aktif) sempadanAktif else sempadan, bentuk)
+            .clickable(role = Role.Checkbox, onClick = aksi)
+            .semantics(mergeDescendants = true) {
+                selected = aktif
+                if (labelAksesibiliti != null) contentDescription = labelAksesibiliti
+            }
+            .padding(start = if (aktif) 10.dp else 14.dp, end = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (aktif) Icon(Icons.Filled.Check, null, Modifier.size(12.dp), tint = ikonAktif)
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = if (aktif) teksAktif else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -119,23 +169,12 @@ fun KadSolat(a: Amalan, log: LogHari?, onTogol: (Waktu) -> Unit) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             WAKTU_FARDU.forEach { w ->
                 val nama = stringResource(labelWaktuFardu(w))
-                val aktif = w.name.lowercase() in dibuat
-                FilterChip(
-                    selected = aktif,
-                    onClick = { onTogol(w) },
-                    label = { Text(nama) },
-                    leadingIcon = if (aktif) ({ Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(16.dp)) }) else null,
-                    shape = CircleShape,
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = warnaWaktu(w),
-                        selectedLabelColor = Color.White,
-                        selectedLeadingIconColor = Color.White,
-                    ),
-                    border = FilterChipDefaults.filterChipBorder(
-                        enabled = true, selected = aktif,
-                        borderColor = warnaWaktu(w).copy(alpha = 0.5f), selectedBorderColor = Color.Transparent,
-                    ),
-                )
+                CipTogol(
+                    nama, aktif = w.name.lowercase() in dibuat,
+                    latarAktif = warnaWaktu(w), teksAktif = Color.White, ikonAktif = Color.White,
+                    sempadan = warnaWaktu(w).copy(alpha = 0.5f), sempadanAktif = Color.Transparent,
+                    labelAksesibiliti = stringResource(R.string.jejak_tanda_solat, nama),
+                ) { onTogol(w) }
             }
         }
     }
@@ -155,32 +194,21 @@ fun KadZikir(a: Amalan, log: LogHari?, onTogol: (Waktu, String) -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(Modifier.size(10.dp).clip(CircleShape).background(warnaWaktu(w)))
-                        Text(stringResource(labelWaktuFardu(w)), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(labelWaktuFardu(w)), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                         Text(
                             stringResource(R.string.jejak_waktu_kira, minOf(slot.size, n), n),
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.bodySmall.merge(TABULAR), fontWeight = FontWeight.Medium,
                             color = if (lengkap) warnaWaktu(w) else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         item.forEach { z ->
-                            val aktif = z.id in slot
-                            FilterChip(
-                                selected = aktif,
-                                onClick = { onTogol(w, z.id) },
-                                label = { Text(z.nama) },
-                                leadingIcon = if (aktif) ({ Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(16.dp)) }) else null,
-                                shape = CircleShape,
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = warnaWaktuLembut(w),
-                                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                                    selectedLeadingIconColor = warnaWaktu(w),
-                                ),
-                                border = FilterChipDefaults.filterChipBorder(
-                                    enabled = true, selected = aktif,
-                                    borderColor = MaterialTheme.colorScheme.outlineVariant, selectedBorderColor = warnaWaktu(w),
-                                ),
-                            )
+                            CipTogol(
+                                z.nama, aktif = z.id in slot,
+                                latarAktif = warnaWaktuLembut(w), teksAktif = MaterialTheme.colorScheme.onSurface,
+                                ikonAktif = warnaWaktu(w), sempadan = MaterialTheme.colorScheme.outlineVariant,
+                                sempadanAktif = warnaWaktu(w),
+                            ) { onTogol(w, z.id) }
                         }
                     }
                 }
@@ -189,25 +217,39 @@ fun KadZikir(a: Amalan, log: LogHari?, onTogol: (Waktu, String) -> Unit) {
     }
 }
 
+/** Pengira: bulatan 44 (tolak sekunder, tambah warna amalan) dan kiraan 22/600 berdigit selari. */
 @Composable
 private fun Pengira(a: Amalan, jumlah: Int, sasaran: Int, unit: String, onUbah: (Int) -> Unit) {
     val warna = LocalPalet.current.w[indeksWarna(a)]
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        IconButton(
-            onClick = { onUbah(-1) },
-            enabled = jumlah > 0,
-            colors = IconButtonDefaults.filledTonalIconButtonColors(),
-        ) { Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.jejak_kurang)) }
+    val skema = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        BulatPengira(
+            Icons.Filled.Remove, stringResource(R.string.jejak_kurang), skema.secondary, skema.onSecondary,
+            aktif = jumlah > 0,
+        ) { onUbah(-1) }
+        Spacer(Modifier.width(8.dp).weight(1f))
         Text(
             stringResource(R.string.jejak_kira, jumlah, sasaran, unit),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.bodyLarge.merge(TABULAR).copy(fontSize = 22.sp, lineHeight = 28.sp),
             fontWeight = FontWeight.SemiBold,
-            color = if (jumlah >= sasaran) warna else MaterialTheme.colorScheme.onSurface,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            color = if (jumlah >= sasaran) warna else skema.onSurface,
         )
-        IconButton(
-            onClick = { onUbah(1) },
-            colors = IconButtonDefaults.filledIconButtonColors(containerColor = warna, contentColor = Color.White),
-        ) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.jejak_tambah)) }
+        Spacer(Modifier.width(8.dp).weight(1f))
+        BulatPengira(Icons.Filled.Add, stringResource(R.string.jejak_tambah), warna, Color.White, aktif = true) { onUbah(1) }
+    }
+}
+
+@Composable
+private fun BulatPengira(ikon: ImageVector, label: String, latar: Color, warna: Color, aktif: Boolean, onKlik: () -> Unit) {
+    Box(
+        Modifier.size(44.dp).alpha(if (aktif) 1f else 0.4f).clip(CircleShape).background(latar)
+            .clickable(enabled = aktif, role = Role.Button, onClick = onKlik)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        // Tanda tebal (SF Symbols 18 semibold); ikon Material diisi sudah setebal itu.
+        Icon(ikon, null, Modifier.size(18.dp), tint = warna)
     }
 }
 
@@ -229,27 +271,44 @@ fun KadQuran(
     KadDasar(a, sub) {
         Pengira(a, log?.jumlah ?: 0, sasaran, unit, onUbah)
         if (dilunas > 0) {
-            Text(stringResource(R.string.jejak_dilunas, dilunas), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
+            Text(
+                stringResource(R.string.jejak_dilunas, dilunas),
+                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = warnaAmaran(),
+            )
         }
         val p = a.penanda
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+                .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.jejak_terakhir), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.jejak_terakhir), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     if (p != null) "${nama.getOrElse(p.surah - 1) { p.surah.toString() }} ${p.surah}:${p.ayat}" else stringResource(R.string.jejak_tiada_penanda),
                     style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
                 )
             }
-            if (p != null) TextButton(onClick = { onBuka(p) }) { Text(stringResource(R.string.jejak_buka)) }
-            TextButton(onClick = { dialog = true }) { Text(stringResource(R.string.jejak_kemas)) }
+            if (p != null) ButangTeks(stringResource(R.string.jejak_buka)) { onBuka(p) }
+            ButangTeks(stringResource(R.string.jejak_kemas)) { dialog = true }
         }
     }
-    if (dialog) DialogPenanda(a.penanda, onSimpan = { s, y -> dialog = false; onSimpanPenanda(s, y) }, onTutup = { dialog = false })
+    if (dialog) DialogPenanda(a.penanda, onSimpan = { s, y -> onSimpanPenanda(s, y) }, onTutup = { dialog = false })
 }
 
+/** Butang teks baris penanda: 14/600 primary, pad mendatar 10, tinggi minimum 40. */
+@Composable
+private fun ButangTeks(label: String, onKlik: () -> Unit) {
+    Box(
+        Modifier.heightIn(min = 40.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onKlik).padding(horizontal = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+/** Bacaan terakhir (DialogPenanda iOS): helaian kaca dengan pemilih surah dan medan ayat. */
 @Composable
 private fun DialogPenanda(asal: Penanda?, onSimpan: (Int, Int) -> Unit, onTutup: () -> Unit) {
     val nama = stringArrayResource(R.array.surah_nama)
@@ -260,43 +319,73 @@ private fun DialogPenanda(asal: Penanda?, onSimpan: (Int, Int) -> Unit, onTutup:
     val maks = bilAyat[surah - 1]
     val ayat = teksAyat.toIntOrNull()
     val sah = ayat != null && ayat in 1..maks
-    AlertKaca(
-        onTutup = onTutup,
-        tajuk = { Text(stringResource(R.string.jejak_terakhir)) },
-        isi = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.jejak_penanda_huraian), style = MaterialTheme.typography.bodyMedium)
-                Box {
-                    OutlinedButton(onClick = { menu = true }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-                        Text("${stringResource(R.string.jejak_surah)}: $surah. ${nama[surah - 1]}", Modifier.weight(1f))
-                    }
-                    DropdownMenu(
-                        expanded = menu,
-                        onDismissRequest = { menu = false },
-                        // Menu ialah tetingkap timbul tanpa kabur latar, jadi isian legap.
-                        shape = BentukMenuKaca,
-                        containerColor = isiKacaPop(kabur = false),
-                        border = BorderStroke(0.5.dp, if (LocalGelap.current) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.06f)),
-                    ) {
-                        nama.forEachIndexed { i, n ->
-                            DropdownMenuItem(text = { Text("${i + 1}. $n") }, onClick = { surah = i + 1; menu = false })
-                        }
+    val skema = MaterialTheme.colorScheme
+    val bentuk = RoundedCornerShape(16.dp)
+    LembaranKaca(onTutup, penuh = true) { tutup ->
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(stringResource(R.string.jejak_terakhir), style = paparan(24.sp, 30.sp), modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.jejak_penanda_huraian), style = MaterialTheme.typography.bodyMedium, color = skema.onSurfaceVariant)
+            Box {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(bentuk).border(1.dp, skema.outline, bentuk)
+                        .clickable(role = Role.DropdownList) { menu = true }.padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "${stringResource(R.string.jejak_surah)}: $surah. ${nama[surah - 1]}",
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                        fontWeight = FontWeight.Medium, color = skema.onSurface,
+                    )
+                    Icon(Icons.Filled.UnfoldMore, null, Modifier.size(18.dp), tint = skema.onSurfaceVariant)
+                }
+                DropdownMenu(
+                    expanded = menu,
+                    onDismissRequest = { menu = false },
+                    // Menu ialah tetingkap timbul tanpa kabur latar, jadi isian legap.
+                    shape = BentukMenuKaca,
+                    containerColor = isiKacaPop(kabur = false),
+                    border = BorderStroke(0.5.dp, if (LocalGelap.current) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.06f)),
+                ) {
+                    nama.forEachIndexed { i, n ->
+                        DropdownMenuItem(text = { Text("${i + 1}. $n") }, onClick = { surah = i + 1; menu = false })
                     }
                 }
-                OutlinedTextField(
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    stringResource(R.string.jejak_ayat, maks),
+                    style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium,
+                    color = if (sah) skema.onSurfaceVariant else skema.error,
+                )
+                val label = stringResource(R.string.jejak_ayat, maks)
+                BasicTextField(
                     value = teksAyat,
                     onValueChange = { v -> teksAyat = v.filter(Char::isDigit).take(3) },
-                    label = { Text(stringResource(R.string.jejak_ayat, maks)) },
-                    isError = !sah,
                     singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = skema.onSurface),
+                    cursorBrush = SolidColor(skema.primary),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+                    decorationBox = { medan ->
+                        Box(
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .border(1.dp, if (sah) skema.outline else skema.error, bentuk)
+                                .padding(horizontal = 16.dp),
+                            contentAlignment = Alignment.CenterStart,
+                        ) { medan() }
+                    },
                 )
             }
-        },
-        sahkan = { Button(onClick = { onSimpan(surah, ayat!!) }, enabled = sah) { Text(stringResource(R.string.jejak_simpan)) } },
-        batal = { TextButton(onClick = onTutup) { Text(stringResource(R.string.jejak_batal)) } },
-    )
+            Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ButangPil(stringResource(R.string.jejak_batal), utama = false) { tutup { } }
+                ButangPil(stringResource(R.string.jejak_simpan), enabled = sah) {
+                    val y = ayat ?: return@ButangPil
+                    tutup { onSimpan(surah, y) }
+                }
+            }
+        }
+    }
 }
 
 /** Amalan `sasaran` biasa: pengira tanpa baki. */
@@ -315,18 +404,10 @@ fun KadJadual(a: Amalan, log: LogHari?, onTogol: () -> Unit) {
     val siap = log?.selesai == true
     val warna = LocalPalet.current.w[indeksWarna(a)]
     KadDasar(a, null) {
-        FilterChip(
-            selected = siap,
-            onClick = onTogol,
-            label = { Text(stringResource(if (siap) R.string.jejak_selesai else R.string.jejak_belum_selesai)) },
-            leadingIcon = if (siap) ({ Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(16.dp)) }) else null,
-            shape = CircleShape,
-            colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = warna, selectedLabelColor = Color.White, selectedLeadingIconColor = Color.White,
-            ),
-            border = FilterChipDefaults.filterChipBorder(
-                enabled = true, selected = siap, borderColor = warna.copy(alpha = 0.5f), selectedBorderColor = Color.Transparent,
-            ),
+        CipTogol(
+            stringResource(if (siap) R.string.jejak_selesai else R.string.jejak_belum_selesai), aktif = siap,
+            latarAktif = warna, teksAktif = Color.White, ikonAktif = Color.White,
+            sempadan = warna.copy(alpha = 0.5f), sempadanAktif = Color.Transparent, aksi = onTogol,
         )
     }
 }
