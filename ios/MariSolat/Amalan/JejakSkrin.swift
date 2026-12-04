@@ -74,9 +74,9 @@ struct JejakSkrin: View {
             if tunjukGagal {
                 Text(T.teks("jejak_gagal_simpan"))
                     .font(Fon.jakarta(14, 500))
-                    .foregroundStyle(tema.background)
+                    .foregroundStyle(tema.onSurface)
                     .padding(.horizontal, 20).padding(.vertical, 12)
-                    .background(tema.onSurface, in: Capsule())
+                    .permukaanKaca(Capsule())
                     .padding(.bottom, 16)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }

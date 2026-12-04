@@ -159,7 +159,7 @@ private struct NotisPrivasi: View {
     let onTutup: () -> Void
 
     var body: some View {
-        Kad(padding: 16) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
                 CipIkon("checkmark.shield", i: 0)
                 VStack(alignment: .leading, spacing: 12) {
@@ -173,6 +173,10 @@ private struct NotisPrivasi: View {
             }
             .padding(.trailing, 32)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        // Notis timbul, jadi kaca beku seperti pop timbul lain (bukan kad legap).
+        .permukaanKaca(BENTUK_KAD)
         .overlay(alignment: .topTrailing) {
             Button(action: onTutup) {
                 Image(systemName: "xmark").font(.system(size: 14, weight: .medium))
@@ -655,9 +659,8 @@ private struct KiraanDhuha: View {
             .padding(24)
         }
         .foregroundStyle(tema.onSurface)
-        .background(tema.surfaceContainer)
         .presentationDetents([.medium, .large])
-        .presentationBackground(tema.surfaceContainer)
+        .latarHelaianKaca()
     }
 }
 

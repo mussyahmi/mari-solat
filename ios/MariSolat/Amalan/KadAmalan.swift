@@ -310,9 +310,8 @@ private struct DialogPenanda: View {
         .padding(24)
         .frame(maxHeight: .infinity, alignment: .top)
         .foregroundStyle(tema.onSurface)
-        .background(tema.surfaceContainer)
         .presentationDetents([.medium])
-        .presentationBackground(tema.surfaceContainer)
+        .latarHelaianKaca()
     }
 }
 

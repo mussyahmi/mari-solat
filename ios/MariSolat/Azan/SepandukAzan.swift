@@ -19,7 +19,7 @@ struct SepandukAzan: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
+            .permukaanKaca(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .padding(.horizontal, 16)
             .transition(.move(edge: .top).combined(with: .opacity))
         }

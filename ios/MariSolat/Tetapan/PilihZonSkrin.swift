@@ -65,8 +65,7 @@ struct PilihZonSkrin: View {
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .foregroundStyle(tema.onSurface)
-        .background(tema.surfaceContainer)
-        .presentationBackground(tema.surfaceContainer)
+        .latarHelaianKaca()
         .presentationDragIndicator(.visible)
         .task(id: cubaan) {
             senarai = nil

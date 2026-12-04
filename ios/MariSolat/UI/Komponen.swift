@@ -270,3 +270,45 @@ struct Alir: Layout {
         }
     }
 }
+
+// MARK: - Kaca beku pop timbul
+
+/// Permukaan kaca beku untuk pop timbul (utiliti `kaca-pop` web): Liquid Glass sistem pada iOS 26;
+/// pada iOS 17 hingga 25, bahan kabur dengan garis rambut (hitam 6% cerah, putih 10% gelap) dan
+/// bayang lembut. Bahan `regular` (bukan `ultraThin`) kerana pop timbul membawa teks.
+private struct PermukaanKaca<Bentuk: InsettableShape>: ViewModifier {
+    @Environment(\.colorScheme) private var skema
+    let bentuk: Bentuk
+    var bayang = true
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular, in: bentuk)
+        } else {
+            content
+                .background(.regularMaterial, in: bentuk)
+                .overlay {
+                    bentuk.strokeBorder(skema == .dark ? Color.white.opacity(0.1) : Color.black.opacity(0.06), lineWidth: 0.5)
+                }
+                .shadow(color: .black.opacity(bayang ? (skema == .dark ? 0.45 : 0.14) : 0), radius: 14, y: 8)
+        }
+    }
+}
+
+extension View {
+    /// Kaca beku untuk sepanduk, toast dan kad timbul.
+    func permukaanKaca<S: InsettableShape>(_ bentuk: S, bayang: Bool = true) -> some View {
+        modifier(PermukaanKaca(bentuk: bentuk, bayang: bayang))
+    }
+
+    /// Latar helaian: pada iOS 26 kaca sistem dibiarkan (tiada presentationBackground), dengan
+    /// lapisan nipis warna latar supaya teks kekal jelas di atas kandungan yang sibuk; pada iOS 17
+    /// hingga 25, bahan kabur dengan bucu besar seperti helaian iOS 26.
+    @ViewBuilder func latarHelaianKaca() -> some View {
+        if #available(iOS 26.0, *) {
+            self.background { Color(uiColor: .systemBackground).opacity(0.45).ignoresSafeArea() }
+        } else {
+            self.presentationBackground(.regularMaterial).presentationCornerRadius(32)
+        }
+    }
+}
