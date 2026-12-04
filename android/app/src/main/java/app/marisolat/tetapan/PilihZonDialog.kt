@@ -40,11 +40,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import app.marisolat.R
 import app.marisolat.solat.ApiSolat
 import app.marisolat.solat.Zon
-import app.marisolat.ui.Kad
+import app.marisolat.ui.DialogKaca
 import app.marisolat.ui.tema.paparan
 import kotlinx.coroutines.CancellationException
 
@@ -70,8 +69,8 @@ fun PilihZonDialog(api: ApiSolat, onPilih: (Zon) -> Unit, onTutup: () -> Unit) {
         }
     }
     val tinggiMaks = (LocalConfiguration.current.screenHeightDp * 0.8f).dp
-    Dialog(onDismissRequest = onTutup) {
-        Kad(Modifier.fillMaxWidth().heightIn(max = tinggiMaks), bentuk = RoundedCornerShape(28.dp), padding = 24.dp) {
+    DialogKaca(onTutup, Modifier.fillMaxWidth().heightIn(max = tinggiMaks)) {
+        run {
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     // Semasa mencari, hasil merentas semua negeri: tajuk umum, tiada pautan kembali.

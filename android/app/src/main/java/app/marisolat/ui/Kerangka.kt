@@ -38,6 +38,8 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -185,6 +187,7 @@ fun Kerangka() {
         val skop = rememberCoroutineScope()
         val basuh = warnaBasuh(fasa, LocalRona.current, LocalGelap.current)
         val latarKaca = rememberLatarKaca()
+        val snack = remember { SnackbarHostState() }
         val laluanSemasa = sekarang?.destination?.route
         val keadaanKepala = remember { KeadaanKepala() }
         val ketumpatan = LocalDensity.current
@@ -217,6 +220,7 @@ fun Kerangka() {
                         LocalRuangBar provides ruangBarKaca(),
                         LocalRuangKepala provides ruangKepala,
                         LocalKeadaanKepala provides keadaanKepala,
+                        LocalSnackKaca provides snack,
                     ) {
                         NavHost(nav, startDestination = Tab.HARI_INI.laluan) {
                             // Setiap skrin tahu laluannya supaya kedudukan tatalnya dilaporkan ke kepala.
@@ -254,6 +258,11 @@ fun Kerangka() {
                 onPilih = { ke(Tab.entries[it]) },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
+
+            // Di luar sumber kaca supaya kapsul boleh mengaburkan kandungan di belakangnya.
+            SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(bottom = ruangBarKaca() + 16.dp)) {
+                SnackKaca(it, latarKaca)
+            }
         }
     }
 }

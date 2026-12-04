@@ -45,7 +45,7 @@ import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.VerifiedUser
-import androidx.compose.material3.AlertDialog
+import app.marisolat.ui.AlertKaca
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -704,10 +704,10 @@ private fun KiraanDhuha(hari: WaktuHari, onTutup: () -> Unit) {
     val beza = (minit(hari.pada(Waktu.SYURUK)) - minit(hari.pada(Waktu.SUBUH))).toInt()
     val pertiga = (beza / 3.0).roundToInt()
     val mono = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
-    AlertDialog(
-        onDismissRequest = onTutup,
-        title = { Text(stringResource(R.string.dhuha_tajuk), style = paparan(24.sp, 30.sp)) },
-        text = {
+    AlertKaca(
+        onTutup = onTutup,
+        tajuk = { Text(stringResource(R.string.dhuha_tajuk), style = paparan(24.sp, 30.sp)) },
+        isi = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.dhuha_kenapa), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
@@ -733,7 +733,7 @@ private fun KiraanDhuha(hari: WaktuHari, onTutup: () -> Unit) {
                 Text(stringResource(R.string.dhuha_kaedah_lain), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        confirmButton = { TextButton(onClick = onTutup) { Text(stringResource(R.string.privasi_tutup)) } },
+        sahkan = { TextButton(onClick = onTutup) { Text(stringResource(R.string.privasi_tutup)) } },
     )
 }
 

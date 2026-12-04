@@ -22,7 +22,10 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material.icons.filled.WbTwilight
-import androidx.compose.material3.AlertDialog
+import app.marisolat.ui.AlertKaca
+import app.marisolat.ui.BentukMenuKaca
+import app.marisolat.ui.isiKacaPop
+import app.marisolat.ui.tema.LocalGelap
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -257,17 +260,24 @@ private fun DialogPenanda(asal: Penanda?, onSimpan: (Int, Int) -> Unit, onTutup:
     val maks = bilAyat[surah - 1]
     val ayat = teksAyat.toIntOrNull()
     val sah = ayat != null && ayat in 1..maks
-    AlertDialog(
-        onDismissRequest = onTutup,
-        title = { Text(stringResource(R.string.jejak_terakhir)) },
-        text = {
+    AlertKaca(
+        onTutup = onTutup,
+        tajuk = { Text(stringResource(R.string.jejak_terakhir)) },
+        isi = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.jejak_penanda_huraian), style = MaterialTheme.typography.bodyMedium)
                 Box {
                     OutlinedButton(onClick = { menu = true }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                         Text("${stringResource(R.string.jejak_surah)}: $surah. ${nama[surah - 1]}", Modifier.weight(1f))
                     }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenu(
+                        expanded = menu,
+                        onDismissRequest = { menu = false },
+                        // Menu ialah tetingkap timbul tanpa kabur latar, jadi isian hampir legap.
+                        shape = BentukMenuKaca,
+                        containerColor = isiKacaPop(kabur = false),
+                        border = BorderStroke(0.5.dp, if (LocalGelap.current) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.06f)),
+                    ) {
                         nama.forEachIndexed { i, n ->
                             DropdownMenuItem(text = { Text("${i + 1}. $n") }, onClick = { surah = i + 1; menu = false })
                         }
@@ -284,8 +294,8 @@ private fun DialogPenanda(asal: Penanda?, onSimpan: (Int, Int) -> Unit, onTutup:
                 )
             }
         },
-        confirmButton = { Button(onClick = { onSimpan(surah, ayat!!) }, enabled = sah) { Text(stringResource(R.string.jejak_simpan)) } },
-        dismissButton = { TextButton(onClick = onTutup) { Text(stringResource(R.string.jejak_batal)) } },
+        sahkan = { Button(onClick = { onSimpan(surah, ayat!!) }, enabled = sah) { Text(stringResource(R.string.jejak_simpan)) } },
+        batal = { TextButton(onClick = onTutup) { Text(stringResource(R.string.jejak_batal)) } },
     )
 }
 

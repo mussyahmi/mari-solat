@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import app.marisolat.ui.rememberSkrolKepala
 import app.marisolat.ui.ruangAtas
 import app.marisolat.ui.ruangBawah
+import app.marisolat.ui.LocalSnackKaca
 import app.marisolat.ui.TajukHalaman
 import app.marisolat.ui.bayangKad
 import app.marisolat.ui.tema.LocalPalet
@@ -52,8 +53,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -120,7 +119,7 @@ fun JejakSkrin(bahasa: String) {
     val ralatMasuk by vm.ralatMasuk.collectAsState()
     val sedangMasuk by vm.sedangMasuk.collectAsState()
 
-    val snack = remember { SnackbarHostState() }
+    val snack = LocalSnackKaca.current
     val mesejGagal = stringResource(R.string.jejak_gagal_simpan)
     LaunchedEffect(Unit) { vm.gagalSimpan.collect { snack.showSnackbar(mesejGagal) } }
 
@@ -153,7 +152,6 @@ fun JejakSkrin(bahasa: String) {
                 Kandungan(vm, d, lokal, hariIni, dipilih, hijri, bahasa, konteks)
             }
         }
-        SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = ruangBawah()))
     }
 }
 

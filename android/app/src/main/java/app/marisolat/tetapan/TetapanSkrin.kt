@@ -71,7 +71,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.AlertDialog
+import app.marisolat.ui.AlertKaca
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -428,17 +428,17 @@ fun TetapanSkrin(t: Tetapan) {
         )
     }
     if (dialogPadam) {
-        AlertDialog(
-            onDismissRequest = { dialogPadam = false },
-            title = { Text(stringResource(R.string.tetapan_padam_tajuk)) },
-            text = { Text(stringResource(R.string.tetapan_padam_isi)) },
-            confirmButton = {
+        AlertKaca(
+            onTutup = { dialogPadam = false },
+            tajuk = { Text(stringResource(R.string.tetapan_padam_tajuk)) },
+            isi = { Text(stringResource(R.string.tetapan_padam_isi)) },
+            sahkan = {
                 TextButton(onClick = {
                     dialogPadam = false
                     konteks.aktiviti()?.let(vm::padamAkaun)
                 }) { Text(stringResource(R.string.tetapan_padam_sahkan), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = {
+            batal = {
                 TextButton(onClick = { dialogPadam = false }) { Text(stringResource(R.string.tetapan_batal)) }
             },
         )
