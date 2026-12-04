@@ -16,7 +16,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SnackbarData
@@ -29,6 +32,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -40,12 +44,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import android.view.Window
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import kotlinx.coroutines.launch
 import app.marisolat.ui.tema.LocalGelap
 import java.util.function.Consumer
 
@@ -86,6 +97,16 @@ private object KaburSilang {
     fun aktif(wm: WindowManager): Boolean = wm.isCrossWindowBlurEnabled
     fun dengar(wm: WindowManager, d: Consumer<Boolean>) = wm.addCrossWindowBlurEnabledListener(d)
     fun henti(wm: WindowManager, d: Consumer<Boolean>) = wm.removeCrossWindowBlurEnabledListener(d)
+
+    /** Kaburkan seluruh skrin di belakang tetingkap (0 = tiada kabur). */
+    fun kaburBelakang(w: Window, jejari: Int) {
+        if (jejari > 0) {
+            w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            w.attributes = w.attributes.also { it.blurBehindRadius = jejari }
+        } else {
+            w.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+        }
+    }
 }
 
 /** Sama ada sistem sedang mengaburkan di belakang tetingkap (Android 12+, tidak dimatikan). */
@@ -160,6 +181,87 @@ fun DialogKaca(
     }
 }
 
+/** Bucu atas helaian (iOS: presentationCornerRadius 32). */
+val BentukLembaranKaca = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+
+/**
+ * Kabur di belakang tetingkap helaian. Tetingkap ModalBottomSheet memenuhi skrin, jadi kabur latar
+ * tidak boleh dihadkan pada bentuk helaian seperti DialogKaca; seluruh skrin di belakangnya dikabur
+ * cukup kuat supaya teks di belakang permukaan 88% tidak terbaca, dan bahagian di atas helaian
+ * kekal dikenali sebagai bentuk lembut di bawah tirai.
+ */
+private val KABUR_LEMBARAN = 24.dp
+
+/**
+ * Helaian bawah kaca beku (helaian iOS dengan `latarHelaianKaca`): pemegang seret, bucu atas 32dp,
+ * permukaan dan tirai mengikut peraturan DialogKaca (88% dengan kabur, legap dengan tirai lebih
+ * malap tanpa kabur). Kandungan mendapat `tutup`, yang menurunkan helaian dengan animasi dahulu
+ * kemudian memanggil [onTutup]; gunakannya untuk butang tutup supaya helaian tidak hilang mendadak.
+ *
+ * [penuh]: langkau separuh kembang (helaian zon). Selainnya helaian tinggi bermula separuh
+ * (detent sederhana iOS) dan boleh ditarik ke atas.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LembaranKaca(
+    onTutup: () -> Unit,
+    modifier: Modifier = Modifier,
+    penuh: Boolean = false,
+    content: @Composable ColumnScope.(tutup: (selepas: () -> Unit) -> Unit) -> Unit,
+) {
+    val gelap = LocalGelap.current
+    val kabur = kaburSilangAktif()
+    val keadaan = rememberModalBottomSheetState(skipPartiallyExpanded = penuh)
+    val skop = rememberCoroutineScope()
+    val tutup: (() -> Unit) -> Unit = { selepas ->
+        skop.launch { keadaan.hide() }.invokeOnCompletion { selepas(); onTutup() }
+    }
+    val bentuk = BentukLembaranKaca
+    val garis = if (gelap) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.06f)
+    val tepi = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = if (gelap) 0.22f else 0.85f),
+        0.12f to Color.White.copy(alpha = if (gelap) 0.04f else 0.2f),
+        1f to Color.White.copy(alpha = if (gelap) 0.06f else 0.35f),
+    )
+    val redup = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+    ModalBottomSheet(
+        onDismissRequest = onTutup,
+        sheetState = keadaan,
+        modifier = Modifier.border(1.dp, tepi, bentuk).border(0.5.dp, garis, bentuk),
+        shape = bentuk,
+        containerColor = isiKacaPop(kabur),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        // Tanpa kabur, tirai lebih malap supaya skrin di belakang jelas surut (seperti DialogKaca).
+        scrimColor = Color.Black.copy(
+            alpha = when {
+                kabur -> if (gelap) 0.32f else 0.22f
+                else -> if (gelap) 0.5f else 0.36f
+            },
+        ),
+        // Penunjuk seret iOS: kapsul 36 x 5 dekat tepi atas.
+        dragHandle = {
+            Box(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 3.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(36.dp, 5.dp).clip(CircleShape).background(redup))
+            }
+        },
+    ) {
+        KaburTetingkapHelaian(if (kabur) KABUR_LEMBARAN else 0.dp)
+        Column(modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp)) { content(tutup) }
+    }
+}
+
+/** Pasang kabur belakang pada tetingkap helaian (Android 12+), ikut keadaan kabur sistem. */
+@Composable
+private fun KaburTetingkapHelaian(jejari: Dp) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    val tetingkap = (LocalView.current.parent as? DialogWindowProvider)?.window ?: return
+    val px = with(LocalDensity.current) { jejari.roundToPx() }
+    DisposableEffect(tetingkap, px) {
+        KaburSilang.kaburBelakang(tetingkap, px)
+        onDispose { }
+    }
+}
+
 /**
  * Pengganti AlertDialog Material dalam kaca beku: tajuk, isi (boleh ditatal oleh pemanggil) dan
  * butang di hujung kanan, dengan susun atur dan gaya teks yang sama seperti AlertDialog.
@@ -227,15 +329,18 @@ internal fun SnackKaca(data: SnackbarData, latar: LatarKaca, modifier: Modifier 
             isiTanpaKabur = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f),
             modifier = Modifier.matchParentSize(),
         )
+        // Toast iOS: teks 14/500, pad 20 mendatar dan 12 menegak.
+        val tindakan = data.visuals.actionLabel != null
         Row(
             Modifier.border(1.dp, tepi, bentuk).border(0.5.dp, garis, bentuk)
-                .padding(start = 22.dp, end = if (data.visuals.actionLabel != null) 8.dp else 22.dp, top = 6.dp, bottom = 6.dp),
+                .padding(start = 20.dp, end = if (tindakan) 8.dp else 20.dp, top = if (tindakan) 0.dp else 12.dp, bottom = if (tindakan) 0.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 data.visuals.message,
-                Modifier.padding(vertical = 8.dp).weight(1f, fill = false),
+                Modifier.padding(vertical = if (tindakan) 12.dp else 0.dp).weight(1f, fill = false),
                 style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             data.visuals.actionLabel?.let { label ->

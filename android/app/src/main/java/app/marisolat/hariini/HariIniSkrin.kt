@@ -45,13 +45,16 @@ import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.VerifiedUser
-import app.marisolat.ui.AlertKaca
-import androidx.compose.material3.Button
+import app.marisolat.ui.ButangPil
+import app.marisolat.ui.LembaranKaca
+import app.marisolat.ui.permukaanKacaPop
+import app.marisolat.ui.tema.BentukKad
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -217,9 +220,10 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
     var kini by remember { mutableStateOf(Instant.now()) }
     // Seluruh pengiraan "hari ini" dalam MYT, bukan zon peranti.
     LaunchedEffect(offset) {
+        // Detik pada sempadan saat supaya kiraan detik tidak melangkau.
         while (true) {
             kini = Instant.now()
-            delay(1000)
+            delay(1000 - kini.toEpochMilli() % 1000)
         }
     }
     val hariIni = kini.atZone(MYT).toLocalDate()
@@ -239,7 +243,7 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
     val zon = t.zon
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala()).padding(start = 20.dp, end = 20.dp, top = ruangAtas(), bottom = ruangBawah()),
+        Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala()).padding(start = 16.dp, end = 16.dp, top = ruangAtas(), bottom = ruangBawah()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         if (tunjukPrivasi) {
@@ -252,8 +256,19 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
             PromptZon(mengesan, ralat, kesanLokasi, { dialogZon = true })
         } else {
             val tarikh = hariIni.plusDays(offset.toLong())
-            val muatan by produceState<Muatan?>(null, zon, tarikh, versi) { vm.muatan(zon, tarikh).collect { value = it } }
-            val m = muatan
+            // Muatan disimpan bersama kuncinya: selepas hari ditukar, rangka dipaparkan sehingga
+            // data hari baharu tiba, bukan data hari lama di bawah pil baharu.
+            val kunci = "$zon|$tarikh"
+            val muatan by produceState<Pair<String, Muatan>?>(null, zon, tarikh, versi) {
+                vm.muatan(zon, tarikh).collect { value = kunci to it }
+            }
+            val m = muatan?.takeIf { it.first == kunci }?.second
+            // Status hari ini didengar sebaik zon diketahui, bukan selepas muatan tiba.
+            val uid = pengguna?.uid
+            val tarikhStr = hariIni.toString()
+            val status by remember(uid, tarikhStr) {
+                if (uid == null) kotlinx.coroutines.flow.flowOf(null) else vm.status(uid, tarikhStr)
+            }.collectAsState(initial = null)
             PilSegmen(
                 listOf(-1 to stringResource(R.string.hari_semalam), 0 to stringResource(R.string.hari_ini), 1 to stringResource(R.string.hari_esok)),
                 terpilih = offset,
@@ -264,11 +279,6 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
             } else {
                 val hari = m.hari
                 val sterus = if (offset == 0) seterusnya(hari, m.esok, kini) else null
-                val uid = pengguna?.uid
-                val tarikhStr = hariIni.toString()
-                val status by remember(uid, tarikhStr) {
-                    if (uid == null) kotlinx.coroutines.flow.flowOf(null) else vm.status(uid, tarikhStr)
-                }.collectAsState(initial = null)
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     KadLangit(
                         hari, offset, sterus, kini, t, bahasa,
@@ -300,33 +310,46 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
     }
 }
 
-/** Dasar privasi berubah (NotisPrivasi web): bukan pintu, hanya memberitahu dan menawarkan bacaan. */
+/**
+ * Dasar privasi berubah (NotisPrivasi web): bukan pintu, hanya memberitahu dan menawarkan bacaan.
+ * Notis timbul, jadi kaca beku seperti pop timbul lain (iOS `.permukaanKaca`), bukan kad legap.
+ */
 @Composable
 private fun NotisPrivasi(onBaca: () -> Unit, onTutup: () -> Unit) {
-    Box {
-        Kad(Modifier.fillMaxWidth(), padding = 16.dp) {
-            Row(Modifier.padding(end = 32.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                CipIkon(Icons.Outlined.VerifiedUser, 0)
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(stringResource(R.string.privasi_tajuk), fontWeight = FontWeight.SemiBold)
-                        Text(
-                            stringResource(R.string.privasi_ringkasan),
-                            style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 23.sp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Button(onClick = onBaca, shape = CircleShape, modifier = Modifier.height(36.dp)) {
-                        Text(stringResource(R.string.privasi_baca), fontWeight = FontWeight.Medium)
-                    }
+    val gelap = app.marisolat.ui.tema.LocalGelap.current
+    Box(
+        Modifier.fillMaxWidth()
+            .dropShadow(
+                BentukKad,
+                androidx.compose.ui.graphics.shadow.Shadow(
+                    radius = 14.dp, color = Color.Black.copy(alpha = if (gelap) 0.45f else 0.14f),
+                    offset = androidx.compose.ui.unit.DpOffset(0.dp, 8.dp),
+                ),
+            )
+            .permukaanKacaPop(BentukKad, kabur = true),
+    ) {
+        Row(Modifier.padding(16.dp).padding(end = 32.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CipIkon(Icons.Outlined.VerifiedUser, 0)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.privasi_tajuk), fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(R.string.privasi_ringkasan),
+                        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 23.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
+                ButangPil(stringResource(R.string.privasi_baca), onClick = onBaca)
             }
         }
-        IconButton(onClick = onTutup, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp)) {
-            Icon(
-                Icons.Outlined.Close, contentDescription = stringResource(R.string.privasi_tutup),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp),
-            )
+        val label = stringResource(R.string.privasi_tutup)
+        Box(
+            Modifier.align(Alignment.TopEnd).padding(4.dp).size(44.dp).clip(CircleShape)
+                .clickable(role = Role.Button, onClick = onTutup)
+                .semantics { contentDescription = label },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Outlined.Close, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -369,7 +392,7 @@ private fun GagalMuat(onCubaLagi: () -> Unit) {
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.widthIn(max = 384.dp),
         )
-        Button(onClick = onCubaLagi, shape = CircleShape) { Text(stringResource(R.string.data_cuba_lagi)) }
+        ButangPil(stringResource(R.string.data_cuba_lagi), onClick = onCubaLagi)
     }
 }
 
@@ -395,12 +418,8 @@ private fun PromptZon(mengesan: Boolean, ralat: RalatLokasi?, onKesan: () -> Uni
             null -> {}
         }
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = onKesan, enabled = !mengesan, shape = CircleShape) {
-                Text(stringResource(if (mengesan) R.string.zon_kesan_sedang else R.string.zon_kesan))
-            }
-            TextButton(onClick = onPilih, shape = CircleShape) {
-                Text(stringResource(R.string.zon_pilih), color = MaterialTheme.colorScheme.onSurface)
-            }
+            ButangPil(stringResource(if (mengesan) R.string.zon_kesan_sedang else R.string.zon_kesan), enabled = !mengesan, onClick = onKesan)
+            ButangPil(stringResource(R.string.zon_pilih), utama = false, onClick = onPilih)
         }
     }
 }
@@ -489,7 +508,7 @@ private fun KadLangit(
                         malam?.let { j ->
                             val label = stringResource(R.string.langit_sepertiga_label, formatJam(j.dari), formatJam(j.ke))
                             CipLangit(onClick = { onLaman("satu-pertiga-malam") }, modifier = Modifier.semantics { contentDescription = label }) {
-                                Icon(Icons.Outlined.DarkMode, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                                Icon(Icons.Outlined.DarkMode, null, tint = Color.White, modifier = Modifier.size(12.dp))
                                 Text(stringResource(R.string.langit_sepertiga), fontWeight = FontWeight.SemiBold)
                                 Text(formatJam(j.dari), color = Color.White.copy(alpha = 0.9f), style = androidx.compose.material3.LocalTextStyle.current.merge(TABULAR))
                             }
@@ -673,7 +692,7 @@ private fun RelWaktu(hari: WaktuHari, seterusnya: Waktu?, kini: Instant?) {
                                 maxLines = 1,
                             )
                             if (w == Waktu.DHUHA) {
-                                Icon(Icons.Outlined.Info, null, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
+                                Icon(Icons.Outlined.Info, null, Modifier.size(10.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
                             }
                         }
                         Text(
@@ -695,7 +714,7 @@ private fun RelWaktu(hari: WaktuHari, seterusnya: Waktu?, kini: Instant?) {
     if (dhuha) KiraanDhuha(hari) { dhuha = false }
 }
 
-/** Dialog cara dhuha dikira (KiraanDhuha web). */
+/** Cara dhuha dikira (KiraanDhuha web), dalam helaian kaca seperti iOS. */
 @Composable
 private fun KiraanDhuha(hari: WaktuHari, onTutup: () -> Unit) {
     val subuh = formatJam(hari.pada(Waktu.SUBUH))
@@ -704,37 +723,47 @@ private fun KiraanDhuha(hari: WaktuHari, onTutup: () -> Unit) {
     val beza = (minit(hari.pada(Waktu.SYURUK)) - minit(hari.pada(Waktu.SUBUH))).toInt()
     val pertiga = (beza / 3.0).roundToInt()
     val mono = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
-    AlertKaca(
-        onTutup = onTutup,
-        tajuk = { Text(stringResource(R.string.dhuha_tajuk), style = paparan(24.sp, 30.sp)) },
-        isi = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.dhuha_kenapa), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.dhuha_kenapa_isi), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val redup = MaterialTheme.colorScheme.onSurfaceVariant
+    LembaranKaca(onTutup) { tutup ->
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Text(
+                    stringResource(R.string.dhuha_tajuk), style = paparan(24.sp, 30.sp),
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+                val label = stringResource(R.string.privasi_tutup)
+                Box(
+                    Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button) { tutup { } }
+                        .semantics { contentDescription = label },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Outlined.Close, null, Modifier.size(14.dp), tint = redup)
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.dhuha_kiraan), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        "Dhuha = Syuruk + ⅓ × (Syuruk − Subuh)",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(16.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 16.dp, vertical = 12.dp),
-                    )
-                    val n1 = pluralStringResource(R.plurals.dhuha_minit, beza, beza)
-                    val n2 = pluralStringResource(R.plurals.dhuha_minit, pertiga, pertiga)
-                    listOf(
-                        "= $syuruk + ⅓ × ($syuruk − $subuh)",
-                        "= $syuruk + ⅓ × $n1",
-                        "= $syuruk + $n2",
-                    ).forEach { Text(it, style = mono, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    Text("= ${formatJam(hari.pada(Waktu.DHUHA))}", style = mono, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
-                }
-                Text(stringResource(R.string.dhuha_kaedah_lain), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        },
-        sahkan = { TextButton(onClick = onTutup) { Text(stringResource(R.string.privasi_tutup)) } },
-    )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.dhuha_kenapa), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.dhuha_kenapa_isi), style = MaterialTheme.typography.bodyMedium, color = redup)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.dhuha_kiraan), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Dhuha = Syuruk + ⅓ × (Syuruk − Subuh)",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+                val n1 = pluralStringResource(R.plurals.dhuha_minit, beza, beza)
+                val n2 = pluralStringResource(R.plurals.dhuha_minit, pertiga, pertiga)
+                listOf(
+                    "= $syuruk + ⅓ × ($syuruk − $subuh)",
+                    "= $syuruk + ⅓ × $n1",
+                    "= $syuruk + $n2",
+                ).forEach { Text(it, style = mono, color = redup) }
+                Text("= ${formatJam(hari.pada(Waktu.DHUHA))}", style = mono, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
+            }
+            Text(stringResource(R.string.dhuha_kaedah_lain), style = MaterialTheme.typography.bodyMedium, color = redup)
+        }
+    }
 }
 
 /** Belum log masuk: kad pendek dengan pautan ke Jejak Ibadah (StatusHariIni web). */
