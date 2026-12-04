@@ -18,8 +18,8 @@ import { Toaster as Sonner, type ToasterProps } from "sonner"
  * palet merah/hijau sonner sendiri. Hasilnya kad putih dengan teks merah
  * terang di atas aplikasi hijau-gelap yang minimalis.
  *
- * Tiada latar berwarna di sini: setiap toast menggunakan permukaan popover
- * yang sama seperti dialog, dan ikon sahaja yang membawa maksudnya. Itu
+ * Tiada latar berwarna di sini: setiap toast menggunakan permukaan kaca beku
+ * yang sama seperti dialog (kaca-pop), dan ikon sahaja yang membawa maksudnya. Itu
  * konsisten dengan seluruh aplikasi, di mana warna digunakan berhemat.
  */
 const Toaster = ({ ...props }: ToasterProps) => {
@@ -40,7 +40,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       toastOptions={{
         classNames: {
-          toast: "rounded-2xl border border-border bg-popover text-popover-foreground shadow-naik",
+          toast: "toast-kaca",
           title: "font-semibold",
           description: "text-muted-foreground",
           actionButton:
@@ -51,10 +51,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       style={
         {
-          "--normal-bg": "var(--popover)",
+          "--normal-bg": "oklch(from var(--popover) l c h / var(--kaca-pop-legap))",
           "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
+          "--normal-border": "var(--kaca-pop-garis)",
+          "--border-radius": "22px",
         } as React.CSSProperties
       }
       {...props}

@@ -421,7 +421,7 @@ export default function TetapanPage() {
 
       {/* Pemilih zon */}
       <Dialog open={showZoneSelector} onOpenChange={open => { setShowZoneSelector(open); if (!open) setSelectedNegeri(''); }}>
-        <DialogContent className="flex max-h-[80vh] max-w-lg flex-col overflow-hidden rounded-3xl">
+        <DialogContent className="flex max-h-[80vh] max-w-lg flex-col overflow-hidden">
           <DialogHeader>
             <DialogTitle className="paparan text-2xl">
               {selectedNegeri || t.pilihZon}
@@ -445,6 +445,8 @@ export default function TetapanPage() {
               ref={senaraiZonRef}
               onScroll={semakLagiBawah}
               className="flex-1 overflow-y-auto px-1"
+              // Pudar dengan topeng, bukan lapisan warna, supaya kaca dialog kekal sekata.
+              style={adaLagiBawah ? { maskImage: 'linear-gradient(to bottom, #000 calc(100% - 4rem), transparent)' } : undefined}
             >
               {ralatZon ? (
                 <div className="py-6">
@@ -492,7 +494,7 @@ export default function TetapanPage() {
             </div>
             <div
               aria-hidden
-              className={`pointer-events-none absolute inset-x-0 bottom-0 flex h-16 items-end justify-center bg-gradient-to-t from-background via-background/80 to-transparent pb-1 transition-opacity duration-300 ${adaLagiBawah ? 'opacity-100' : 'opacity-0'}`}
+              className={`pointer-events-none absolute inset-x-0 bottom-0 flex h-16 items-end justify-center pb-1 transition-opacity duration-300 ${adaLagiBawah ? 'opacity-100' : 'opacity-0'}`}
             >
               <ChevronDownIcon className="size-5 animate-bounce text-muted-foreground" />
             </div>

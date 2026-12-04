@@ -212,6 +212,47 @@
   --kaca-tepi: inset 0 1px 0.5px rgb(255 255 255 / 0.22), inset 0 -0.5px 0.5px rgb(255 255 255 / 0.08), inset 0 0 0 0.5px rgb(255 255 255 / 0.12);
 }
 
+/* Kaca beku untuk pop timbul (dialog, laci, toast): token permukaan.
+   Kelegapan tinggi kerana pop timbul membawa teks; latar yang sibuk hanya
+   tinggal kabur lembut di belakangnya. */
+:root {
+  --kaca-pop-legap: 0.8;
+  --kaca-pop-garis: rgb(0 0 0 / 0.06);
+  --kaca-pop-tirai: rgb(0 0 0 / 0.22);
+}
+.dark {
+  --kaca-pop-legap: 0.78;
+  --kaca-pop-garis: rgb(255 255 255 / 0.1);
+  --kaca-pop-tirai: rgb(0 0 0 / 0.32);
+}
+
+/* Permukaan kaca beku seperti iOS 26: lut sinar, kabur kuat dengan
+   ketepuan, garis rambut, bayang lembut dan tepi atas yang bercahaya. */
+@utility kaca-pop {
+  background-color: oklch(from var(--popover) l c h / var(--kaca-pop-legap));
+  color: var(--popover-foreground);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  backdrop-filter: blur(28px) saturate(1.8);
+  border: 1px solid var(--kaca-pop-garis);
+  box-shadow: var(--kaca-bayang), var(--kaca-tepi);
+}
+
+/* Tirai di belakang pop timbul modal: malap ringan dengan sedikit kabur,
+   bukan tirai pekat. */
+@utility tirai-kaca {
+  background-color: var(--kaca-pop-tirai);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+/* Pelayar tanpa backdrop-filter: naikkan kelegapan supaya teks kekal jelas. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, .dark { --kaca-pop-legap: 0.97; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root, .dark { --kaca-pop-legap: 0.97; }
+}
+
 /* Warna tema pilihan pengguna. Hanya rona yang berubah — kecerahan dan
    kroma setiap token kekal, jadi kontras sama dalam setiap tema. */
 :root[data-aksen="hijau"] { --rona: 162; }
@@ -354,4 +395,12 @@
 .leaflet-top,
 .leaflet-bottom {
   z-index: 1 !important;
+}
+
+/* Toast sonner sebagai kaca beku. Pemilih ini mengatasi bayang dan latar
+   lalai sonner (spesifisiti mereka lebih tinggi daripada satu kelas). */
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'].toast-kaca {
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  backdrop-filter: blur(28px) saturate(1.8);
+  box-shadow: var(--kaca-bayang), var(--kaca-tepi);
 }

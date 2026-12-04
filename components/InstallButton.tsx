@@ -122,7 +122,7 @@ export default function InstallButton() {
       </button>
 
       <Dialog open={showIosDialog} onOpenChange={setShowIosDialog}>
-        <DialogContent className="max-w-sm rounded-3xl">
+        <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle className="paparan text-2xl">{t.pasang}</DialogTitle>
             {/* Menyatakan sebab ada tiga langkah lebih berguna daripada

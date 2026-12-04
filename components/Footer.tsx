@@ -105,7 +105,7 @@ export default function Footer() {
       </button>
 
       <Dialog open={bukaSokongan} onOpenChange={setBukaSokongan}>
-        <DialogContent className="max-w-sm rounded-3xl sm:!max-w-2xl">
+        <DialogContent className="max-w-sm sm:!max-w-2xl">
           <DialogHeader>
             <DialogTitle className="paparan text-2xl">{t.belanjaKopi}</DialogTitle>
             {/* Kod QR bank membawa nama sebenar seorang individu, jadi "kami"

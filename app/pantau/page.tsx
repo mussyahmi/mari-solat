@@ -32,7 +32,7 @@ function UaCell({ ua }: { ua: string }) {
         {short}
       </button>
       {open && (
-        <div className="absolute z-50 left-0 top-full mt-1 w-80 rounded-lg border border-border bg-background p-3 shadow-lg text-xs text-muted-foreground break-all">
+        <div className="absolute z-50 left-0 top-full mt-1 w-80 kaca-pop rounded-[20px] p-3 text-xs text-muted-foreground break-all">
           {ua}
         </div>
       )}

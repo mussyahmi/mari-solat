@@ -89,7 +89,11 @@ export default function ScrollableNav({ children, className }: ScrollableNavProp
       <div
         ref={scrollRef}
         className="flex-1 overflow-y-auto"
-        style={{ scrollbarWidth: 'none' }}
+        style={{
+          scrollbarWidth: 'none',
+          // Pudar bawah dengan topeng, bukan lapisan warna, supaya kaca laci kekal sekata.
+          maskImage: isScrollable && !atBottom ? 'linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent)' : undefined,
+        }}
       >
         {children}
       </div>
@@ -122,14 +126,6 @@ export default function ScrollableNav({ children, className }: ScrollableNavProp
         )}
       </div>
 
-      {/* bottom fade */}
-      {isScrollable && !atBottom && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute bottom-0 left-0 right-4 h-10"
-          style={{ background: 'linear-gradient(to bottom, transparent, var(--background))' }}
-        />
-      )}
     </div>
   );
 }

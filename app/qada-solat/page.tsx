@@ -1500,7 +1500,7 @@ export default function QadaSolatPage() {
 
       {/* ── Dialog nama samaran ──────────────────────────────────────────── */}
       <Dialog open={showAliasDialog} onOpenChange={setShowAliasDialog}>
-        <DialogContent className="max-w-sm rounded-3xl">
+        <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle className="paparan text-2xl">{t.namaSamaran}</DialogTitle>
           </DialogHeader>

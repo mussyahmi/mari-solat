@@ -51,7 +51,7 @@ export default function NotisPrivasi() {
   };
 
   return (
-    <section className="kad relative p-4">
+    <section className="kaca-pop relative rounded-3xl p-4">
       <button
         type="button"
         onClick={tutup}

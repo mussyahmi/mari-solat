@@ -74,7 +74,7 @@ export default function ButangAkaun() {
       </Button>
 
       <Dialog open={buka} onOpenChange={setBuka}>
-        <DialogContent className="max-w-sm rounded-3xl">
+        <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle className="paparan text-2xl">{alias || t.akaunAnda}</DialogTitle>
             <DialogDescription>
