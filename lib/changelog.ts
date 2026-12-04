@@ -21,6 +21,26 @@ export type Entri = {
 
 export const CHANGELOG: Entri[] = [
   {
+    versi: '2.3.0',
+    tarikh: '2026-12-04',
+    perubahan: {
+      ms: [
+        'Bar atas kini menjadi kaca seperti iPhone apabila anda menatal, dan kembali biasa di bahagian paling atas halaman',
+      ],
+      en: [
+        'The top bar now turns into iPhone-style glass as you scroll, and returns to normal at the very top of the page',
+      ],
+    },
+    baiki: {
+      ms: [
+        'Bar navigasi bawah kini kekal saiz penuh semasa menatal, sama seperti iPhone, supaya setiap tab sentiasa mudah diketik',
+      ],
+      en: [
+        'The bottom navigation bar now stays full size while scrolling, just like iPhone, so every tab is always easy to tap',
+      ],
+    },
+  },
+  {
     versi: '2.2.0',
     tarikh: '2026-12-03',
     perubahan: {
