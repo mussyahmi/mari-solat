@@ -32,8 +32,8 @@ enum TabUtama: Int, CaseIterable {
 /**
  * Kerangka aplikasi: basuhan latar, kepala dan `TabView` sistem (Liquid Glass pada iOS 26, kekal
  * saiz penuh semasa menatal supaya semua tab sentiasa boleh diketik; bar tab biasa pada iOS 17
- * hingga 25). Ruling J: tiada bar tab kaca buatan sendiri. Kepala terapung di atas kandungan dan
- * menjadi kaca cair semasa kandungan tab ditatal.
+ * hingga 25). Ruling J: tiada bar tab kaca buatan sendiri. Kepala ialah bar selebar skrin di atas
+ * kandungan (seperti KiraPoket): halaman biasa di atas sekali, kaca semasa kandungan tab ditatal.
  */
 struct Kerangka: View {
     @Environment(Tema.self) private var tema
@@ -69,7 +69,7 @@ struct Kerangka: View {
                 // Kepala dan latar dalam setiap tab: hos kandungan TabView legap, jadi basuhan
                 // dilukis di belakang setiap halaman (kepala + kandungan) supaya ia bersambung.
                 // Kepala ialah sisipan kawasan selamat, jadi kandungan menatal di bawahnya.
-                PalangKepala(kaca: ditatal.contains(k)) { kepala(kaca: ditatal.contains(k)) } isi: {
+                PalangKepala(kaca: ditatal.contains(k)) { kepala } isi: {
                     kandungan(k)
                 }
                 .onPreferenceChange(KepalaDitatal.self) { v in
@@ -87,12 +87,11 @@ struct Kerangka: View {
         }
     }
 
-    private func kepala(kaca: Bool) -> some View {
+    private var kepala: some View {
         let t = tema.tetapan
         return Kepala(
             bahasa: t.bahasa,
             gelap: skema == .dark,
-            kaca: kaca,
             onBahasa: { bekas.tetapan.ubah { $0.bahasa = $0.bahasa == "ms" ? "en" : "ms" } },
             onTema: { let g = skema == .dark; bekas.tetapan.ubah { $0.gelap = !g } },
             onAkaun: { tab = .tetapan },
@@ -152,10 +151,8 @@ struct Kerangka: View {
 private struct Kepala: View {
     @Environment(Tema.self) private var tema
     @Environment(Akaun.self) private var akaun
-    @Environment(\.accessibilityReduceMotion) private var kurangGerak
     let bahasa: String
     let gelap: Bool
-    let kaca: Bool
     let onBahasa: () -> Void
     let onTema: () -> Void
     let onAkaun: () -> Void
@@ -200,28 +197,6 @@ private struct Kepala: View {
         .padding(.leading, 20)
         .padding(.trailing, 12)
         .padding(.vertical, 12)
-        .background {
-            // Kapsul kaca di belakang kandungan kepala: muncul bila ditatal, hilang di atas.
-            if kaca {
-                kapsul
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 6)
-                    .transition(.opacity)
-                    .accessibilityHidden(true)
-            }
-        }
-        .animation(kurangGerak ? nil : .easeOut(duration: 0.22), value: kaca)
-    }
-
-    @ViewBuilder private var kapsul: some View {
-        if #available(iOS 26.0, *) {
-            Color.clear.glassEffect(.regular, in: .capsule)
-        } else {
-            Capsule()
-                .fill(.ultraThinMaterial)
-                .overlay(Capsule().strokeBorder(.white.opacity(gelap ? 0.12 : 0.5), lineWidth: 0.5))
-                .shadow(color: .black.opacity(gelap ? 0.4 : 0.12), radius: 14, y: 6)
-        }
     }
 
     @ViewBuilder private var avatar: some View {
@@ -242,36 +217,35 @@ private struct Kepala: View {
 }
 
 /**
- * Kepala sebagai bar di atas kandungan tab: kandungan bermula di bawahnya dan menatal di
- * belakangnya. Pada iOS 26 `safeAreaBar` memberi kesan tepi tatal sistem; pada iOS 17 hingga 25
- * basuhan latar dipudar di belakang kepala (dan bar status) semasa ditatal.
+ * Kepala sebagai bar selebar skrin di atas kandungan tab (seperti kepala KiraPoket): kandungan
+ * bermula di bawahnya dan menatal di belakangnya. Di bahagian paling atas ia hanyalah halaman
+ * (basuhan kelihatan, tiada garis); sebaik sahaja kandungan ditatal di bawahnya ia menjadi kaca
+ * (bahan nipis sistem, termasuk kawasan bar status) dengan garis halus di bawah. Pudar 300ms,
+ * serta-merta dengan Kurangkan Gerakan. Sisipan biasa, bukan `safeAreaBar`, supaya kesan tepi
+ * tatal sistem iOS 26 tidak ditindih di atas kaca ini.
  */
 private struct PalangKepala<Kepala: View, Isi: View>: View {
     @Environment(Tema.self) private var tema
     @Environment(\.accessibilityReduceMotion) private var kurangGerak
+    @Environment(\.displayScale) private var skala
     let kaca: Bool
     @ViewBuilder let kepala: () -> Kepala
     @ViewBuilder let isi: () -> Isi
 
     var body: some View {
-        if #available(iOS 26.0, *) {
-            isi().safeAreaBar(edge: .top, spacing: 0) { kepala() }
-        } else {
-            isi().safeAreaInset(edge: .top, spacing: 0) {
-                kepala().background {
-                    LinearGradient(
-                        stops: [
-                            .init(color: tema.background.opacity(0.92), location: 0),
-                            .init(color: tema.background.opacity(0.5), location: 0.6),
-                            .init(color: tema.background.opacity(0), location: 1),
-                        ],
-                        startPoint: .top, endPoint: .bottom
-                    )
+        isi().safeAreaInset(edge: .top, spacing: 0) {
+            kepala().background {
+                Rectangle()
+                    .fill(.ultraThinMaterial)
+                    .overlay(alignment: .bottom) {
+                        Rectangle()
+                            .fill(tema.outlineVariant.opacity(0.6))
+                            .frame(height: 1 / skala)
+                    }
                     .ignoresSafeArea(edges: .top)
                     .opacity(kaca ? 1 : 0)
-                    .animation(kurangGerak ? nil : .easeOut(duration: 0.22), value: kaca)
+                    .animation(kurangGerak ? nil : .easeInOut(duration: 0.3), value: kaca)
                     .accessibilityHidden(true)
-                }
             }
         }
     }

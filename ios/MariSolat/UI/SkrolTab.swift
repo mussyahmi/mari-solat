@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Kandungan tab yang boleh ditatal, dengan jarak tepi yang sama untuk setiap skrin. Melaporkan
 /// melalui [KepalaDitatal] sama ada kandungan sudah ditatal dari bahagian paling atas, supaya
-/// kepala menjadi kaca cair semasa ditatal dan kembali biasa hanya di atas sekali.
+/// bar atas menjadi kaca semasa ditatal dan kembali biasa hanya di atas sekali.
 struct SkrolTab<Isi: View>: View {
     var jarak: CGFloat = 16
     @ViewBuilder var isi: () -> Isi
