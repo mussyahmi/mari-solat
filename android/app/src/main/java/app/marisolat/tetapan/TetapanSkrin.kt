@@ -182,7 +182,7 @@ fun TetapanSkrin(t: Tetapan) {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala()).padding(start = 20.dp, end = 20.dp, top = ruangAtas() + 16.dp, bottom = ruangBawah()),
+        Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala()).padding(start = 16.dp, end = 16.dp, top = ruangAtas() + 16.dp, bottom = ruangBawah()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         TajukHalaman(stringResource(R.string.tab_tetapan), stringResource(R.string.tetapan_lede))
@@ -214,7 +214,7 @@ fun TetapanSkrin(t: Tetapan) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Button(onClick = { dialogZon = true }, shape = CircleShape, contentPadding = PaddingValues(horizontal = 24.dp, vertical = 10.dp)) {
-                    Icon(Icons.Outlined.Edit, null, Modifier.size(16.dp))
+                    Icon(Icons.Outlined.Edit, null, Modifier.size(14.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.zon_pilih))
                 }
@@ -232,7 +232,7 @@ fun TetapanSkrin(t: Tetapan) {
                     ),
                 ) {
                     if (mengesan) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    else Icon(Icons.Outlined.MyLocation, null, Modifier.size(16.dp))
+                    else Icon(Icons.Outlined.MyLocation, null, Modifier.size(14.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(if (mengesan) R.string.tetapan_mengesan else R.string.tetapan_kesan_semula))
                 }
@@ -293,7 +293,7 @@ fun TetapanSkrin(t: Tetapan) {
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 penuh = true,
                 teksAksenGelap = true,
-                ikon = { _, aktif -> if (aktif) Icon(Icons.Filled.Check, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary) },
+                ikon = { _, aktif -> if (aktif) Icon(Icons.Filled.Check, null, Modifier.size(13.dp), tint = MaterialTheme.colorScheme.primary) },
             ) {
                 // Disimpan sahaja; Kerangka menerap bahasa (satu cipta semula) selepas tulisan ini.
                 vm.setBahasa(it)
@@ -321,7 +321,7 @@ fun TetapanSkrin(t: Tetapan) {
                 ikon = { kod, _ ->
                     Icon(
                         when (kod) { "cerah" -> Icons.Outlined.LightMode; "gelap" -> Icons.Outlined.DarkMode; else -> Icons.Outlined.BrightnessAuto },
-                        null, Modifier.size(16.dp),
+                        null, Modifier.size(14.dp),
                     )
                 },
             ) { vm.setGelap(when (it) { "cerah" -> false; "gelap" -> true; else -> null }) }
@@ -414,7 +414,7 @@ fun TetapanSkrin(t: Tetapan) {
                     Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -475,7 +475,7 @@ private fun KadPautan(ikon: ImageVector, i: Int, tajuk: String, huraian: String,
                 Text(tajuk, fontWeight = FontWeight.SemiBold)
                 Text(huraian, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -495,7 +495,7 @@ private fun Swatch(id: String, rona: Double, terpilih: Boolean, onKlik: () -> Un
             .semantics { contentDescription = nama; selected = terpilih },
         contentAlignment = Alignment.Center,
     ) {
-        if (terpilih) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+        if (terpilih) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
     }
 }
 

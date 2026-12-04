@@ -370,7 +370,8 @@ internal fun KapsulKaca(
     )
 }
 
-class ItemBar(val ikon: ImageVector, val label: String)
+/** Satu tab: ikon garis bila tidak dipilih, ikon penuh bila dipilih (seperti SF Symbols iOS). */
+class ItemBar(val ikon: ImageVector, val ikonPilih: ImageVector, val label: String)
 
 @Composable
 fun BarKaca(
@@ -463,7 +464,7 @@ private fun Tab(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(item.ikon, contentDescription = null, tint = warna, modifier = Modifier.size(24.dp))
+        Icon(if (dipilih) item.ikonPilih else item.ikon, contentDescription = null, tint = warna, modifier = Modifier.size(24.dp))
         Text(
             item.label,
             color = warna,

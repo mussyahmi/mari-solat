@@ -33,6 +33,10 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Eco
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
@@ -108,12 +112,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Empat tab spec; ikon penuh seperti SF Symbols di bar tab iOS (jam, daun, kompas, gear). */
-private enum class Tab(val laluan: String, val label: Int, val ikon: ImageVector) {
-    HARI_INI("hari-ini", R.string.tab_hari_ini, Icons.Filled.Schedule),
-    JEJAK("jejak", R.string.tab_jejak, Icons.Filled.Eco),
-    KIBLAT("kiblat", R.string.tab_kiblat, Icons.Filled.Explore),
-    TETAPAN("tetapan", R.string.tab_tetapan, Icons.Filled.Settings),
+/**
+ * Empat tab spec, seperti SF Symbols di bar tab iOS (jam, daun, kompas, gear): ikon garis bila
+ * tidak dipilih, ikon penuh bila dipilih.
+ */
+private enum class Tab(val laluan: String, val label: Int, val ikon: ImageVector, val ikonPilih: ImageVector) {
+    HARI_INI("hari-ini", R.string.tab_hari_ini, Icons.Outlined.Schedule, Icons.Filled.Schedule),
+    JEJAK("jejak", R.string.tab_jejak, Icons.Outlined.Eco, Icons.Filled.Eco),
+    KIBLAT("kiblat", R.string.tab_kiblat, Icons.Outlined.Explore, Icons.Filled.Explore),
+    TETAPAN("tetapan", R.string.tab_tetapan, Icons.Outlined.Settings, Icons.Filled.Settings),
 }
 
 @Composable
@@ -252,7 +259,7 @@ fun Kerangka() {
             )
 
             BarKaca(
-                item = Tab.entries.map { ItemBar(it.ikon, stringResource(it.label)) },
+                item = Tab.entries.map { ItemBar(it.ikon, it.ikonPilih, stringResource(it.label)) },
                 aktif = Tab.entries.indexOfFirst { it.laluan == laluanSemasa },
                 latar = latarKaca,
                 onPilih = { ke(Tab.entries[it]) },

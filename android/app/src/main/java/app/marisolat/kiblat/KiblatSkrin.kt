@@ -16,7 +16,6 @@ import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringArrayResource
@@ -29,10 +28,16 @@ import app.marisolat.ui.ruangAtas
 import app.marisolat.ui.ruangBawah
 import app.marisolat.ui.CipIkon
 import app.marisolat.ui.Kad
+import app.marisolat.ui.ButangPil
 import app.marisolat.ui.TajukHalaman
-import app.marisolat.ui.tema.LocalGelap
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.em
+import app.marisolat.ui.tema.warnaAmaran
+import app.marisolat.ui.tema.warnaAmaranLembut
 import app.marisolat.ui.tema.angkaPaparan
-import app.marisolat.ui.tema.oklch
 import app.marisolat.ui.tema.paparan
 import android.content.Context
 import android.content.Intent
@@ -55,7 +60,6 @@ import kotlin.math.abs
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -118,7 +122,7 @@ fun KiblatSkrin(bahasa: String) {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala()).padding(start = 20.dp, end = 20.dp, top = ruangAtas() + 16.dp, bottom = ruangBawah()),
+        Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala()).padding(start = 16.dp, end = 16.dp, top = ruangAtas() + 16.dp, bottom = ruangBawah()),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         TajukHalaman(stringResource(R.string.kiblat_tajuk), stringResource(R.string.kiblat_lede))
@@ -151,15 +155,9 @@ private fun KadRalat(isi: String?, butang: String, onKlik: () -> Unit) {
         if (isi != null) {
             Text(isi, Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp))
         }
-        Button(onClick = onKlik, shape = CircleShape, modifier = Modifier.padding(top = 16.dp)) { Text(butang) }
+        ButangPil(butang, Modifier.padding(top = 16.dp), onClick = onKlik)
     }
 }
-
-/** `--amaran` dan `--amaran-lembut` dalam globals.css. */
-@Composable
-private fun amaran(): Pair<Color, Color> =
-    if (LocalGelap.current) oklch(0.84, 0.12, 80.0) to oklch(0.32, 0.06, 75.0)
-    else oklch(0.62, 0.15, 70.0) to oklch(0.93, 0.06, 80.0)
 
 @Composable
 private fun Teks(s: String, besar: Boolean = false) = Text(
@@ -235,10 +233,14 @@ private fun Kompas(t: Titik, bahasa: String) {
                 )
             }
         }
+        // Satu baris; mengecil hingga 60% pada skrin sempit atau teks sistem besar (iOS minimumScaleFactor 0.6).
         Text(
             stringResource(R.string.kiblat_darjah, darjah),
-            style = angkaPaparan(88.sp),
+            style = angkaPaparan(88.sp).copy(lineHeight = 1.em),
             color = if (hadap) MaterialTheme.colorScheme.primary else palet.w3,
+            maxLines = 1,
+            softWrap = false,
+            autoSize = TextAutoSize.StepBased(minFontSize = (88 * 0.6).sp, maxFontSize = 88.sp),
         )
         Text(stringResource(R.string.kiblat_dari_utara, namaArah(bearing, bahasa)), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Box(Modifier.fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.Center) {
@@ -251,7 +253,8 @@ private fun Kompas(t: Titik, bahasa: String) {
     }
 
     // Tiga jubin statistik berwarna.
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Tiga jubin sama tinggi (iOS fixedSize menegak).
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         val arahAnda = if (ada) "${Math.round(((heading % 360) + 360) % 360)}°" else "-"
         val bezaSudut = if (ada) "${Math.round(abs(beza))}°" else "-"
         val kompas = stringResource(
@@ -292,7 +295,8 @@ private fun Kompas(t: Titik, bahasa: String) {
         }
     }
 
-    val (amaranPekat, amaranLembut) = amaran()
+    val amaranPekat = warnaAmaran()
+    val amaranLembut = warnaAmaranLembut()
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(amaranLembut).padding(20.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -311,11 +315,15 @@ private fun Kompas(t: Titik, bahasa: String) {
 @Composable
 private fun Jubin(modifier: Modifier, nilai: String, label: String, i: Int, angka: Boolean, hadap: Boolean) {
     val p = LocalPalet.current
-    Column(modifier.clip(RoundedCornerShape(28.dp)).background(p.lembut[i]).padding(16.dp)) {
+    Column(modifier.fillMaxHeight().clip(RoundedCornerShape(28.dp)).background(p.lembut[i]).padding(16.dp)) {
+        // Paling banyak dua baris, mengecil hingga 80% sebelum dipotong (iOS minimumScaleFactor 0.8).
+        val saiz = if (angka) 24.sp else 16.sp
         Text(
             nilai,
-            style = if (angka) angkaPaparan(24.sp) else MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold, lineHeight = 22.sp),
+            style = if (angka) angkaPaparan(24.sp).copy(lineHeight = 1.em) else MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold, lineHeight = 1.375.em),
             color = if (hadap && angka) MaterialTheme.colorScheme.primary else p.w[i],
+            maxLines = 2,
+            autoSize = TextAutoSize.StepBased(minFontSize = saiz * 0.8f, maxFontSize = saiz),
         )
         Text(label, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
     }
