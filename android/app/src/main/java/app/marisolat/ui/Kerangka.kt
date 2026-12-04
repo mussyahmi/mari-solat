@@ -325,6 +325,8 @@ private fun KandunganKepala(
                     append("Solat")
                 },
                 style = paparan(22.sp, 22.sp),
+                // Kepala terapung di luar pembekal warna kandungan, jadi warna teks dinyatakan.
+                color = MaterialTheme.colorScheme.onBackground,
             )
         }
         Spacer(Modifier.weight(1f))
