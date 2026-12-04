@@ -175,7 +175,7 @@
 .dark {
   --background: oklch(0.165 0.022 var(--rona));
   --foreground: oklch(0.965 0.010 var(--rona));
-  --card: oklch(0.215 0.026 var(--rona));
+  --card: oklch(0.245 0.028 var(--rona));
   --card-foreground: oklch(0.965 0.010 var(--rona));
   --popover: oklch(0.225 0.026 var(--rona));
   --popover-foreground: oklch(0.965 0.010 var(--rona));
@@ -206,7 +206,8 @@
   --w5: oklch(0.83 0.13 70);   --w5-lembut: oklch(0.31 0.06 70);
   --w6: oklch(0.76 0.12 255);  --w6-lembut: oklch(0.29 0.06 255);
 
-  --bayang-kad: 0 1px 2px oklch(0 0 0 / 0.25);
+  /* Kilauan nipis di tepi atas: dalam mod gelap, permukaan yang lebih tinggi lebih cerah. */
+  --bayang-kad: inset 0 1px 0 oklch(1 0 0 / 0.07), 0 1px 2px oklch(0 0 0 / 0.25);
 
   --kaca-bayang: 0 10px 28px -8px oklch(0 0 0 / 0.6), 0 1px 3px oklch(0 0 0 / 0.25);
   --kaca-tepi: inset 0 1px 0.5px rgb(255 255 255 / 0.22), inset 0 -0.5px 0.5px rgb(255 255 255 / 0.08), inset 0 0 0 0.5px rgb(255 255 255 / 0.12);
@@ -292,7 +293,7 @@
 }
 
 .dark {
-  --kuat-basuh: 55%;
+  --kuat-basuh: 30%;
 }
 
 @layer base {

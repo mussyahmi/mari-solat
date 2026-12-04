@@ -41,6 +41,7 @@ extension View {
 /// dan bayang lembut.
 struct Kad<Isi: View>: View {
     @Environment(Tema.self) private var tema
+    @Environment(\.colorScheme) private var skema
     var latar: Color?
     var sempadan = true
     var padding: CGFloat = 20
@@ -54,6 +55,12 @@ struct Kad<Isi: View>: View {
             .padding(padding)
             .background(latar ?? tema.surfaceContainer, in: BENTUK_KAD)
             .overlay { if sempadan { BENTUK_KAD.strokeBorder(tema.warnaSempadan, lineWidth: 1) } }
+            // Mod gelap: kilauan nipis di tepi atas supaya kad kelihatan timbul (web: inset 0 1px 0 putih 7%).
+            .overlay {
+                if skema == .dark {
+                    BENTUK_KAD.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(0.07), location: 0), .init(color: .clear, location: 0.3)], startPoint: .top, endPoint: .bottom), lineWidth: 1)
+                }
+            }
             .contentShape(BENTUK_KAD)
             .bayangKad()
         if let onClick {

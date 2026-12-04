@@ -54,7 +54,7 @@ struct Skema {
         onSurface = onBackground
         surfaceVariant = d(oklch(0.945, 0.016, h), oklch(0.255, 0.024, h))
         onSurfaceVariant = d(oklch(0.50, 0.030, h), oklch(0.74, 0.025, h))
-        surfaceContainer = d(oklch(1.0, 0.0, 0.0), oklch(0.215, 0.026, h))
+        surfaceContainer = d(oklch(1.0, 0.0, 0.0), oklch(0.245, 0.028, h))
         surfaceContainerLow = surfaceContainer
         surfaceContainerHigh = d(oklch(0.955, 0.018, h), oklch(0.19, 0.024, h))
         primary = d(oklch(0.50, 0.150, h), oklch(0.80, 0.140, h))
@@ -125,7 +125,7 @@ private func labFasa(_ f: Fasa) -> Lab {
 func warnaBasuh(_ f: Fasa, rona: Double, gelap: Bool) -> Color {
     let utama = gelap ? labDariOklch(0.80, 0.140, rona) : labDariOklch(0.50, 0.150, rona)
     let c = labFasa(f).campur(utama, 0.45).rgb
-    return Color(.sRGB, red: c.r, green: c.g, blue: c.b, opacity: gelap ? 0.55 : 0.32)
+    return Color(.sRGB, red: c.r, green: c.g, blue: c.b, opacity: gelap ? 0.30 : 0.32)
 }
 
 // MARK: - Fon

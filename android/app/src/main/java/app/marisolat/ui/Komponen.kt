@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -83,12 +84,16 @@ fun Kad(
             .clip(bentuk)
             .background(latar)
             .then(if (sempadan != null) Modifier.border(1.dp, sempadan, bentuk) else Modifier)
+            // Mod gelap: kilauan nipis di tepi atas supaya kad kelihatan timbul (web: inset 0 1px 0 putih 7%).
+            .then(if (LocalGelap.current) Modifier.border(1.dp, KILAUAN_KAD, bentuk) else Modifier)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(padding),
         verticalArrangement = Arrangement.spacedBy(jarak),
         content = content,
     )
 }
+
+private val KILAUAN_KAD = Brush.verticalGradient(0f to Color.White.copy(alpha = 0.07f), 0.3f to Color.Transparent)
 
 /** Cip ikon berwarna (size-10, rounded-2xl = bulat pada saiz ini). */
 @Composable

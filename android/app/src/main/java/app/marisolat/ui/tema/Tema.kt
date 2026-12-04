@@ -97,8 +97,8 @@ private fun skemaGelap(h: Double) = darkColorScheme(
     onSurface = oklch(0.965, 0.010, h),
     surfaceVariant = oklch(0.255, 0.024, h),
     onSurfaceVariant = oklch(0.74, 0.025, h),
-    surfaceContainer = oklch(0.215, 0.026, h),
-    surfaceContainerLow = oklch(0.215, 0.026, h),
+    surfaceContainer = oklch(0.245, 0.028, h),
+    surfaceContainerLow = oklch(0.245, 0.028, h),
     surfaceContainerHigh = oklch(0.19, 0.024, h),
     primary = oklch(0.80, 0.140, h),
     onPrimary = oklch(0.17, 0.030, h),
@@ -141,11 +141,11 @@ private fun labFasa(f: Fasa): Lab = when (f) {
 
 /**
  * Basuhan latar di bahagian atas (AppShell web): warna fasa dicampur 45% dengan --primary
- * dalam OKLab, pada kekuatan --kuat-basuh (32% cerah, 55% gelap).
+ * dalam OKLab, pada kekuatan --kuat-basuh (32% cerah, 30% gelap).
  */
 fun warnaBasuh(f: Fasa, rona: Double, gelap: Boolean): Color {
     val utama = if (gelap) labDariOklch(0.80, 0.140, rona) else labDariOklch(0.50, 0.150, rona)
-    return labFasa(f).campur(utama, 0.45).warna(if (gelap) 0.55f else 0.32f)
+    return labFasa(f).campur(utama, 0.45).warna(if (gelap) 0.30f else 0.32f)
 }
 
 @Composable
