@@ -12,8 +12,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Sama ada kandungan setiap tab sudah ditatal dari bahagian paling atas: kepala menjadi kaca
- * cair bila ditatal dan kembali biasa hanya di atas sekali. Setiap skrin melaporkan kedudukan
+ * Sama ada kandungan setiap tab sudah ditatal dari bahagian paling atas: bar atas menjadi kaca
+ * bila ditatal dan kembali biasa hanya di atas sekali. Setiap skrin melaporkan kedudukan
  * sebenar [ScrollState]nya (lihat [rememberSkrolKepala]), jadi kedudukan yang dipulihkan selepas
  * aktiviti dicipta semula (tukar bahasa, putaran, proses dimatikan) turut diikuti. Disimpan
  * mengikut laluan, kerana setiap tab memulihkan kedudukan tatalnya sendiri bila dibuka semula.

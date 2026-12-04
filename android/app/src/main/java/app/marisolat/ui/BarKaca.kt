@@ -234,7 +234,48 @@ internal fun rememberKesanKaca(): KesanKaca {
 }
 
 /**
- * Kapsul kaca cair yang dikongsi oleh bar bawah dan kepala: kandungan di belakang ([latar])
+ * Kaca rata bar atas (seperti kepala KiraPoket: bg-background/60, backdrop-blur-xl,
+ * backdrop-saturate-[1.8]): kandungan di belakang ([latar]) dilukis semula dikabur dan ditepu
+ * (API 31+, tanpa kanta), kemudian isian [isi] separa lutsinar. Tanpa RenderEffect (API < 31)
+ * isian sahaja, lebih pekat supaya teks di belakang tidak bertembung dengan kepala.
+ */
+@Composable
+internal fun LatarKacaRata(latar: LatarKaca, isi: Color, modifier: Modifier = Modifier) {
+    val adaKabur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val ketumpatan = LocalDensity.current
+    val kesan = remember(ketumpatan, adaKabur) {
+        if (adaKabur) {
+            val px = with(ketumpatan) { 24.dp.toPx() }
+            RenderEffect.createChainEffect(
+                RenderEffect.createColorFilterEffect(tepu(1.8f)),
+                RenderEffect.createBlurEffect(px, px, Shader.TileMode.CLAMP),
+            ).asComposeRenderEffect()
+        } else {
+            null
+        }
+    }
+    val lapis = rememberGraphicsLayer()
+    var asal by remember { mutableStateOf(Offset.Zero) }
+    val warna = if (adaKabur) isi else isi.copy(alpha = 0.94f)
+    Box(
+        modifier
+            .onGloballyPositioned { asal = it.positionInWindow() }
+            .drawBehind {
+                if (kesan != null && size.minDimension > 1f) {
+                    if (lapis.renderEffect !== kesan) lapis.renderEffect = kesan
+                    val anjak = asal - latar.asal
+                    lapis.record(size = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())) {
+                        translate(-anjak.x, -anjak.y) { drawLayer(latar.lapis) }
+                    }
+                    drawLayer(lapis)
+                }
+                drawRect(warna)
+            },
+    )
+}
+
+/**
+ * Kapsul kaca cair bar bawah: kandungan di belakang ([latar])
  * dilukis semula dikabur, dibias di tepi (API 33+) dan ditepu, kemudian isian, kilauan, tepi
  * spekular dan bayang lembut. [kandungan] dilukis di atas kaca.
  */

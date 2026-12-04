@@ -46,7 +46,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           }}
         />
         <Header />
-        {/* Kepala terapung di atas kandungan, jadi kandungan bermula di bawahnya (--tinggi-kepala,
+        {/* Kepala ialah bar di atas kandungan, jadi kandungan bermula di bawahnya (--tinggi-kepala,
             diukur oleh Header) dan menatal di belakangnya. Ruang bawah cukup untuk kandungan
             menatal melepasi bar kaca yang terapung. */}
         <div

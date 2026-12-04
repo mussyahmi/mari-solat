@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useId, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
@@ -27,7 +27,6 @@ import { ID_KANDUNGAN, PERISTIWA_BUKA_MENU, PERISTIWA_KEADAAN_MENU } from '@/com
 import { APP_VERSION } from '@/lib/version';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { KOD_BAHASA } from '@/lib/bahasa';
-import { bolehKanta, KANTA_PX, petaKanta } from '@/lib/kaca';
 import { cn } from '@/lib/utils';
 
 const ms = {
@@ -49,11 +48,11 @@ const en: typeof ms = {
 const TEKS = { ms, en };
 
 /**
- * Kepala aplikasi. Terapung di atas kandungan (kandungan menatal di bawahnya). Di bahagian
- * paling atas ia lutsinar dan bercantum dengan basuhan halaman; sebaik sahaja halaman ditatal
- * ia menjadi kapsul kaca cair, bahasa yang sama dengan bar bawah: kabur, tepu, kilauan dan
- * tepi spekular, bayang lembut, serta kanta tepi di Chromium (kaca beku di Safari/Firefox).
- * Tinggi kepala diterbitkan sebagai --tinggi-kepala supaya AppShell boleh memberi ruang atas.
+ * Kepala aplikasi: bar selebar skrin di bahagian atas, seperti KiraPoket. Kandungan menatal di
+ * bawahnya. Di bahagian paling atas ia hanyalah halaman (lutsinar, jadi basuhan kelihatan, tanpa
+ * garis); sebaik sahaja ada kandungan di bawahnya ia menjadi kaca: latar separa lutsinar, kabur
+ * dan tepu, dengan garis halus di bawah. Tinggi kepala diterbitkan sebagai --tinggi-kepala supaya
+ * AppShell boleh memberi ruang atas yang tepat.
  */
 export default function Header() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -66,54 +65,31 @@ export default function Header() {
 
   const pathname = usePathname();
   const kepalaRef = useRef<HTMLElement>(null);
-  const kacaRef = useRef<HTMLSpanElement>(null);
-  const idPenapis = `kepala-${useId().replace(/:/g, '')}`;
   const [ditatal, setDitatal] = useState(false);
-  const [kurangGerak, setKurangGerak] = useState(false);
-  const [kanta, setKanta] = useState<{ url: string; w: number; h: number } | null>(null);
 
-  // Kaca hanya apabila kandungan tidak di bahagian paling atas. Lantunan getah iOS (kedudukan
-  // negatif) dikepit kepada 0, jadi tarikan di atas kekal tanpa kaca.
+  // Kandungan menatal di dalam ID_KANDUNGAN, bukan tetingkap. Lantunan getah iOS (kedudukan
+  // negatif, atau melebihi hujung) dikepit, jadi tarikan di atas kekal sebagai bahagian atas.
   useEffect(() => {
     const el = document.getElementById(ID_KANDUNGAN);
     if (!el) return;
-    const urus = () => setDitatal(Math.max(el.scrollTop, 0) > 0);
+    const urus = () => {
+      const maks = Math.max(0, el.scrollHeight - el.clientHeight);
+      setDitatal(Math.min(Math.max(el.scrollTop, 0), maks) > 0);
+    };
     urus();
     el.addEventListener('scroll', urus, { passive: true });
     return () => el.removeEventListener('scroll', urus);
   }, [pathname]);
 
-  useEffect(() => {
-    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    if (!mq) return;
-    const segerak = () => setKurangGerak(mq.matches);
-    segerak();
-    mq.addEventListener('change', segerak);
-    return () => mq.removeEventListener('change', segerak);
-  }, []);
-
-  // Tinggi kepala untuk ruang atas kandungan (AppShell), dan peta kanta mengikut saiz kapsul.
+  // Tinggi kepala untuk ruang atas kandungan (AppShell).
   useEffect(() => {
     const kepala = kepalaRef.current;
-    const kaca = kacaRef.current;
-    if (!kepala || !kaca) return;
-    const kanta = bolehKanta();
-    let kunciLalu = '';
-    const ukur = () => {
+    if (!kepala) return;
+    const ukur = () =>
       document.documentElement.style.setProperty('--tinggi-kepala', `${kepala.offsetHeight}px`);
-      if (!kanta) return;
-      const w = Math.round(kaca.offsetWidth);
-      const h = Math.round(kaca.offsetHeight);
-      const kunci = `${w}x${h}`;
-      if (kunci === kunciLalu || w < 8 || h < 8) return;
-      kunciLalu = kunci;
-      const url = petaKanta(w, h);
-      if (url) setKanta({ url, w, h });
-    };
     ukur();
     const ro = new ResizeObserver(ukur);
     ro.observe(kepala);
-    ro.observe(kaca);
     return () => ro.disconnect();
   }, []);
 
@@ -130,62 +106,17 @@ export default function Header() {
   }, [laciBuka]);
 
   return (
-    <header ref={kepalaRef} className="absolute inset-x-0 top-0 z-50 w-full py-4">
-      {kanta && (
-        <svg aria-hidden width="0" height="0" className="pointer-events-none absolute">
-          <filter
-            id={idPenapis}
-            x="0"
-            y="0"
-            width={kanta.w}
-            height={kanta.h}
-            filterUnits="userSpaceOnUse"
-            colorInterpolationFilters="sRGB"
-          >
-            <feImage href={kanta.url} x="0" y="0" width={kanta.w} height={kanta.h} preserveAspectRatio="none" result="peta" />
-            <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="kabur" />
-            <feDisplacementMap in="kabur" in2="peta" scale={KANTA_PX * 2} xChannelSelector="R" yChannelSelector="G" result="biasan" />
-            <feColorMatrix in="biasan" type="saturate" values="1.7" />
-          </filter>
-        </svg>
+    <header
+      ref={kepalaRef}
+      className={cn(
+        'absolute inset-x-0 top-0 z-50 w-full border-b py-3',
+        'transition-[background-color,border-color,backdrop-filter] duration-300 motion-reduce:transition-none',
+        ditatal
+          ? 'bg-background/60 backdrop-blur-xl backdrop-saturate-[1.8] border-border/60'
+          : 'bg-transparent border-transparent',
       )}
-      {/* Kesan tepi tatal (seperti iOS 26): kandungan yang lalu di atas kapsul dikabur dan
-          dipudar ke warna latar, jadi ia tidak kelihatan tajam di celah antara kapsul dan tepi. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/90 via-background/40 to-transparent backdrop-blur-[6px] [mask-image:linear-gradient(to_bottom,black_55%,transparent)]"
-        style={{
-          opacity: ditatal ? 1 : 0,
-          visibility: ditatal ? 'visible' : 'hidden',
-          transition: kurangGerak ? undefined : `opacity 220ms ease-out, visibility 0s ${ditatal ? '0s' : '220ms'}`,
-        }}
-      />
-      <div className="relative mx-auto flex w-full max-w-7xl items-center justify-between px-5 lg:px-10">
-      {/* Kapsul kaca di belakang kandungan kepala: muncul bila ditatal, hilang di atas. Selepas
-          pudar ia disembunyikan (visibility) supaya penapis tidak dilukis tanpa perlu. */}
-      <span
-        ref={kacaRef}
-        aria-hidden
-        className={cn(
-          'pointer-events-none absolute -inset-y-2 inset-x-2 overflow-hidden rounded-full lg:inset-x-6',
-          kanta ? 'bg-card/60 dark:bg-card/50' : 'bg-card/80 dark:bg-card/70',
-          'backdrop-blur-[16px] backdrop-saturate-[1.7]',
-          'shadow-[var(--kaca-bayang),var(--kaca-tepi)]',
-        )}
-        style={{
-          opacity: ditatal ? 1 : 0,
-          visibility: ditatal ? 'visible' : 'hidden',
-          transform: ditatal ? undefined : 'scale(0.98)',
-          transition: kurangGerak
-            ? undefined
-            : `opacity 220ms ease-out, transform 220ms ease-out, visibility 0s ${ditatal ? '0s' : '220ms'}`,
-          backdropFilter: kanta ? `url(#${idPenapis})` : undefined,
-        }}
-      >
-        {/* Kilauan spekular: cahaya dari atas kiri merentasi kaca */}
-        <span className="absolute inset-0 rounded-full bg-[radial-gradient(120%_90%_at_20%_0%,rgb(255_255_255/0.45),transparent_60%)] dark:bg-[radial-gradient(120%_90%_at_20%_0%,rgb(255_255_255/0.08),transparent_60%)]" />
-      </span>
-      <div className="relative flex w-full items-center justify-between">
+    >
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 lg:px-10">
       <Link href="/" aria-label="MariSolat">
         <Logo />
       </Link>
@@ -263,7 +194,6 @@ export default function Header() {
       <span className="ml-1">
         <ButangAkaun />
       </span>
-      </div>
       </div>
       </div>
     </header>

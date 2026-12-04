@@ -1,5 +1,5 @@
 /*
- * Kaca cair untuk bar bawah dan kepala: peta kanta tepi (Chromium) dan pengesan sokongannya.
+ * Kaca cair untuk bar bawah: peta kanta tepi (Chromium) dan pengesan sokongannya.
  */
 
 /** Anjakan maksimum kanta di tepi kaca, dalam piksel. */

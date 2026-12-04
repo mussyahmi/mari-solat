@@ -56,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -233,7 +234,7 @@ fun Kerangka() {
                 }
             }
 
-            // Kepala terapung: biasa di bahagian paling atas, kaca cair sebaik sahaja ditatal.
+            // Bar atas: biasa di bahagian paling atas, kaca sebaik sahaja kandungan ditatal di bawahnya.
             Kepala(
                 bahasa = t.bahasa,
                 gelap = gelap,
@@ -276,35 +277,30 @@ private fun Kepala(
     val bekas = (LocalContext.current.applicationContext as MariSolatApp).container
     val pengguna by bekas.akaun.pengguna.collectAsState()
     val kurang = gerakDikurangkan()
-    val alfa by animateFloatAsState(if (kaca) 1f else 0f, if (kurang) snap() else tween(220), label = "kaca")
-    val warnaLatar = MaterialTheme.colorScheme.background
-    // Kesan kanta dibina sekali untuk kepala, bukan setiap kali kepala menjadi kaca.
-    val kesanKaca = rememberKesanKaca()
+    // Seperti kepala KiraPoket: pudar 300ms antara halaman biasa dan kaca (serta-merta jika
+    // animasi dibuang dalam Tetapan sistem).
+    val alfa by animateFloatAsState(if (kaca) 1f else 0f, if (kurang) snap() else tween(300), label = "kaca")
+    val isi = MaterialTheme.colorScheme.background.copy(alpha = 0.6f)
+    val garis = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
     Box(
         // TalkBack membaca kepala dahulu walaupun ia dilukis selepas kandungan.
-        modifier.fillMaxWidth().semantics { isTraversalGroup = true; traversalIndex = -1f }.drawBehind {
-            // Kesan tepi tatal (seperti iOS 26): kandungan yang lalu di belakang bar status dan di
-            // celah sekitar kapsul dipudar ke warna latar, jadi ia tidak kelihatan tajam.
-            if (alfa > 0f) {
-                drawRect(
-                    Brush.verticalGradient(
-                        0f to warnaLatar.copy(alpha = 0.92f * alfa),
-                        0.6f to warnaLatar.copy(alpha = 0.5f * alfa),
-                        1f to Color.Transparent,
-                    ),
-                )
-            }
-        },
+        modifier.fillMaxWidth().semantics { isTraversalGroup = true; traversalIndex = -1f },
     ) {
+        // Bar selebar skrin di bawah (dan termasuk) bar status: di bahagian paling atas ia hanyalah
+        // halaman (tiada latar, tiada garis); sebaik sahaja ada kandungan di bawahnya ia menjadi
+        // kaca dengan garis halus di bawah. Hanya dilukis bila kelihatan.
+        if (alfa > 0f) {
+            LatarKacaRata(
+                latar,
+                isi = isi,
+                modifier = Modifier.matchParentSize().graphicsLayer { alpha = alfa }.drawWithContent {
+                    drawContent()
+                    val tebal = 1.dp.toPx()
+                    drawRect(garis, topLeft = Offset(0f, size.height - tebal), size = androidx.compose.ui.geometry.Size(size.width, tebal))
+                },
+            )
+        }
         Box(Modifier.fillMaxWidth().statusBarsPadding()) {
-            // Kapsul kaca di belakang kandungan kepala; hanya dilukis bila kelihatan.
-            if (alfa > 0f) {
-                KapsulKaca(
-                    latar,
-                    kesan = kesanKaca,
-                    modifier = Modifier.matchParentSize().padding(horizontal = 8.dp, vertical = 6.dp).graphicsLayer { alpha = alfa },
-                )
-            }
             KandunganKepala(bahasa, gelap, pengguna, onBahasa, onTema, onAkaun, onLogo)
         }
     }
