@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   CheckIcon, ChevronDownIcon, ChevronRightIcon, ExternalLinkIcon, GiftIcon, InfoIcon, ShieldCheckIcon, LanguagesIcon, LayoutGridIcon,
-  Loader2Icon, LocateFixedIcon, MapPinIcon, PaletteIcon, PencilIcon, type LucideIcon,
+  Loader2Icon, LocateFixedIcon, MapPinIcon, PaletteIcon, PencilIcon, SearchIcon, type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -77,6 +77,8 @@ const ms = {
   kiraPoket: 'Jejak perbelanjaan mengikut kitaran gaji, bukan bulan kalendar.',
   semuaNegeri: '← Semua negeri',
   pilihNegeri: 'Pilih negeri dahulu.',
+  cariZon: 'Cari zon atau negeri',
+  tiadaPadanan: 'Tiada zon yang sepadan',
   ralatZon:
     'Senarai zon tidak dapat dimuatkan. Semak sambungan internet anda, kemudian cuba sekali lagi.',
   cubaLagi: 'Cuba lagi',
@@ -108,12 +110,31 @@ const en: typeof ms = {
   kiraPoket: 'Track spending by pay cycle, not calendar month.',
   semuaNegeri: '← All states',
   pilihNegeri: 'Choose a state first.',
+  cariZon: 'Search zone or state',
+  tiadaPadanan: 'No matching zones',
   ralatZon:
     "The zone list couldn't be loaded. Check your internet connection, then try again.",
   cubaLagi: 'Try again',
   memuatkan: 'Loading zone list…',
 };
 const TEKS = { ms, en };
+
+type ZonBaris = { jakimCode: string; daerah: string; negeri: string };
+
+function BarisZon({ z, onPilih }: { z: ZonBaris; onPilih: (z: ZonBaris) => void }) {
+  return (
+    <button
+      onClick={() => onPilih(z)}
+      className="group flex w-full items-center justify-between gap-6 rounded-2xl px-3 py-3 text-left transition-colors hover:bg-accent hover:text-accent-foreground"
+    >
+      {/* Satu zon boleh meliputi tujuh daerah. Memotongnya
+          menyembunyikan daerah yang mungkin sedang dicari
+          pengguna, jadi ia dibiarkan membalut. */}
+      <span className="min-w-0 text-pretty leading-relaxed">{z.daerah}</span>
+      <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground group-hover:bg-card">{z.jakimCode}</span>
+    </button>
+  );
+}
 
 export default function TetapanPage() {
   const router = useRouter();
@@ -125,6 +146,7 @@ export default function TetapanPage() {
   const [memuatZon, setMemuatZon] = useState(true);
   const [showZoneSelector, setShowZoneSelector] = useState(false);
   const [selectedNegeri, setSelectedNegeri] = useState('');
+  const [cariZon, setCariZon] = useState('');
   const senaraiZonRef = useRef<HTMLDivElement | null>(null);
   const [adaLagiBawah, setAdaLagiBawah] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
@@ -149,7 +171,7 @@ export default function TetapanPage() {
       cancelAnimationFrame(id);
       window.removeEventListener('resize', semakLagiBawah);
     };
-  }, [showZoneSelector, selectedNegeri, memuatZon, ralatZon, allZones, semakLagiBawah]);
+  }, [showZoneSelector, selectedNegeri, cariZon, memuatZon, ralatZon, allZones, semakLagiBawah]);
 
   useEffect(() => {
     const savedName = localStorage.getItem('msolat_zone_name');
@@ -224,6 +246,11 @@ export default function TetapanPage() {
   };
 
   const negeriList = Array.from(new Set(allZones.map(z => z.negeri)));
+  const qZon = cariZon.trim().toLowerCase();
+  const mencariZon = qZon.length > 0;
+  const zonDitapis: ZonBaris[] = mencariZon
+    ? allZones.filter((z: ZonBaris) => z.daerah.toLowerCase().includes(qZon) || z.negeri.toLowerCase().includes(qZon) || z.jakimCode.toLowerCase().includes(qZon))
+    : [];
 
   // Zon disimpan sebagai "WLY01 · Kuala Lumpur". Rentetan titik-tengah itu
   // ialah format storan, bukan sesuatu yang perlu dibaca begitu — jadi ia
@@ -420,14 +447,14 @@ export default function TetapanPage() {
       )} */}
 
       {/* Pemilih zon */}
-      <Dialog open={showZoneSelector} onOpenChange={open => { setShowZoneSelector(open); if (!open) setSelectedNegeri(''); }}>
+      <Dialog open={showZoneSelector} onOpenChange={open => { setShowZoneSelector(open); if (!open) { setSelectedNegeri(''); setCariZon(''); } }}>
         <DialogContent lembaran className="flex max-h-[80vh] max-w-lg flex-col overflow-hidden max-sm:h-[calc(100dvh-env(safe-area-inset-top)-10px)] max-sm:overflow-hidden">
           <DialogHeader>
             <DialogTitle className="paparan text-2xl">
-              {selectedNegeri || t.pilihZon}
+              {(!mencariZon && selectedNegeri) || t.pilihZon}
             </DialogTitle>
             <DialogDescription asChild>
-              {selectedNegeri ? (
+              {selectedNegeri && !mencariZon ? (
                 <button
                   className="text-left text-sm text-primary transition-opacity hover:opacity-80"
                   onClick={() => setSelectedNegeri('')}
@@ -439,6 +466,22 @@ export default function TetapanPage() {
               )}
             </DialogDescription>
           </DialogHeader>
+
+          {/* Carian merentas semua negeri, seperti aplikasi iOS dan Android. */}
+          <label className="flex min-h-12 items-center gap-3 rounded-full bg-muted px-4">
+            <SearchIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            <input
+              type="search"
+              value={cariZon}
+              onChange={e => setCariZon(e.target.value)}
+              placeholder={t.cariZon}
+              aria-label={t.cariZon}
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none"
+            />
+          </label>
 
           <div className="relative -mx-1 flex min-h-0 flex-1 flex-col">
             <div
@@ -462,6 +505,14 @@ export default function TetapanPage() {
                 </div>
               ) : memuatZon ? (
                 <p className="py-6 text-muted-foreground">{t.memuatkan}</p>
+              ) : mencariZon ? (
+                zonDitapis.length === 0 ? (
+                  <p className="py-6 text-muted-foreground">{t.tiadaPadanan}</p>
+                ) : (
+                  <div className="flex flex-col gap-0.5">
+                    {zonDitapis.map(z => <BarisZon key={z.jakimCode} z={z} onPilih={handleZoneSelect} />)}
+                  </div>
+                )
               ) : !selectedNegeri ? (
                 <div className="flex flex-col gap-0.5">
                   {negeriList.map(negeri => (
@@ -476,19 +527,7 @@ export default function TetapanPage() {
                 </div>
               ) : (
                 <div className="flex flex-col gap-0.5">
-                  {allZones.filter(z => z.negeri === selectedNegeri).map(z => (
-                    <button
-                      key={z.jakimCode}
-                      onClick={() => handleZoneSelect(z)}
-                      className="group flex w-full items-center justify-between gap-6 rounded-2xl px-3 py-3 text-left transition-colors hover:bg-accent hover:text-accent-foreground"
-                    >
-                      {/* Satu zon boleh meliputi tujuh daerah. Memotongnya
-                          menyembunyikan daerah yang mungkin sedang dicari
-                          pengguna, jadi ia dibiarkan membalut. */}
-                      <span className="min-w-0 text-pretty leading-relaxed">{z.daerah}</span>
-                      <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground group-hover:bg-card">{z.jakimCode}</span>
-                    </button>
-                  ))}
+                  {allZones.filter(z => z.negeri === selectedNegeri).map(z => <BarisZon key={z.jakimCode} z={z} onPilih={handleZoneSelect} />)}
                 </div>
               )}
             </div>
