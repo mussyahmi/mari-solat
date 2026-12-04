@@ -193,7 +193,7 @@ private fun binaShaderKanta(): RuntimeShader? =
  * Kesan kaca yang disimpan mengikut saiz: shader tidak dikompil semula, dan RenderEffect hanya
  * dibina semula apabila saiz bar berubah (putaran skrin).
  */
-private class KesanKaca(private val shader: RuntimeShader?, private val kaburPx: Float, private val jalurPx: Float, private val kuasaPx: Float) {
+internal class KesanKaca(private val shader: RuntimeShader?, private val kaburPx: Float, private val jalurPx: Float, private val kuasaPx: Float) {
     private var w = -1f
     private var h = -1f
     private var kesan: androidx.compose.ui.graphics.RenderEffect? = null
@@ -224,6 +224,15 @@ private class KesanKaca(private val shader: RuntimeShader?, private val kaburPx:
     }
 }
 
+/** Kesan kaca (shader kanta dikompil) yang diingat; panggil di luar syarat supaya kekal. */
+@Composable
+internal fun rememberKesanKaca(): KesanKaca {
+    val ketumpatan = LocalDensity.current
+    return remember(ketumpatan) {
+        with(ketumpatan) { KesanKaca(binaShaderKanta(), 10.dp.toPx(), JALUR_KANTA.toPx(), KUASA_KANTA.toPx()) }
+    }
+}
+
 /**
  * Kapsul kaca cair yang dikongsi oleh bar bawah dan kepala: kandungan di belakang ([latar])
  * dilukis semula dikabur, dibias di tepi (API 33+) dan ditepu, kemudian isian, kilauan, tepi
@@ -233,11 +242,11 @@ private class KesanKaca(private val shader: RuntimeShader?, private val kaburPx:
 internal fun KapsulKaca(
     latar: LatarKaca,
     modifier: Modifier = Modifier,
+    kesan: KesanKaca = rememberKesanKaca(),
     kandungan: @Composable BoxScope.() -> Unit = {},
 ) {
     val gelap = LocalGelap.current
     val skema = MaterialTheme.colorScheme
-    val ketumpatan = LocalDensity.current
 
     // Warna kaca. Dengan kabur (API 31+) isian lebih nipis; tanpanya isian lebih pekat.
     val adaKabur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -262,9 +271,7 @@ internal fun KapsulKaca(
 
     val lapisKaca = rememberGraphicsLayer()
     var asalKaca by remember { mutableStateOf(Offset.Zero) }
-    val kesanKaca = remember(ketumpatan) {
-        with(ketumpatan) { KesanKaca(binaShaderKanta(), 10.dp.toPx(), JALUR_KANTA.toPx(), KUASA_KANTA.toPx()) }
-    }
+    val kesanKaca = kesan
 
     Box(
         modifier

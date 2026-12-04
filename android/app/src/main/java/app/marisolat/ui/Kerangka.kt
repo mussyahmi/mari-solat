@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -48,7 +51,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,13 +63,14 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -182,10 +185,11 @@ fun Kerangka() {
         val basuh = warnaBasuh(fasa, LocalRona.current, LocalGelap.current)
         val latarKaca = rememberLatarKaca()
         val laluanSemasa = sekarang?.destination?.route
-        val laluanKini by rememberUpdatedState(laluanSemasa)
-        val keadaanKepala = remember { KeadaanKepala { laluanKini } }
+        val keadaanKepala = remember { KeadaanKepala() }
         val ketumpatan = LocalDensity.current
-        var ruangKepala by remember { mutableStateOf(0.dp) }
+        // Anggaran awal (bar status + tinggi kepala) supaya bingkai pertama tidak melompat.
+        val atasStatus = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        var ruangKepala by remember { mutableStateOf(atasStatus + 64.dp) }
         Box(Modifier.fillMaxSize()) {
             // Sumber kabur bar kaca: latar, basuhan dan kandungan, tetapi bukan bar itu sendiri.
             Box(
@@ -208,17 +212,22 @@ fun Kerangka() {
                     // Kandungan memanjang ke kedua-dua tepi dan ditatal di belakang kepala serta bar
                     // kaca terapung; setiap skrin menambah ruangAtas() dan ruangBawah() supaya item
                     // pertama bermula di bawah kepala dan item terakhir boleh melepasi bar.
-                    CompositionLocalProvider(LocalRuangBar provides ruangBarKaca(), LocalRuangKepala provides ruangKepala) {
-                        NavHost(
-                            nav, startDestination = Tab.HARI_INI.laluan,
-                            modifier = Modifier.nestedScroll(keadaanKepala.sambungan),
-                        ) {
-                            composable(Tab.HARI_INI.laluan) {
+                    CompositionLocalProvider(
+                        LocalRuangBar provides ruangBarKaca(),
+                        LocalRuangKepala provides ruangKepala,
+                        LocalKeadaanKepala provides keadaanKepala,
+                    ) {
+                        NavHost(nav, startDestination = Tab.HARI_INI.laluan) {
+                            // Setiap skrin tahu laluannya supaya kedudukan tatalnya dilaporkan ke kepala.
+                            fun skrin(tab: Tab, isi: @Composable () -> Unit) = composable(tab.laluan) {
+                                CompositionLocalProvider(LocalLaluanSkrin provides tab.laluan, content = isi)
+                            }
+                            skrin(Tab.HARI_INI) {
                                 HariIniSkrin(t.bahasa, onBukaJejak = { ke(Tab.JEJAK) }, onBukaTetapan = { ke(Tab.TETAPAN) })
                             }
-                            composable(Tab.JEJAK.laluan) { JejakSkrin(t.bahasa) }
-                            composable(Tab.KIBLAT.laluan) { KiblatSkrin(t.bahasa) }
-                            composable(Tab.TETAPAN.laluan) { TetapanSkrin(t) }
+                            skrin(Tab.JEJAK) { JejakSkrin(t.bahasa) }
+                            skrin(Tab.KIBLAT) { KiblatSkrin(t.bahasa) }
+                            skrin(Tab.TETAPAN) { TetapanSkrin(t) }
                         }
                     }
                 }
@@ -269,8 +278,11 @@ private fun Kepala(
     val kurang = gerakDikurangkan()
     val alfa by animateFloatAsState(if (kaca) 1f else 0f, if (kurang) snap() else tween(220), label = "kaca")
     val warnaLatar = MaterialTheme.colorScheme.background
+    // Kesan kanta dibina sekali untuk kepala, bukan setiap kali kepala menjadi kaca.
+    val kesanKaca = rememberKesanKaca()
     Box(
-        modifier.fillMaxWidth().drawBehind {
+        // TalkBack membaca kepala dahulu walaupun ia dilukis selepas kandungan.
+        modifier.fillMaxWidth().semantics { isTraversalGroup = true; traversalIndex = -1f }.drawBehind {
             // Kesan tepi tatal (seperti iOS 26): kandungan yang lalu di belakang bar status dan di
             // celah sekitar kapsul dipudar ke warna latar, jadi ia tidak kelihatan tajam.
             if (alfa > 0f) {
@@ -289,7 +301,8 @@ private fun Kepala(
             if (alfa > 0f) {
                 KapsulKaca(
                     latar,
-                    Modifier.matchParentSize().padding(horizontal = 8.dp, vertical = 6.dp).graphicsLayer { alpha = alfa },
+                    kesan = kesanKaca,
+                    modifier = Modifier.matchParentSize().padding(horizontal = 8.dp, vertical = 6.dp).graphicsLayer { alpha = alfa },
                 )
             }
             KandunganKepala(bahasa, gelap, pengguna, onBahasa, onTema, onAkaun, onLogo)

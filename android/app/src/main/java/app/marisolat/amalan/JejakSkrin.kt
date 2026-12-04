@@ -15,6 +15,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import app.marisolat.ui.rememberSkrolKepala
 import app.marisolat.ui.ruangAtas
 import app.marisolat.ui.ruangBawah
 import app.marisolat.ui.TajukHalaman
@@ -42,7 +43,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -126,7 +126,7 @@ fun JejakSkrin(bahasa: String) {
 
     Box(Modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = ruangAtas() + 16.dp, bottom = ruangBawah()),
+            Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala()).padding(start = 20.dp, end = 20.dp, top = ruangAtas() + 16.dp, bottom = ruangBawah()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (pengguna != null) {

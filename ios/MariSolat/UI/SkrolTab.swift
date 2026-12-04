@@ -7,8 +7,9 @@ struct SkrolTab<Isi: View>: View {
     var jarak: CGFloat = 16
     @ViewBuilder var isi: () -> Isi
     @State private var ditatal = false
-    @State private var atasKandungan: CGFloat = 0
-    @State private var atasSkrol: CGFloat = 0
+    /// Ukuran setiap bingkai (iOS 17) disimpan di luar keadaan SwiftUI supaya kandungan tab
+    /// tidak dibina semula setiap bingkai tatal; hanya `ditatal` yang mencetuskan kemas kini.
+    @State private var ukuran = UkuranSkrol()
 
     var body: some View {
         Group {
@@ -28,8 +29,8 @@ struct SkrolTab<Isi: View>: View {
                             Color.clear.preference(key: AtasSkrol.self, value: g.frame(in: .global).minY + g.safeAreaInsets.top)
                         }
                     }
-                    .onPreferenceChange(AtasKandungan.self) { atasKandungan = $0; kemas() }
-                    .onPreferenceChange(AtasSkrol.self) { atasSkrol = $0; kemas() }
+                    .onPreferenceChange(AtasKandungan.self) { ukuran.atasKandungan = $0; kemas() }
+                    .onPreferenceChange(AtasSkrol.self) { ukuran.atasSkrol = $0; kemas() }
             }
         }
         .preference(key: KepalaDitatal.self, value: ditatal)
@@ -53,9 +54,15 @@ struct SkrolTab<Isi: View>: View {
     }
 
     private func kemas() {
-        let baru = atasKandungan < atasSkrol - 0.5
+        let baru = ukuran.atasKandungan < ukuran.atasSkrol - 0.5
         if baru != ditatal { ditatal = baru }
     }
+}
+
+/// Pemegang biasa (bukan @Observable) untuk ukuran setiap bingkai.
+private final class UkuranSkrol {
+    var atasKandungan: CGFloat = 0
+    var atasSkrol: CGFloat = 0
 }
 
 /// Benar jika kandungan tab sudah ditatal dari bahagian paling atas.
