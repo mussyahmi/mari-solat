@@ -47,6 +47,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.dropShadow
@@ -55,6 +56,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
@@ -73,6 +75,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
@@ -257,17 +261,37 @@ internal fun LatarKacaRata(latar: LatarKaca, isi: Color, modifier: Modifier = Mo
     val lapis = rememberGraphicsLayer()
     var asal by remember { mutableStateOf(Offset.Zero) }
     val warna = if (adaKabur) isi else isi.copy(alpha = 0.94f)
+    // Pad rakaman di luar bar: kira-kira 3 sigma kabur 24dp.
+    val pad = with(ketumpatan) { 36.dp.toPx() }
     Box(
         modifier
+            .clipToBounds()
             .onGloballyPositioned { asal = it.positionInWindow() }
             .drawBehind {
                 if (kesan != null && size.minDimension > 1f) {
                     if (lapis.renderEffect !== kesan) lapis.renderEffect = kesan
+                    // Kedudukan bar dalam sumber: lapisan dianjak sebanyak ini supaya kandungan
+                    // yang dikabur betul-betul di belakang bar (tidak teranjak atau meregang).
                     val anjak = asal - latar.asal
-                    lapis.record(size = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())) {
-                        translate(-anjak.x, -anjak.y) { drawLayer(latar.lapis) }
+                    // Rakam sedikit kandungan sebenar di luar bar (setakat yang wujud dalam sumber)
+                    // supaya kabur di tepi mengambil sampel kandungan itu, bukan baris tepi yang
+                    // diregang oleh TileMode.CLAMP. Di tepi skrin (bar status) tiada pad, jadi
+                    // tiada kawasan lutsinar yang ikut dikabur.
+                    val sumber = latar.lapis.size
+                    val kiri = anjak.x.coerceIn(0f, pad)
+                    val atas = anjak.y.coerceIn(0f, pad)
+                    val kanan = (sumber.width - anjak.x - size.width).coerceIn(0f, pad)
+                    val bawah = (sumber.height - anjak.y - size.height).coerceIn(0f, pad)
+                    lapis.topLeft = IntOffset(-kiri.toInt(), -atas.toInt())
+                    lapis.clip = true
+                    lapis.record(
+                        size = IntSize((size.width + kiri + kanan).toInt(), (size.height + atas + bawah).toInt()),
+                    ) {
+                        translate(-anjak.x + kiri.toInt(), -anjak.y + atas.toInt()) { drawLayer(latar.lapis) }
                     }
-                    drawLayer(lapis)
+                    // Kabur (dan CLAMP) melimpah keluar dari lapisan; potong tepat pada sempadan bar
+                    // supaya tiada salinan kabur di bawah garis halus atau di atas bar status.
+                    clipRect { drawLayer(lapis) }
                 }
                 drawRect(warna)
             },

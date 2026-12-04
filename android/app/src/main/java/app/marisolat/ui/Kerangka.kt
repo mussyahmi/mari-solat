@@ -330,7 +330,8 @@ private fun KandunganKepala(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            Modifier.clip(CircleShape).clickable(onClick = onLogo),
+            // Bukan CircleShape: kapsul itu memotong sisi kiri jubin logo menjadi separuh bulatan.
+            Modifier.clip(bentukLogo(40.dp)).clickable(onClick = onLogo),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
