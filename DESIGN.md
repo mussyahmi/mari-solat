@@ -140,7 +140,7 @@ A prayer is always its own colour, on every screen and every platform.
 - **Hierarchy comes from weight and colour before size.** Three text colours (foreground, muted, faint) and two weights (normal, semibold) do most of the work; reach for a bigger size last.
 - **Sizes come from the scale only, no one-off sizes.** Web: text-xs 12, text-sm 14 (default body), text-base 16, text-lg 18, text-xl 20, text-2xl 24 (card titles), text-3xl to 5xl (page titles and the countdown only). The apps use the matching sizes in Taip.kt and Tema.swift.
 - Weights: 400 for body, 500 to 700 for labels and titles. 800 only for a single hero number; never 900.
-- Sentence case everywhere. No ALL CAPS, apart from tiny tag labels.
+- Sentence case everywhere. No ALL CAPS, apart from tiny tag labels, and those get extra letter spacing (about 0.05em).
 
 ---
 
@@ -150,7 +150,8 @@ A prayer is always its own colour, on every screen and every platform.
 - Screen side margins on phones: **16 px**.
 - Card inner padding: **20 px** (`p-5`), 16 px on dense rows.
 - Gap between cards: **12 px** (`gap-3`). Between sections: 24 px.
-- One idea per card. If a card needs a scroll of its own, it's two cards.
+- **A card is a group.** One idea per card; if something isn't a group, it doesn't need a card. If a card needs a scroll of its own, it's two cards.
+- **Prefer space or a background change over a border** to separate things. Add a line only when space can't do it.
 
 ### Touch and actions
 - Touch targets: at least 44pt on iOS, 48dp on Android, 44px on the web under touch.
@@ -169,12 +170,13 @@ A prayer is always its own colour, on every screen and every platform.
 | Buttons, chips, tabs, segmented controls, search fields | Full pill |
 | Icon chips | Circle or 12 px squircle, tinted `-lembut` with a strong-colour icon |
 
-No sharp corners anywhere.
+No sharp corners anywhere, and never mix square and rounded on one screen.
 
 ---
 
 ## 7. Depth and glass
 
+- **Depth comes from where a thing sits, never from looks.** A card in the page gets the card shadow; something floating gets glass. Never add a stronger shadow just to make something stand out: use position, size or colour instead.
 - **Cards:**
   - Light mode: a soft shadow (`--bayang-kad`) plus a 1 px border at 70% of `--border` alpha.
   - Dark mode: a faint top highlight (white 7%) and a faint border (about 7%). **Never a bright white outline.**
@@ -227,11 +229,45 @@ No sharp corners anywhere.
 - **Errors say what happened and whether anything changed,** then the next step. ✓ "Tiada apa yang dipadam. Semak sambungan dan cuba lagi." / "Nothing was deleted. Check your connection and try again." ✗ "Ralat berlaku." / "An error occurred."
 - **Islamic terms are used plainly** (Subuh, Dhuha, qada, zikir), without over-explaining. Arabic appears in Arabic script, with a translation.
 - **No em dash (—)** in any user-visible text. Use a comma, a full stop or a colon.
+- **No emoji in the wording.** A designed mark such as ✓ or ✦ is fine; a smiley or 🙏 in a sentence is not.
 - App name: **MariSolat**, one word.
 
 ---
 
-## 11. Checklist for every UI change
+## 11. Patterns
+
+The tokens say which value; these say which arrangement. Two screens can use only valid tokens and still look like different apps.
+
+### Buttons
+
+| Role | Look | How many |
+|---|---|---|
+| Main | Solid (theme colour) | One per screen or sheet |
+| Secondary | Outline | Any |
+| Tertiary | Plain text | Any |
+| Delete, in a list or sheet | Red text, not solid | One |
+| Delete, inside its own confirm | Solid red | One |
+
+- Delete, Reset and Archive are always **labelled with words**, never a bare icon.
+- Only something permanent uses red. A reversible action (archive, hide) never borrows it.
+- **The delete red must never look like the theme colour.** Today it sits about 32° from the pink theme (`--rona` 355) at a similar lightness: check a delete button against a normal button in the pink theme, in light and dark, whenever buttons change. Never move `--destructive` or a theme hue toward the other.
+
+### Confirm dialogs
+- **The title names the thing:** "Padam penanda?" / "Delete bookmark?", never "Anda pasti?" / "Are you sure?".
+- **The body says what changes, then what doesn't change.** The second line (smaller, muted) is what makes a safe action feel safe: "Kiraan qada anda tidak terjejas." / "Your qada counts are not affected."
+- Footer: Batal / Cancel as outline, the action solid (solid red if it deletes).
+
+### Asking for something on Hari ini
+- **At most one card that asks the user for something** (sign in, turn on azan, allow location, rate the app). Two stacked feels like a survey and the second gets ignored. Decide the order, first match wins.
+- A quiet permanent signpost (like a footer link) is not an asking card.
+
+### Empty states
+- **Every list that can be empty gets a line saying why it's empty and what to do next**, in both languages. Example: "Belum ada qada direkodkan. Tambah apabila anda teringat." / "No qada recorded yet. Add one when you remember."
+- Include the empty states you create yourself (everything filtered out, a search with no match).
+
+---
+
+## 12. Checklist for every UI change
 
 - [ ] The screen answers its one question first.
 - [ ] It fits warm character: colour only with meaning, and no colour works alone.
@@ -241,4 +277,5 @@ No sharp corners anywhere.
 - [ ] Every string is in BM and EN, short and kind, with no em dash; errors say whether anything changed.
 - [ ] It keeps the category conventions in section 1, and does not break our four ways of standing out.
 - [ ] Fraunces only on titles and big numbers; glass only on things that float; one main action.
+- [ ] Buttons, confirms, asking cards and empty states follow section 11; delete still looks different from the theme colour in the pink theme.
 - [ ] Screenshotted and audited against the `refactoring-ui` skill.
