@@ -35,6 +35,7 @@
     <string name="waktu_isyak">Isyak</string>
     <string name="langit_dalam">%1$s dalam %2$s</string>
     <string name="langit_pada">pada %1$s</string>
+    <string name="langit_cincin">%1$d daripada %2$d solat ditunaikan hari ini</string>
     <string name="langit_selesai">Semua waktu hari ini telah berlalu</string>
     <string name="langit_tukar">tukar</string>
     <string name="langit_keterangan">%1$s, %2$s · %3$s</string>

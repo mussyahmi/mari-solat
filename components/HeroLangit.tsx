@@ -19,6 +19,7 @@ const ms = {
   bertukar: (baki: string) => `bertukar dalam ${baki}`,
   sepertiga: '⅓ malam',
   sepertigaLabel: (m: string, t: string) => `Satu pertiga malam: ${m} hingga ${t}`,
+  cincin: (n: number, j: number) => `${n} daripada ${j} solat ditunaikan hari ini`,
 };
 const en: typeof ms = {
   dalam: (w, baki) => `${w} in ${baki}`,
@@ -31,6 +32,7 @@ const en: typeof ms = {
   bertukar: baki => `changes in ${baki}`,
   sepertiga: 'last ⅓',
   sepertigaLabel: (m, t) => `Last third of the night: ${m} to ${t}`,
+  cincin: (n, j) => `${n} of ${j} prayers done today`,
 };
 const TEKS = { ms, en };
 
@@ -51,6 +53,27 @@ const UFUK = 78;
 const AMP = 52;
 const PAD = 18;
 const LIMA: Slot[] = [...SLOT];
+
+/** Cincin kemajuan solat hari ini: 44px, garisan 4px, bermula dari jam 12 mengikut arah jam. */
+const CINCIN_R = 20;
+const CINCIN_LILIT = 2 * Math.PI * CINCIN_R;
+function CincinSolat({ n, label }: { n: number; label: string }) {
+  const nisbah = Math.min(n / LIMA.length, 1);
+  return (
+    <Link href="/amalan" aria-label={label} className="relative flex size-11 shrink-0 items-center justify-center rounded-full">
+      <svg viewBox="0 0 44 44" className="absolute inset-0 size-11 -rotate-90" aria-hidden>
+        <circle cx="22" cy="22" r={CINCIN_R} fill="none" stroke="#fff" strokeOpacity=".25" strokeWidth="4" />
+        {n > 0 && (
+          <circle
+            cx="22" cy="22" r={CINCIN_R} fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round"
+            strokeDasharray={`${CINCIN_LILIT * nisbah} ${CINCIN_LILIT}`}
+          />
+        )}
+      </svg>
+      <span className="relative text-sm font-bold tabular-nums text-white" aria-hidden>{n}/{LIMA.length}</span>
+    </Link>
+  );
+}
 
 /**
  * Hero halaman utama: berapa lama lagi ke waktu seterusnya, dan perjalanan
@@ -80,7 +103,7 @@ export default function HeroLangit({
   paparan?: { tajuk: string; keterangan: string; fasa: Fasa };
 }) {
   const t = useTeks(TEKS);
-  const { amalan, log } = useAmalanHariIni();
+  const { amalan, log, adaAkaun } = useAmalanHariIni();
 
   const statik = !!paparan || !seterusnya || !masa;
   // Lengkung hanya memerlukan jarak relatif antara waktu, jadi tarikh asas
@@ -129,15 +152,22 @@ export default function HeroLangit({
   // Tanda solat yang sudah ditunaikan — hari ini sahaja.
   const amalanSolat = statik ? undefined : amalan.find(a => a.jenis === 'solat');
   const ditunai = (amalanSolat && log[amalanSolat.id]?.solat) ?? [];
+  // Cincin kemajuan: hari ini sahaja (bukan semalam atau esok) dan hanya bila log masuk.
+  const solatHariIni = amalan.find(a => a.jenis === 'solat');
+  const nSolat = (solatHariIni && log[solatHariIni.id]?.solat)?.filter(sl => LIMA.includes(sl)).length ?? 0;
+  const tunjukCincin = !paparan && adaAkaun;
 
 
   const namaZon = zon?.split(' · ').slice(1).join(' · ') || zon;
 
   return (
     <section className="relative overflow-hidden rounded-3xl p-4 text-white shadow-[var(--bayang-kad)] sm:p-6" style={{ background: LANGIT[fasa] }}>
-      <h1 className="tabular text-[1.75rem] font-extrabold leading-tight tracking-tight [text-wrap:balance] sm:text-4xl">
-        {paparan ? paparan.tajuk : t.dalam(namaSeterusnya, bakiTeks)}
-      </h1>
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="tabular min-w-0 text-[1.75rem] font-extrabold leading-tight tracking-tight [text-wrap:balance] sm:text-4xl">
+          {paparan ? paparan.tajuk : t.dalam(namaSeterusnya, bakiTeks)}
+        </h1>
+        {tunjukCincin && <CincinSolat n={nSolat} label={t.cincin(nSolat, LIMA.length)} />}
+      </div>
       <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-white/90 sm:text-base">
         <span className="tabular">{paparan ? paparan.keterangan : masa ? t.pada(fmt(masa)) : ''}</span>
         {/* Zon dan pautan tukar untuk hari ini sahaja; hari lain sudah ada kad tarikh dan zon di bawah. */}

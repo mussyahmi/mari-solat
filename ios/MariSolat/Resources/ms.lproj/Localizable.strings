@@ -184,6 +184,7 @@
 "langit_bertukar" = "bertukar dalam %1$@";
 "langit_sepertiga" = "⅓ malam";
 "langit_sepertiga_label" = "Satu pertiga malam: %1$@ hingga %2$@";
+"langit_cincin" = "%1$ld daripada %2$ld solat ditunaikan hari ini";
 "status_terakhir" = "Terakhir";
 "status_buka" = "Buka";
 "status_log_masuk" = "Log masuk untuk menjejak solat, zikir dan bacaan Al-Quran anda.";

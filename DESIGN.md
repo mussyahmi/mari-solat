@@ -151,7 +151,7 @@ A prayer is always its own colour, on every screen and every platform.
 - 4 px grid. Common steps: 6, 8, 12, 16, 20, 24.
 - Screen side margins on phones: **16 px**.
 - Card inner padding: **20 px** (`p-5`), 16 px on dense rows and on the sky card on phones.
-- Gap between cards: **12 px** (`gap-3`). Between sections: 24 px.
+- Gap between cards: **16 px** (`gap-4`). Between sections: 24 px.
 - **A card is a group.** One idea per card; if something isn't a group, it doesn't need a card. If a card needs a scroll of its own, it's two cards.
 - **Prefer space or a background change over a border** to separate things. Add a line only when space can't do it.
 

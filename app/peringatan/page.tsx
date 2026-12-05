@@ -104,7 +104,7 @@ export default function PeringatanPage() {
               onClick={() => pergi(semasa - 1)}
               disabled={semasa === 1}
               aria-label={t.sebelum}
-              className="flex size-10 items-center justify-center rounded-full bg-card shadow-sm transition-colors hover:bg-muted disabled:opacity-30"
+              className="sentuh flex size-10 items-center justify-center rounded-full bg-card shadow-sm transition-colors hover:bg-muted disabled:opacity-30"
             >
               <ChevronLeft className="size-4" />
             </button>
@@ -118,7 +118,7 @@ export default function PeringatanPage() {
                 aria-label={t.halaman(n)}
                 aria-current={n === semasa ? 'page' : undefined}
                 className={cn(
-                  'size-10 rounded-full text-sm font-semibold tabular-nums transition-colors',
+                  'sentuh size-10 rounded-full text-sm font-semibold tabular-nums transition-colors',
                   n === semasa ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-card text-foreground/70 shadow-sm hover:text-foreground'
                 )}
               >
@@ -130,7 +130,7 @@ export default function PeringatanPage() {
               onClick={() => pergi(semasa + 1)}
               disabled={semasa === jumlahHalaman}
               aria-label={t.selepas}
-              className="flex size-10 items-center justify-center rounded-full bg-card shadow-sm transition-colors hover:bg-muted disabled:opacity-30"
+              className="sentuh flex size-10 items-center justify-center rounded-full bg-card shadow-sm transition-colors hover:bg-muted disabled:opacity-30"
             >
               <ChevronRight className="size-4" />
             </button>

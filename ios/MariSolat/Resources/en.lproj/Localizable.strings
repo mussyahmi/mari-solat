@@ -184,6 +184,7 @@
 "langit_bertukar" = "changes in %1$@";
 "langit_sepertiga" = "last ⅓";
 "langit_sepertiga_label" = "Last third of the night: %1$@ to %2$@";
+"langit_cincin" = "%1$ld of %2$ld prayers done today";
 "status_terakhir" = "Last read";
 "status_buka" = "Open";
 "status_log_masuk" = "Sign in to track your solat, zikir and Quran reading.";

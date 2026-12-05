@@ -539,7 +539,7 @@ export default function AmalanPage() {
 
       {senarai.length === 0 ? (
         // Amalan lalai sedang dicipta — sekejap sahaja.
-        <div className="space-y-3">
+        <div className="space-y-4">
           <Skeleton className="h-10 w-56 rounded-full" />
           <Skeleton className="h-24 w-full rounded-3xl" />
           <Skeleton className="h-24 w-full rounded-3xl" />
@@ -595,13 +595,13 @@ export default function AmalanPage() {
                   aria-label={t.hariSebelum}
                   disabled={dipilih <= awalRekod}
                   onClick={() => setDipilih(tambahHari(dipilih, -1))}
-                  className="rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-25"
+                  className="sentuh rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-25"
                 ><ChevronLeft className="size-4" /></button>
                 <button
                   aria-label={t.hariSelepas}
                   disabled={dipilih >= hariIni}
                   onClick={() => setDipilih(tambahHari(dipilih, 1))}
-                  className="rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-25"
+                  className="sentuh rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-25"
                 ><ChevronRight className="size-4" /></button>
               </div>
             </div>
@@ -711,11 +711,11 @@ export default function AmalanPage() {
             </div>
 
             <div className="mt-5 flex items-center gap-1">
-              <button aria-label={t.sebelum} onClick={() => setAnjakan(n => n + 1)} disabled={dari <= awalRekod} className="rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-25">
+              <button aria-label={t.sebelum} onClick={() => setAnjakan(n => n + 1)} disabled={dari <= awalRekod} className="sentuh rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-25">
                 <ChevronLeft className="size-4" />
               </button>
               <span className="min-w-36 text-center text-sm tabular-nums">{tajukJulat(paparan, dari, hingga, bahasa)}</span>
-              <button aria-label={t.selepas} onClick={() => setAnjakan(n => n - 1)} disabled={anjakan === 0} className="rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-25">
+              <button aria-label={t.selepas} onClick={() => setAnjakan(n => n - 1)} disabled={anjakan === 0} className="sentuh rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-25">
                 <ChevronRight className="size-4" />
               </button>
             </div>
@@ -838,11 +838,11 @@ export default function AmalanPage() {
                       </span>
                     ) : (
                       <>
-                        <button aria-label={t.naik} disabled={i <= 2} onClick={() => alihAmalan(i, -1)} className="rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowUp className="size-4" /></button>
-                        <button aria-label={t.turun} disabled={i === senarai.length - 1} onClick={() => alihAmalan(i, 1)} className="rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowDown className="size-4" /></button>
+                        <button aria-label={t.naik} disabled={i <= 2} onClick={() => alihAmalan(i, -1)} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowUp className="size-4" /></button>
+                        <button aria-label={t.turun} disabled={i === senarai.length - 1} onClick={() => alihAmalan(i, 1)} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowDown className="size-4" /></button>
                       </>
                     )}
-                    <button aria-label={t.ubah(a.nama)} onClick={() => setBorang({ asal: a })} className="rounded p-1.5 text-muted-foreground hover:text-foreground"><Pencil className="size-4" /></button>
+                    <button aria-label={t.ubah(a.nama)} onClick={() => setBorang({ asal: a })} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground"><Pencil className="size-4" /></button>
                     {!adalahLalai(a) && (
                       <button aria-label={t.padamAmalan(a.nama)} onClick={() => setSahPadam(a)} className="ml-1 rounded-full px-2.5 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10 pointer-coarse:min-h-11">{t.padam}</button>
                     )}
@@ -1067,11 +1067,11 @@ function KepalaAmalan({
 function Pengira({ nilai, onTukar, warnaTeks, labelTolak, labelTambah }: { nilai: number; onTukar: (n: number) => void; warnaTeks: string; labelTolak: string; labelTambah: string }) {
   return (
     <div className="flex shrink-0 items-center rounded-full border border-border/60 bg-card shadow-sm">
-      <button type="button" aria-label={labelTolak} disabled={nilai === 0} onClick={() => onTukar(Math.max(0, nilai - 1))} className="flex size-10 items-center justify-center rounded-full disabled:opacity-30">
+      <button type="button" aria-label={labelTolak} disabled={nilai === 0} onClick={() => onTukar(Math.max(0, nilai - 1))} className="sentuh flex size-10 items-center justify-center rounded-full disabled:opacity-30">
         <Minus className="size-4" />
       </button>
       <span className="angka-paparan w-7 text-center text-xl">{nilai}</span>
-      <button type="button" aria-label={labelTambah} onClick={() => onTukar(nilai + 1)} className={cn('flex size-10 items-center justify-center rounded-full', warnaTeks)}>
+      <button type="button" aria-label={labelTambah} onClick={() => onTukar(nilai + 1)} className={cn('sentuh flex size-10 items-center justify-center rounded-full', warnaTeks)}>
         <Plus className="size-4" strokeWidth={2.5} />
       </button>
     </div>
@@ -1275,8 +1275,8 @@ function BarisZikir({
                   onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
                   className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"
                 />
-                <button type="button" aria-label={t.naik} disabled={i === 0} onClick={() => { const x = [...item]; [x[i - 1], x[i]] = [x[i], x[i - 1]]; simpanSenarai(x); }} className="rounded-full p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowUp className="size-4" /></button>
-                <button type="button" aria-label={t.turun} disabled={i === item.length - 1} onClick={() => { const x = [...item]; [x[i], x[i + 1]] = [x[i + 1], x[i]]; simpanSenarai(x); }} className="rounded-full p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowDown className="size-4" /></button>
+                <button type="button" aria-label={t.naik} disabled={i === 0} onClick={() => { const x = [...item]; [x[i - 1], x[i]] = [x[i], x[i - 1]]; simpanSenarai(x); }} className="sentuh rounded-full p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowUp className="size-4" /></button>
+                <button type="button" aria-label={t.turun} disabled={i === item.length - 1} onClick={() => { const x = [...item]; [x[i], x[i + 1]] = [x[i + 1], x[i]]; simpanSenarai(x); }} className="sentuh rounded-full p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowDown className="size-4" /></button>
                 <button type="button" aria-label={t.buangZikir(it.nama)} disabled={item.length === 1} onClick={() => simpanSenarai(item.filter(x => x.id !== it.id))} className="rounded-full px-2.5 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10 disabled:opacity-25 pointer-coarse:min-h-11">{t.buang}</button>
               </li>
             ))}
@@ -1291,7 +1291,7 @@ function BarisZikir({
               autoFocus
               className="min-w-0 flex-1 rounded-full bg-muted px-4 py-2.5 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
             />
-            <button type="button" onClick={tambah} disabled={!baru.trim()} aria-label={t.tambah} className={cn('flex size-10 shrink-0 items-center justify-center rounded-full text-white disabled:opacity-40', p.pekat)}>
+            <button type="button" onClick={tambah} disabled={!baru.trim()} aria-label={t.tambah} className={cn('sentuh flex size-10 shrink-0 items-center justify-center rounded-full text-white disabled:opacity-40', p.pekat)}>
               <Plus className="size-5" />
             </button>
           </div>
@@ -1319,7 +1319,7 @@ function BarisZikir({
                       onClick={() => tulisSlot(sl, penuh ? [] : item.map(it => it.id))}
                       aria-label={t.tandaWaktu(LABEL_SLOT[sl])}
                       aria-pressed={penuh}
-                      className="-m-1.5 rounded-full p-1.5 transition-transform active:scale-90"
+                      className="sentuh -m-1.5 rounded-full p-1.5 transition-transform active:scale-90"
                     >
                       <TandaBulat aktif={penuh} separa={!penuh && ditanda.length > 0} warna={p.css} />
                     </button>

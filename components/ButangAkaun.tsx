@@ -56,7 +56,7 @@ export default function ButangAkaun() {
 
   if (!user) {
     return (
-      <Button variant="ghost" size="sm" onClick={masuk} aria-label={t.logMasuk}>
+      <Button variant="ghost" size="sm" onClick={masuk} aria-label={t.logMasuk} className="sentuh">
         <UserRoundIcon />
       </Button>
     );
@@ -64,7 +64,7 @@ export default function ButangAkaun() {
 
   return (
     <>
-      <Button variant="ghost" size="sm" onClick={() => setBuka(true)} aria-label={t.akaunAnda}>
+      <Button variant="ghost" size="sm" onClick={() => setBuka(true)} aria-label={t.akaunAnda} className="sentuh">
         {user.photoURL ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={user.photoURL} alt="" className="size-5 rounded-full" referrerPolicy="no-referrer" />

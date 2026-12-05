@@ -291,7 +291,7 @@ function warnaSamaran(alias: string) {
 }
 
 
-const btnBulat = 'flex size-9 items-center justify-center rounded-full text-lg transition-colors disabled:opacity-25';
+const btnBulat = 'sentuh flex size-9 items-center justify-center rounded-full text-lg transition-colors disabled:opacity-25';
 const btnSekunder = 'rounded-full bg-muted px-6 py-2.5 text-sm font-medium transition-colors hover:bg-muted/70 pointer-coarse:min-h-11';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -1249,7 +1249,7 @@ export default function QadaSolatPage() {
                 </div>
 
                 {/* Nota */}
-                <div className="mt-12 grid max-w-2xl gap-3">
+                <div className="mt-12 grid max-w-2xl gap-4">
                   <section className="kad p-5 sm:p-6">
                     <div className="flex items-center gap-3">
                       <CipIkon ikon={Heart} w={3} />
@@ -1434,7 +1434,7 @@ export default function QadaSolatPage() {
                       onClick={sendChat}
                       disabled={!chatInput.trim() || sendingChat}
                       aria-label={t.hantarMesej}
-                      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-30"
+                      className="sentuh flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-30"
                     >
                       <SendHorizontal className="size-4" />
                     </button>
@@ -1460,7 +1460,7 @@ export default function QadaSolatPage() {
                 onClick={generateFreeAlias}
                 disabled={aliasChecking}
                 aria-label={t.janaNamaLain}
-                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-card/70 text-accent-foreground transition-colors hover:bg-card disabled:opacity-40"
+                className="sentuh flex size-9 shrink-0 items-center justify-center rounded-full bg-card/70 text-accent-foreground transition-colors hover:bg-card disabled:opacity-40"
               >
                 {aliasChecking ? (
                   <Loader2 className="size-4 animate-spin" />

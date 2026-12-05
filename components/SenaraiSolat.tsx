@@ -174,7 +174,7 @@ export default function SenaraiSolat({
                   aria-label={t.tanda(LABEL_SLOT[sl])}
                   aria-pressed={sudah}
                   className={cn(
-                    'relative flex size-9 shrink-0 items-center justify-center rounded-full transition-all active:scale-90',
+                    'sentuh flex size-9 shrink-0 items-center justify-center rounded-full transition-all active:scale-90',
                     sudah ? (seragam ? cn('shadow-sm', w.teks) : 'text-white shadow-sm') : 'border-[2.5px]',
                     !sudahMasuk(sl) && !sudah && 'opacity-50'
                   )}

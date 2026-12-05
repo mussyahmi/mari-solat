@@ -272,6 +272,23 @@
   box-shadow: var(--bayang-kad);
 }
 
+/* Sasaran sentuh: butang ikon kecil kekal kecil pada mata, tetapi di skrin
+   sentuh kawasan ketikannya sekurang-kurangnya 44px, berpusat pada butang. */
+@utility sentuh {
+  position: relative;
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
 /* ──────────────────────────────────────────────────────────────
    Warna fasa
    Satu warna bagi setiap fasa hari, digunakan sebagai basuhan

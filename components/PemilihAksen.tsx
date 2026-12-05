@@ -44,7 +44,7 @@ export default function PemilihAksen() {
               aria-pressed={aksen === a.id}
               title={a.nama[bahasa]}
               className={cn(
-                'flex size-10 items-center justify-center rounded-full text-white shadow-sm transition-transform hover:scale-105',
+                'sentuh flex size-10 items-center justify-center rounded-full text-white shadow-sm transition-transform hover:scale-105',
                 lekap && aksen === a.id && 'ring-2 ring-foreground ring-offset-2 ring-offset-card'
               )}
               style={{ background: `oklch(0.6 0.15 ${a.rona})` }}

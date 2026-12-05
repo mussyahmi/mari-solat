@@ -116,7 +116,7 @@ export default function SyaratSahSolatPage() {
       {/* Setiap syarat membawa huraian dan dalil, jadi setiap satu mendapat
           kadnya sendiri; dalil duduk dalam blok berwarna lembut sepadan. */}
       <SenaraiSkrol className="max-w-3xl">
-      <ul className="space-y-3">
+      <ul className="space-y-4">
         {senarai.map((item, i) => {
           const p = palet(i);
           return (

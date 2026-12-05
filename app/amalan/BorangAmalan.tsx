@@ -209,7 +209,7 @@ function Isi({
                 aria-pressed={d.warna === i}
                 onClick={() => kemas({ warna: i })}
                 className={cn(
-                  'flex size-9 items-center justify-center rounded-full text-white transition-transform hover:scale-105',
+                  'sentuh flex size-9 items-center justify-center rounded-full text-white transition-transform hover:scale-105',
                   w.pekat,
                   d.warna === i && 'ring-2 ring-foreground ring-offset-2 ring-offset-background'
                 )}
@@ -279,8 +279,8 @@ function Isi({
                     onChange={e => kemas({ item: item.map(x => x.id === it.id ? { ...x, nama: e.target.value } : x) })}
                     maxLength={60}
                   />
-                  <button type="button" aria-label={t.naik} disabled={i === 0} onClick={() => alih(i, -1)} className="rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowUp className="size-4" /></button>
-                  <button type="button" aria-label={t.turun} disabled={i === item.length - 1} onClick={() => alih(i, 1)} className="rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowDown className="size-4" /></button>
+                  <button type="button" aria-label={t.naik} disabled={i === 0} onClick={() => alih(i, -1)} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowUp className="size-4" /></button>
+                  <button type="button" aria-label={t.turun} disabled={i === item.length - 1} onClick={() => alih(i, 1)} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowDown className="size-4" /></button>
                   <button type="button" aria-label={t.buang} onClick={() => kemas({ item: item.filter(x => x.id !== it.id) })} className="rounded-full px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:min-h-11">{t.buang}</button>
                 </li>
               ))}

@@ -165,7 +165,7 @@ export default function Header() {
         size="sm"
         onClick={() => tukar(bahasa === 'ms' ? 'en' : 'ms')}
         aria-label={t.tukarBahasa}
-        className="text-xs font-semibold tracking-wide"
+        className="sentuh text-xs font-semibold tracking-wide"
       >
         {KOD_BAHASA[bahasa === 'ms' ? 'en' : 'ms']}
       </Button>
@@ -180,6 +180,7 @@ export default function Header() {
           size="sm"
           onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
           aria-label={resolvedTheme === 'dark' ? t.keCerah : t.keGelap}
+          className="sentuh"
         >
           {resolvedTheme === 'dark' ? <Sun /> : <Moon />}
         </Button>

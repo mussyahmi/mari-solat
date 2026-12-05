@@ -85,6 +85,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -285,6 +286,9 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
                         hari, offset, sterus, kini, t, bahasa,
                         semalam = m.semalam, esok = m.esok,
                         ditunai = if (offset == 0) status?.solat.orEmpty() else emptySet(),
+                        // Cincin kemajuan: hanya bila log masuk dan hari ini; kiraan sama seperti "Solat x/5".
+                        cincin = if (offset == 0 && uid != null) status?.solat?.size else null,
+                        onCincin = onBukaJejak,
                         onTukar = onBukaTetapan,
                         onLaman = { bukaLaman(konteks, it) },
                     )
@@ -435,6 +439,7 @@ private fun teksTarikh(h: WaktuHari): Pair<String, String> {
 private fun KadLangit(
     hari: WaktuHari, offset: Int, sterus: Seterusnya?, kini: Instant, t: Tetapan, bahasa: String,
     semalam: WaktuHari?, esok: WaktuHari?, ditunai: Set<String>,
+    cincin: Int?, onCincin: () -> Unit,
     onTukar: () -> Unit, onLaman: (String) -> Unit,
 ) {
     val fasa = when (offset) {
@@ -451,6 +456,13 @@ private fun KadLangit(
         letterSpacing = (-0.025).em, fontFeatureSettings = "tnum", color = Color.White,
     )
     val lembut = Color.White.copy(alpha = 0.9f)
+    // Tajuk dengan cincin kemajuan di penjuru kanan atas; tajuk membalut di sebelahnya.
+    @Composable fun Tajuk(teks: String) {
+        Row(verticalAlignment = Alignment.Top) {
+            Text(teks, style = tajukGaya, modifier = Modifier.weight(1f))
+            if (cincin != null) CincinSolat(cincin, onCincin, Modifier.padding(start = 12.dp))
+        }
+    }
     Column(
         Modifier.fillMaxWidth().bayangKad(bentuk).clip(bentuk).kecerunan160(langit(fasa)).padding(16.dp),
     ) {
@@ -462,10 +474,10 @@ private fun KadLangit(
                     color = lembut, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp),
                 )
             }
-            sterus == null -> Text(stringResource(R.string.langit_selesai), style = tajukGaya)
+            sterus == null -> Tajuk(stringResource(R.string.langit_selesai))
             else -> {
                 val nama = stringResource(labelWaktu(sterus.waktu))
-                Text(stringResource(R.string.langit_dalam, nama, formatBakiRingkas(Duration.between(kini, sterus.masa), stringResource(R.string.unit_jam), stringResource(R.string.baki_sekejap))), style = tajukGaya)
+                Tajuk(stringResource(R.string.langit_dalam, nama, formatBakiRingkas(Duration.between(kini, sterus.masa), stringResource(R.string.unit_jam), stringResource(R.string.baki_sekejap))))
                 FlowRow(
                     Modifier.padding(top = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -511,6 +523,37 @@ private fun KadLangit(
         }
         Spacer(Modifier.height(if (statik) 28.dp else 4.dp))
         Lengkung(hari, kini, statik = statik, nampakMatahari = !statik && sterus?.esok == false, ditunai = ditunai)
+    }
+}
+
+/** Cincin kemajuan solat hari ini (44dp, garisan 4dp); ketik untuk ke Jejak Ibadah. */
+@Composable
+private fun CincinSolat(kiraan: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val jumlah = SLOT.size
+    val label = stringResource(R.string.langit_cincin, kiraan, jumlah)
+    Box(
+        // Bulatan 44: kawasan sentuh dilanjutkan ke 48 tanpa mengubah susun atur.
+        modifier.ketikLuas(menegak = 2.dp, mendatar = 2.dp, onClick = onClick)
+            .semantics { contentDescription = label }
+            .size(44.dp)
+            .drawBehind {
+                val g = 4.dp.toPx()
+                val tl = Offset(g / 2, g / 2)
+                val uk = Size(size.width - g, size.height - g)
+                drawArc(Color.White.copy(alpha = 0.25f), 0f, 360f, false, tl, uk, style = Stroke(g))
+                val nisbah = (kiraan.toFloat() / jumlah).coerceIn(0f, 1f)
+                if (nisbah > 0f) {
+                    drawArc(Color.White, -90f, 360f * nisbah, false, tl, uk, style = Stroke(g, cap = StrokeCap.Round))
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            "$kiraan/$jumlah",
+            color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+            style = TextStyle(fontFeatureSettings = "tnum"),
+            modifier = Modifier.clearAndSetSemantics {},
+        )
     }
 }
 

@@ -131,7 +131,7 @@ export default function Footer() {
                 onClick={() => setIndeks(i => Math.max(0, i - 1))}
                 disabled={indeks === 0}
                 aria-label={t.sebelum}
-                className="rounded-full bg-muted p-1.5 transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-30"
+                className="sentuh rounded-full bg-muted p-1.5 transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-30"
               >
                 <ChevronLeftIcon className="size-4" />
               </button>
@@ -158,7 +158,7 @@ export default function Footer() {
                 onClick={() => setIndeks(i => Math.min(KOD_QR.length - 1, i + 1))}
                 disabled={indeks === KOD_QR.length - 1}
                 aria-label={t.seterusnya}
-                className="rounded-full bg-muted p-1.5 transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-30"
+                className="sentuh rounded-full bg-muted p-1.5 transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-30"
               >
                 <ChevronRightIcon className="size-4" />
               </button>

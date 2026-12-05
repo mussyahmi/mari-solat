@@ -158,7 +158,7 @@ export default function KadPeringatan({ p, kedudukan }: { p: Peringatan; keduduk
           onClick={() => setDisimpan(togolSimpan(p.id).includes(p.id))}
           aria-label={disimpan ? t.buang : t.simpan}
           aria-pressed={disimpan}
-          className="-m-1.5 shrink-0 rounded-full p-1.5 transition-transform active:scale-90"
+          className="sentuh -m-1.5 shrink-0 rounded-full p-1.5 transition-transform active:scale-90"
         >
           <Heart className={cn('size-5', disimpan ? 'fill-w4 text-w4' : 'text-muted-foreground')} />
         </button>
@@ -178,9 +178,9 @@ export default function KadPeringatan({ p, kedudukan }: { p: Peringatan; keduduk
             {teks.arab && p.jenis === 'quran' && (
               <>
                 {/* Ayat sebagai pusat kad, ditutup penanda nombor ayat tradisional. */}
-                <p dir="rtl" lang="ar" className="font-arab text-center text-[1.7rem] leading-[2.1] text-foreground">
+                <p dir="rtl" lang="ar" className="font-arab text-center text-3xl leading-[2.1] text-foreground">
                   {teks.arab}{' '}
-                  <span className={cn('whitespace-nowrap text-[1.4rem]', g.teks)}>﴿{angkaArab(p.ayat)}﴾</span>
+                  <span className={cn('whitespace-nowrap text-2xl', g.teks)}>﴿{angkaArab(p.ayat)}﴾</span>
                 </p>
                 <div className={cn('my-4 flex items-center gap-3', g.teks)} aria-hidden>
                   <span className="h-px flex-1 bg-current opacity-20" />

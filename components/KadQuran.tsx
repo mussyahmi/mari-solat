@@ -133,11 +133,11 @@ export default function KadQuran({
           </span>
         ) : (
         <div className="flex shrink-0 items-center rounded-full border border-border/60 bg-card shadow-sm">
-          <button type="button" aria-label={t.tolak} disabled={dibuat === 0} onClick={() => set(dibuat - 1)} className="flex size-10 items-center justify-center rounded-full disabled:opacity-30">
+          <button type="button" aria-label={t.tolak} disabled={dibuat === 0} onClick={() => set(dibuat - 1)} className="sentuh flex size-10 items-center justify-center rounded-full disabled:opacity-30">
             <Minus className="size-4" />
           </button>
           <span className="angka-paparan w-7 text-center text-xl">{dibuat}</span>
-          <button type="button" aria-label={t.tambah} onClick={() => set(dibuat + 1)} className={cn('flex size-10 items-center justify-center rounded-full', p.teks)}>
+          <button type="button" aria-label={t.tambah} onClick={() => set(dibuat + 1)} className={cn('sentuh flex size-10 items-center justify-center rounded-full', p.teks)}>
             <Plus className="size-4" strokeWidth={2.5} />
           </button>
         </div>

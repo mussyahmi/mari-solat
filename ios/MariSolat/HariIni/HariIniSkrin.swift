@@ -132,7 +132,8 @@ struct HariIniSkrin: View {
                 KadLangit(hari: hari, offset: offset, sterus: sterus, kini: kini, namaZon: t.namaZon,
                           semalam: m.semalam, esok: m.esok,
                           ditunai: offset == 0 ? model.status?.solat ?? [] : [],
-                          onTukar: onBukaTetapan)
+                          cincin: offset == 0 && uid != nil ? model.status?.solat.count : nil,
+                          onTukar: onBukaTetapan, onCincin: onBukaJejak)
                 BarisTarikh(hari: hari)
             }
             RelWaktu(hari: hari, seterusnya: offset == 0 && sterus?.esok == false ? sterus?.waktu : nil,
@@ -312,7 +313,10 @@ private struct KadLangit: View {
     let semalam: WaktuHari?
     let esok: WaktuHari?
     let ditunai: Set<String>
+    /// Bilangan solat ditunaikan hari ini (sama dengan "Solat x/5" di Status hari ini); nil = sembunyi.
+    let cincin: Int?
     let onTukar: () -> Void
+    let onCincin: () -> Void
 
     private let lembut = Color.white.opacity(0.9)
     private var tajukGaya: Font { Fon.jakarta(28, 800) }
@@ -329,7 +333,7 @@ private struct KadLangit: View {
             } else if let s = sterus {
                 kiraan(s)
             } else {
-                tajuk(T.teks("langit_selesai"))
+                barisTajuk(T.teks("langit_selesai"))
             }
             Spacer().frame(height: statik ? 28 : 4)
             Lengkung(hari: hari, kini: kini, statik: statik,
@@ -347,10 +351,24 @@ private struct KadLangit: View {
             .foregroundStyle(.white).accessibilityAddTraits(.isHeader)
     }
 
+    /// Tajuk dengan cincin kemajuan solat di penjuru kanan atas (jika ada).
+    private func barisTajuk(_ s: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            tajuk(s).frame(maxWidth: .infinity, alignment: .leading)
+            if let n = cincin {
+                Button(action: onCincin) { CincinSolat(n: n, jumlah: SLOT.count) }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(T.teks("langit_cincin", n, SLOT.count))
+                    .accessibilityAddTraits(.isButton)
+            }
+        }
+    }
+
     @ViewBuilder private func kiraan(_ s: Seterusnya) -> some View {
         let baki = formatBaki(Int(s.masa.timeIntervalSince(kini)), jam: T.teks("unit_jam"), minit: "m",
                               sekejap: T.teks("baki_sekejap"))
-        tajuk(T.teks("langit_dalam", labelWaktu(s.waktu), baki))
+        barisTajuk(T.teks("langit_dalam", labelWaktu(s.waktu), baki))
         Alir(jarak: 6, jarakBaris: 2) {
             Text(T.teks("langit_pada", formatJam(s.masa))).monospacedDigit()
             if let namaZon {
@@ -391,6 +409,31 @@ private struct KadLangit: View {
             }
             .padding(.top, 12)
         }
+    }
+}
+
+/// Cincin kemajuan solat harian: trek putih 25%, lengkok putih dari pukul 12 ikut jam, tiada animasi.
+private struct CincinSolat: View {
+    let n: Int
+    let jumlah: Int
+
+    var body: some View {
+        let pecahan = jumlah > 0 ? min(max(CGFloat(n) / CGFloat(jumlah), 0), 1) : 0
+        ZStack {
+            Circle().inset(by: 2).stroke(.white.opacity(0.25), lineWidth: 4)
+            if pecahan > 0 {
+                Circle().inset(by: 2).trim(from: 0, to: pecahan)
+                    .stroke(.white, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
+            Text(verbatim: "\(n)/\(jumlah)")
+                .font(Fon.jakarta(14, 700)).monospacedDigit()
+                .foregroundStyle(.white)
+                .lineLimit(1).fixedSize()
+        }
+        .frame(width: 44, height: 44)
+        .contentShape(Rectangle())
+        .transaction { $0.animation = nil }
     }
 }
 
