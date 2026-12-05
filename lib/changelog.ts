@@ -21,6 +21,38 @@ export type Entri = {
 
 export const CHANGELOG: Entri[] = [
   {
+    versi: '2.3.2',
+    tarikh: '2026-12-06',
+    perubahan: {
+      ms: [
+        'Cabaran Qada kini menunjukkan kemajuan anda sendiri dan jumlah bersama semua peserta, tanpa menyenaraikan kedudukan sesiapa',
+      ],
+      en: [
+        'The Qada challenge now shows your own progress and the total everyone has made up together, without ranking anyone',
+      ],
+    },
+    baiki: {
+      ms: [
+        'Solat yang sudah ditunaikan dan hari dalam jalur 30 hari kini ditanda dengan ikon, bukan warna sahaja',
+        'Teks di atas latar berwarna kini lebih jelas dibaca, termasuk di Jejak Ibadah dan Arah Kiblat',
+        'Butang dan pautan kecil kini lebih mudah diketik',
+        'Senarai kosong dan mesej ralat kini menerangkan apa yang berlaku dan langkah seterusnya',
+        'Butang padam kini berlabel, dan pengesahan menyebut apa yang akan dipadam dan apa yang kekal',
+        'Notis privasi kini kad biasa, dan Hari ini hanya memaparkan satu permintaan pada satu masa',
+        'Kiraan streak qada kini lebih memberi semangat apabila terlepas sehari dua',
+      ],
+      en: [
+        'Prayers you have done and days in the 30-day strip now show an icon, not just a colour',
+        'Text on coloured backgrounds is now easier to read, including in the Ibadah Tracker and Qibla Direction',
+        'Small buttons and links are now easier to tap',
+        'Empty lists and error messages now explain what happened and what to do next',
+        'Delete buttons are now labelled, and confirmations say what will be deleted and what stays',
+        'The privacy notice is now a normal card, and Today shows only one request at a time',
+        'The qada streak wording is now more encouraging when you miss a day or two',
+      ],
+    },
+  },
+  {
     versi: '2.3.1',
     tarikh: '2026-12-05',
     perubahan: { ms: [], en: [] },
