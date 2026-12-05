@@ -67,7 +67,7 @@ const ms = {
   kadarHarian: 'Kadar harian',
   kurangKadar: 'Kurangkan kadar harian',
   tambahKadar: 'Tambah kadar harian',
-  anggaranSelesai: 'Anggaran selesai',
+  anggaranSelesai: 'Siap dalam',
   streak: 'Streak',
   hari: (() => 'hari') as (n: number) => string,
   solatTertinggal: 'Solat yang tertinggal',
@@ -177,7 +177,7 @@ const en: typeof ms = {
   kadarHarian: 'Daily pace',
   kurangKadar: 'Decrease daily pace',
   tambahKadar: 'Increase daily pace',
-  anggaranSelesai: 'Estimated finish',
+  anggaranSelesai: 'Done in',
   streak: 'Streak',
   hari: n => (n === 1 ? 'day' : 'days'),
   solatTertinggal: 'Missed prayers',
@@ -1009,8 +1009,12 @@ export default function QadaSolatPage() {
                   <dd className="mt-1.5">
                     {estimation ? (
                       <>
-                        <span className="block text-sm font-semibold leading-tight text-w1">{estimation.label}</span>
-                        <span className="block text-[11px] text-accent-foreground/80">{estimation.date}</span>
+                        <span className="sr-only">{estimation.label}, {estimation.date}</span>
+                        <span aria-hidden className="flex items-baseline justify-center gap-1">
+                          <span className="angka-paparan text-xl leading-none text-w1">{estimation.nilai}</span>
+                          <span className="text-xs text-accent-foreground/80">{estimation.unit}</span>
+                        </span>
+                        <span aria-hidden className="mt-1 block whitespace-nowrap text-[11px] text-accent-foreground/80">{estimation.date}</span>
                       </>
                     ) : <span className="text-sm text-accent-foreground/80">-</span>}
                   </dd>

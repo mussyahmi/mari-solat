@@ -123,18 +123,41 @@ const en: typeof ms = {
 };
 const LABEL_SIAP = { ms, en };
 
-export function estimateCompletion(total: number, rate: number, bahasa: Bahasa = 'ms'): { label: string; date: string } | null {
+/** Unit untuk nombor besar anggaran (sama corak dengan kadar harian dan streak: nombor + unit). */
+const UNIT_SIAP = {
+  ms: { hari: () => 'hari', bulan: () => 'bulan', tahun: () => 'tahun' },
+  en: {
+    hari: (n: number) => (n === 1 ? 'day' : 'days'),
+    bulan: (n: number) => (n === 1 ? 'month' : 'months'),
+    tahun: (n: number) => (n === 1 ? 'year' : 'years'),
+  },
+};
+
+export type Anggaran = {
+  /** Ayat penuh, cth. "11 tahun 3 bulan lagi": untuk pembaca skrin. */
+  label: string;
+  /** Nombor besar dalam unit terbesar yang penuh, cth. 11. */
+  nilai: number;
+  /** Unit bagi `nilai`, cth. "tahun". */
+  unit: string;
+  date: string;
+};
+
+export function estimateCompletion(total: number, rate: number, bahasa: Bahasa = 'ms'): Anggaran | null {
   if (total <= 0 || rate <= 0) return null;
   const t = LABEL_SIAP[bahasa];
+  const u = UNIT_SIAP[bahasa];
   const days = Math.ceil(total / rate);
   const date = new Date();
   date.setDate(date.getDate() + days);
-  let label: string;
-  if (days === 1) label = t.esok;
-  else if (days < 30) label = t.hari(days);
-  else if (days < 365) {
+  let label: string, nilai: number, unit: string;
+  if (days < 30) {
+    label = days === 1 ? t.esok : t.hari(days);
+    nilai = days; unit = u.hari(days);
+  } else if (days < 365) {
     const mo = Math.floor(days / 30), rem = days % 30;
     label = rem > 0 ? t.bulanHari(mo, rem) : t.bulan(mo);
+    nilai = mo; unit = u.bulan(mo);
   } else {
     // Pada skala tahun, baki hari ialah ketepatan palsu — kadar harian itu
     // sendiri berubah jauh lebih kerap daripada itu. Dua unit sudah memadai.
@@ -143,8 +166,9 @@ export function estimateCompletion(total: number, rate: number, bahasa: Bahasa =
     const bulan = Math.round(days / 30.44);
     const yr = Math.floor(bulan / 12), mo = bulan % 12;
     label = mo > 0 ? t.tahunBulan(yr, mo) : t.tahun(yr);
+    nilai = yr; unit = u.tahun(yr);
   }
-  return { label, date: formatMalayDate(date, bahasa) };
+  return { label, nilai, unit, date: formatMalayDate(date, bahasa) };
 }
 
 export function isMonthComplete(mk: string): boolean {
