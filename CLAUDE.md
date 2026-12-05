@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Design language (read first)
+
+**Before any UI/UX change, on web, Android or iOS, read [DESIGN.md](DESIGN.md) and follow it.** It sets the genre (warm character), colour, type, spacing, shape, glass, motion, voice and the parity rules, plus a checklist to run on every change. If a change needs to break a rule, update DESIGN.md first with the owner's agreement.
+
 ## Commands
 
 ```bash
