@@ -26,9 +26,11 @@ export const CHANGELOG: Entri[] = [
     perubahan: {
       ms: [
         'Cabaran Qada kini menunjukkan kemajuan anda sendiri dan jumlah bersama semua peserta, tanpa menyenaraikan kedudukan sesiapa',
+        'Cincin kemajuan di kad langit menunjukkan berapa solat telah ditunaikan hari ini. Ketik untuk ke Jejak Ibadah',
       ],
       en: [
         'The Qada challenge now shows your own progress and the total everyone has made up together, without ranking anyone',
+        'A progress ring on the sky card shows how many prayers you have done today. Tap it to open the Ibadah Tracker',
       ],
     },
     baiki: {
@@ -40,6 +42,7 @@ export const CHANGELOG: Entri[] = [
         'Butang padam kini berlabel, dan pengesahan menyebut apa yang akan dipadam dan apa yang kekal',
         'Notis privasi kini kad biasa, dan Hari ini hanya memaparkan satu permintaan pada satu masa',
         'Kiraan streak qada kini lebih memberi semangat apabila terlepas sehari dua',
+        'Di laman web, butang ikon kecil lebih mudah diketik, teks Arab lebih seragam saiznya dan jarak antara kad lebih lega',
       ],
       en: [
         'Prayers you have done and days in the 30-day strip now show an icon, not just a colour',
@@ -49,6 +52,7 @@ export const CHANGELOG: Entri[] = [
         'Delete buttons are now labelled, and confirmations say what will be deleted and what stays',
         'The privacy notice is now a normal card, and Today shows only one request at a time',
         'The qada streak wording is now more encouraging when you miss a day or two',
+        'On the website, small icon buttons are easier to tap, Arabic text sizes are more consistent and cards have a little more space between them',
       ],
     },
   },
