@@ -139,7 +139,7 @@ A prayer is always its own colour, on every screen and every platform.
 - **Times and numbers always use tabular figures**, so digits don't jump as they change.
 - **Hierarchy comes from weight and colour before size.** Three text colours (foreground, muted, faint) and two weights (normal, semibold) do most of the work; reach for a bigger size last.
 - **Sizes come from the scale only, no one-off sizes.** Web: text-xs 12, text-sm 14 (default body), text-base 16, text-lg 18, text-xl 20, text-2xl 24 (card titles), text-3xl to 5xl (page titles and the countdown only). The apps use the matching sizes in Taip.kt and Tema.swift.
-- Weights: 400 for body, 500 to 700 for labels and titles. 800 only for a single hero number; never 900.
+- Weights: 400 for body, 500 to 700 for labels and titles. 800 only for the one hero line on a screen (today: the sky card headline and Jejak Ibadah's "3/5", the same on all three apps); never 900.
 - Sentence case everywhere. No ALL CAPS, apart from tiny tag labels, and those get extra letter spacing (about 0.05em).
 
 ---
