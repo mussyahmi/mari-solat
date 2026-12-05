@@ -21,6 +21,21 @@ export type Entri = {
 
 export const CHANGELOG: Entri[] = [
   {
+    versi: '2.3.1',
+    tarikh: '2026-12-05',
+    perubahan: { ms: [], en: [] },
+    baiki: {
+      ms: [
+        'Aplikasi Android dan iPhone kini menggunakan ID my.marisolat. Jika anda memasang versi lama, padam aplikasi lama selepas memasang yang baharu',
+        'Panduan reka bentuk baharu supaya laman web, Android dan iPhone kekal sama rupa dan bahasa',
+      ],
+      en: [
+        'The Android and iPhone apps now use the ID my.marisolat. If you installed an older build, delete the old app after installing the new one',
+        'A new design guide keeps the website, Android and iPhone looking and sounding the same',
+      ],
+    },
+  },
+  {
     versi: '2.3.0',
     tarikh: '2026-12-04',
     perubahan: {
