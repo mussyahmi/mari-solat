@@ -128,7 +128,7 @@ struct KiblatSkrin: View {
                     }
                 }
             case .gagal:
-                KadRalat(isi: nil, butang: T.teks("kiblat_cuba_lagi")) { model.cari() }
+                KadRalat(isi: T.teks("kiblat_gagal_isi"), butang: T.teks("kiblat_cuba_lagi")) { model.cari() }
             case .mencari:
                 Kad {
                     HStack(spacing: 8) {
@@ -204,17 +204,18 @@ private struct KandunganKiblat: View {
                 .foregroundStyle(hadap ? tema.primary : Palet.w[2])
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+            // Di atas primaryContainer (menghadap), teks memakai onPrimaryContainer, bukan kelabu.
             Text(T.teks("kiblat_dari_utara", namaArah(bearing, bahasa: T.bahasa)))
-                .foregroundStyle(tema.onSurfaceVariant)
+                .foregroundStyle(hadap ? tema.onPrimaryContainer : tema.onSurfaceVariant)
             Dail(kiblat: bearing, heading: heading, hadap: hadap)
                 .frame(width: 240, height: 240)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 12)
                 .accessibilityHidden(true)
             if !kompas.tersedia {
-                teksTengah(T.teks("kiblat_tiada_kompas"))
+                teksTengah(T.teks("kiblat_tiada_kompas"), hadap: hadap)
             } else if !hadap && kompas.perluKalibrasi {
-                teksTengah(T.teks("kiblat_kalibrasi"))
+                teksTengah(T.teks("kiblat_kalibrasi"), hadap: hadap)
             }
         }
 
@@ -265,7 +266,7 @@ private struct KandunganKiblat: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(T.teks("kiblat_ragu")).paparan(18)
                 Text(T.teks("kiblat_ragu_teks")).font(Fon.badan).lineSpacing(6)
-                    .foregroundStyle(tema.onSurface.opacity(0.75))
+                    .foregroundStyle(tema.onSurface)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -273,8 +274,8 @@ private struct KandunganKiblat: View {
         .background(Color(uiColor: UIColor(lembut)), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 
-    private func teksTengah(_ s: String) -> some View {
-        Text(s).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+    private func teksTengah(_ s: String, hadap: Bool) -> some View {
+        Text(s).font(Fon.kecil).foregroundStyle(hadap ? tema.onPrimaryContainer : tema.onSurfaceVariant)
             .multilineTextAlignment(.center).frame(maxWidth: .infinity)
     }
 }
@@ -294,7 +295,7 @@ private struct Jubin: View {
             }
             .foregroundStyle(hadap && angka ? tema.primary : Palet.w[i])
             .lineLimit(2).minimumScaleFactor(0.8)
-            Text(label).font(Fon.jakarta(12)).foregroundStyle(tema.onSurface.opacity(0.7))
+            Text(label).font(Fon.jakarta(12)).foregroundStyle(tema.onSurface)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(16)

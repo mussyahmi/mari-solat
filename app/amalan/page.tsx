@@ -6,7 +6,7 @@ import {
   collection, deleteDoc, doc, getDocs, onSnapshot, orderBy, query, setDoc, updateDoc, writeBatch,
 } from 'firebase/firestore';
 import { toast } from 'sonner';
-import { ArrowDown, ArrowUp, BookOpen, Clock3, Check, ChevronDown, ChevronLeft, ChevronRight, Minus, MoonStar, Pencil, Pin, Plus, Sparkles, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, BookOpen, Clock3, Check, ChevronDown, ChevronLeft, ChevronRight, Minus, MoonStar, Pencil, Pin, Plus, Sparkles } from 'lucide-react';
 import { GRADIEN_PELANGI, GRADIEN_PELANGI_PEKAT, gradienPastel, palet, PALET_UTAMA } from '@/lib/aksen';
 import { db } from '@/firebase';
 import { useAkaun } from '@/components/AkaunProvider';
@@ -56,13 +56,13 @@ const labelBahagian = 'text-xs text-muted-foreground/60 uppercase tracking-wides
 const ms = {
   hariIni: 'Hari ini',
   semalam: 'Semalam',
-  gagalMuat: 'Amalan tidak dapat dimuatkan.',
-  gagalRekod: 'Rekod tidak dapat disimpan.',
-  gagalSimpan: 'Amalan tidak dapat disimpan.',
+  gagalMuat: 'Amalan tidak dapat dimuatkan. Rekod anda tidak berubah. Semak sambungan dan muat semula halaman.',
+  gagalRekod: 'Tidak disimpan. Rekod anda tidak berubah. Semak sambungan dan cuba lagi.',
+  gagalSimpan: 'Amalan tidak disimpan. Tiada apa yang berubah. Semak sambungan dan cuba lagi.',
   dipadam: (n: string) => `${n} dipadam`,
-  gagalPadam: 'Amalan tidak dapat dipadam.',
-  gagalSusun: 'Susunan tidak dapat disimpan.',
-  gagalCadangan: 'Cadangan tidak dapat ditambah.',
+  gagalPadam: 'Amalan belum dipadam dan masih dalam senarai. Semak sambungan dan cuba lagi.',
+  gagalSusun: 'Susunan tidak disimpan. Senarai kekal seperti tadi. Semak sambungan dan cuba lagi.',
+  gagalCadangan: 'Cadangan tidak ditambah. Senarai anda tidak berubah. Semak sambungan dan cuba lagi.',
   tajuk: 'Jejak Ibadah',
   pengenalan: 'Tandakan bacaan Al-Quran, zikir selepas solat dan puasa sunat setiap hari. Lihat semula konsistensi anda sepanjang minggu, bulan dan tahun.',
   logMasuk: 'Log masuk dengan Google',
@@ -76,7 +76,7 @@ const ms = {
   hariSebelum: 'Hari sebelum',
   hariSelepas: 'Hari selepas',
   kembali: 'Kembali ke hari ini',
-  tiadaJadual: 'Tiada amalan dijadualkan pada hari ini.',
+  tiadaJadual: 'Tiada amalan dijadualkan pada hari ini. Pilih hari lain, atau tambah amalan dengan butang Amalan di atas.',
   pencapaian: 'Ringkasan',
   tabHariIni: 'Hari ini',
   tabRingkasan: 'Ringkasan',
@@ -97,6 +97,9 @@ const ms = {
   padamAmalan: (n: string) => `Padam ${n}`,
   pastiPadamTajuk: (n: string) => `Padam ${n}?`,
   pastiPadamTeks: 'Amalan ini dan semua rekodnya akan dipadam. Tindakan ini tidak boleh dibuat asal.',
+  pastiPadamKekal: 'Amalan lain dan rekodnya tidak terjejas.',
+  buang: 'Buang',
+  statusHari: { penuh: 'semua selesai', separa: 'sebahagian selesai', belum: 'belum ditanda' },
   batal: 'Batal',
   padam: 'Padam',
   naik: 'Naik',
@@ -139,21 +142,21 @@ const ms = {
   lalaiNota: 'Amalan lalai, tidak boleh dipadam',
   buangZikir: (n: string) => `Buang ${n}`,
   tandaWaktu: (w: string) => `Tandakan semua zikir ${w}`,
-  gagalUbah: 'Senarai tidak dapat disimpan.',
-  pastiBuang: 'Buang?',
+  gagalUbah: 'Perubahan tidak disimpan. Senarai kekal seperti tadi. Semak sambungan dan cuba lagi.',
+  pastiBuang: 'Buang zikir?',
   solatBelum: 'Solat 5 waktu belum dijejak. Tambahkannya untuk menanda setiap waktu dan melihatnya dalam jadual pencapaian.',
   tambahSolat: 'Tambah Solat 5 waktu',
 };
 const en: typeof ms = {
   hariIni: 'Today',
   semalam: 'Yesterday',
-  gagalMuat: "Your practices couldn't be loaded.",
-  gagalRekod: "The record couldn't be saved.",
-  gagalSimpan: "The practice couldn't be saved.",
+  gagalMuat: "Your practices couldn't be loaded. Your records haven't changed. Check your connection and reload the page.",
+  gagalRekod: "Not saved. Your record hasn't changed. Check your connection and try again.",
+  gagalSimpan: "The practice wasn't saved. Nothing has changed. Check your connection and try again.",
   dipadam: n => `${n} deleted`,
-  gagalPadam: "The practice couldn't be deleted.",
-  gagalSusun: "The new order couldn't be saved.",
-  gagalCadangan: "The suggestions couldn't be added.",
+  gagalPadam: "The practice wasn't deleted and is still in your list. Check your connection and try again.",
+  gagalSusun: "The new order wasn't saved. Your list stays as it was. Check your connection and try again.",
+  gagalCadangan: "The suggestions weren't added. Your list hasn't changed. Check your connection and try again.",
   tajuk: 'Ibadah Tracker',
   pengenalan: 'Mark your Quran reading, zikir after prayer and sunnah fasts each day. Look back on your consistency across the week, month and year.',
   logMasuk: 'Sign in with Google',
@@ -167,7 +170,7 @@ const en: typeof ms = {
   hariSebelum: 'Previous day',
   hariSelepas: 'Next day',
   kembali: 'Back to today',
-  tiadaJadual: 'No practices scheduled for this day.',
+  tiadaJadual: 'No practices scheduled for this day. Pick another day, or add one with the Practice button above.',
   pencapaian: 'Overview',
   tabHariIni: 'Today',
   tabRingkasan: 'Overview',
@@ -188,6 +191,9 @@ const en: typeof ms = {
   padamAmalan: n => `Delete ${n}`,
   pastiPadamTajuk: n => `Delete ${n}?`,
   pastiPadamTeks: 'This practice and all its records will be deleted. This cannot be undone.',
+  pastiPadamKekal: 'Your other practices and their records are not affected.',
+  buang: 'Remove',
+  statusHari: { penuh: 'all done', separa: 'partly done', belum: 'not marked yet' },
   batal: 'Cancel',
   padam: 'Delete',
   naik: 'Move up',
@@ -230,8 +236,8 @@ const en: typeof ms = {
   lalaiNota: 'Default practice, cannot be deleted',
   buangZikir: n => `Remove ${n}`,
   tandaWaktu: w => `Mark all zikir for ${w}`,
-  gagalUbah: "Couldn't save the list.",
-  pastiBuang: 'Remove?',
+  gagalUbah: "Your change wasn't saved. The list stays as it was. Check your connection and try again.",
+  pastiBuang: 'Remove zikir?',
   solatBelum: "Your five daily prayers aren't tracked yet. Add them to tick each prayer and see them in your progress table.",
   tambahSolat: 'Add five daily prayers',
 };
@@ -525,7 +531,7 @@ export default function AmalanPage() {
         {/* Satu-satunya butang untuk menambah amalan baharu. */}
         <button
           onClick={() => setBorang({ asal: null })}
-          className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+          className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 pointer-coarse:min-h-11"
         >
           <Plus className="size-4" /> {t.amalan}
         </button>
@@ -548,7 +554,7 @@ export default function AmalanPage() {
                   type="button"
                   onClick={() => setTab(k)}
                   aria-pressed={tab === k}
-                  className="relative rounded-full px-5 py-2 text-sm"
+                  className="relative rounded-full px-5 py-2 text-sm pointer-coarse:min-h-11"
                 >
                   {tab === k && (
                     <motion.span layoutId="tabJejak" className="absolute inset-0 rounded-full bg-card shadow-sm dark:bg-accent" transition={spring.susunAtur} />
@@ -613,7 +619,7 @@ export default function AmalanPage() {
             />
 
             {dipilih !== hariIni && (
-              <button onClick={() => setDipilih(hariIni)} className="mt-2 text-sm text-primary hover:underline">
+              <button onClick={() => setDipilih(hariIni)} className="mt-2 text-sm text-primary hover:underline pointer-coarse:min-h-11">
                 {t.kembali}
               </button>
             )}
@@ -627,7 +633,7 @@ export default function AmalanPage() {
                   <svg viewBox="0 0 100 100" className="pointer-events-none absolute -right-8 -top-8 size-40 rotate-12 opacity-15" aria-hidden>
                     <path d="M50 0 L61 26 L85 15 L74 39 L100 50 L74 61 L85 85 L61 74 L50 100 L39 74 L15 85 L26 61 L0 50 L26 39 L15 15 L39 26 Z" fill="var(--w1)" />
                   </svg>
-                  <p className="relative text-sm font-medium text-foreground/70">{semua ? t.semuaSelesai : t.teruskan}</p>
+                  <p className="relative text-sm font-medium text-w1">{semua ? t.semuaSelesai : t.teruskan}</p>
                   <p className="relative mt-1 text-3xl font-extrabold tabular-nums">{t.selesaiDaripada(siapHari, perluHariIni.length)}</p>
                   <div className="relative mt-3 h-2.5 overflow-hidden rounded-full bg-white/60">
                     <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${(siapHari / perluHariIni.length) * 100}%`, background: GRADIEN_PELANGI_PEKAT }} />
@@ -693,7 +699,7 @@ export default function AmalanPage() {
                   <button
                     key={p}
                     onClick={() => { setPaparan(p); setAnjakan(0); }}
-                    className="group relative rounded-full px-4 py-1.5 text-sm"
+                    className="group relative rounded-full px-4 py-1.5 text-sm pointer-coarse:min-h-11"
                   >
                     {p === paparan && (
                       <motion.span layoutId="tabPaparan" className="absolute inset-0 rounded-full bg-card shadow-sm dark:bg-accent" transition={spring.susunAtur} />
@@ -732,7 +738,7 @@ export default function AmalanPage() {
                   {stat.map(([nilai, label, w]) => (
                     <div key={label} className={cn('rounded-3xl p-4 sm:p-5', palet(w).lembut)}>
                       <dd className={cn('angka-paparan text-3xl leading-none sm:text-4xl', palet(w).teks)}>{nilai}</dd>
-                      <dt className="mt-2 text-xs leading-snug text-foreground/70 sm:text-sm">{label}</dt>
+                      <dt className={cn('mt-2 text-xs leading-snug sm:text-sm', palet(w).teks)}>{label}</dt>
                     </div>
                   ))}
                 </dl>
@@ -774,8 +780,8 @@ export default function AmalanPage() {
                           <h3 className={cn('flex items-center gap-1 font-medium', baris.utama && 'text-lg')}>
                             <button type="button" onClick={baris.onUbah} disabled={!baris.onUbah} className="text-left">{baris.nama}</button>
                             {baris.onPadam && (
-                              <button type="button" onClick={baris.onPadam} aria-label={baris.labelPadam} className="rounded-full p-1 text-muted-foreground/50 hover:text-destructive">
-                                <X className="size-4" />
+                              <button type="button" onClick={baris.onPadam} aria-label={baris.labelPadam} className="ml-1 rounded-full px-2 py-1 text-sm font-medium text-destructive hover:bg-destructive/10 pointer-coarse:min-h-11">
+                                {t.padam}
                               </button>
                             )}
                           </h3>
@@ -838,7 +844,7 @@ export default function AmalanPage() {
                     )}
                     <button aria-label={t.ubah(a.nama)} onClick={() => setBorang({ asal: a })} className="rounded p-1.5 text-muted-foreground hover:text-foreground"><Pencil className="size-4" /></button>
                     {!adalahLalai(a) && (
-                      <button aria-label={t.padamAmalan(a.nama)} onClick={() => setSahPadam(a)} className="rounded p-1.5 text-muted-foreground hover:text-destructive"><Trash2 className="size-4" /></button>
+                      <button aria-label={t.padamAmalan(a.nama)} onClick={() => setSahPadam(a)} className="ml-1 rounded-full px-2.5 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10 pointer-coarse:min-h-11">{t.padam}</button>
                     )}
                   </div>
                 </li>
@@ -853,9 +859,10 @@ export default function AmalanPage() {
         <DialogContent className="sm:max-w-sm">
           <DialogTitle className="paparan text-xl font-normal">{sahPadam && t.pastiPadamTajuk(sahPadam.nama)}</DialogTitle>
           <DialogDescription>{t.pastiPadamTeks}</DialogDescription>
+          <p className="text-xs text-muted-foreground">{t.pastiPadamKekal}</p>
           <div className="mt-2 flex justify-end gap-2">
-            <button type="button" onClick={() => setSahPadam(null)} className="rounded-full bg-muted px-4 py-2 text-sm font-medium">{t.batal}</button>
-            <button type="button" onClick={() => sahPadam && padamAmalan(sahPadam)} className="rounded-full bg-destructive px-4 py-2 text-sm font-semibold text-white">{t.padam}</button>
+            <button type="button" onClick={() => setSahPadam(null)} className="rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
+            <button type="button" onClick={() => sahPadam && padamAmalan(sahPadam)} className="rounded-full bg-destructive px-4 py-2 text-sm font-semibold text-white pointer-coarse:min-h-11">{t.padam}</button>
           </div>
         </DialogContent>
       </Dialog>
@@ -910,6 +917,7 @@ function JaluranHari({
   status: (s: string) => number | null;
 }) {
   const { bahasa } = useBahasa();
+  const t = useTeks(TEKS);
   const bekas = useRef<HTMLDivElement>(null);
   const mula = tambahHari(hariIni, -29) > awal ? tambahHari(hariIni, -29) : awal;
   const hari: string[] = [];
@@ -933,18 +941,28 @@ function JaluranHari({
             onClick={() => onPilih(s)}
             {...(pilih ? { 'data-dipilih': '' } : {})}
             aria-pressed={pilih}
-            aria-label={`${HARI[bahasa][d.getDay()]} ${d.getDate()} ${BULAN[bahasa][d.getMonth()]}`}
+            aria-label={`${HARI[bahasa][d.getDay()]} ${d.getDate()} ${BULAN[bahasa][d.getMonth()]}${k === null ? '' : `, ${k >= 1 ? t.statusHari.penuh : k > 0 ? t.statusHari.separa : t.statusHari.belum}`}`}
             className={cn(
               'flex w-12 shrink-0 flex-col items-center gap-1 rounded-2xl py-2 transition-colors',
               pilih ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-card text-foreground/80 hover:bg-muted'
             )}
           >
-            <span className={cn('text-[10px] uppercase', pilih ? 'opacity-90' : 'text-muted-foreground')}>{HARI_PENDEK[bahasa][d.getDay()]}</span>
+            <span className={cn('text-[11px] uppercase', pilih ? 'opacity-90' : 'text-muted-foreground')}>{HARI_PENDEK[bahasa][d.getDay()]}</span>
             <span className="text-base font-bold leading-none tabular-nums">{d.getDate()}</span>
-            <span
-              className={cn('size-1.5 rounded-full', k === null && 'opacity-0')}
-              style={{ background: pilih ? 'currentColor' : k === 1 ? 'var(--primary)' : k && k > 0 ? 'oklch(from var(--primary) l c h / 0.4)' : 'oklch(from var(--muted-foreground) l c h / 0.3)' }}
-            />
+            {/* Warna tidak bekerja sendirian: ✓ untuk lengkap, cincin untuk
+                sebahagian, titik pudar untuk belum ditanda. */}
+            <span className="flex h-3 items-center justify-center" aria-hidden>
+              {k !== null && k >= 1 ? (
+                <Check className={cn('size-3', !pilih && 'text-primary')} strokeWidth={3} />
+              ) : k !== null && k > 0 ? (
+                <span className="size-2 rounded-full border-[1.5px]" style={{ borderColor: pilih ? 'currentColor' : 'var(--primary)' }} />
+              ) : (
+                <span
+                  className={cn('size-1.5 rounded-full', k === null && 'opacity-0')}
+                  style={{ background: pilih ? 'currentColor' : 'oklch(from var(--muted-foreground) l c h / 0.3)' }}
+                />
+              )}
+            </span>
           </button>
         );
       })}
@@ -956,13 +974,14 @@ function JaluranHari({
 function LencanaLalai() {
   const t = useTeks(TEKS);
   return (
-    <span title={t.lalaiNota} className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent-foreground">
+    <span title={t.lalaiNota} className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-accent-foreground">
       {t.lalai}
     </span>
   );
 }
 
 function TajukBahagian({ Ikon, children, onBuang, labelBuang, lalai, a }: { Ikon: React.ComponentType<{ className?: string }>; children: React.ReactNode; onBuang?: () => void; labelBuang?: string; lalai?: boolean; a?: Amalan }) {
+  const t = useTeks(TEKS);
   return (
     <div className="mb-3 flex items-center gap-3">
       <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-2xl', paletKad(a).lembut, paletKad(a).teks)}>
@@ -973,8 +992,8 @@ function TajukBahagian({ Ikon, children, onBuang, labelBuang, lalai, a }: { Ikon
       <span className="flex-1" />
       {/* Buang amalan terus dari senarai; dialog pengesahan menyusul. */}
       {onBuang && (
-        <button type="button" onClick={onBuang} aria-label={labelBuang} className="rounded-full p-2 text-muted-foreground/60 transition-colors hover:bg-muted hover:text-destructive">
-          <X className="size-4" />
+        <button type="button" onClick={onBuang} aria-label={labelBuang} className="rounded-full px-3 py-1.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 pointer-coarse:min-h-11">
+          {t.padam}
         </button>
       )}
     </div>
@@ -1037,7 +1056,7 @@ function KepalaAmalan({
       )}
       <div className="min-w-0 flex-1">
         <p className="truncate text-lg font-bold leading-tight">{tajuk ?? a.nama}</p>
-        <p className="mt-0.5 text-sm text-muted-foreground">{subtajuk}</p>
+        <p className={cn('mt-0.5 text-sm', siap ? p.teks : 'text-muted-foreground')}>{subtajuk}</p>
       </div>
       {kanan}
     </div>
@@ -1228,7 +1247,7 @@ function BarisZikir({
           aria-label={t.ubahSenarai}
           aria-pressed={ubah}
           className={cn(
-            'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+            'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors pointer-coarse:min-h-11',
             ubah ? cn(p.pekat, 'text-white') : cn('bg-card shadow-sm', p.teks)
           )}
         >
@@ -1258,7 +1277,7 @@ function BarisZikir({
                 />
                 <button type="button" aria-label={t.naik} disabled={i === 0} onClick={() => { const x = [...item]; [x[i - 1], x[i]] = [x[i], x[i - 1]]; simpanSenarai(x); }} className="rounded-full p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowUp className="size-4" /></button>
                 <button type="button" aria-label={t.turun} disabled={i === item.length - 1} onClick={() => { const x = [...item]; [x[i], x[i + 1]] = [x[i + 1], x[i]]; simpanSenarai(x); }} className="rounded-full p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowDown className="size-4" /></button>
-                <button type="button" aria-label={t.buangZikir(it.nama)} disabled={item.length === 1} onClick={() => simpanSenarai(item.filter(x => x.id !== it.id))} className="rounded-full p-1.5 text-muted-foreground hover:text-destructive disabled:opacity-25"><X className="size-4" /></button>
+                <button type="button" aria-label={t.buangZikir(it.nama)} disabled={item.length === 1} onClick={() => simpanSenarai(item.filter(x => x.id !== it.id))} className="rounded-full px-2.5 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10 disabled:opacity-25 pointer-coarse:min-h-11">{t.buang}</button>
               </li>
             ))}
           </ul>
@@ -1336,7 +1355,7 @@ function BarisZikir({
                                     onClick={() => { setSediaBuang(null); simpanSenarai(item.filter(x => x.id !== it.id)); }}
                                     onBlur={() => setSediaBuang(null)}
                                     autoFocus
-                                    className="shrink-0 rounded-full bg-destructive px-3 py-1 text-xs font-semibold text-white"
+                                    className="shrink-0 rounded-full bg-destructive px-3 py-1 text-xs font-semibold text-white pointer-coarse:min-h-11"
                                   >
                                     {t.pastiBuang}
                                   </button>
@@ -1345,9 +1364,9 @@ function BarisZikir({
                                     type="button"
                                     onClick={() => setSediaBuang(it.id)}
                                     aria-label={t.buangZikir(it.nama)}
-                                    className="shrink-0 rounded-full p-1.5 text-muted-foreground/50 transition-colors hover:text-destructive"
+                                    className="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10 pointer-coarse:min-h-11"
                                   >
-                                    <X className="size-4" />
+                                    {t.buang}
                                   </button>
                                 )
                               )}

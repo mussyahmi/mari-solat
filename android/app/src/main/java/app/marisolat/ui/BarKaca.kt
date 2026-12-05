@@ -468,8 +468,9 @@ private fun Tab(
         Text(
             item.label,
             color = warna,
-            fontSize = 10.sp,
-            lineHeight = 12.sp,
+            // Saiz mikro 11 (DESIGN.md §4): tiada teks lebih kecil daripada 11.
+            fontSize = 11.sp,
+            lineHeight = 13.sp,
             fontWeight = if (dipilih) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

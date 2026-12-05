@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.Brush
@@ -126,10 +127,12 @@ fun JejakSkrin(bahasa: String) {
 
     val snack = LocalSnackKaca.current
     val mesejGagal = stringResource(R.string.jejak_gagal_simpan)
+    val mesejGagalPenanda = stringResource(R.string.jejak_gagal_penanda)
     // Toast kaca 3 saat seperti iOS; kegagalan baharu memulakan semula pemasa.
     LaunchedEffect(Unit) {
-        vm.gagalSimpan.collectLatest {
-            withTimeoutOrNull(3000) { snack.showSnackbar(mesejGagal, duration = SnackbarDuration.Indefinite) }
+        vm.gagalSimpan.collectLatest { penanda ->
+            val mesej = if (penanda) mesejGagalPenanda else mesejGagal
+            withTimeoutOrNull(3000) { snack.showSnackbar(mesej, duration = SnackbarDuration.Indefinite) }
         }
     }
 
@@ -140,9 +143,9 @@ fun JejakSkrin(bahasa: String) {
         ) {
             if (pengguna != null) {
                 TajukHalaman(stringResource(R.string.jejak_tajuk), stringResource(R.string.jejak_subtajuk)) {
-                    // Butang Urus iOS: pil primary, teks 14/600, ikon 13, tinggi minimum 40.
+                    // Butang Urus iOS: pil primary, teks 14/600, ikon 13, tinggi minimum 48 (sasaran sentuh Android).
                     Row(
-                        Modifier.heightIn(min = 40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+                        Modifier.heightIn(min = 48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
                             .clickable(role = Role.Button) { bukaPautan(konteks, "https://marisolat.web.app/amalan") }
                             .padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -220,7 +223,7 @@ private fun Kandungan(
     JalurHari(ringkas, dari, hariIni, dipilih, bahasa, vm::pilih)
     if (dipilih != hariIni) {
         Box(
-            Modifier.heightIn(min = 32.dp).clip(CircleShape).clickable(role = Role.Button) { vm.pilih(hariIni) },
+            Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(role = Role.Button) { vm.pilih(hariIni) },
             contentAlignment = Alignment.CenterStart,
         ) {
             Text(stringResource(R.string.jejak_kembali), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
@@ -311,11 +314,11 @@ private fun TajukHari(dipilih: String, hariIni: String, awal: String, onPilih: (
     }
 }
 
-/** Anak panah hari (iOS): sasaran 44, chevron 15, 30% bila tidak boleh ditekan. */
+/** Anak panah hari (iOS): sasaran 48 (Android), chevron 15, 30% bila tidak boleh ditekan. */
 @Composable
 private fun AnakPanah(ikon: androidx.compose.ui.graphics.vector.ImageVector, label: String, aktif: Boolean, onKlik: () -> Unit) {
     Box(
-        Modifier.size(44.dp).clip(CircleShape).clickable(enabled = aktif, role = Role.Button, onClick = onKlik)
+        Modifier.size(48.dp).clip(CircleShape).clickable(enabled = aktif, role = Role.Button, onClick = onKlik)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
@@ -337,7 +340,7 @@ private fun KadRingkasHari(siap: Int, jumlah: Int) {
         Text(
             stringResource(if (semua) R.string.jejak_semua_selesai else R.string.jejak_teruskan),
             style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
             stringResource(R.string.jejak_selesai_daripada, siap, jumlah),
@@ -375,13 +378,22 @@ private fun JalurHari(ringkas: Map<String, Double?>, dari: String, hariIni: Stri
             val k = ringkas[s]
             val pilih = s == dipilih
             val teks = if (pilih) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+            // Bentuk membawa status, bukan warna sahaja: tanda semak (penuh), cincin (separuh), titik (tiada).
+            val penuh = k != null && k >= 1.0
+            val separuh = k != null && k > 0 && k < 1.0
             val titik = when {
                 pilih -> teks
-                k == 1.0 -> MaterialTheme.colorScheme.primary
-                k != null && k > 0 -> MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-                else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                penuh || separuh -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
             }
-            val label = stringResource(R.string.jejak_hari, "${d.dayOfMonth}/${d.monthValue}")
+            val keadaanHari = when {
+                k == null -> null
+                penuh -> stringResource(R.string.jejak_hari_penuh)
+                separuh -> stringResource(R.string.jejak_hari_separuh)
+                else -> stringResource(R.string.jejak_hari_tiada)
+            }
+            val label = stringResource(R.string.jejak_hari, "${d.dayOfMonth}/${d.monthValue}") +
+                (keadaanHari?.let { ", $it" } ?: "")
             Column(
                 // Lebar minimum sama supaya "1" dan "26" sama besar.
                 Modifier.width(48.dp)
@@ -402,7 +414,14 @@ private fun JalurHari(ringkas: Map<String, Double?>, dari: String, hariIni: Stri
                     d.dayOfMonth.toString(), color = teks, style = MaterialTheme.typography.titleSmall.merge(TABULAR),
                     fontWeight = if (s == hariIni) FontWeight.Bold else FontWeight.Medium,
                 )
-                Box(Modifier.size(6.dp).background(if (k == null) Color.Transparent else titik, CircleShape))
+                Box(Modifier.size(10.dp), contentAlignment = Alignment.Center) {
+                    when {
+                        k == null -> {}
+                        penuh -> Icon(Icons.Filled.Check, null, Modifier.size(10.dp), tint = titik)
+                        separuh -> Box(Modifier.size(7.dp).border(1.5.dp, titik, CircleShape))
+                        else -> Box(Modifier.size(4.dp).background(titik, CircleShape))
+                    }
+                }
             }
         }
     }

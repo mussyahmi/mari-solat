@@ -35,6 +35,14 @@ private struct BayangKad: ViewModifier {
 
 extension View {
     func bayangKad() -> some View { modifier(BayangKad()) }
+
+    /// Besarkan kawasan sentuh tanpa mengubah susun atur: teks kecil (sekitar 18pt tinggi) jadi
+    /// sekurang-kurangnya 44pt (DESIGN.md §5).
+    func kawasanSentuh(menegak: CGFloat = 13, mendatar: CGFloat = 8) -> some View {
+        padding(.vertical, menegak).padding(.horizontal, mendatar)
+            .contentShape(Rectangle())
+            .padding(.vertical, -menegak).padding(.horizontal, -mendatar)
+    }
 }
 
 /// Utiliti `kad` web: permukaan putih (kad gelap dalam mod gelap) bersudut 24, sempadan nipis
@@ -210,7 +218,7 @@ struct PilSegmen<Nilai: Hashable>: View {
     }
 }
 
-/// Butang pil web: `utama` = latar primary dengan teks onPrimary; selain itu butang hantu.
+/// Butang pil web: `utama` = latar primary dengan teks onPrimary; selain itu butang garis.
 struct ButangPil: View {
     @Environment(Tema.self) private var tema
     @Environment(\.isEnabled) private var aktif
@@ -224,8 +232,10 @@ struct ButangPil: View {
                 .font(Fon.jakarta(14, 500))
                 .foregroundStyle(utama ? tema.onPrimary : tema.onSurface)
                 .padding(.horizontal, 20)
-                .frame(minHeight: 40)
+                .frame(minHeight: 44)
                 .background(utama ? tema.primary : .clear, in: Capsule())
+                // Butang kedua ialah butang garis (DESIGN.md §11).
+                .overlay { if !utama { Capsule().strokeBorder(tema.outline, lineWidth: 1) } }
                 .contentShape(Capsule())
                 .opacity(aktif ? 1 : 0.6)
         }

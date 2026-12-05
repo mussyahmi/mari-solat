@@ -50,6 +50,7 @@ import app.marisolat.R
 import app.marisolat.solat.ApiSolat
 import app.marisolat.solat.Zon
 import app.marisolat.ui.ButangPil
+import app.marisolat.ui.ketikLuas
 import app.marisolat.ui.LembaranKaca
 import app.marisolat.ui.tema.paparan
 import kotlinx.coroutines.CancellationException
@@ -90,7 +91,7 @@ fun PilihZonDialog(api: ApiSolat, onPilih: (Zon) -> Unit, onTutup: () -> Unit) {
                     Text(
                         stringResource(R.string.zon_semua_negeri),
                         style = MaterialTheme.typography.bodyMedium, color = skema.primary,
-                        modifier = Modifier.clip(CircleShape).clickable { negeri = null },
+                        modifier = Modifier.ketikLuas { negeri = null },
                     )
                 } else {
                     Text(
@@ -100,9 +101,9 @@ fun PilihZonDialog(api: ApiSolat, onPilih: (Zon) -> Unit, onTutup: () -> Unit) {
                 }
             }
             Spacer(Modifier.width(8.dp))
-            // Sasaran 44 seperti iOS, dianjak ke sudut supaya ikon sejajar dengan tepi kandungan.
+            // Sasaran 48 (Android), dianjak ke sudut supaya ikon sejajar dengan tepi kandungan.
             Box(
-                Modifier.offset(x = 10.dp, y = (-10).dp).size(44.dp).clip(CircleShape)
+                Modifier.offset(x = 12.dp, y = (-12).dp).size(48.dp).clip(CircleShape)
                     .clickable(role = Role.Button) { tutup { } },
                 contentAlignment = Alignment.Center,
             ) {

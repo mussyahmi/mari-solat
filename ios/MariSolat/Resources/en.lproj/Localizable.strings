@@ -50,7 +50,7 @@
 "zon_memuat" = "Loading zone list…";
 "zon_senarai_gagal" = "The zone list couldn't be loaded. Check your internet connection, then try again.";
 "zon_tutup" = "Close";
-"zon_tiada_padanan" = "No matching zones";
+"zon_tiada_padanan" = "No matching zones. Try a district, state or a code like WLY01.";
 "data_gagal_tajuk" = "Prayer times couldn't be loaded";
 "data_gagal_isi" = "We couldn't reach the prayer times database. Check your internet connection, then try again.";
 "data_cuba_lagi" = "Try again";
@@ -102,13 +102,13 @@
 "jejak_tajuk" = "Ibadah Tracker";
 "jejak_intro" = "Mark your Quran reading, zikir after prayer and sunnah fasts each day. Look back on your consistency across the week, month and year.";
 "jejak_masuk" = "Sign in with Google";
-"jejak_masuk_sedang" = "Signing in...";
+"jejak_masuk_sedang" = "Signing in…";
 "jejak_peribadi" = "Your records are private, stored only on your account and never compared with anyone.";
 "jejak_urus" = "Manage practices";
-"jejak_gagal_simpan" = "Couldn't save. Try again.";
-"jejak_gagal_muat" = "Your practices couldn't be loaded.";
-"jejak_kosong" = "No practices tracked yet.";
-"jejak_tiada_jadual" = "No practices scheduled for this day.";
+"jejak_gagal_simpan" = "Your last tick wasn't saved, so it was undone. Check your connection and try again.";
+"jejak_gagal_muat" = "Couldn't load your practices. Your records are safe. Check your connection and try again.";
+"jejak_kosong" = "No practices tracked yet. Add one from Manage practices.";
+"jejak_tiada_jadual" = "No practices scheduled for this day. Pick another day or add one from Manage practices.";
 "jejak_hari" = "Select %1$@";
 "jejak_solat_siap" = "%1$ld / 5 prayers";
 "jejak_tanda_solat" = "Mark %1$@ prayer";
@@ -165,7 +165,7 @@
 "tetapan_log_keluar" = "Sign out";
 "tetapan_padam" = "Delete account";
 "tetapan_padam_tajuk" = "Delete account?";
-"tetapan_padam_isi" = "This deletes your account and all Ibadah Tracker records, including on the MariSolat website. This can't be undone.";
+"tetapan_padam_isi" = "This deletes your account and all Ibadah Tracker records, including on the MariSolat website. This can't be undone. Your zone and settings on this phone stay.";
 "tetapan_padam_sahkan" = "Delete";
 "tetapan_batal" = "Cancel";
 "tetapan_memadam" = "Deleting account…";
@@ -248,3 +248,9 @@
 "zon_pilih_negeri" = "Choose a state first.";
 "zon_semua_negeri" = "← All states";
 "hari_memuat" = "Loading prayer times…";
+"kiblat_gagal_isi" = "Make sure location is on, then try again.";
+"jejak_ayat_ralat" = "This surah has only %1$ld verses.";
+"jejak_hari_penuh" = "all done";
+"jejak_hari_separuh" = "partly done";
+"jejak_hari_tiada" = "none done yet";
+"jejak_gagal_penanda" = "Your bookmark wasn't saved. Check your connection and try again.";

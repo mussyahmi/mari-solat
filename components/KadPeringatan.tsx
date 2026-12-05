@@ -104,7 +104,7 @@ export default function KadPeringatan({ p, kedudukan }: { p: Peringatan; keduduk
     <div className={cn(petikan && 'mt-4 border-l-[3px] pl-4')} style={petikan ? { borderColor: g.jalur } : undefined}>
       <p className={cn(
         'whitespace-pre-line text-pretty',
-        petikan ? 'text-[15px] leading-relaxed text-foreground/75' : 'text-[17px] leading-relaxed text-foreground/90',
+        petikan ? 'text-sm leading-relaxed text-foreground/75 sm:text-base' : 'text-base leading-relaxed sm:text-lg text-foreground/90',
         panjang && (petikan ? 'line-clamp-4' : 'line-clamp-6'),
       )}>
         {teks[k]}

@@ -266,7 +266,7 @@ function Isi({ Ikon, label, aktif }: { Ikon: Ikon; label: string; aktif: boolean
       )}
     >
       <Ikon className="size-[1.375rem]" />
-      <span className={cn('text-[0.625rem] leading-none tracking-tight', aktif ? 'font-semibold' : 'font-medium')}>
+      <span className={cn('text-[11px] leading-none tracking-tight', aktif ? 'font-semibold' : 'font-medium')}>
         {label}
       </span>
     </span>

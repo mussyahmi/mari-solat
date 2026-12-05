@@ -218,7 +218,8 @@ fun TetapanSkrin(t: Tetapan) {
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.zon_pilih))
                 }
-                Button(
+                // Satu tindakan utama sahaja (DESIGN.md §5): Pilih zon pejal, yang lain bergaris.
+                OutlinedButton(
                     onClick = {
                         if (adaIzinLokasi(konteks)) vm.kesan(konteks)
                         else mintaLokasi.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -226,12 +227,9 @@ fun TetapanSkrin(t: Tetapan) {
                     enabled = !mengesan,
                     shape = CircleShape,
                     contentPadding = PaddingValues(horizontal = 24.dp, vertical = 10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                 ) {
-                    if (mengesan) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    if (mengesan) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSurface)
                     else Icon(Icons.Outlined.MyLocation, null, Modifier.size(14.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(if (mengesan) R.string.tetapan_mengesan else R.string.tetapan_kesan_semula))
@@ -347,22 +345,20 @@ fun TetapanSkrin(t: Tetapan) {
                     Text(stringResource(R.string.tetapan_akaun_tiada), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 }
                 if (logMasukGagal) Text(stringResource(R.string.tetapan_log_masuk_gagal), color = MaterialTheme.colorScheme.error)
-                Button(
+                OutlinedButton(
                     onClick = { konteks.aktiviti()?.let(vm::logMasuk) },
                     shape = CircleShape,
                     contentPadding = PaddingValues(horizontal = 24.dp, vertical = 10.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                 ) { Text(stringResource(R.string.tetapan_log_masuk)) }
             } else {
                 u.displayName?.takeIf { it.isNotBlank() }?.let { Text(it, fontWeight = FontWeight.SemiBold) }
                 u.email?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
                 val sibuk = padam == PadamKeadaan.MEMADAM
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
+                    OutlinedButton(
                         onClick = vm::logKeluar, enabled = !sibuk, shape = CircleShape,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        ),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                     ) {
                         Text(stringResource(R.string.tetapan_log_keluar))
                     }
@@ -431,15 +427,32 @@ fun TetapanSkrin(t: Tetapan) {
         AlertKaca(
             onTutup = { dialogPadam = false },
             tajuk = { Text(stringResource(R.string.tetapan_padam_tajuk)) },
-            isi = { Text(stringResource(R.string.tetapan_padam_isi)) },
+            // Apa yang berubah, kemudian (kecil, malap) apa yang kekal (DESIGN.md §11).
+            isi = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.tetapan_padam_isi), color = MaterialTheme.colorScheme.onSurface)
+                    Text(stringResource(R.string.tetapan_padam_kekal), style = MaterialTheme.typography.bodySmall)
+                }
+            },
             sahkan = {
-                TextButton(onClick = {
-                    dialogPadam = false
-                    konteks.aktiviti()?.let(vm::padamAkaun)
-                }) { Text(stringResource(R.string.tetapan_padam_sahkan), color = MaterialTheme.colorScheme.error) }
+                Button(
+                    onClick = {
+                        dialogPadam = false
+                        konteks.aktiviti()?.let(vm::padamAkaun)
+                    },
+                    shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                ) { Text(stringResource(R.string.tetapan_padam_sahkan)) }
             },
             batal = {
-                TextButton(onClick = { dialogPadam = false }) { Text(stringResource(R.string.tetapan_batal)) }
+                OutlinedButton(
+                    onClick = { dialogPadam = false },
+                    shape = CircleShape,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                ) { Text(stringResource(R.string.tetapan_batal)) }
             },
         )
     }
@@ -485,14 +498,16 @@ private fun KadPautan(ikon: ImageVector, i: Int, tajuk: String, huraian: String,
 private fun Swatch(id: String, rona: Double, terpilih: Boolean, onKlik: () -> Unit) {
     val nama = stringResource(LABEL_AKSEN.getValue(id))
     Box(
-        Modifier.size(44.dp)
+        // Sasaran sentuh 48 (Android) pada bulatan luar; bulatan warna kelihatan kekal 36 seperti iOS.
+        Modifier.size(48.dp)
+            .clip(CircleShape)
+            .clickable(onClickLabel = nama) { onKlik() }
+            .semantics { contentDescription = nama; selected = terpilih }
             .then(if (terpilih) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
-            .padding(4.dp)
+            .padding(6.dp)
             .bayangKad(CircleShape)
             .clip(CircleShape)
-            .background(oklch(0.6, 0.15, rona))
-            .clickable(onClickLabel = nama) { onKlik() }
-            .semantics { contentDescription = nama; selected = terpilih },
+            .background(oklch(0.6, 0.15, rona)),
         contentAlignment = Alignment.Center,
     ) {
         if (terpilih) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))

@@ -70,7 +70,7 @@ export default function Logo({
       <LogoMark className="size-10" title="MariSolat" />
       <span className="flex flex-col leading-none">
         <span
-          className="paparan text-[1.375rem] "
+          className="paparan text-2xl"
           style={{ fontVariationSettings: "'wght' 600, 'opsz' 144, 'SOFT' 60, 'WONK' 1" }}
         >
           Mari<span className="text-primary">:</span>Solat

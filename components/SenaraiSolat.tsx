@@ -154,13 +154,13 @@ export default function SenaraiSolat({
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2">
                   <span className="text-base font-bold leading-tight">{LABEL_SLOT[sl]}</span>
-                  {ringkas && sudah && <span className="size-2 shrink-0 rounded-full" style={{ background: w.css }} aria-label={t.ditunaikan} />}
+                  {ringkas && sudah && <Check className={cn('size-3.5 shrink-0', w.teks)} strokeWidth={3} aria-label={t.ditunaikan} />}
                   {kini_ && (
-                    <span className={cn('rounded-full bg-card/70 px-1.5 py-px text-[10px] font-semibold', w.teks)}>{t.sekarang}</span>
+                    <span className={cn('rounded-full bg-card/70 px-1.5 py-px text-[11px] font-semibold', w.teks)}>{t.sekarang}</span>
                   )}
                 </p>
                 {waktu && (
-                  <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+                  <p className={cn('mt-0.5 text-xs tabular-nums', kini_ || (seragam && sudah) ? w.teks : 'text-muted-foreground')}>
                     <span className="whitespace-nowrap">{waktu[sl]}</span>
                     {sl === 'subuh' && <> · <span className="whitespace-nowrap">{t.syuruk} {waktu.syuruk}</span></>}
                   </p>

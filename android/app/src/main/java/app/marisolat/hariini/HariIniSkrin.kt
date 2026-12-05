@@ -46,10 +46,8 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.VerifiedUser
 import app.marisolat.ui.ButangPil
+import app.marisolat.ui.ketikLuas
 import app.marisolat.ui.LembaranKaca
-import app.marisolat.ui.permukaanKacaPop
-import app.marisolat.ui.tema.BentukKad
-import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.material3.Icon
@@ -241,12 +239,15 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
 
     val t = tetapan ?: return
     val zon = t.zon
+    // Paling banyak satu kad yang meminta sesuatu (DESIGN.md §11): prompt zon, kemudian notis
+    // privasi, kemudian log masuk. Yang pertama berkenaan sahaja dipaparkan.
+    val privasi = zon != null && tunjukPrivasi
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala()).padding(start = 16.dp, end = 16.dp, top = ruangAtas(), bottom = ruangBawah()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        if (tunjukPrivasi) {
+        if (privasi) {
             NotisPrivasi(
                 onBaca = { vm.tandaPrivasiDilihat(); bukaLaman(konteks, "privasi") },
                 onTutup = { vm.tandaPrivasiDilihat() },
@@ -293,7 +294,7 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
                 if (offset == 0) {
                     val s = status
                     when {
-                        uid == null -> StatusMasuk(onBukaJejak)
+                        uid == null -> if (!privasi) StatusMasuk(onBukaJejak)
                         s != null -> StatusHariIni(s, hari, kini, bahasa, onBukaJejak)
                     }
                 }
@@ -312,39 +313,30 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
 
 /**
  * Dasar privasi berubah (NotisPrivasi web): bukan pintu, hanya memberitahu dan menawarkan bacaan.
- * Notis timbul, jadi kaca beku seperti pop timbul lain (iOS `.permukaanKaca`), bukan kad legap.
+ * Kad dalam halaman, bukan timbul: Kad biasa tanpa kaca (DESIGN.md §7), butang Baca bergaris.
  */
 @Composable
 private fun NotisPrivasi(onBaca: () -> Unit, onTutup: () -> Unit) {
-    val gelap = app.marisolat.ui.tema.LocalGelap.current
-    Box(
-        Modifier.fillMaxWidth()
-            .dropShadow(
-                BentukKad,
-                androidx.compose.ui.graphics.shadow.Shadow(
-                    radius = 14.dp, color = Color.Black.copy(alpha = if (gelap) 0.45f else 0.14f),
-                    offset = androidx.compose.ui.unit.DpOffset(0.dp, 8.dp),
-                ),
-            )
-            .permukaanKacaPop(BentukKad, kabur = true),
-    ) {
-        Row(Modifier.padding(16.dp).padding(end = 32.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CipIkon(Icons.Outlined.VerifiedUser, 0)
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(R.string.privasi_tajuk), fontWeight = FontWeight.SemiBold)
-                    Text(
-                        stringResource(R.string.privasi_ringkasan),
-                        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 23.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+    Box(Modifier.fillMaxWidth()) {
+        Kad(Modifier.fillMaxWidth()) {
+            Row(Modifier.padding(end = 32.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CipIkon(Icons.Outlined.VerifiedUser, 0)
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(R.string.privasi_tajuk), fontWeight = FontWeight.SemiBold)
+                        Text(
+                            stringResource(R.string.privasi_ringkasan),
+                            style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 23.sp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    ButangPil(stringResource(R.string.privasi_baca), utama = false, onClick = onBaca)
                 }
-                ButangPil(stringResource(R.string.privasi_baca), onClick = onBaca)
             }
         }
         val label = stringResource(R.string.privasi_tutup)
         Box(
-            Modifier.align(Alignment.TopEnd).padding(4.dp).size(44.dp).clip(CircleShape)
+            Modifier.align(Alignment.TopEnd).padding(4.dp).size(48.dp).clip(CircleShape)
                 .clickable(role = Role.Button, onClick = onTutup)
                 .semantics { contentDescription = label },
             contentAlignment = Alignment.Center,
@@ -488,7 +480,7 @@ private fun KadLangit(
                     Text("·", color = lembut, style = gaya)
                     Text(
                         stringResource(R.string.langit_tukar), color = lembut, style = gaya,
-                        textDecoration = TextDecoration.Underline, modifier = Modifier.clickable(onClick = onTukar),
+                        textDecoration = TextDecoration.Underline, modifier = Modifier.ketikLuas(onClick = onTukar),
                     )
                 }
                 val kategori = remember(hari, semalam, esok, kini.epochSecond / 30) { kategoriSemasa(hari, kini, semalam, esok) }
@@ -525,7 +517,9 @@ private fun KadLangit(
 @Composable
 private fun CipLangit(onClick: () -> Unit, modifier: Modifier = Modifier, isi: @Composable () -> Unit) {
     Row(
-        modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.25f)).clickable(onClick = onClick)
+        // Cip setinggi 28: kawasan sentuh dilanjutkan ke 48 tanpa mengubah susun atur.
+        modifier.ketikLuas(menegak = 10.dp, mendatar = 0.dp, onClick = onClick)
+            .clip(CircleShape).background(Color.White.copy(alpha = 0.25f))
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -692,7 +686,11 @@ private fun RelWaktu(hari: WaktuHari, seterusnya: Waktu?, kini: Instant?) {
                                 maxLines = 1,
                             )
                             if (w == Waktu.DHUHA) {
-                                Icon(Icons.Outlined.Info, null, Modifier.size(10.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
+                                // Di atas rona waktu (akan datang), ikon memakai warna waktu itu, bukan kelabu.
+                                Icon(
+                                    Icons.Outlined.Info, null, Modifier.size(10.dp),
+                                    tint = if (akanDatang) warna else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                )
                             }
                         }
                         Text(
@@ -733,7 +731,7 @@ private fun KiraanDhuha(hari: WaktuHari, onTutup: () -> Unit) {
                 )
                 val label = stringResource(R.string.privasi_tutup)
                 Box(
-                    Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button) { tutup { } }
+                    Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button) { tutup { } }
                         .semantics { contentDescription = label },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -781,7 +779,7 @@ private fun StatusMasuk(onBuka: () -> Unit) {
 @Composable
 private fun PautanAnak(teks: String, modifier: Modifier = Modifier, onKlik: () -> Unit) {
     Row(
-        modifier.clip(CircleShape).clickable(onClick = onKlik),
+        modifier.ketikLuas(onClick = onKlik),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -838,11 +836,23 @@ private fun StatusHariIni(s: StatusIbadah, hari: WaktuHari, kini: Instant, bahas
                                 .padding(horizontal = 4.dp, vertical = 4.dp),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(
-                                stringResource(labelWaktu(w)),
-                                fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                color = if (sudah) warna else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            // Tanda semak bersama warna supaya status tidak bergantung pada warna sahaja.
+                            val nama = stringResource(labelWaktu(w))
+                            val selesai = stringResource(R.string.jejak_selesai)
+                            Row(
+                                Modifier.semantics(mergeDescendants = true) {
+                                    contentDescription = if (sudah) "$nama, $selesai" else nama
+                                },
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                if (sudah) Icon(Icons.Filled.Check, null, Modifier.size(10.dp), tint = warna)
+                                Text(
+                                    nama,
+                                    fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    color = if (sudah) warna else MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }
@@ -884,7 +894,7 @@ private fun StatusHariIni(s: StatusIbadah, hari: WaktuHari, kini: Instant, bahas
                                 stringResource(R.string.status_buka),
                                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline,
-                                modifier = Modifier.clickable {
+                                modifier = Modifier.ketikLuas {
                                     bukaPautan(konteks, "https://quran.com/${p.surah}?startingVerse=${p.ayat}")
                                 },
                             )

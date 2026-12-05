@@ -50,7 +50,7 @@
 "zon_memuat" = "Memuatkan senarai zon…";
 "zon_senarai_gagal" = "Senarai zon tidak dapat dimuatkan. Semak sambungan internet anda, kemudian cuba sekali lagi.";
 "zon_tutup" = "Tutup";
-"zon_tiada_padanan" = "Tiada zon yang sepadan";
+"zon_tiada_padanan" = "Tiada zon yang sepadan. Cuba nama daerah, negeri atau kod seperti WLY01.";
 "data_gagal_tajuk" = "Waktu solat tidak dapat dimuatkan";
 "data_gagal_isi" = "Sambungan ke pangkalan data waktu solat gagal. Semak sambungan internet anda, kemudian cuba sekali lagi.";
 "data_cuba_lagi" = "Cuba lagi";
@@ -102,13 +102,13 @@
 "jejak_tajuk" = "Jejak Ibadah";
 "jejak_intro" = "Tandakan bacaan Al-Quran, zikir selepas solat dan puasa sunat setiap hari. Lihat semula konsistensi anda sepanjang minggu, bulan dan tahun.";
 "jejak_masuk" = "Log masuk dengan Google";
-"jejak_masuk_sedang" = "Sedang log masuk...";
+"jejak_masuk_sedang" = "Sedang log masuk…";
 "jejak_peribadi" = "Rekod anda peribadi, disimpan pada akaun anda sahaja dan tidak dibandingkan dengan sesiapa.";
 "jejak_urus" = "Urus amalan";
-"jejak_gagal_simpan" = "Gagal menyimpan. Cuba lagi.";
-"jejak_gagal_muat" = "Amalan tidak dapat dimuatkan.";
-"jejak_kosong" = "Belum ada amalan dijejak.";
-"jejak_tiada_jadual" = "Tiada amalan dijadualkan pada hari ini.";
+"jejak_gagal_simpan" = "Tanda terakhir tidak disimpan dan telah dibatalkan. Semak sambungan dan cuba lagi.";
+"jejak_gagal_muat" = "Amalan tidak dapat dimuatkan. Rekod anda selamat. Semak sambungan dan cuba lagi.";
+"jejak_kosong" = "Belum ada amalan dijejak. Tambah melalui Urus amalan.";
+"jejak_tiada_jadual" = "Tiada amalan dijadualkan pada hari ini. Pilih hari lain atau tambah melalui Urus amalan.";
 "jejak_hari" = "Pilih %1$@";
 "jejak_solat_siap" = "%1$ld / 5 solat";
 "jejak_tanda_solat" = "Tandakan solat %1$@";
@@ -165,7 +165,7 @@
 "tetapan_log_keluar" = "Log keluar";
 "tetapan_padam" = "Padam akaun";
 "tetapan_padam_tajuk" = "Padam akaun?";
-"tetapan_padam_isi" = "Ini akan memadam akaun anda dan semua rekod Jejak Ibadah, termasuk di laman web MariSolat. Tindakan ini tidak boleh dibatalkan.";
+"tetapan_padam_isi" = "Ini akan memadam akaun anda dan semua rekod Jejak Ibadah, termasuk di laman web MariSolat. Tindakan ini tidak boleh dibatalkan. Zon dan tetapan pada telefon ini kekal.";
 "tetapan_padam_sahkan" = "Padam";
 "tetapan_batal" = "Batal";
 "tetapan_memadam" = "Memadam akaun…";
@@ -248,3 +248,9 @@
 "zon_pilih_negeri" = "Pilih negeri dahulu.";
 "zon_semua_negeri" = "← Semua negeri";
 "hari_memuat" = "Memuatkan waktu solat…";
+"kiblat_gagal_isi" = "Pastikan lokasi dihidupkan, kemudian cuba lagi.";
+"jejak_ayat_ralat" = "Surah ini ada %1$ld ayat sahaja.";
+"jejak_hari_penuh" = "semua selesai";
+"jejak_hari_separuh" = "sebahagian selesai";
+"jejak_hari_tiada" = "belum ada yang selesai";
+"jejak_gagal_penanda" = "Penanda bacaan tidak disimpan. Semak sambungan dan cuba lagi.";

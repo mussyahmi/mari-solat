@@ -30,6 +30,7 @@ struct PilihZonSkrin: View {
                     if negeri != nil && !mencari {
                         Button { negeri = nil } label: {
                             Text(T.teks("zon_semua_negeri")).font(Fon.kecil).foregroundStyle(tema.primary)
+                                .kawasanSentuh()
                         }
                         .buttonStyle(.plain)
                     } else {

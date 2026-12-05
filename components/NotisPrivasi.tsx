@@ -22,7 +22,7 @@ const TEKS = { ms, en };
  * tiada zon tersimpan) terus ditandakan tanpa notis, kerana mereka melihat
  * dasar semasa sejak mula.
  */
-export default function NotisPrivasi() {
+export default function NotisPrivasi({ onBuka }: { onBuka?: (buka: boolean) => void } = {}) {
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
   const router = useRouter();
@@ -42,6 +42,10 @@ export default function NotisPrivasi() {
     setBuka(true);
   }, []);
 
+  // Hari ini memaparkan paling banyak satu kad yang meminta sesuatu; halaman
+  // perlu tahu bila notis ini terbuka supaya kad log masuk disembunyikan.
+  useEffect(() => { onBuka?.(buka); }, [buka, onBuka]);
+
   if (!buka) return null;
 
   const p = palet(0);
@@ -51,12 +55,12 @@ export default function NotisPrivasi() {
   };
 
   return (
-    <section className="kaca-pop relative rounded-3xl p-4">
+    <section className="kad relative p-5">
       <button
         type="button"
         onClick={tutup}
         aria-label={t.tutup}
-        className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted"
+        className="absolute right-3 top-3 flex size-8 pointer-coarse:size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted"
       >
         <XIcon className="size-4" />
       </button>
@@ -75,7 +79,7 @@ export default function NotisPrivasi() {
               tutup();
               router.push('/privasi');
             }}
-            className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+            className="inline-flex h-9 items-center rounded-full border border-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted pointer-coarse:h-11"
           >
             {t.baca}
           </button>

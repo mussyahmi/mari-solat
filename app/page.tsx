@@ -149,6 +149,9 @@ export default function HalamanUtama() {
   const [zon, setZon] = useState<string | null>(null);
   const [waktuHari, setWaktuHari] = useState<WaktuMengikutHari>({});
   const [hari, setHari] = useState<Hari>("hariIni");
+  // Paling banyak satu kad yang meminta sesuatu: notis privasi didahulukan,
+  // kad log masuk dalam Status hari ini menunggu sehingga ia ditutup.
+  const [notisPrivasiBuka, setNotisPrivasiBuka] = useState(false);
   const [seterusnya, setSeterusnya] = useState<Seterusnya>({ label: null, masa: null });
   const [tiadaZon, setTiadaZon] = useState(false);
   const [ralat, setRalat] = useState(false);
@@ -332,7 +335,7 @@ export default function HalamanUtama() {
     <main
       className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-4 px-5 pb-8 lg:gap-5 lg:px-10"
     >
-      <NotisPrivasi />
+      <NotisPrivasi onBuka={setNotisPrivasiBuka} />
       {(
         <div className="flex shrink-0 items-center justify-between gap-4">
           <div className="flex items-center rounded-full bg-muted p-1">
@@ -341,7 +344,7 @@ export default function HalamanUtama() {
                 key={h}
                 onClick={() => setHari(h)}
                 aria-pressed={hari === h}
-                className="group relative whitespace-nowrap rounded-full px-4 py-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+                className="group relative whitespace-nowrap rounded-full px-4 py-1.5 text-sm outline-none pointer-coarse:min-h-11 transition-colors focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {hari === h && (
                   <motion.span
@@ -433,7 +436,7 @@ export default function HalamanUtama() {
           {/* Grid lapan waktu untuk setiap hari; hari ini juga mendapat kad lima
               waktu yang boleh ditanda di bawahnya. */}
           <RelWaktu waktu={waktuDipapar} minit={minit} seterusnya={hariIni ? seterusnya.label : null} hariIni={hariIni} />
-          {hariIni && <StatusHariIni waktu={waktuDipapar} kini={kini} />}
+          {hariIni && <StatusHariIni waktu={waktuDipapar} kini={kini} sembunyiLogMasuk={notisPrivasiBuka} />}
 
           {/* Kategori waktu dan satu pertiga malam kini dalam kad langit; kiblat
               dan qada dibuang dari halaman utama — kedua-duanya di bar bawah. */}

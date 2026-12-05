@@ -1,13 +1,16 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { X } from 'lucide-react';
 
 import { localDateStr } from '@/lib/qada';
 import { tambahHari, tarikhKe, type Petak } from '@/lib/amalan';
 import { BULAN, HARI_PENDEK } from '@/lib/bahasa';
-import { useBahasa } from '@/components/BahasaProvider';
+import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { cn } from '@/lib/utils';
+
+const ms = { padam: 'Padam' };
+const en: typeof ms = { padam: 'Delete' };
+const TEKS = { ms, en };
 
 export type Paparan = 'minggu' | 'bulan' | 'tahun';
 
@@ -91,6 +94,7 @@ export function MatriksAmalan({
   onPilih?: (s: string) => void;
 }) {
   const { bahasa } = useBahasa();
+  const t = useTeks(TEKS);
   const tatal = useRef<HTMLDivElement>(null);
   const hari: string[] = [];
   for (let s = dari; s <= hingga; s = tambahHari(s, 1)) hari.push(s);
@@ -132,9 +136,9 @@ export function MatriksAmalan({
                   type="button"
                   onClick={b.onPadam}
                   aria-label={b.labelPadam}
-                  className="-my-1 shrink-0 rounded-full p-1 text-muted-foreground/50 transition-colors hover:bg-muted hover:text-destructive"
+                  className="-my-1 shrink-0 rounded-full px-1.5 py-1 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10"
                 >
-                  <X className="size-3.5" />
+                  {t.padam}
                 </button>
               )}
             </div>
@@ -160,7 +164,7 @@ export function MatriksAmalan({
             const kini = s === hariIni;
             const pilih = s === dipilih;
             return (
-              <div key={s} className={cn(lajur(s, i), 'flex-col items-center text-[10px] leading-none text-muted-foreground/70')} {...(kini ? { 'data-hari-ini': '' } : {})}>
+              <div key={s} className={cn(lajur(s, i), 'flex-col items-center text-[11px] leading-none text-muted-foreground/70')} {...(kini ? { 'data-hari-ini': '' } : {})}>
                 <span>{HARI_PENDEK[bahasa][d.getDay()].slice(0, 1)}</span>
                 <span className={cn(
                   'mt-1 flex size-5 items-center justify-center rounded-full tabular-nums',
@@ -267,7 +271,7 @@ export default function GridAmalan({
     return (
       <div className="-mx-5 overflow-x-auto px-5 pb-2 lg:mx-0 lg:px-0" style={{ scrollbarWidth: 'none' }}>
         <div className="flex w-max gap-[3px]">
-          <div className="mr-1 flex flex-col gap-[3px] text-[10px] leading-3 text-muted-foreground">
+          <div className="mr-1 flex flex-col gap-[3px] text-[11px] leading-3 text-muted-foreground">
             {[1, 2, 3, 4, 5, 6, 0].map((h, i) => (
               <span key={h} className="h-3">{i % 2 === 0 ? hariPendek[h] : ''}</span>
             ))}

@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -48,6 +50,26 @@ fun Modifier.bayangKad(bentuk: Shape = BentukKad): Modifier {
     val warna = if (LocalGelap.current) Color.Black else oklch(0.3, 0.04, LocalRona.current)
     return shadow(if (LocalGelap.current) 1.dp else 3.dp, bentuk, clip = false, ambientColor = warna, spotColor = warna)
 }
+
+/**
+ * Boleh diketik dengan kawasan sentuh yang lebih besar daripada rupanya (DESIGN.md §5, 48dp):
+ * pad [menegak]/[mendatar] berada di dalam kawasan ketik, tetapi saiz yang dilaporkan kepada
+ * susun atur kekal saiz asal, jadi pautan teks dan cip kecil tidak menolak kandungan lain.
+ */
+fun Modifier.ketikLuas(
+    menegak: Dp = 14.dp,
+    mendatar: Dp = 8.dp,
+    role: Role? = Role.Button,
+    onClick: () -> Unit,
+): Modifier = this
+    .layout { ukur, had ->
+        val h = mendatar.roundToPx()
+        val v = menegak.roundToPx()
+        val p = ukur.measure(had.offset(2 * h, 2 * v))
+        layout(p.width - 2 * h, p.height - 2 * v) { p.place(-h, -v) }
+    }
+    .clickable(role = role, onClick = onClick)
+    .padding(horizontal = mendatar, vertical = menegak)
 
 /**
  * Sempadan kad: alfa token `--border` didarab 0.7 (cerah: 70%; gelap: putih 10% x 0.7 = 7%).
@@ -205,7 +227,8 @@ fun <T> PilSegmen(
 
 /**
  * Butang pil (ButangPil iOS, butang pil web): `utama` = latar primary dengan teks onPrimary;
- * selain itu butang hantu. Teks 14/500, pad mendatar 20, tinggi minimum 40, 60% bila dimatikan.
+ * selain itu butang garis (DESIGN.md §11). Teks 14/500, pad mendatar 20, tinggi minimum 48
+ * (sasaran sentuh Android, DESIGN.md §5), 60% bila dimatikan.
  */
 @Composable
 fun ButangPil(
@@ -219,9 +242,10 @@ fun ButangPil(
     Box(
         modifier
             .alpha(if (enabled) 1f else 0.6f)
-            .heightIn(min = 40.dp)
+            .heightIn(min = 48.dp)
             .clip(CircleShape)
             .background(if (utama) skema.primary else Color.Transparent)
+            .then(if (utama) Modifier else Modifier.border(1.dp, skema.outline, CircleShape))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.Center,

@@ -65,6 +65,8 @@ import app.marisolat.solat.WAKTU_FARDU
 import app.marisolat.solat.Waktu
 import app.marisolat.ui.BentukMenuKaca
 import app.marisolat.ui.ButangPil
+import app.marisolat.ui.ketikLuas
+import androidx.compose.material3.minimumInteractiveComponentSize
 import app.marisolat.ui.LembaranKaca
 import app.marisolat.ui.isiKacaPop
 import app.marisolat.ui.tema.LocalGelap
@@ -121,7 +123,8 @@ private fun KadDasar(a: Amalan, subtajuk: String?, content: @Composable () -> Un
 
 /**
  * Cip togol berbentuk pil (CipTogol iOS, FilterChip web): tanda semak apabila aktif. Tinggi
- * minimum 34, teks 14/500, tanda 12 tebal, pad 10 di kiri bila aktif (14 bila tidak).
+ * minimum 34 (kawasan sentuh 48, DESIGN.md §5), teks 14/500, tanda 12 tebal, pad 10 di kiri bila
+ * aktif (14 bila tidak).
  */
 @Composable
 private fun CipTogol(
@@ -138,6 +141,7 @@ private fun CipTogol(
     val bentuk = CircleShape
     Row(
         Modifier
+            .minimumInteractiveComponentSize()
             .heightIn(min = 34.dp)
             .clip(bentuk)
             .background(if (aktif) latarAktif else Color.Transparent)
@@ -217,7 +221,7 @@ fun KadZikir(a: Amalan, log: LogHari?, onTogol: (Waktu, String) -> Unit) {
     }
 }
 
-/** Pengira: bulatan 44 (tolak sekunder, tambah warna amalan) dan kiraan 22/600 berdigit selari. */
+/** Pengira: bulatan 44 dalam sasaran 48 (tolak sekunder, tambah warna amalan) dan kiraan 24/600 berdigit selari. */
 @Composable
 private fun Pengira(a: Amalan, jumlah: Int, sasaran: Int, unit: String, onUbah: (Int) -> Unit) {
     val warna = LocalPalet.current.w[indeksWarna(a)]
@@ -230,7 +234,7 @@ private fun Pengira(a: Amalan, jumlah: Int, sasaran: Int, unit: String, onUbah: 
         Spacer(Modifier.width(8.dp).weight(1f))
         Text(
             stringResource(R.string.jejak_kira, jumlah, sasaran, unit),
-            style = MaterialTheme.typography.bodyLarge.merge(TABULAR).copy(fontSize = 22.sp, lineHeight = 28.sp),
+            style = MaterialTheme.typography.bodyLarge.merge(TABULAR).copy(fontSize = 24.sp, lineHeight = 30.sp),
             fontWeight = FontWeight.SemiBold,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             color = if (jumlah >= sasaran) warna else skema.onSurface,
@@ -242,14 +246,20 @@ private fun Pengira(a: Amalan, jumlah: Int, sasaran: Int, unit: String, onUbah: 
 
 @Composable
 private fun BulatPengira(ikon: ImageVector, label: String, latar: Color, warna: Color, aktif: Boolean, onKlik: () -> Unit) {
+    // Sasaran sentuh 48 (Android), bulatan kelihatan 44 seperti iOS.
     Box(
-        Modifier.size(44.dp).alpha(if (aktif) 1f else 0.4f).clip(CircleShape).background(latar)
+        Modifier.size(48.dp).clip(CircleShape)
             .clickable(enabled = aktif, role = Role.Button, onClick = onKlik)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        // Tanda tebal (SF Symbols 18 semibold); ikon Material diisi sudah setebal itu.
-        Icon(ikon, null, Modifier.size(18.dp), tint = warna)
+        Box(
+            Modifier.size(44.dp).alpha(if (aktif) 1f else 0.4f).clip(CircleShape).background(latar),
+            contentAlignment = Alignment.Center,
+        ) {
+            // Tanda tebal (SF Symbols 18 semibold); ikon Material diisi sudah setebal itu.
+            Icon(ikon, null, Modifier.size(18.dp), tint = warna)
+        }
     }
 }
 
@@ -297,11 +307,11 @@ fun KadQuran(
     if (dialog) DialogPenanda(a.penanda, onSimpan = { s, y -> onSimpanPenanda(s, y) }, onTutup = { dialog = false })
 }
 
-/** Butang teks baris penanda: 14/600 primary, pad mendatar 10, tinggi minimum 40. */
+/** Butang teks baris penanda: 14/600 primary, pad mendatar 10, tinggi minimum 40 (kawasan sentuh 48). */
 @Composable
 private fun ButangTeks(label: String, onKlik: () -> Unit) {
     Box(
-        Modifier.heightIn(min = 40.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onKlik).padding(horizontal = 10.dp),
+        Modifier.ketikLuas(menegak = 4.dp, mendatar = 0.dp, onClick = onKlik).heightIn(min = 40.dp).padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
@@ -334,7 +344,7 @@ private fun DialogPenanda(asal: Penanda?, onSimpan: (Int, Int) -> Unit, onTutup:
                     Text(
                         "${stringResource(R.string.jejak_surah)}: $surah. ${nama[surah - 1]}",
                         Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp),
                         fontWeight = FontWeight.Medium, color = skema.onSurface,
                     )
                     Icon(Icons.Filled.UnfoldMore, null, Modifier.size(18.dp), tint = skema.onSurfaceVariant)

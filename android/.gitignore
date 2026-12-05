@@ -7,3 +7,4 @@ local.properties
 # Tetapan penandatanganan keluaran (rahsia)
 keystore.properties
 *.keystore
+.kotlin/

@@ -89,7 +89,7 @@ struct TetapanSkrin: View {
             Alir(jarak: 12, jarakBaris: 12) {
                 ButangIkon(ikon: "pencil", label: T.teks("zon_pilih"), gaya: .utama) { dialogZon = true }
                 ButangIkon(ikon: "location", label: T.teks(model.mengesan ? "tetapan_mengesan" : "tetapan_kesan_semula"),
-                           gaya: .lembut, sibuk: model.mengesan) { model.kesan() }
+                           gaya: .garis, sibuk: model.mengesan) { model.kesan() }
                     .disabled(model.mengesan)
             }
             .padding(.top, 24)
@@ -246,7 +246,8 @@ struct TetapanSkrin: View {
         if model.logMasukGagal {
             Text(T.teks("tetapan_log_masuk_gagal")).foregroundStyle(tema.error)
         }
-        ButangIkon(label: T.teks("tetapan_log_masuk"), gaya: .utama, sibuk: model.sedangMasuk) {
+        // Satu tindakan utama sahaja (Pilih zon); log masuk ialah butang garis.
+        ButangIkon(label: T.teks("tetapan_log_masuk"), gaya: .garis, sibuk: model.sedangMasuk) {
             model.logMasuk(akaun)
         }
         .disabled(model.sedangMasuk)
@@ -356,7 +357,7 @@ private struct ButangIkon: View {
             }
             .foregroundStyle(teks)
             .padding(.horizontal, ikon == nil && !sibuk ? 20 : 24)
-            .frame(minHeight: 40)
+            .frame(minHeight: 44)
             .background(latar, in: Capsule())
             .overlay {
                 if gaya == .garis { Capsule().strokeBorder(tema.outline, lineWidth: 1) }

@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { toast } from 'sonner';
 import {
   Calculator, CalendarCheck, CalendarDays, Flame, Heart, Loader2, MessageCircle, Moon,
-  RefreshCcw, SendHorizontal, Sun, SunMedium, Sunrise, Sunset, Trophy, UserRound,
+  RefreshCcw, SendHorizontal, Sun, SunMedium, Sunrise, Sunset, Users, UserRound,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -27,33 +27,32 @@ import {
   PRAYERS, DEFAULT, REPORT_THRESHOLD, DAILY_REPORT_LIMIT, MUTE_DURATIONS_MIN,
   EDIT_DELETE_LIMIT_MS, CHALLENGE_START,
   generateAlias, todayStr, monthKey, daysBetween,
-  formatMalayDateTime, estimateCompletion, isMonthComplete,
-  lastDayOfMonth, getLbValue,
-  type Prayer, type QadaCounts, type Tab, type LbView,
-  type Participant, type RankedParticipant, type ChatMessage,
+  formatMalayDateTime, estimateCompletion,
+  type Prayer, type QadaCounts, type Tab,
+  type Participant, type ChatMessage,
 } from '@/lib/qada';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { BULAN, teksSemasa } from '@/lib/bahasa';
 
 const ms = {
-  gagalMuat: 'Gagal memuatkan data.',
-  gagalMuatLb: 'Gagal memuatkan papan pendahuluan.',
-  gagalSimpan: 'Gagal menyimpan.',
+  gagalMuat: 'Data qada anda tidak dapat dimuatkan. Rekod anda tidak diubah. Semak sambungan dan muat semula halaman.',
+  gagalMuatLb: 'Jumlah bersama tidak dapat dimuatkan. Kemajuan anda tidak terjejas. Cuba lagi sebentar.',
+  gagalSimpan: 'Perubahan tidak disimpan ke akaun anda. Semak sambungan, kemudian muat semula halaman untuk melihat kiraan yang tersimpan.',
   qadaDikurang: (n: number) => `${n} qada dikurangkan`,
   samaranDigunakan: 'Nama samaran ini sudah digunakan. Jana semula.',
   samaranDikemaskini: 'Nama samaran dikemaskini.',
-  gagalSamaran: 'Gagal mengemaskini nama samaran.',
+  gagalSamaran: 'Nama samaran tidak ditukar. Semak sambungan dan cuba lagi.',
   dimute: (n: number) => `Anda dimute selama ${n} minit lagi.`,
-  gagalHantar: 'Gagal menghantar mesej.',
+  gagalHantar: 'Mesej tidak dihantar. Teks anda masih di kotak tulis. Semak sambungan dan cuba lagi.',
   tidakBolehLapor: 'Tidak boleh lapor mesej sendiri.',
   laporanDibatal: 'Laporan dibatalkan.',
-  gagalBatalLaporan: 'Gagal membatalkan laporan.',
+  gagalBatalLaporan: 'Laporan belum dibatalkan. Semak sambungan dan cuba lagi.',
   hadLaporan: (n: number) => `Had laporan harian (${n}) telah dicapai.`,
   laporanDihantar: 'Laporan dihantar.',
-  gagalLapor: 'Gagal menghantar laporan.',
-  gagalEditMesej: 'Gagal mengemaskini mesej.',
-  gagalPadamMesej: 'Gagal memadam mesej.',
-  gagalLogMasuk: 'Log masuk gagal.',
+  gagalLapor: 'Laporan mungkin tidak dihantar. Semak sambungan dan cuba lagi.',
+  gagalEditMesej: 'Mesej tidak diubah. Semak sambungan dan cuba lagi.',
+  gagalPadamMesej: 'Tiada apa yang dipadam. Semak sambungan dan cuba lagi.',
+  gagalLogMasuk: 'Anda belum log masuk. Cuba lagi, atau buka halaman ini dalam pelayar seperti Chrome atau Safari.',
   tabRekod: 'Rekod',
   tabCabaran: 'Cabaran',
   tabSembang: 'Sembang',
@@ -103,22 +102,21 @@ const ms = {
   qadaSelesai: 'Qada selesai',
   hariAktif: 'Hari aktif',
   belumSertai: 'Belum sertai. Log qada dalam tab Rekod untuk masuk cabaran bulan ini.',
-  tanggaPeserta: 'Tangga peserta',
-  keputusanSelepas: (d: string) => `Keputusan bulan ini keluar selepas ${d}.`,
-  lbStreak: 'Streak',
-  lbQada: 'Qada',
-  lbHari: 'Hari aktif',
-  belumAdaPeserta: 'Belum ada peserta. Jadi yang pertama.',
-  qadaSelesaiLencana: 'qada selesai',
+  bersamaTajuk: 'Bersama',
+  bersamaNota: 'Jumlah semua peserta digabungkan, tanpa nama atau kedudukan.',
+  jumlahPeserta: 'peserta',
+  jumlahQadaBersama: 'qada ditunaikan bersama',
+  jumlahHariBersama: 'hari aktif bersama',
+  belumAdaPeserta: 'Belum ada peserta pada bulan ini. Log qada dalam tab Rekod untuk menjadi yang pertama.',
   kenapaTajuk: 'Kenapa ada cabaran ini',
   kenapa1: 'Bila kita nampak ada orang lain yang turut serta, kita pun jadi lebih bersemangat. Log sahaja, in shaa Allah mereka pun akan ikut sama.',
-  kenapa2: 'Betulkan semula niat: buat kerana Allah, bukan kerana nak naik tangga. Streak dan kedudukan ialah pemangkin semangat, bukan matlamat.',
+  kenapa2: 'Betulkan semula niat: buat kerana Allah. Streak dan jumlah bersama hanyalah pemangkin semangat, bukan matlamat.',
   caraDikira: 'Cara ia dikira',
   notaKiraan: [
     'Satu log sehari sudah memadai untuk streak. Log yang sama masih boleh diedit pada hari itu.',
-    'Terlepas dua hari berturut-turut, streak semasa kembali ke sifar.',
+    'Terlepas sehari dua? Teruskan esok untuk mula semula.',
     'Semua kiraan cabaran bermula semula setiap awal bulan.',
-    'Streak terpanjang menunjukkan siapa paling konsisten; jumlah qada menunjukkan siapa paling banyak selesai; hari aktif menunjukkan siapa paling kerap log.',
+    'Streak terpanjang, qada selesai dan hari aktif ialah kemajuan anda sendiri. Jumlah bersama menggabungkan semua peserta, tanpa nama.',
   ],
   adabTajuk: 'Adab ruang sembang',
   notaAdab: [
@@ -136,6 +134,7 @@ const ms = {
   mesejDisembunyi: '[Mesej ini disembunyikan]',
   diedit: '(diedit)',
   padamMesejIni: 'Padam mesej ini?',
+  padamMesejKekal: 'Mesej lain dan kemajuan cabaran anda tidak terjejas.',
   laporMesejIni: 'Lapor mesej ini?',
   yaPadam: 'Ya, padam',
   yaLapor: 'Ya, lapor',
@@ -146,24 +145,24 @@ const ms = {
   logKeluar: 'Log keluar',
 };
 const en: typeof ms = {
-  gagalMuat: "Couldn't load your data.",
-  gagalMuatLb: "Couldn't load the leaderboard.",
-  gagalSimpan: "Couldn't save.",
+  gagalMuat: "Your qada data couldn't be loaded. Your records weren't changed. Check your connection and reload the page.",
+  gagalMuatLb: "Group totals couldn't be loaded. Your own progress isn't affected. Try again in a moment.",
+  gagalSimpan: "Your change wasn't saved to your account. Check your connection, then reload the page to see your saved count.",
   qadaDikurang: n => `${n} qada cleared`,
   samaranDigunakan: 'This nickname is already taken. Try another.',
   samaranDikemaskini: 'Nickname updated.',
-  gagalSamaran: "Couldn't update your nickname.",
+  gagalSamaran: "Your nickname wasn't changed. Check your connection and try again.",
   dimute: n => `You're muted for another ${n} ${n === 1 ? 'minute' : 'minutes'}.`,
-  gagalHantar: "Couldn't send your message.",
+  gagalHantar: "Message not sent. Your text is still in the box. Check your connection and try again.",
   tidakBolehLapor: "You can't report your own message.",
   laporanDibatal: 'Report withdrawn.',
-  gagalBatalLaporan: "Couldn't withdraw the report.",
+  gagalBatalLaporan: "The report wasn't withdrawn. Check your connection and try again.",
   hadLaporan: n => `You've reached the daily report limit (${n}).`,
   laporanDihantar: 'Report sent.',
-  gagalLapor: "Couldn't send the report.",
-  gagalEditMesej: "Couldn't update the message.",
-  gagalPadamMesej: "Couldn't delete the message.",
-  gagalLogMasuk: 'Sign-in failed.',
+  gagalLapor: "The report may not have been sent. Check your connection and try again.",
+  gagalEditMesej: "The message wasn't changed. Check your connection and try again.",
+  gagalPadamMesej: "Nothing was deleted. Check your connection and try again.",
+  gagalLogMasuk: "You're not signed in. Try again, or open this page in a browser like Chrome or Safari.",
   tabRekod: 'Record',
   tabCabaran: 'Challenge',
   tabSembang: 'Chat',
@@ -213,22 +212,21 @@ const en: typeof ms = {
   qadaSelesai: 'Qada done',
   hariAktif: 'Active days',
   belumSertai: "You haven't joined yet. Log your qada in the Record tab to enter this month's challenge.",
-  tanggaPeserta: 'Leaderboard',
-  keputusanSelepas: d => `This month's results are out after ${d}.`,
-  lbStreak: 'Streak',
-  lbQada: 'Qada',
-  lbHari: 'Active days',
-  belumAdaPeserta: 'No participants yet. Be the first.',
-  qadaSelesaiLencana: 'qada complete',
+  bersamaTajuk: 'Together',
+  bersamaNota: "Everyone's totals combined, with no names or rankings.",
+  jumlahPeserta: 'taking part',
+  jumlahQadaBersama: 'qada made up together',
+  jumlahHariBersama: 'active days together',
+  belumAdaPeserta: 'No one has joined this month yet. Log a qada in the Record tab to be the first.',
   kenapaTajuk: 'Why this challenge',
   kenapa1: 'When we see others taking part, we feel more motivated too. Just log, in shaa Allah, they will follow along.',
-  kenapa2: 'Renew your intention: do it for Allah, not to climb the leaderboard. Streaks and rankings are there to spur you on, not the goal itself.',
+  kenapa2: 'Renew your intention: do it for Allah. Streaks and group totals are only there to spur you on, not the goal itself.',
   caraDikira: 'How it’s counted',
   notaKiraan: [
     'One log a day is enough for your streak. You can still edit that log on the same day.',
-    'Miss two days in a row and your current streak resets to zero.',
+    'Missed a day or two? Pick it up tomorrow to start again.',
     'All challenge counts start over at the beginning of each month.',
-    'Longest streak shows who is most consistent; qada total shows who has made up the most; active days shows who logs most often.',
+    'Longest streak, qada done and active days are your own progress. Group totals add up everyone taking part, without names.',
   ],
   adabTajuk: 'Chat etiquette',
   notaAdab: [
@@ -246,6 +244,7 @@ const en: typeof ms = {
   mesejDisembunyi: '[This message has been hidden]',
   diedit: '(edited)',
   padamMesejIni: 'Delete this message?',
+  padamMesejKekal: 'Other messages and your challenge progress are not affected.',
   laporMesejIni: 'Report this message?',
   yaPadam: 'Yes, delete',
   yaLapor: 'Yes, report',
@@ -291,19 +290,9 @@ function warnaSamaran(alias: string) {
   return palet(Math.abs(h));
 }
 
-/** Lencana kedudukan: emas, teal dan jingga untuk tiga teratas. */
-function gayaKedudukan(rank: number) {
-  if (rank === 1) return 'bg-amaran-lembut text-amaran';
-  if (rank === 2) return 'bg-w2-lembut text-w2';
-  if (rank === 3) return 'bg-w5-lembut text-w5';
-  return 'bg-muted text-muted-foreground';
-}
-
-// Warna setiap paparan tangga, sepadan dengan jubin statistik "Bulan ini".
-const WARNA_LB: Record<LbView, number> = { streak: 4, qada: 2, hari: 5 };
 
 const btnBulat = 'flex size-9 items-center justify-center rounded-full text-lg transition-colors disabled:opacity-25';
-const btnSekunder = 'rounded-full bg-muted px-6 py-2.5 text-sm font-medium transition-colors hover:bg-muted/70';
+const btnSekunder = 'rounded-full bg-muted px-6 py-2.5 text-sm font-medium transition-colors hover:bg-muted/70 pointer-coarse:min-h-11';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -338,7 +327,6 @@ export default function QadaSolatPage() {
   // Cabaran state
   const [myChallenge, setMyChallenge] = useState<Participant | null>(null);
   const [leaderboard, setLeaderboard] = useState<Participant[]>([]);
-  const [lbView, setLbView] = useState<LbView>('streak');
   const [lbMonth, setLbMonth] = useState(() => {
     const mk = monthKey();
     const [y, m] = mk.split('-').map(Number);
@@ -883,14 +871,11 @@ export default function QadaSolatPage() {
 
   const estimation = estimateCompletion(total, dailyRate, bahasa);
 
-  const sortedLb = [...leaderboard].sort((a, b) => getLbValue(b, lbView) - getLbValue(a, lbView));
-  let currentRank = 1;
-  const rankedLb: RankedParticipant[] = sortedLb.map((p, i) => {
-    if (i > 0 && getLbValue(sortedLb[i - 1], lbView) !== getLbValue(p, lbView)) {
-      currentRank = i + 1;
-    }
-    return { ...p, rank: currentRank };
-  });
+  // Cabaran tidak menyusun orang: hanya jumlah bersama, tanpa nama.
+  const bersama = leaderboard.reduce(
+    (j, p) => ({ peserta: j.peserta + 1, qada: j.qada + (p.totalQada ?? 0), hari: j.hari + (p.activeDays ?? 0) }),
+    { peserta: 0, qada: 0, hari: 0 },
+  );
 
   const monthOptions = (() => {
     const opts = [];
@@ -969,7 +954,7 @@ export default function QadaSolatPage() {
             <h1 className="paparan text-4xl lg:text-5xl">{t.tajuk}</h1>
             <button
               onClick={() => { setPreviewAlias(''); setShowAliasDialog(true); }}
-              className="flex shrink-0 items-center gap-2 rounded-full bg-muted py-1 pl-1 pr-3.5 text-sm font-medium transition-colors hover:bg-muted/70"
+              className="flex shrink-0 items-center gap-2 rounded-full bg-muted py-1 pl-1 pr-3.5 text-sm font-medium transition-colors hover:bg-muted/70 pointer-coarse:min-h-11"
             >
               {user.photoURL ? (
                 <img src={user.photoURL} alt="" className="size-7 rounded-full" referrerPolicy="no-referrer" />
@@ -999,7 +984,7 @@ export default function QadaSolatPage() {
             {(total > 0 || myChallenge || estimation) && (
               <div className="mt-4 grid grid-cols-3 divide-x divide-accent-foreground/15 rounded-2xl bg-card/60 py-3 text-center">
                 <div className="px-2">
-                  <dt className="flex items-center justify-center gap-1 text-[11px] text-muted-foreground sm:text-xs">
+                  <dt className="flex items-center justify-center gap-1 text-[11px] text-accent-foreground/80 sm:text-xs">
                     <CalendarCheck className="size-3 text-w6" />{t.kadarHarian}
                   </dt>
                   <dd className="mt-1.5 flex items-center justify-center gap-1.5">
@@ -1009,25 +994,25 @@ export default function QadaSolatPage() {
                   </dd>
                 </div>
                 <div className="px-2">
-                  <dt className="flex items-center justify-center gap-1 text-[11px] text-muted-foreground sm:text-xs">
+                  <dt className="flex items-center justify-center gap-1 text-[11px] text-accent-foreground/80 sm:text-xs">
                     <Flame className="size-3 text-w5" />{t.streak}
                   </dt>
                   <dd className="mt-1.5 flex items-baseline justify-center gap-1">
                     <span className="angka-paparan text-xl leading-none text-w5">{myChallenge?.streak ?? streak}</span>
-                    <span className="text-xs text-muted-foreground">{t.hari(myChallenge?.streak ?? streak)}</span>
+                    <span className="text-xs text-accent-foreground/80">{t.hari(myChallenge?.streak ?? streak)}</span>
                   </dd>
                 </div>
                 <div className="px-2">
-                  <dt className="flex items-center justify-center gap-1 text-[11px] text-muted-foreground sm:text-xs">
+                  <dt className="flex items-center justify-center gap-1 text-[11px] text-accent-foreground/80 sm:text-xs">
                     <CalendarDays className="size-3 text-w1" />{t.anggaranSelesai}
                   </dt>
                   <dd className="mt-1.5">
                     {estimation ? (
                       <>
                         <span className="block text-sm font-semibold leading-tight text-w1">{estimation.label}</span>
-                        <span className="block text-[11px] text-muted-foreground">{estimation.date}</span>
+                        <span className="block text-[11px] text-accent-foreground/80">{estimation.date}</span>
                       </>
-                    ) : <span className="text-sm text-muted-foreground">-</span>}
+                    ) : <span className="text-sm text-accent-foreground/80">-</span>}
                   </dd>
                 </div>
               </div>
@@ -1040,7 +1025,7 @@ export default function QadaSolatPage() {
                 <button
                   key={tb}
                   onClick={() => { if (tb === 'chat') setUnreadChat(false); setTab(tb); }}
-                  className="group relative rounded-full px-4 py-1.5 text-sm"
+                  className="group relative rounded-full px-4 py-1.5 text-sm pointer-coarse:min-h-11"
                 >
                   {tab === tb && (
                     <motion.span
@@ -1107,7 +1092,7 @@ export default function QadaSolatPage() {
                                 onClick={() => qadaSatu(prayer, 1)}
                                 disabled={saving || counts[prayer] === 0}
                                 aria-label={t.satuSelesai(prayer)}
-                                className={cn('rounded-full px-4 py-2 text-sm font-semibold transition-opacity disabled:opacity-40', w.lembut, w.teks)}
+                                className={cn('rounded-full px-4 py-2 text-sm font-semibold transition-opacity disabled:opacity-40 pointer-coarse:min-h-11', w.lembut, w.teks)}
                               >+1</button>
                             </div>
                           );
@@ -1115,7 +1100,7 @@ export default function QadaSolatPage() {
                       </div>
 
                       {doneToday && preLogCounts !== null && (
-                        <button type="button" onClick={undoToday} className="mt-3 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                        <button type="button" onClick={undoToday} className="mt-3 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline pointer-coarse:min-h-11">
                           {t.batalLog}
                         </button>
                       )}
@@ -1185,7 +1170,7 @@ export default function QadaSolatPage() {
                   </div>
 
                   {ubahBaki && (
-                    <button type="button" onClick={() => { setUbahBaki(false); setEditingPrayer(null); }} className="mt-4 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-naik hover:bg-primary/90">
+                    <button type="button" onClick={() => { setUbahBaki(false); setEditingPrayer(null); }} className="mt-4 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-naik hover:bg-primary/90 pointer-coarse:min-h-11">
                       {t.siapUbah}
                     </button>
                   )}
@@ -1212,7 +1197,7 @@ export default function QadaSolatPage() {
                     ].map(stat => (
                       <div key={stat.label} className={cn('rounded-3xl p-4 sm:p-5', palet(stat.w).lembut)}>
                         <dd className={cn('angka-paparan text-3xl leading-none sm:text-4xl', palet(stat.w).teks)}>{stat.value}</dd>
-                        <dt className="mt-2 text-xs leading-snug text-foreground/70 sm:text-sm">{stat.label}</dt>
+                        <dt className={cn('mt-2 text-xs leading-snug sm:text-sm', palet(stat.w).teks)}>{stat.label}</dt>
                       </div>
                     ))}
                   </dl>
@@ -1222,84 +1207,44 @@ export default function QadaSolatPage() {
                   </p>
                 )}
 
-                {/* Tangga */}
+                {/* Bersama: jumlah semua peserta, tanpa nama dan tanpa kedudukan. */}
                 <div className="mt-12 max-w-2xl">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="paparan text-2xl">{t.tanggaPeserta}</h2>
+                    <h2 className="paparan text-2xl">{t.bersamaTajuk}</h2>
                     <select
                       value={lbMonth}
                       onChange={e => setLbMonth(e.target.value)}
-                      className="cursor-pointer rounded-full border-none bg-muted px-3.5 py-1.5 text-sm font-medium focus:outline-none"
+                      className="cursor-pointer rounded-full border-none bg-muted px-3.5 py-1.5 text-sm font-medium focus:outline-none pointer-coarse:min-h-11"
                     >
                       {monthOptions.map(o => (
                         <option key={o.key} value={o.key}>{o.label}</option>
                       ))}
                     </select>
                   </div>
+                  <p className="mt-2 text-sm text-muted-foreground">{t.bersamaNota}</p>
 
-                  {!isMonthComplete(lbMonth) ? (
+                  {loadingLb ? (
+                    <div className="mt-5 grid grid-cols-3 gap-2.5 sm:gap-3">
+                      {[0, 1, 2].map(i => <Skeleton key={i} className="h-28 rounded-3xl" />)}
+                    </div>
+                  ) : bersama.peserta === 0 ? (
                     <div className="kad mt-5 flex items-start gap-3 p-4 sm:p-5">
-                      <CipIkon ikon={Trophy} w={4} />
-                      <p className="pt-2 text-muted-foreground">
-                        {t.keputusanSelepas(lastDayOfMonth(lbMonth, bahasa))}
-                      </p>
+                      <CipIkon ikon={Users} w={2} />
+                      <p className="pt-2 text-muted-foreground">{t.belumAdaPeserta}</p>
                     </div>
                   ) : (
-                    <>
-                      <div className="mt-4 flex w-fit items-center rounded-full bg-muted p-1">
-                        {([['streak', t.lbStreak], ['qada', t.lbQada], ['hari', t.lbHari]] as [LbView, string][]).map(([v, label]) => (
-                          <button
-                            key={v}
-                            onClick={() => setLbView(v)}
-                            className="group relative rounded-full px-4 py-1.5 text-sm"
-                          >
-                            {lbView === v && (
-                              <motion.span layoutId="tabLb" className="absolute inset-0 rounded-full bg-card shadow-sm" transition={spring.susunAtur} />
-                            )}
-                            <span className={cn('relative', lbView === v ? 'font-semibold' : 'text-muted-foreground group-hover:text-foreground')}>{label}</span>
-                          </button>
-                        ))}
-                      </div>
-
-                      {loadingLb ? (
-                        <div className="kad mt-4 divide-y divide-border/50 px-3 sm:px-4">
-                          {[1, 2, 3, 4].map(i => (
-                            <div key={i} className="flex items-center gap-3 py-3.5">
-                              <Skeleton className="size-9 rounded-2xl" />
-                              <Skeleton className="h-4 w-32" />
-                              <Skeleton className="ml-auto h-6 w-10" />
-                            </div>
-                          ))}
+                    <dl className="mt-5 grid grid-cols-3 gap-2.5 sm:gap-3">
+                      {[
+                        { label: t.jumlahPeserta, value: bersama.peserta, w: 0 },
+                        { label: t.jumlahQadaBersama, value: bersama.qada, w: 2 },
+                        { label: t.jumlahHariBersama, value: bersama.hari, w: 5 },
+                      ].map(stat => (
+                        <div key={stat.label} className={cn('rounded-3xl p-4 sm:p-5', palet(stat.w).lembut)}>
+                          <dd className={cn('angka-paparan text-3xl leading-none sm:text-4xl', palet(stat.w).teks)}>{stat.value}</dd>
+                          <dt className={cn('mt-2 text-xs leading-snug sm:text-sm', palet(stat.w).teks)}>{stat.label}</dt>
                         </div>
-                      ) : rankedLb.length === 0 ? (
-                        <p className="mt-4 text-muted-foreground">{t.belumAdaPeserta}</p>
-                      ) : (
-                        <div className="kad mt-4 space-y-0.5 p-2">
-                          {rankedLb.map(p => {
-                            const isMe = p.uid === user.uid;
-                            return (
-                              <div key={p.uid} className={cn('flex items-center gap-3 rounded-2xl px-2 py-2.5', isMe && 'bg-accent')}>
-                                <span className={cn('angka-paparan flex size-9 shrink-0 items-center justify-center rounded-2xl text-base', gayaKedudukan(p.rank))}>{p.rank}</span>
-                                <span className={cn('flex min-w-0 flex-1 items-center gap-2', isMe ? 'font-semibold text-accent-foreground' : 'font-medium')}>
-                                  <span className="truncate">{p.alias}</span>
-                                  {p.qadaDone && (
-                                    <span className="shrink-0 rounded-full bg-w3-lembut px-2 py-0.5 text-xs font-medium text-w3">{t.qadaSelesaiLencana}</span>
-                                  )}
-                                </span>
-                                <span className={cn('angka-paparan pr-1 text-2xl', palet(WARNA_LB[lbView]).teks)}>{getLbValue(p, lbView)}</span>
-                              </div>
-                            );
-                          })}
-                          {!rankedLb.find(p => p.uid === user.uid) && myChallenge && lbMonth === monthKey() && (
-                            <div className="flex items-center gap-3 rounded-2xl bg-accent px-2 py-2.5">
-                              <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-card/70 text-muted-foreground">-</span>
-                              <span className="min-w-0 flex-1 truncate font-semibold text-accent-foreground">{alias}</span>
-                              <span className={cn('angka-paparan pr-1 text-2xl', palet(WARNA_LB[lbView]).teks)}>{getLbValue(myChallenge, lbView)}</span>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </>
+                      ))}
+                    </dl>
                   )}
                 </div>
 
@@ -1402,7 +1347,7 @@ export default function QadaSolatPage() {
                                   />
                                   <button
                                     onMouseDown={e => { e.preventDefault(); setConfirmAction({ type: 'delete', msg }); setEditingMsgId(null); }}
-                                    className="shrink-0 rounded-full bg-destructive/10 px-3 py-1 text-sm font-medium text-destructive transition-colors hover:bg-destructive/20"
+                                    className="shrink-0 rounded-full px-3 py-1 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 pointer-coarse:min-h-11"
                                   >{t.padam}</button>
                                 </div>
                               ) : (
@@ -1443,29 +1388,32 @@ export default function QadaSolatPage() {
                   </div>
 
                   {confirmAction && (
-                    <div className={cn('mx-3 mb-3 rounded-2xl px-4 py-3.5', confirmAction.type === 'delete' ? 'bg-destructive/10' : 'bg-amaran-lembut')}>
+                    <div className="mx-3 mb-3 rounded-2xl border border-border bg-card px-4 py-3.5">
                       <p className="font-semibold">
                         {confirmAction.type === 'delete' ? t.padamMesejIni : t.laporMesejIni}
                       </p>
                       <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{confirmAction.msg.text}</p>
-                      <div className="mt-3 flex gap-2">
+                      {confirmAction.type === 'delete' && (
+                        <p className="mt-1 text-xs text-muted-foreground">{t.padamMesejKekal}</p>
+                      )}
+                      <div className="mt-3 flex justify-end gap-2">
+                        <button
+                          onClick={() => setConfirmAction(null)}
+                          className="rounded-full border border-border px-4 py-1.5 text-sm font-medium transition-colors hover:bg-muted pointer-coarse:min-h-11"
+                        >{t.batal}</button>
                         <button
                           onClick={() => {
                             if (confirmAction.type === 'delete') deleteMessage(confirmAction.msg.id);
                             else reportMessage(confirmAction.msg);
                             setConfirmAction(null);
                           }}
-                          className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${confirmAction.type === 'delete'
-                            ? 'bg-destructive text-background hover:bg-destructive/90'
+                          className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors pointer-coarse:min-h-11 ${confirmAction.type === 'delete'
+                            ? 'bg-destructive text-white hover:bg-destructive/90'
                             : 'bg-primary text-primary-foreground hover:bg-primary/90'
                             }`}
                         >
                           {confirmAction.type === 'delete' ? t.yaPadam : t.yaLapor}
                         </button>
-                        <button
-                          onClick={() => setConfirmAction(null)}
-                          className="rounded-full bg-card px-4 py-1.5 text-sm font-medium transition-colors hover:bg-card/70"
-                        >{t.batal}</button>
                       </div>
                     </div>
                   )}
@@ -1525,7 +1473,7 @@ export default function QadaSolatPage() {
               <button
                 onClick={() => saveAlias(previewAlias)}
                 disabled={aliasChecking || !previewAlias || previewAlias === alias}
-                className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-40"
+                className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-40 pointer-coarse:min-h-11"
               >
                 {t.guna}
               </button>

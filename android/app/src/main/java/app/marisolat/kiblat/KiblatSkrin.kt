@@ -135,7 +135,7 @@ fun KiblatSkrin(bahasa: String) {
                 if (ditolak) mulaAktiviti(ctx, niatButiranApl(ctx).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 else minta.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
             }
-            t == null && gagal -> KadRalat(null, stringResource(R.string.kiblat_cuba_lagi)) { percubaan++ }
+            t == null && gagal -> KadRalat(stringResource(R.string.kiblat_gagal_isi), stringResource(R.string.kiblat_cuba_lagi)) { percubaan++ }
             t == null -> Kad(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -160,10 +160,15 @@ private fun KadRalat(isi: String?, butang: String, onKlik: () -> Unit) {
 }
 
 @Composable
-private fun Teks(s: String, besar: Boolean = false) = Text(
+private fun Teks(s: String, besar: Boolean = false, hadap: Boolean = false) = Text(
     s,
     style = if (besar) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
-    color = if (besar) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
+    // Di atas primaryContainer (menghadap), teks memakai onPrimaryContainer, bukan kelabu.
+    color = when {
+        besar -> MaterialTheme.colorScheme.onBackground
+        hadap -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    },
     textAlign = TextAlign.Center,
 )
 
@@ -242,13 +247,16 @@ private fun Kompas(t: Titik, bahasa: String) {
             softWrap = false,
             autoSize = TextAutoSize.StepBased(minFontSize = (88 * 0.6).sp, maxFontSize = 88.sp),
         )
-        Text(stringResource(R.string.kiblat_dari_utara, namaArah(bearing, bahasa)), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            stringResource(R.string.kiblat_dari_utara, namaArah(bearing, bahasa)),
+            color = if (hadap) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Box(Modifier.fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.Center) {
             Dail(bearing, if (ada) heading else null, hadap)
         }
         when {
-            sensor == null -> Teks(stringResource(R.string.kiblat_tiada_kompas))
-            !hadap && ketepatan < SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> Teks(stringResource(R.string.kiblat_kalibrasi))
+            sensor == null -> Teks(stringResource(R.string.kiblat_tiada_kompas), hadap = hadap)
+            !hadap && ketepatan < SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> Teks(stringResource(R.string.kiblat_kalibrasi), hadap = hadap)
         }
     }
 
@@ -306,7 +314,7 @@ private fun Kompas(t: Titik, bahasa: String) {
             Text(stringResource(R.string.kiblat_ragu), style = paparan(18.sp, 24.sp))
             Text(
                 stringResource(R.string.kiblat_ragu_teks), Modifier.padding(top = 4.dp),
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f), style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
+                color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
             )
         }
     }
@@ -325,7 +333,7 @@ private fun Jubin(modifier: Modifier, nilai: String, label: String, i: Int, angk
             maxLines = 2,
             autoSize = TextAutoSize.StepBased(minFontSize = saiz * 0.8f, maxFontSize = saiz),
         )
-        Text(label, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+        Text(label, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

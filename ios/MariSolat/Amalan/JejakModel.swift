@@ -43,6 +43,8 @@ final class JejakModel {
     private(set) var lokal: [KunciLog: LogHari] = [:]
     /// Bertambah setiap kali tulisan gagal (paparan menunjukkan mesej sebentar).
     private(set) var gagalSimpan = 0
+    /// Kunci teks untuk mesej gagal terakhir (tanda dibatalkan, atau penanda tidak disimpan).
+    private(set) var kunciGagal = "jejak_gagal_simpan"
     private(set) var ralatMasuk = false
     private(set) var sedangMasuk = false
     /// Bertambah apabila pengguna menekan "Cuba lagi" selepas gagal dimuatkan.
@@ -174,6 +176,7 @@ final class JejakModel {
                 print("JejakModel: tulis gagal: \(error)")
                 guard let self, self.uid == uid else { return }
                 if self.lokal[kunci] == baru { self.lokal[kunci] = nil }
+                self.kunciGagal = "jejak_gagal_simpan"
                 self.gagalSimpan += 1
             }
         }
@@ -185,6 +188,7 @@ final class JejakModel {
         Task { [weak self] in
             do { try await repo.kemasPenanda(uid: uid, id: id, surah: surah, ayat: ayat) } catch {
                 print("JejakModel: penanda gagal: \(error)")
+                self?.kunciGagal = "jejak_gagal_penanda"
                 self?.gagalSimpan += 1
             }
         }

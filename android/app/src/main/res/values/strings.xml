@@ -50,7 +50,7 @@
     <string name="zon_memuat">Memuatkan senarai zon…</string>
     <string name="zon_senarai_gagal">Senarai zon tidak dapat dimuatkan. Semak sambungan internet anda, kemudian cuba sekali lagi.</string>
     <string name="zon_tutup">Tutup</string>
-    <string name="zon_tiada_padanan">Tiada zon yang sepadan</string>
+    <string name="zon_tiada_padanan">Tiada zon yang sepadan. Cuba nama daerah, negeri atau kod seperti WLY01.</string>
     <string name="data_gagal_tajuk">Waktu solat tidak dapat dimuatkan</string>
     <string name="data_gagal_isi">Sambungan ke pangkalan data waktu solat gagal. Semak sambungan internet anda, kemudian cuba sekali lagi.</string>
     <string name="data_cuba_lagi">Cuba lagi</string>
@@ -88,10 +88,10 @@
     <string name="jejak_masuk_sedang">Sedang log masuk...</string>
     <string name="jejak_peribadi">Rekod anda peribadi, disimpan pada akaun anda sahaja dan tidak dibandingkan dengan sesiapa.</string>
     <string name="jejak_urus">Urus amalan</string>
-    <string name="jejak_gagal_simpan">Gagal menyimpan. Cuba lagi.</string>
-    <string name="jejak_gagal_muat">Amalan tidak dapat dimuatkan.</string>
-    <string name="jejak_kosong">Belum ada amalan dijejak.</string>
-    <string name="jejak_tiada_jadual">Tiada amalan dijadualkan pada hari ini.</string>
+    <string name="jejak_gagal_simpan">Tanda terakhir tidak disimpan dan telah dibatalkan. Semak sambungan dan cuba lagi.</string>
+    <string name="jejak_gagal_muat">Amalan tidak dapat dimuatkan. Rekod anda selamat. Semak sambungan dan cuba lagi.</string>
+    <string name="jejak_kosong">Belum ada amalan dijejak. Tambah melalui Urus amalan.</string>
+    <string name="jejak_tiada_jadual">Tiada amalan dijadualkan pada hari ini. Pilih hari lain atau tambah melalui Urus amalan.</string>
     <string name="jejak_hari">Pilih %1$s</string>
     <string name="jejak_solat_siap">%1$d / 5 solat</string>
     <string name="jejak_tanda_solat">Tandakan solat %1$s</string>
@@ -198,6 +198,12 @@
     <string name="jejak_kembali">Kembali ke hari ini</string>
     <string name="jejak_hari_sebelum">Hari sebelum</string>
     <string name="jejak_hari_selepas">Hari selepas</string>
+    <string name="jejak_hari_penuh">semua selesai</string>
+    <string name="jejak_hari_separuh">sebahagian selesai</string>
+    <string name="jejak_hari_tiada">belum ada yang selesai</string>
+    <string name="jejak_gagal_penanda">Penanda bacaan tidak disimpan. Semak sambungan dan cuba lagi.</string>
+    <string name="kiblat_gagal_isi">Pastikan lokasi dihidupkan, kemudian cuba lagi.</string>
+    <string name="tetapan_padam_kekal">Zon dan tetapan pada telefon ini kekal.</string>
     <string name="jejak_semua_selesai">MasyaAllah, semua amalan hari ini selesai!</string>
     <string name="jejak_teruskan">Teruskan, sedikit demi sedikit</string>
     <string name="jejak_selesai_daripada">%1$d / %2$d amalan selesai</string>

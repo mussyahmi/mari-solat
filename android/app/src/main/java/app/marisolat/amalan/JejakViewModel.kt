@@ -74,8 +74,9 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
     private val _hijri = MutableStateFlow(Hijri(0))
     val hijri: StateFlow<Hijri> = _hijri.asStateFlow()
 
-    private val _gagalSimpan = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
-    val gagalSimpan: SharedFlow<Unit> = _gagalSimpan.asSharedFlow()
+    /** Gagal menyimpan: `true` bagi penanda bacaan (tiada ubah optimis), `false` bagi tanda yang dibatalkan. */
+    private val _gagalSimpan = MutableSharedFlow<Boolean>(extraBufferCapacity = 4)
+    val gagalSimpan: SharedFlow<Boolean> = _gagalSimpan.asSharedFlow()
 
     private val _ralatMasuk = MutableStateFlow(false)
     val ralatMasuk: StateFlow<Boolean> = _ralatMasuk.asStateFlow()
@@ -164,7 +165,7 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
             } catch (e: Exception) {
                 Log.w(TAG, "tulis gagal", e)
                 if (lokal.value[kunci] == baru) lokal.value = lokal.value - kunci
-                _gagalSimpan.tryEmit(Unit)
+                _gagalSimpan.tryEmit(false)
             }
         }
     }
@@ -178,7 +179,7 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "penanda gagal", e)
-                _gagalSimpan.tryEmit(Unit)
+                _gagalSimpan.tryEmit(true)
             }
         }
     }

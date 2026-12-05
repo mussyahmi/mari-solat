@@ -76,7 +76,8 @@ private struct CipTogol: View {
             .frame(minHeight: 34)
             .background(aktif ? latarAktif : .clear, in: Capsule())
             .overlay { Capsule().strokeBorder(aktif ? sempadanAktif : sempadan, lineWidth: 1) }
-            .contentShape(Capsule())
+            // Pil kekal 34 tinggi; kawasan sentuh dibesarkan ke 44.
+            .kawasanSentuh(menegak: 5, mendatar: 0)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(labelAksesibiliti ?? label)
@@ -167,7 +168,7 @@ private struct Pengira: View {
             .accessibilityLabel(T.teks("jejak_kurang"))
             Spacer(minLength: 8)
             Text(T.teks("jejak_kira", jumlah, sasaran, unit))
-                .font(Fon.jakarta(22, 600)).monospacedDigit()
+                .font(Fon.jakarta(24, 600)).monospacedDigit()
                 .foregroundStyle(jumlah >= sasaran ? warna : tema.onSurface)
                 .multilineTextAlignment(.center)
             Spacer(minLength: 8)
@@ -237,7 +238,7 @@ struct KadQuran: View {
     private func butangTeks(_ s: String, _ aksi: @escaping () -> Void) -> some View {
         Button(action: aksi) {
             Text(s).font(Fon.jakarta(14, 600)).foregroundStyle(tema.primary)
-                .padding(.horizontal, 10).frame(minHeight: 40).contentShape(Rectangle())
+                .padding(.horizontal, 10).frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -277,7 +278,7 @@ private struct DialogPenanda: View {
             } label: {
                 HStack {
                     Text(verbatim: "\(T.teks("jejak_surah")): \(surah). \(NAMA_SURAH[surah - 1])")
-                        .font(Fon.jakarta(15, 500)).foregroundStyle(tema.onSurface)
+                        .font(Fon.jakarta(16, 500)).foregroundStyle(tema.onSurface)
                     Spacer()
                     Image(systemName: "chevron.up.chevron.down").foregroundStyle(tema.onSurfaceVariant)
                 }
@@ -299,6 +300,10 @@ private struct DialogPenanda: View {
                         let bersih = String(v.filter(\.isNumber).prefix(3))
                         if bersih != v { teksAyat = bersih }
                     }
+                // Nombor di luar julat: beritahu had sebenar, bukan warna merah sahaja.
+                if ayat != nil && !sah {
+                    Text(T.teks("jejak_ayat_ralat", maks)).font(Fon.jakarta(12, 500)).foregroundStyle(tema.error)
+                }
             }
             HStack(spacing: 8) {
                 Spacer()

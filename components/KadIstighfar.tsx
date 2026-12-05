@@ -30,15 +30,15 @@ export default function KadIstighfar() {
           </div>
           <div className="min-w-0">
             <p dir="rtl" lang="ar" className="font-arab text-right text-3xl leading-[1.7] text-w2 sm:text-left">أَسْتَغْفِرُ ٱللَّٰهَ</p>
-            <p className="text-sm text-foreground/70">{t.makna}</p>
+            <p className="text-sm text-foreground">{t.makna}</p>
             <p className="mt-1 text-xs font-semibold text-w2">{t.irama}</p>
           </div>
         </div>
         <div className="flex shrink-0 gap-2">
-          <Link href="/istighfar?t=30" className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-card px-4 py-2.5 text-sm font-semibold text-w2 shadow-sm transition-transform hover:-translate-y-0.5 sm:flex-none">
+          <Link href="/istighfar?t=30" className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-card px-4 py-2.5 text-sm pointer-coarse:min-h-11 font-semibold text-w2 shadow-sm transition-transform hover:-translate-y-0.5 sm:flex-none">
             <Play className="size-3.5" /> {t.s30}
           </Link>
-          <Link href="/istighfar?t=60" className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-w2 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-transform hover:-translate-y-0.5 sm:flex-none">
+          <Link href="/istighfar?t=60" className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-w2 px-4 py-2.5 text-sm pointer-coarse:min-h-11 font-semibold text-white shadow-sm transition-transform hover:-translate-y-0.5 sm:flex-none">
             <Play className="size-3.5" /> {t.m1}
           </Link>
         </div>

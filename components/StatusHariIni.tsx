@@ -53,7 +53,7 @@ function semasa(waktu: WaktuSolat, kini: Date): Slot | null {
  * untuk menanda di sini; lencana dan titik hanya melaporkan, dan satu pautan
  * membawa ke Jejak Ibadah untuk mengemas kini.
  */
-export default function StatusHariIni({ waktu, kini }: { waktu: WaktuSolat; kini: Date }) {
+export default function StatusHariIni({ waktu, kini, sembunyiLogMasuk = false }: { waktu: WaktuSolat; kini: Date; sembunyiLogMasuk?: boolean }) {
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
   const { amalan, log, adaAkaun } = useAmalanHariIni();
@@ -79,6 +79,8 @@ export default function StatusHariIni({ waktu, kini }: { waktu: WaktuSolat; kini
   );
 
   if (!adaAkaun) {
+    // Kad log masuk ialah kad yang meminta; ia beralah kepada notis privasi.
+    if (sembunyiLogMasuk) return null;
     return (
       <section className="mt-6">
         {kepala}
@@ -124,8 +126,8 @@ export default function StatusHariIni({ waktu, kini }: { waktu: WaktuSolat; kini
                   )}
                   style={kiniSlot === sl && !sudah ? { borderColor: w.css } : undefined}
                 >
-                  {/* Pada telefon warna isian sudah menandakan "selesai"; ✓ hanya pada skrin lebih lebar. */}
-                  {sudah && <Check className="hidden size-3 shrink-0 sm:block" strokeWidth={3} />}
+                  {/* Warna tidak bekerja sendirian: ✓ menandakan "selesai" pada semua saiz skrin. */}
+                  {sudah && <Check className="size-3 shrink-0" strokeWidth={3} />}
                   <span className="truncate">{LABEL_SLOT[sl]}</span>
                 </span>
               );

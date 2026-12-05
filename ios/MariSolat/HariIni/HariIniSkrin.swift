@@ -79,14 +79,17 @@ struct HariIniSkrin: View {
 
     var body: some View {
         let t = tema.tetapan
+        // Paling banyak satu kad yang meminta sesuatu (DESIGN.md §11): prompt zon, kemudian notis
+        // privasi, kemudian log masuk. Yang pertama berkenaan sahaja dipaparkan.
+        let privasi = t.zon != nil && model.tunjukPrivasi(t)
         SkrolTab {
-            if model.tunjukPrivasi(t) {
+            if privasi {
                 NotisPrivasi(
                     onBaca: { model.tandaPrivasiDilihat(); bukaLaman("privasi") },
                     onTutup: { model.tandaPrivasiDilihat() })
             }
             if let zon = t.zon {
-                isiZon(zon: zon, t: t)
+                isiZon(zon: zon, t: t, bolehMinta: !privasi)
             } else {
                 PromptZon(mengesan: model.mengesan, ralat: model.ralatLokasi,
                           onKesan: { model.kesanLokasi() }, onPilih: { dialogZon = true })
@@ -108,7 +111,7 @@ struct HariIniSkrin: View {
         }
     }
 
-    @ViewBuilder private func isiZon(zon: String, t: Tetapan) -> some View {
+    @ViewBuilder private func isiZon(zon: String, t: Tetapan, bolehMinta: Bool) -> some View {
         let hariIni = tarikhMyt(kini)
         let tarikh = tambahHari(hariIni, offset)
         let kunci = "\(zon)|\(tarikh)"
@@ -136,7 +139,7 @@ struct HariIniSkrin: View {
                      kini: offset == 0 ? kini : nil)
             if offset == 0 {
                 if uid == nil {
-                    StatusMasuk(onBuka: onBukaJejak)
+                    if bolehMinta { StatusMasuk(onBuka: onBukaJejak) }
                 } else if let s = model.status {
                     StatusHariIni(s: s, hari: hari, kini: kini, bahasa: t.bahasa, onBuka: onBukaJejak)
                 }
@@ -159,7 +162,7 @@ private struct NotisPrivasi: View {
     let onTutup: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        Kad {
             HStack(alignment: .top, spacing: 12) {
                 CipIkon("checkmark.shield", i: 0)
                 VStack(alignment: .leading, spacing: 12) {
@@ -168,15 +171,12 @@ private struct NotisPrivasi: View {
                         Text(T.teks("privasi_ringkasan")).font(Fon.kecil).lineSpacing(5)
                             .foregroundStyle(tema.onSurfaceVariant)
                     }
-                    ButangPil(label: T.teks("privasi_baca"), aksi: onBaca)
+                    ButangPil(label: T.teks("privasi_baca"), utama: false, aksi: onBaca)
                 }
             }
             .padding(.trailing, 32)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        // Notis timbul, jadi kaca beku seperti pop timbul lain (bukan kad legap).
-        .permukaanKaca(BENTUK_KAD)
+        // Kad dalam halaman, bukan timbul: tiada kaca (DESIGN.md §7).
         .overlay(alignment: .topTrailing) {
             Button(action: onTutup) {
                 Image(systemName: "xmark").font(.system(size: 14, weight: .medium))
@@ -358,7 +358,10 @@ private struct KadLangit: View {
                 Text(namaZon).lineLimit(1).truncationMode(.tail).frame(maxWidth: 130, alignment: .leading)
             }
             Text(verbatim: "·")
-            Button(action: onTukar) { Text(T.teks("langit_tukar")).underline() }.buttonStyle(.plain)
+            Button(action: onTukar) {
+                Text(T.teks("langit_tukar")).underline().kawasanSentuh()
+            }
+            .buttonStyle(.plain)
         }
         .font(Fon.kecil)
         .foregroundStyle(lembut)
@@ -403,7 +406,7 @@ private struct CipLangit<Isi: View>: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(.white.opacity(0.25), in: Capsule())
-                .contentShape(Capsule())
+                .kawasanSentuh(menegak: 8, mendatar: 0)
         }
         .buttonStyle(.plain)
     }
@@ -585,8 +588,9 @@ private struct RelWaktu: View {
                     .foregroundStyle(akanDatang ? warna : tema.onSurfaceVariant)
                     .lineLimit(1)
                 if w == .dhuha {
+                    // Di atas rona waktu (akan datang), ikon memakai warna waktu itu, bukan kelabu.
                     Image(systemName: "info.circle").font(.system(size: 10))
-                        .foregroundStyle(tema.onSurfaceVariant.opacity(0.5))
+                        .foregroundStyle(akanDatang ? warna : tema.onSurfaceVariant.opacity(0.5))
                 }
             }
             Text(formatJam(hari.pada(w)))
@@ -623,7 +627,7 @@ private struct KiraanDhuha: View {
         let pertiga = Int((Double(beza) / 3).rounded())
         let n1 = T.teks(beza == 1 ? "dhuha_minit.one" : "dhuha_minit.other", beza)
         let n2 = T.teks(pertiga == 1 ? "dhuha_minit.one" : "dhuha_minit.other", pertiga)
-        let mono = Font.system(size: 12, design: .monospaced)
+        let mono = Fon.jakarta(12)
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 HStack(alignment: .top) {
@@ -650,9 +654,9 @@ private struct KiraanDhuha: View {
                         .background(tema.surfaceVariant, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .padding(.top, 4)
                     ForEach(["= \(syuruk) + ⅓ × (\(syuruk) − \(subuh))", "= \(syuruk) + ⅓ × \(n1)", "= \(syuruk) + \(n2)"], id: \.self) {
-                        Text(verbatim: $0).font(mono).foregroundStyle(tema.onSurfaceVariant)
+                        Text(verbatim: $0).font(mono).monospacedDigit().foregroundStyle(tema.onSurfaceVariant)
                     }
-                    Text(verbatim: "= \(formatJam(hari.pada(.dhuha)))").font(mono.weight(.semibold)).padding(.top, 4)
+                    Text(verbatim: "= \(formatJam(hari.pada(.dhuha)))").font(Fon.jakarta(12, 600)).monospacedDigit().padding(.top, 4)
                 }
                 Text(T.teks("dhuha_kaedah_lain")).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
             }
@@ -695,7 +699,7 @@ private struct PautanAnak: View {
                 Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold))
             }
             .foregroundStyle(tema.primary)
-            .contentShape(Capsule())
+            .kawasanSentuh()
         }
         .buttonStyle(.plain)
     }
@@ -753,8 +757,15 @@ private struct StatusHariIni: View {
         let sudah = s.solat.contains(sl)
         let warna = warnaWaktu(w)
         let kini = semasa == sl && !sudah
-        return Text(labelWaktu(w))
-            .font(Fon.jakarta(11, 500)).lineLimit(1).truncationMode(.tail)
+        // Tanda semak bersama warna supaya status tidak bergantung pada warna sahaja.
+        return HStack(spacing: 2) {
+            if sudah {
+                Image(systemName: "checkmark").font(.system(size: 8, weight: .bold))
+                    .accessibilityHidden(true)
+            }
+            Text(labelWaktu(w)).lineLimit(1).truncationMode(.tail)
+        }
+            .font(Fon.jakarta(11, 500))
             .foregroundStyle(sudah ? warna : tema.onSurfaceVariant)
             .padding(4)
             .frame(maxWidth: .infinity)
@@ -765,6 +776,8 @@ private struct StatusHariIni: View {
                                            style: StrokeStyle(lineWidth: 1, dash: kini ? [] : [4, 3]))
                 }
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(sudah ? T.teks("jejak_selesai") : "")
     }
 
     @ViewBuilder private var quran: some View {
@@ -783,6 +796,7 @@ private struct StatusHariIni: View {
                         if let url = URL(string: "https://quran.com/\(p.surah)?startingVerse=\(p.ayat)") { bukaPautan(url) }
                     } label: {
                         Text(T.teks("status_buka")).fontWeight(.medium).underline().foregroundStyle(tema.primary)
+                            .kawasanSentuh()
                     }
                     .buttonStyle(.plain)
                 }

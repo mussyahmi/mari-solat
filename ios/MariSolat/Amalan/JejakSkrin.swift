@@ -72,7 +72,7 @@ struct JejakSkrin: View {
         }
         .overlay(alignment: .bottom) {
             if tunjukGagal {
-                Text(T.teks("jejak_gagal_simpan"))
+                Text(T.teks(model.kunciGagal))
                     .font(Fon.jakarta(14, 500))
                     .foregroundStyle(tema.onSurface)
                     .padding(.horizontal, 20).padding(.vertical, 12)
@@ -106,7 +106,7 @@ struct JejakSkrin: View {
                 Image(systemName: "arrow.up.right.square").font(.system(size: 13, weight: .semibold))
             }
             .foregroundStyle(tema.onPrimary)
-            .padding(.horizontal, 16).frame(minHeight: 40)
+            .padding(.horizontal, 16).frame(minHeight: 44)
             .background(tema.primary, in: Capsule())
             .contentShape(Capsule())
         }
@@ -165,7 +165,7 @@ private struct Kandungan: View {
             if dipilih != hariIni {
                 Button { model.pilih(hariIni) } label: {
                     Text(T.teks("jejak_kembali")).font(Fon.kecil).foregroundStyle(tema.primary)
-                        .frame(minHeight: 32).contentShape(Rectangle())
+                        .frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
@@ -272,7 +272,7 @@ private struct KadRingkasHari: View {
         let bentuk = RoundedRectangle(cornerRadius: 28, style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
             Text(T.teks(siap == jumlah ? "jejak_semua_selesai" : "jejak_teruskan"))
-                .font(Fon.jakarta(14, 500)).foregroundStyle(tema.onSurface.opacity(0.7))
+                .font(Fon.jakarta(14, 500)).foregroundStyle(tema.onSurface)
             Text(T.teks("jejak_selesai_daripada", siap, jumlah))
                 .font(Fon.jakarta(30, 800)).monospacedDigit()
                 .padding(.top, 4)
@@ -323,19 +323,30 @@ private struct JalurHari: View {
         let k = ringkas[s] ?? nil
         let pilih = s == dipilih
         let teks = pilih ? tema.onPrimary : tema.onSurface
-        let titik: Color = {
-            if pilih { return teks }
-            if let k, k == 1 { return tema.primary }
-            if let k, k > 0 { return tema.primary.opacity(0.4) }
-            return tema.onSurfaceVariant.opacity(0.3)
-        }()
+        // Bentuk membawa status, bukan warna sahaja: tanda semak (penuh), cincin (separuh), titik (tiada).
+        let penuh = k.map { $0 == 1 } ?? false
+        let separuh = k.map { $0 > 0 && $0 < 1 } ?? false
+        let warnaTanda: Color = pilih ? teks : (penuh || separuh) ? tema.primary : tema.onSurfaceVariant.opacity(0.5)
+        let keadaan = k == nil ? nil : T.teks(penuh ? "jejak_hari_penuh" : separuh ? "jejak_hari_separuh" : "jejak_hari_tiada")
         return Button { onPilih(s) } label: {
             VStack(spacing: 2) {
                 Text(hurufHari(s, bahasa: bahasa)).font(Fon.jakarta(11, 500))
                     .foregroundStyle(pilih ? teks : tema.onSurfaceVariant)
                 Text(verbatim: "\(d)").font(Fon.jakarta(14, s == hariIni ? 700 : 500)).monospacedDigit()
                     .foregroundStyle(teks)
-                Circle().fill(k == nil ? Color.clear : titik).frame(width: 6, height: 6)
+                Group {
+                    if k == nil {
+                        Color.clear
+                    } else if penuh {
+                        Image(systemName: "checkmark").font(.system(size: 8, weight: .heavy))
+                    } else if separuh {
+                        Circle().strokeBorder(warnaTanda, lineWidth: 1.5).frame(width: 7, height: 7)
+                    } else {
+                        Circle().fill(warnaTanda).frame(width: 4, height: 4)
+                    }
+                }
+                .foregroundStyle(warnaTanda)
+                .frame(width: 10, height: 10)
             }
             // Lebar sama supaya "1" dan "26" sama besar.
             .frame(width: 48)
@@ -344,7 +355,7 @@ private struct JalurHari: View {
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(T.teks("jejak_hari", "\(d)/\(m)"))
+        .accessibilityLabel(T.teks("jejak_hari", "\(d)/\(m)") + (keadaan.map { ", " + $0 } ?? ""))
         .accessibilityAddTraits(pilih ? .isSelected : [])
     }
 }

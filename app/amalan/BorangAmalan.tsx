@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Check, Plus, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Plus, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { idBaru, SASARAN_SYAWAL, warnaAmalan, type Amalan, type ItemZikir, type Jadual } from '@/lib/amalan';
 import { PALET } from '@/lib/aksen';
@@ -45,7 +45,8 @@ const ms = {
   syawal: (n: number) => `Mana-mana ${n} hari sepanjang Syawal. Hari yang tidak berpuasa tidak dikira terlepas.`,
   mula: 'Mula dijejak',
   mulaHuraian: 'Pilih tarikh lebih awal jika mahu memasukkan rekod lama dari kalendar.',
-  padamSedia: 'Padam semua rekod?',
+  padamSedia: 'Padam amalan ini dan semua rekodnya?',
+  padamKekal: 'Amalan lain dan rekodnya tidak terjejas.',
   padam: 'Padam',
   batal: 'Batal',
   simpan: 'Simpan',
@@ -84,7 +85,8 @@ const en: typeof ms = {
   syawal: n => `Any ${n} days during Syawal. Days you don't fast aren't counted as missed.`,
   mula: 'Start tracking from',
   mulaHuraian: 'Choose an earlier date if you want to add past records from the calendar.',
-  padamSedia: 'Delete all records?',
+  padamSedia: 'Delete this practice and all its records?',
+  padamKekal: 'Your other practices and their records are not affected.',
   padam: 'Delete',
   batal: 'Cancel',
   simpan: 'Save',
@@ -94,7 +96,7 @@ const TEKS = { ms, en };
 const label = 'text-xs text-muted-foreground/60 uppercase tracking-widest';
 const input = 'w-full rounded-lg border border-input bg-transparent px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const cip = (aktif: boolean) => cn(
-  'rounded-full border px-3 py-1.5 text-sm transition-colors',
+  'rounded-full border px-3 py-1.5 text-sm transition-colors pointer-coarse:min-h-11',
   aktif ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:bg-muted'
 );
 
@@ -279,7 +281,7 @@ function Isi({
                   />
                   <button type="button" aria-label={t.naik} disabled={i === 0} onClick={() => alih(i, -1)} className="rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowUp className="size-4" /></button>
                   <button type="button" aria-label={t.turun} disabled={i === item.length - 1} onClick={() => alih(i, 1)} className="rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowDown className="size-4" /></button>
-                  <button type="button" aria-label={t.buang} onClick={() => kemas({ item: item.filter(x => x.id !== it.id) })} className="rounded p-1.5 text-muted-foreground hover:text-destructive"><X className="size-4" /></button>
+                  <button type="button" aria-label={t.buang} onClick={() => kemas({ item: item.filter(x => x.id !== it.id) })} className="rounded-full px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:min-h-11">{t.buang}</button>
                 </li>
               ))}
             </ul>
@@ -372,32 +374,48 @@ function Isi({
         </label>
       </div>
 
+      {padamSedia && asal && onPadam ? (
+        /* Pengesahan padam menggantikan baris butang: tiada merah pekat di
+           sebelah Simpan, dan hanya di sini Padam menjadi butang utama. */
+        <div className="mt-8">
+          <p className="text-sm font-semibold">{t.padamSedia}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t.padamKekal}</p>
+          <div className="mt-4 flex justify-end gap-2">
+            <button type="button" onClick={() => setPadamSedia(false)} className="rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
+            <button
+              type="button"
+              onClick={() => onPadam()}
+              className="rounded-full bg-destructive px-4 py-2 text-sm font-semibold text-white pointer-coarse:min-h-11"
+            >
+              {t.padam}
+            </button>
+          </div>
+        </div>
+      ) : (
       <div className="mt-8 flex items-center justify-between gap-3">
         {asal && onPadam ? (
           <button
             type="button"
-            onClick={async () => { if (!padamSedia) { setPadamSedia(true); return; } await onPadam(); }}
-            className={cn(
-              'flex items-center gap-2 rounded-full px-3 py-2 text-sm transition-colors',
-              padamSedia ? 'bg-destructive text-white' : 'text-muted-foreground hover:text-destructive'
-            )}
+            onClick={() => setPadamSedia(true)}
+            className="flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 pointer-coarse:min-h-11"
           >
             <Trash2 className="size-4" />
-            {padamSedia ? t.padamSedia : t.padam}
+            {t.padam}
           </button>
         ) : <span />}
         <div className="flex gap-2">
-          <button type="button" onClick={onTutup} className="rounded-full px-4 py-2 text-sm text-muted-foreground hover:text-foreground">{t.batal}</button>
+          <button type="button" onClick={onTutup} className="rounded-full px-4 py-2 text-sm text-muted-foreground hover:text-foreground pointer-coarse:min-h-11">{t.batal}</button>
           <button
             type="button"
             onClick={simpan}
             disabled={!sah || menyimpan}
-            className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-40"
+            className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-40 pointer-coarse:min-h-11"
           >
             {t.simpan}
           </button>
         </div>
       </div>
+      )}
     </>
   );
 }

@@ -50,7 +50,7 @@
     <string name="zon_memuat">Loading zone list…</string>
     <string name="zon_senarai_gagal">The zone list couldn\'t be loaded. Check your internet connection, then try again.</string>
     <string name="zon_tutup">Close</string>
-    <string name="zon_tiada_padanan">No matching zones</string>
+    <string name="zon_tiada_padanan">No matching zones. Try a district, state or a code like WLY01.</string>
     <string name="data_gagal_tajuk">Prayer times couldn\'t be loaded</string>
     <string name="data_gagal_isi">We couldn\'t reach the prayer times database. Check your internet connection, then try again.</string>
     <string name="data_cuba_lagi">Try again</string>
@@ -83,10 +83,10 @@
     <string name="jejak_masuk_sedang">Signing in...</string>
     <string name="jejak_peribadi">Your records are private, stored only on your account and never compared with anyone.</string>
     <string name="jejak_urus">Manage practices</string>
-    <string name="jejak_gagal_simpan">Couldn\'t save. Try again.</string>
-    <string name="jejak_gagal_muat">Your practices couldn\'t be loaded.</string>
-    <string name="jejak_kosong">No practices tracked yet.</string>
-    <string name="jejak_tiada_jadual">No practices scheduled for this day.</string>
+    <string name="jejak_gagal_simpan">Your last tick wasn\'t saved, so it was undone. Check your connection and try again.</string>
+    <string name="jejak_gagal_muat">Couldn\'t load your practices. Your records are safe. Check your connection and try again.</string>
+    <string name="jejak_kosong">No practices tracked yet. Add one from Manage practices.</string>
+    <string name="jejak_tiada_jadual">No practices scheduled for this day. Pick another day or add one from Manage practices.</string>
     <string name="jejak_hari">Select %1$s</string>
     <string name="jejak_solat_siap">%1$d / 5 prayers</string>
     <string name="jejak_tanda_solat">Mark %1$s prayer</string>
@@ -193,6 +193,12 @@
     <string name="jejak_kembali">Back to today</string>
     <string name="jejak_hari_sebelum">Previous day</string>
     <string name="jejak_hari_selepas">Next day</string>
+    <string name="jejak_hari_penuh">all done</string>
+    <string name="jejak_hari_separuh">partly done</string>
+    <string name="jejak_hari_tiada">none done yet</string>
+    <string name="jejak_gagal_penanda">Your bookmark wasn\'t saved. Check your connection and try again.</string>
+    <string name="kiblat_gagal_isi">Make sure location is on, then try again.</string>
+    <string name="tetapan_padam_kekal">Your zone and settings on this phone stay.</string>
     <string name="jejak_semua_selesai">MasyaAllah, every practice done today!</string>
     <string name="jejak_teruskan">Keep going, little by little</string>
     <string name="jejak_selesai_daripada">%1$d / %2$d practices done</string>

@@ -78,7 +78,7 @@ const ms = {
   semuaNegeri: '← Semua negeri',
   pilihNegeri: 'Pilih negeri dahulu.',
   cariZon: 'Cari zon atau negeri',
-  tiadaPadanan: 'Tiada zon yang sepadan',
+  tiadaPadanan: 'Tiada zon yang sepadan. Cuba nama daerah, negeri atau kod seperti WLY01.',
   ralatZon:
     'Senarai zon tidak dapat dimuatkan. Semak sambungan internet anda, kemudian cuba sekali lagi.',
   cubaLagi: 'Cuba lagi',
@@ -111,7 +111,7 @@ const en: typeof ms = {
   semuaNegeri: '← All states',
   pilihNegeri: 'Choose a state first.',
   cariZon: 'Search zone or state',
-  tiadaPadanan: 'No matching zones',
+  tiadaPadanan: 'No matching zones. Try a district, state or a code like WLY01.',
   ralatZon:
     "The zone list couldn't be loaded. Check your internet connection, then try again.",
   cubaLagi: 'Try again',
@@ -337,7 +337,7 @@ export default function TetapanPage() {
                 aria-checked={bahasa === b}
                 lang={b}
                 onClick={() => tukar(b)}
-                className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm transition-colors ${
+                className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm transition-colors pointer-coarse:min-h-11 ${
                   bahasa === b ? 'bg-card font-semibold text-foreground shadow-sm dark:bg-accent dark:text-accent-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >

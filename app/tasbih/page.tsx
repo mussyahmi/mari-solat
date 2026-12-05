@@ -38,7 +38,7 @@ const ms = {
   tolak: 'Tolak',
   sahkan: 'Tekan sekali lagi untuk sahkan',
   kosongkanKiraan: 'Kosongkan kiraan',
-  pasti: 'Pasti?',
+  pasti: 'Kosongkan kiraan?',
   kosongkan: 'Kosongkan',
   sasaran: 'Sasaran',
   baki: 'Baki',
@@ -58,7 +58,7 @@ const en: typeof ms = {
   tolak: 'Subtract',
   sahkan: 'Tap again to confirm',
   kosongkanKiraan: 'Reset count',
-  pasti: 'Sure?',
+  pasti: 'Reset count?',
   kosongkan: 'Reset',
   sasaran: 'Target',
   baki: 'Remaining',
@@ -254,7 +254,7 @@ export default function TasbihPage() {
                   onClick={() => switchPreset(p.id)}
                   aria-pressed={aktif}
                   className={cn(
-                    'flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors',
+                    'flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors pointer-coarse:min-h-11',
                     aktif
                       ? cn('font-semibold', wp.lembut, wp.teks)
                       : 'bg-card text-muted-foreground shadow-sm hover:text-foreground',
@@ -360,7 +360,7 @@ export default function TasbihPage() {
               onClick={decrement}
               disabled={count === 0}
               aria-label={t.tolakSatu}
-              className="flex items-center gap-2 rounded-full bg-card px-5 py-2.5 text-sm shadow-sm transition-colors hover:bg-muted disabled:opacity-30"
+              className="flex items-center gap-2 rounded-full bg-card px-5 py-2.5 text-sm shadow-sm pointer-coarse:min-h-11 transition-colors hover:bg-muted disabled:opacity-30"
             >
               <Minus className="size-4" />
               {t.tolak}
@@ -369,7 +369,7 @@ export default function TasbihPage() {
               onClick={handleReset}
               aria-label={resetArmed ? t.sahkan : t.kosongkanKiraan}
               className={cn(
-                'flex items-center gap-2 rounded-full px-5 py-2.5 text-sm transition-colors',
+                'flex items-center gap-2 rounded-full px-5 py-2.5 text-sm transition-colors pointer-coarse:min-h-11',
                 resetArmed
                   ? 'bg-amaran-lembut font-semibold text-amaran'
                   : 'bg-card shadow-sm hover:bg-muted',
@@ -395,7 +395,7 @@ export default function TasbihPage() {
             return (
               <div key={label} className={cn('rounded-3xl p-4', wt.lembut)}>
                 <dd className={cn('angka-paparan text-3xl leading-none', wt.teks)}>{nilai}</dd>
-                <dt className="mt-2 text-xs leading-snug text-foreground/70 sm:text-sm">{label}</dt>
+                <dt className={cn('mt-2 text-xs leading-snug sm:text-sm', wt.teks)}>{label}</dt>
               </div>
             );
           })}

@@ -10,7 +10,7 @@ struct SepandukAzan: View {
         if let w = pemain.sedangMain {
             HStack(spacing: 12) {
                 Image(systemName: "speaker.wave.2.fill")
-                Text(TeksAzan.tajuk(w, bahasa: bahasa)).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(TeksAzan.tajuk(w, bahasa: bahasa)).font(Fon.jakarta(14, 600)).lineLimit(1)
                 Spacer()
                 Button(TeksAzan.berhenti(bahasa: bahasa)) { pemain.henti() }
                     .buttonStyle(.borderedProminent)

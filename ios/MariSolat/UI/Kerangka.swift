@@ -165,7 +165,7 @@ private struct Kepala: View {
                     Logo(saiz: 40)
                     // Tanda nama, bukan teks terjemahan (pembaca skrin membaca label logo).
                     (Text(verbatim: "Mari") + Text(verbatim: ":").foregroundStyle(tema.primary) + Text(verbatim: "Solat"))
-                        .paparan(22)
+                        .paparan(24)
                         .accessibilityHidden(true)
                 }
             }
