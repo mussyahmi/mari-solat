@@ -210,6 +210,7 @@ No sharp corners anywhere, and never mix square and rounded on one screen.
 - Calm and short. Durations: 150 to 200 ms for taps and toggles, 300 ms for sheets and pages, 500 to 700 ms only for slow ambient change (the sky moving through the day).
 - Ease out when things enter, ease in when they leave. On iOS, use the default spring.
 - Countdowns tick without animating each digit.
+- **Numbers appear; they don't count up or roll** (qada counts, the "3/5" summary, any future stats).
 - No bounce, confetti or celebratory bursts. A finished habit gets a gentle check and a soft colour fill.
 - Respect Reduce Motion on every platform.
 
