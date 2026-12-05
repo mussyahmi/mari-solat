@@ -301,7 +301,7 @@ export default function TetapanPage() {
           <button
             onClick={detectLocation}
             disabled={isLocating}
-            className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-85 disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-40 pointer-coarse:min-h-11"
           >
             {isLocating ? <Loader2Icon className="size-4 animate-spin" /> : <LocateFixedIcon className="size-4" />}
             {isLocating ? t.mengesan : t.kesanLokasi}
