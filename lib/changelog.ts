@@ -43,6 +43,7 @@ export const CHANGELOG: Entri[] = [
         'Notis privasi kini kad biasa, dan Hari ini hanya memaparkan satu permintaan pada satu masa',
         'Kiraan streak qada kini lebih memberi semangat apabila terlepas sehari dua',
         'Di laman web, butang ikon kecil lebih mudah diketik, teks Arab lebih seragam saiznya dan jarak antara kad lebih lega',
+        'Anggaran tarikh siap qada kini dipaparkan kemas sebagai nombor dan tarikh, walaupun tempohnya bertahun-tahun',
       ],
       en: [
         'Prayers you have done and days in the 30-day strip now show an icon, not just a colour',
@@ -53,6 +54,7 @@ export const CHANGELOG: Entri[] = [
         'The privacy notice is now a normal card, and Today shows only one request at a time',
         'The qada streak wording is now more encouraging when you miss a day or two',
         'On the website, small icon buttons are easier to tap, Arabic text sizes are more consistent and cards have a little more space between them',
+        'The qada finish estimate now shows neatly as a number and a date, even when it is years away',
       ],
     },
   },
