@@ -139,6 +139,8 @@ A prayer is always its own colour, on every screen and every platform.
 - **Times and numbers always use tabular figures**, so digits don't jump as they change.
 - **Hierarchy comes from weight and colour before size.** Three text colours (foreground, muted, faint) and two weights (normal, semibold) do most of the work; reach for a bigger size last.
 - **Sizes come from the scale only, no one-off sizes.** Web: text-xs 12, text-sm 14 (default body), text-base 16, text-lg 18, text-xl 20, text-2xl 24 (card titles), text-3xl to 5xl (page titles and the countdown only). The apps use the matching sizes in Taip.kt and Tema.swift.
+  - **Micro, 11:** only for tiny labels where space is tight (status pills, sun-path labels, weekday letters, tab-bar labels). Never for sentences. Nothing smaller than 11.
+  - **Hero sizes, allowed only here:** 28 for the sky card headline, 88 for the Kiblat bearing (that screen's one answer).
 - Weights: 400 for body, 500 to 700 for labels and titles. 800 only for the one hero line on a screen (today: the sky card headline and Jejak Ibadah's "3/5", the same on all three apps); never 900.
 - Sentence case everywhere. No ALL CAPS, apart from tiny tag labels, and those get extra letter spacing (about 0.05em).
 
@@ -187,6 +189,7 @@ No sharp corners anywhere, and never mix square and rounded on one screen.
   - Pop-ups are about 80% opaque, so text stays readable.
 - **Never put glass on a card in the page.**
 - Pop-ups on phones are **bottom sheets** with a drag handle (web: `DialogContent lembaran`). They are centred dialogs only on wide screens.
+- **Exception: a short yes/no confirm** (delete account, delete a habit) uses the platform's centred alert, as iOS does with `.alert`. Sheets are for content; alerts are for one decision.
 - The bottom tab bar is always full size. It never shrinks on scroll.
 
 ---
@@ -225,7 +228,8 @@ No sharp corners anywhere, and never mix square and rounded on one screen.
 - **Encourage, don't shame.** Missing a day is normal. Say what's still possible, not what was lost.
   - ✓ "Masih sempat Dhuha sehingga 11:52 pagi" / "Still time for Dhuha until 11:52 AM"
   - ✗ "Anda terlepas Dhuha!" / "You missed Dhuha!"
-- **Private and humble.** Worship is between the person and Allah ("Antara anda dan Allah"). No public scores or leaderboards.
+- **Private and humble.** Worship is between the person and Allah ("Antara anda dan Allah"). No public scores or leaderboards: a shared challenge shows your own progress and group totals only, never a ranking of people.
+- **Streaks never punish.** If a streak exists, word it around what's still possible ("Teruskan esok untuk mula semula" / "Pick it up tomorrow to start again"), never "back to zero".
 - **No hype.** No "#1", "Best" or "Never miss…!". An exclamation mark is allowed only in a genuine moment of praise ("MasyaAllah, semua amalan hari ini selesai!"), never in instructions or warnings.
 - **Errors say what happened and whether anything changed,** then the next step. ✓ "Tiada apa yang dipadam. Semak sambungan dan cuba lagi." / "Nothing was deleted. Check your connection and try again." ✗ "Ralat berlaku." / "An error occurred."
 - **Islamic terms are used plainly** (Subuh, Dhuha, qada, zikir), without over-explaining. Arabic appears in Arabic script, with a translation.
