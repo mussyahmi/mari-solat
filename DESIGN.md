@@ -1,8 +1,19 @@
 # MariSolat design language
 
-**Read this before any UI change, on any platform.** If a change breaks a rule here, either change the design to fit or change this file first (with the owner's agreement). Never quietly drift.
+**Read this before any UI change, on any platform.** It says what MariSolat should feel like and the rules that follow from that.
 
 Decided 5 December 2026, from a study of 19 winning apps in the category (`~/Desktop/MariSolat-pesaing/`: GAYA-REKA-PESAING.md, PERSAMAAN-KATEGORI.md).
+
+### Where things live
+
+| Question | Where |
+|---|---|
+| Which feel, which rule | this file |
+| Which exact value (colour, radius, shadow, font settings) | web: `app/globals.css` and `lib/aksen.ts`; Android: `android/app/src/main/java/app/marisolat/ui/tema/` (Tema.kt, Taip.kt); iOS: `ios/MariSolat/UI/Tema/Tema.swift` |
+
+This file names tokens, not values, so it never goes out of date with them. If a number quoted here ever disagrees with the source files, the source files win.
+
+**Where this file and a screen disagree, the screen is wrong.** Where this file is wrong, change it in the same commit, on purpose, with the owner's agreement. Never quietly drift.
 
 ---
 
@@ -27,6 +38,19 @@ Closest winner: Istiqamah. No Malaysian app holds this spot.
 2. A sky gradient, instead of mosque or Kaaba photos.
 3. The Quran backlog, instead of guilt streaks.
 4. Fully free with no ads, and official JAKIM times.
+
+### Each screen answers one question first
+The answer is the largest, first thing on the screen; everything else supports it.
+
+| Screen | Its question |
+|---|---|
+| Hari ini | When is the next prayer, and how long until it? |
+| Arah Kiblat | Which way do I face? |
+| Jejak Ibadah | What is left to do today? |
+| Qada Solat | How many do I still owe? |
+| Satu Pertiga Malam | When does the last third of the night start? |
+
+A new screen states its question before it is designed.
 
 ### Conventions we follow (don't break)
 - The next prayer (name, time and countdown) is the top element on Hari ini.
@@ -60,7 +84,7 @@ Closest winner: Istiqamah. No Malaysian app holds this spot.
 
 ## 3. Colour
 
-All colours are OKLCH. The source of truth is `app/globals.css`. iOS reads `ios/MariSolat/UI/Tema/`, and Android reads `android/.../ui/tema/Tema.kt`.
+All colours are OKLCH. Values live in the source files listed under "Where things live"; this section gives the rules.
 
 ### Theme hue (`--rona`)
 - One user-chosen hue drives every neutral and the primary colour (Tetapan → Rupa, `lib/aksen.ts`).
@@ -70,14 +94,7 @@ All colours are OKLCH. The source of truth is `app/globals.css`. iOS reads `ios/
 
 ### Palette (`--w1` … `--w6`)
 
-| Token | Colour | Light | Dark |
-|---|---|---|---|
-| w1 | purple | oklch(0.58 0.19 295) | oklch(0.76 0.14 295) |
-| w2 | teal | oklch(0.62 0.11 195) | oklch(0.80 0.10 195) |
-| w3 | green | oklch(0.62 0.15 150) | oklch(0.80 0.14 150) |
-| w4 | pink | oklch(0.62 0.19 350) | oklch(0.78 0.14 350) |
-| w5 | orange | oklch(0.70 0.15 65) | oklch(0.83 0.13 70) |
-| w6 | blue | oklch(0.58 0.16 255) | oklch(0.76 0.12 255) |
+w1 purple, w2 teal, w3 green, w4 pink, w5 orange, w6 blue. Each has a light-mode and a dark-mode value (dark is lighter and softer).
 
 - Each colour has a `-lembut` tint for chip and row backgrounds. Use `palet(i)` / `PALET` in `lib/aksen.ts`.
 - Strong colour goes on icons, small accents and the text of numbers. **Never use it as a large background.** Large areas use the `-lembut` tint or a card.
@@ -100,11 +117,13 @@ A prayer is always its own colour, on every screen and every platform.
 - Everything else is neutral: white (or dark) cards on a softly tinted background.
 - Jejak Ibadah uses the theme colour only (`PALET_UTAMA`), so the list looks even.
 - No more than one strong-colour gradient per screen (the sky card, or the daily summary strip).
+- **Colour never works alone.** A prayer's colour always comes with its name, and a status colour comes with a word, a tick or an icon, so the screen still reads for colour-blind users and in bright sunlight.
+- **No grey text on a coloured background.** On a `-lembut` tint, the sky card or any coloured surface, use a deeper shade of that colour (or white on a strong colour), never `muted-foreground`.
 
 ### Backgrounds
-- Light background oklch(0.972 0.014 rona), card pure white.
-- Dark background oklch(0.165 0.022 rona), card oklch(0.245 0.028 rona). **Cards are always lighter than the background in dark mode**, so they look raised and never sunken.
-- The time-of-day wash at the top of the page (`--fasa-*`) is 32% strong in light mode and 30% in dark mode, and must never make text hard to read.
+- Page: a softly tinted background derived from `--rona`. Cards: white in light mode.
+- **Cards are always lighter than the background in dark mode**, so they look raised and never sunken.
+- The time-of-day wash at the top of the page (`--fasa-*`, strength `--kuat-basuh`) must never make text hard to read.
 
 ---
 
@@ -113,12 +132,13 @@ A prayer is always its own colour, on every screen and every platform.
 | Role | Font | Where |
 |---|---|---|
 | Interface | Plus Jakarta Sans (`--font-sans`) | All body text, labels and buttons |
-| Display | Fraunces, `.paparan` class (wght 600, opsz 144, SOFT 60, WONK 1) | Page titles and the large headline on a card. Nowhere else |
-| Big numbers | Fraunces, `.angka-paparan` (wght 500, tabular) | The countdown and large prayer times |
+| Display | Fraunces, `.paparan` class | Page titles and the large headline on a card. Nowhere else |
+| Big numbers | Fraunces, `.angka-paparan` (tabular) | The countdown and large prayer times |
 | Arabic | Amiri (`--font-arab`) | Duas, dhikr and Quran text only |
 
 - **Times and numbers always use tabular figures**, so digits don't jump as they change.
-- Scale (web): text-xs 12, text-sm 14 (default body), text-base 16, text-lg 18, text-xl 20, text-2xl 24 (card titles), text-3xl to 5xl (page titles and the countdown only). The apps use the matching sizes.
+- **Hierarchy comes from weight and colour before size.** Three text colours (foreground, muted, faint) and two weights (normal, semibold) do most of the work; reach for a bigger size last.
+- **Sizes come from the scale only, no one-off sizes.** Web: text-xs 12, text-sm 14 (default body), text-base 16, text-lg 18, text-xl 20, text-2xl 24 (card titles), text-3xl to 5xl (page titles and the countdown only). The apps use the matching sizes in Taip.kt and Tema.swift.
 - Weights: 400 for body, 500 to 700 for labels and titles. 800 only for a single hero number; never 900.
 - Sentence case everywhere. No ALL CAPS, apart from tiny tag labels.
 
@@ -130,8 +150,12 @@ A prayer is always its own colour, on every screen and every platform.
 - Screen side margins on phones: **16 px**.
 - Card inner padding: **20 px** (`p-5`), 16 px on dense rows.
 - Gap between cards: **12 px** (`gap-3`). Between sections: 24 px.
-- Touch targets are at least 44 × 44 px.
 - One idea per card. If a card needs a scroll of its own, it's two cards.
+
+### Touch and actions
+- Touch targets: at least 44pt on iOS, 48dp on Android, 44px on the web under touch.
+- **One main action per screen.** Everything else is secondary (outline or plain).
+- **Delete is secondary until the confirm step**, where it becomes the red main button. Red is for delete and errors only.
 
 ---
 
@@ -200,6 +224,7 @@ No sharp corners anywhere.
   - ✗ "Anda terlepas Dhuha!" / "You missed Dhuha!"
 - **Private and humble.** Worship is between the person and Allah ("Antara anda dan Allah"). No public scores or leaderboards.
 - **No hype.** No "#1", "Best" or "Never miss…!". An exclamation mark is allowed only in a genuine moment of praise ("MasyaAllah, semua amalan hari ini selesai!"), never in instructions or warnings.
+- **Errors say what happened and whether anything changed,** then the next step. ✓ "Tiada apa yang dipadam. Semak sambungan dan cuba lagi." / "Nothing was deleted. Check your connection and try again." ✗ "Ralat berlaku." / "An error occurred."
 - **Islamic terms are used plainly** (Subuh, Dhuha, qada, zikir), without over-explaining. Arabic appears in Arabic script, with a translation.
 - **No em dash (—)** in any user-visible text. Use a comma, a full stop or a colon.
 - App name: **MariSolat**, one word.
@@ -208,10 +233,12 @@ No sharp corners anywhere.
 
 ## 11. Checklist for every UI change
 
-1. Does it fit warm character: colour only with meaning, calm everywhere else?
-2. Does it use the tokens (`--rona`, `--wN`, `WARNA_WAKTU`, `kad`), with no hard-coded colours?
-3. Is it the same on web, Android and iOS, with iOS as the reference?
-4. Does it work in light and dark mode, and with every theme hue?
-5. Is every string in BM and EN, short and kind, with no em dash?
-6. Does it keep the category conventions in section 1, and not break our four ways of standing out?
-7. Fraunces only on titles and big numbers? Glass only on things that float?
+- [ ] The screen answers its one question first.
+- [ ] It fits warm character: colour only with meaning, and no colour works alone.
+- [ ] It uses the tokens (`--rona`, `--wN`, `WARNA_WAKTU`, `kad`) and the type scale, with no hard-coded colours or one-off sizes.
+- [ ] It is the same on web, Android and iOS, with iOS as the reference.
+- [ ] It works with every theme hue, and in light and dark mode. Light mode is designed and screenshotted first (that is what the store shows); dark must pass the same check.
+- [ ] Every string is in BM and EN, short and kind, with no em dash; errors say whether anything changed.
+- [ ] It keeps the category conventions in section 1, and does not break our four ways of standing out.
+- [ ] Fraunces only on titles and big numbers; glass only on things that float; one main action.
+- [ ] Screenshotted and audited against the `refactoring-ui` skill.
