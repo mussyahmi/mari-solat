@@ -49,6 +49,13 @@ import app.marisolat.ui.tema.warnaWidget
 import androidx.glance.color.ColorProvider
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import android.content.res.ColorStateList
+import android.os.Build
+import android.os.SystemClock
+import android.util.TypedValue
+import android.widget.RemoteViews
+import androidx.compose.ui.graphics.toArgb
+import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.text.TextAlign
 import androidx.glance.ColorFilter
 import androidx.glance.Image
@@ -147,8 +154,8 @@ private fun jam(i: Instant) = JAM.format(i.atZone(MYT))
  * warna siang atau malam sendiri.
  */
 private class Warna(aksen: String, gelap: Boolean?) {
-    private val siang = warnaWidget(aksen, gelap ?: false)
-    private val malam = warnaWidget(aksen, gelap ?: true)
+    val siang = warnaWidget(aksen, gelap ?: false)
+    val malam = warnaWidget(aksen, gelap ?: true)
     fun dari(f: (WarnaWidget) -> Color): androidx.glance.unit.ColorProvider = ColorProvider(day = f(siang), night = f(malam))
 }
 
@@ -175,11 +182,10 @@ private fun Kandungan(ctx: Context, k: Keadaan) {
                 style = TextStyle(color = w.dari { it.teks }, fontSize = 14.sp, fontWeight = FontWeight.Medium),
             )
         } else {
-            val baki = teksBaki(Duration.between(k.kini, isi.masa), ctx.getString(R.string.unit_jam)) { ctx.getString(R.string.widget_dalam, it) }
             when {
-                rendah -> Rendah(ctx, isi, baki, w)
-                besar -> Sederhana(ctx, k, isi, baki, w)
-                else -> Kecil(ctx, k, isi, baki, w)
+                rendah -> Rendah(ctx, isi, w)
+                besar -> Sederhana(ctx, k, isi, w)
+                else -> Kecil(ctx, k, isi, w)
             }
         }
     }
@@ -198,9 +204,29 @@ private fun Cip(ctx: Context, wk: Waktu, w: Warna) {
     }
 }
 
+/**
+ * "dalam 47:57" yang berdetik sendiri (Chronometer kira detik), sama dengan pemasa widget iOS.
+ * Widget dikemas semula pada sempadan waktu, jadi ia tidak sempat lepas sifar.
+ */
 @Composable
-private fun TeksBaki(baki: String, w: Warna, align: TextAlign = TextAlign.Start, modifier: GlanceModifier = GlanceModifier) =
-    Text(baki, modifier, style = TextStyle(color = w.dari { it.redup }, fontSize = 13.sp, fontWeight = FontWeight.Medium, textAlign = align), maxLines = 1)
+private fun TeksBaki(ctx: Context, isi: IsiWidget, w: Warna, saiz: Float = 13f) {
+    val rv = RemoteViews(ctx.packageName, R.layout.widget_baki)
+    val asas = SystemClock.elapsedRealtime() + Duration.between(Instant.now(), isi.masa).toMillis()
+    rv.setChronometer(R.id.baki, asas, ctx.getString(R.string.widget_dalam, "%s"), true)
+    rv.setChronometerCountDown(R.id.baki, true)
+    rv.setTextViewTextSize(R.id.baki, TypedValue.COMPLEX_UNIT_SP, saiz)
+    if (Build.VERSION.SDK_INT >= 31) {
+        rv.setColorStateList(
+            R.id.baki, "setTextColor",
+            ColorStateList.valueOf(w.siang.redup.toArgb()), ColorStateList.valueOf(w.malam.redup.toArgb()),
+        )
+    } else {
+        val malam = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        rv.setTextColor(R.id.baki, (if (malam) w.malam else w.siang).redup.toArgb())
+    }
+    // Tanpa tinggi tetap, RemoteViews mengisi baki ruang Column dan menolak baris lokasi keluar.
+    AndroidRemoteViews(rv, GlanceModifier.height((saiz + 6).dp))
+}
 
 @Composable
 private fun MasaBesar(isi: IsiWidget, w: Warna) =
@@ -208,36 +234,37 @@ private fun MasaBesar(isi: IsiWidget, w: Warna) =
 
 /** Widget satu baris: tiada ruang untuk cip; nama + baki, kemudian masa. */
 @Composable
-private fun Rendah(ctx: Context, isi: IsiWidget, baki: String, w: Warna) {
+private fun Rendah(ctx: Context, isi: IsiWidget, w: Warna) {
     val i = indeksWaktu(isi.waktu)
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(nama(ctx, isi.waktu), style = TextStyle(color = w.dari { it.palet.w[i] }, fontSize = 13.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-            Text(" $baki", style = TextStyle(color = w.dari { it.redup }, fontSize = 12.sp), maxLines = 1)
+            Spacer(GlanceModifier.width(4.dp))
+            TeksBaki(ctx, isi, w, 12f)
         }
         Text(jam(isi.masa), style = TextStyle(color = w.dari { it.teks }, fontSize = 18.sp, fontWeight = FontWeight.Bold), maxLines = 1)
     }
 }
 
 @Composable
-private fun Kecil(ctx: Context, k: Keadaan, isi: IsiWidget, baki: String, w: Warna) {
+private fun Kecil(ctx: Context, k: Keadaan, isi: IsiWidget, w: Warna) {
     Column(GlanceModifier.fillMaxSize()) {
         Cip(ctx, isi.waktu, w)
         Spacer(GlanceModifier.defaultWeight())
         MasaBesar(isi, w)
-        TeksBaki(baki, w)
+        TeksBaki(ctx, isi, w)
         Spacer(GlanceModifier.height(2.dp))
         Lokasi(k.namaZon, w)
     }
 }
 
 @Composable
-private fun Sederhana(ctx: Context, k: Keadaan, isi: IsiWidget, baki: String, w: Warna) {
+private fun Sederhana(ctx: Context, k: Keadaan, isi: IsiWidget, w: Warna) {
     Column(GlanceModifier.fillMaxSize()) {
         // Bertindih, bukan Row dengan berat: dalam Row Glance, latar cip meregang sepenuh baris.
         Box(GlanceModifier.fillMaxWidth()) {
             Cip(ctx, isi.waktu, w)
-            Box(GlanceModifier.fillMaxWidth().height(28.dp), contentAlignment = Alignment.CenterEnd) { TeksBaki(baki, w) }
+            Box(GlanceModifier.fillMaxWidth().height(28.dp), contentAlignment = Alignment.CenterEnd) { TeksBaki(ctx, isi, w) }
         }
         Spacer(GlanceModifier.height(4.dp))
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
