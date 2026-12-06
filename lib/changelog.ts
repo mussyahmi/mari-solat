@@ -28,11 +28,15 @@ export const CHANGELOG: Entri[] = [
         'Cabaran Qada kini menunjukkan kemajuan anda sendiri dan jumlah bersama semua peserta, tanpa menyenaraikan kedudukan sesiapa',
         'Cincin kemajuan di kad langit menunjukkan berapa solat telah ditunaikan hari ini. Ketik untuk ke Jejak Ibadah',
         'Pemberitahuan azan di aplikasi Android dan iPhone kini menyebut masa dan zon anda, contohnya Waktu Zohor · 1:07 PM bagi Sepang',
+        'Widget skrin kunci baharu di iPhone: waktu seterusnya, kiraan detik dan zon anda tanpa membuka kunci telefon',
+        'Widget kini menunjukkan zon anda, dan kiraan detik widget Android kini berdetik setiap saat seperti di iPhone',
       ],
       en: [
         'The Qada challenge now shows your own progress and the total everyone has made up together, without ranking anyone',
         'A progress ring on the sky card shows how many prayers you have done today. Tap it to open the Ibadah Tracker',
         'Azan notifications in the Android and iPhone apps now show the time and your zone, for example Zohor time · 1:07 PM in Sepang',
+        'New iPhone lock screen widgets: the next prayer, a countdown and your zone without unlocking your phone',
+        'Widgets now show your zone, and the Android widget countdown now ticks every second like on iPhone',
       ],
     },
     baiki: {
@@ -49,6 +53,7 @@ export const CHANGELOG: Entri[] = [
         'Kad kini kekal sama rupa semasa ditatal: warna waktu di latar berada di bahagian atas halaman dan menatal pergi bersama kandungan',
         'Halaman dan senarai terus kelihatan tanpa animasi masuk, sama seperti aplikasi',
         'Rangka semasa memuat kini sepadan dengan kandungan sebenar, jadi tiada apa yang melompat bila data sampai',
+        'Widget segi empat panjang di iPhone tidak lagi kosong, dan widget Android kini sama rupa dengan iPhone',
       ],
       en: [
         'Prayers you have done and days in the 30-day strip now show an icon, not just a colour',
@@ -63,6 +68,7 @@ export const CHANGELOG: Entri[] = [
         'Cards now look the same while you scroll: the time-of-day colour sits at the top of the page and scrolls away with the content',
         'Pages and lists appear straight away with no entrance animation, like the apps',
         'Loading placeholders now match the real content, so nothing jumps when the data arrives',
+        'The wide iPhone widget no longer shows blank, and Android widgets now look the same as on iPhone',
       ],
     },
   },
