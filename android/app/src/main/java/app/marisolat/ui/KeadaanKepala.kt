@@ -4,6 +4,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.snapshotFlow
@@ -29,6 +30,19 @@ class KeadaanKepala {
     fun lapor(l: String, ditatalKini: Boolean) {
         if (ditatal[l] != ditatalKini) ditatal[l] = ditatalKini
     }
+
+    private val skrol = mutableStateMapOf<String, ScrollState>()
+
+    /** Skrin [l] mendaftar [ScrollState]nya supaya basuhan latar boleh menatal bersamanya. */
+    fun daftar(l: String, s: ScrollState) {
+        if (skrol[l] !== s) skrol[l] = s
+    }
+
+    /**
+     * Jarak tatal tab [l] dalam piksel. Dibaca semasa melukis basuhan: bacaan keadaan di situ
+     * hanya melukis semula, tanpa menyusun semula.
+     */
+    fun anjakan(l: String?): Int = l?.let { skrol[it]?.value } ?: 0
 }
 
 /** Keadaan kepala yang dikongsi; null di luar kerangka (pratonton, ujian). */
@@ -47,6 +61,7 @@ fun rememberSkrolKepala(): ScrollState {
     val keadaan = LocalKeadaanKepala.current
     val laluan = LocalLaluanSkrin.current
     if (keadaan != null && laluan != null) {
+        SideEffect { keadaan.daftar(laluan, skrol) }
         LaunchedEffect(keadaan, laluan, skrol) {
             snapshotFlow { skrol.value > 0 }.collect { keadaan.lapor(laluan, it) }
         }

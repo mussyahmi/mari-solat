@@ -42,6 +42,8 @@ struct Kerangka: View {
     @State private var fasa: Fasa = .siang
     /// Tab yang kandungannya sudah ditatal dari bahagian paling atas (kepala menjadi kaca).
     @State private var ditatal: Set<TabUtama> = []
+    /// Jarak tatal setiap tab, untuk basuhan yang menatal bersama kandungan.
+    @State private var tatalTab = Dictionary(uniqueKeysWithValues: TabUtama.allCases.map { ($0, TatalBasuh()) })
     private let bekas = Bekas.kongsi
 
     var body: some View {
@@ -75,7 +77,13 @@ struct Kerangka: View {
                 .onPreferenceChange(KepalaDitatal.self) { v in
                     if v { ditatal.insert(k) } else { ditatal.remove(k) }
                 }
-                .background { latar }
+                .environment(tatalTab[k])
+                .background {
+                    LatarBasuh(
+                        basuh: warnaBasuh(fasa, rona: tema.rona, gelap: skema == .dark),
+                        latar: tema.background, tatal: tatalTab[k]
+                    )
+                }
                 .tabItem { Label(T.teks(k.kunciLabel), systemImage: k.ikon) }
                 .tag(k)
             }
@@ -106,23 +114,6 @@ struct Kerangka: View {
         case .kiblat: KiblatSkrin()
         case .tetapan: TetapanSkrin()
         }
-    }
-
-    /// Latar dan basuhan radial-gradient(ellipse 130% 95% at 50% -10%, warna 0%, transparent 78%).
-    private var latar: some View {
-        let basuh = warnaBasuh(fasa, rona: tema.rona, gelap: skema == .dark)
-        return Canvas { ctx, size in
-            let ry = size.height * 0.95, rx = size.width * 1.3
-            let pusat = CGPoint(x: size.width / 2, y: -0.1 * size.height)
-            ctx.translateBy(x: pusat.x, y: pusat.y)
-            ctx.scaleBy(x: rx / ry, y: 1)
-            ctx.fill(Path(CGRect(x: -ry, y: -pusat.y, width: 2 * ry, height: size.height)),
-                     with: .radialGradient(Gradient(stops: [.init(color: basuh, location: 0), .init(color: basuh.opacity(0), location: 0.78)]),
-                                           center: .zero, startRadius: 0, endRadius: ry))
-        }
-        .background(tema.background)
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
     }
 
     /// Fasa hari untuk basuhan, daripada data di cakera; tiada data = siang. Disemak setiap minit.
@@ -248,5 +239,31 @@ private struct PalangKepala<Kepala: View, Isi: View>: View {
                     .accessibilityHidden(true)
             }
         }
+    }
+}
+
+/// Latar dan basuhan radial-gradient(ellipse 130% 95% at 50% -10%, warna 0%, transparent 78%) di
+/// bahagian atas halaman. Basuhan menatal pergi bersama kandungan (web: dalam kawasan tatal), jadi
+/// kad tidak kelihatan berubah warna bila melintasinya. Hanya pandangan ini membaca jarak tatal.
+private struct LatarBasuh: View {
+    let basuh: Color
+    let latar: Color
+    let tatal: TatalBasuh?
+
+    var body: some View {
+        let atas = -(tatal?.y ?? 0)
+        return Canvas { ctx, size in
+            guard atas > -size.height else { return }
+            let ry = size.height * 0.95, rx = size.width * 1.3
+            let pusat = CGPoint(x: size.width / 2, y: atas - 0.1 * size.height)
+            ctx.translateBy(x: pusat.x, y: pusat.y)
+            ctx.scaleBy(x: rx / ry, y: 1)
+            ctx.fill(Path(CGRect(x: -ry, y: atas - pusat.y, width: 2 * ry, height: size.height)),
+                     with: .radialGradient(Gradient(stops: [.init(color: basuh, location: 0), .init(color: basuh.opacity(0), location: 0.78)]),
+                                           center: .zero, startRadius: 0, endRadius: ry))
+        }
+        .background(latar)
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 }

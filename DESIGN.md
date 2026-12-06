@@ -124,6 +124,7 @@ A prayer is always its own colour, on every screen and every platform.
 - Page: a softly tinted background derived from `--rona`. Cards: white in light mode.
 - **Cards are always lighter than the background in dark mode**, so they look raised and never sunken.
 - The time-of-day wash at the top of the page (`--fasa-*`, strength `--kuat-basuh`) must never make text hard to read.
+- The wash belongs to the top of the page and scrolls away with the content. It is never pinned to the screen, so a card looks the same wherever it sits (owner decision, 6 Dec 2026).
 
 ---
 

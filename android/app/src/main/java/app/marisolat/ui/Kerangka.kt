@@ -205,14 +205,18 @@ fun Kerangka() {
             // Sumber kabur bar kaca: latar, basuhan dan kandungan, tetapi bukan bar itu sendiri.
             Box(
                 Modifier.fillMaxSize().sumberKaca(latarKaca).background(latar).drawBehind {
-                    // radial-gradient(ellipse 130% 95% at 50% -10%, warna 0%, transparent 78%)
+                    // radial-gradient(ellipse 130% 95% at 50% -10%, warna 0%, transparent 78%), di
+                    // bahagian atas halaman: ia menatal pergi bersama kandungan, supaya kad tidak
+                    // kelihatan berubah warna bila melintasinya (web: basuhan dalam kawasan tatal).
                     val ry = size.height * 0.95f
                     val rx = size.width * 1.3f
-                    val pusat = Offset(size.width / 2, -0.1f * size.height)
+                    val atas = -keadaanKepala.anjakan(laluanSemasa).toFloat()
+                    if (atas <= -size.height) return@drawBehind
+                    val pusat = Offset(size.width / 2, atas - 0.1f * size.height)
                     withTransform({ scale(rx / ry, 1f, pivot = pusat) }) {
                         drawRect(
                             Brush.radialGradient(0f to basuh, 0.78f to Color.Transparent, center = pusat, radius = ry),
-                            topLeft = Offset(pusat.x - ry, 0f),
+                            topLeft = Offset(pusat.x - ry, atas),
                             size = androidx.compose.ui.geometry.Size(2 * ry, size.height),
                         )
                     }

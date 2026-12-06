@@ -10,6 +10,8 @@ struct SkrolTab<Isi: View>: View {
     /// Ukuran setiap bingkai (iOS 17) disimpan di luar keadaan SwiftUI supaya kandungan tab
     /// tidak dibina semula setiap bingkai tatal; hanya `ditatal` yang mencetuskan kemas kini.
     @State private var ukuran = UkuranSkrol()
+    /// Jarak tatal untuk basuhan latar (Kerangka), supaya basuhan menatal pergi bersama kandungan.
+    @Environment(TatalBasuh.self) private var tatalBasuh: TatalBasuh?
 
     var body: some View {
         Group {
@@ -20,6 +22,11 @@ struct SkrolTab<Isi: View>: View {
                         g.contentOffset.y + g.contentInsets.top > 0.5
                     } action: { _, baru in
                         ditatal = baru
+                    }
+                    .onScrollGeometryChange(for: CGFloat.self) { g in
+                        max(0, g.contentOffset.y + g.contentInsets.top)
+                    } action: { _, baru in
+                        tatalBasuh?.y = baru
                     }
             } else {
                 // iOS 17: bandingkan bahagian atas kandungan dengan bahagian atas kawasan tatal.
@@ -54,9 +61,16 @@ struct SkrolTab<Isi: View>: View {
     }
 
     private func kemas() {
+        tatalBasuh?.y = max(0, ukuran.atasSkrol - ukuran.atasKandungan)
         let baru = ukuran.atasKandungan < ukuran.atasSkrol - 0.5
         if baru != ditatal { ditatal = baru }
     }
+}
+
+/// Jarak tatal satu tab, dibaca hanya oleh basuhan latar: setiap bingkai tatal melukis semula
+/// basuhan sahaja, bukan kandungan tab.
+@Observable final class TatalBasuh {
+    var y: CGFloat = 0
 }
 
 /// Pemegang biasa (bukan @Observable) untuk ukuran setiap bingkai.
