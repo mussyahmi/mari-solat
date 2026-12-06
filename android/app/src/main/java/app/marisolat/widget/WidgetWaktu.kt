@@ -49,6 +49,10 @@ import app.marisolat.ui.tema.warnaWidget
 import androidx.glance.color.ColorProvider
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.text.TextAlign
+import androidx.glance.ColorFilter
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -58,10 +62,11 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val KECIL = DpSize(110.dp, 40.dp)
+private val KECIL_TINGGI = DpSize(110.dp, 90.dp)
 private val SEDERHANA = DpSize(250.dp, 110.dp)
 
 /** Keadaan yang dilukis widget. [isi] null bermakna tiada zon atau tiada data. */
-private data class Keadaan(val bahasa: String, val isi: IsiWidget?, val kini: Instant, val aksen: String, val gelap: Boolean?)
+private data class Keadaan(val bahasa: String, val isi: IsiWidget?, val kini: Instant, val aksen: String, val gelap: Boolean?, val namaZon: String?)
 
 /** Isi widget daripada tetapan dan simpanan waktu; null jika tiada zon atau data. */
 internal suspend fun muatIsi(ctx: Context, kini: Instant): Pair<String, IsiWidget?> = muatSemua(ctx, kini).let { it.first.bahasa to it.second }
@@ -76,7 +81,7 @@ private suspend fun muatSemua(ctx: Context, kini: Instant): Pair<app.marisolat.t
 }
 
 class WidgetWaktu : GlanceAppWidget() {
-    override val sizeMode = SizeMode.Responsive(setOf(KECIL, SEDERHANA))
+    override val sizeMode = SizeMode.Responsive(setOf(KECIL, KECIL_TINGGI, SEDERHANA))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val kini = Instant.now()
@@ -86,7 +91,7 @@ class WidgetWaktu : GlanceAppWidget() {
         val tempatan = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(bahasa)) }
         val ctx = context.createConfigurationContext(tempatan)
         provideContent {
-            GlanceTheme { Kandungan(ctx, Keadaan(bahasa, isi, kini, t.aksen, t.gelap)) }
+            GlanceTheme { Kandungan(ctx, Keadaan(bahasa, isi, kini, t.aksen, t.gelap, t.namaZon)) }
         }
     }
 }
@@ -147,82 +152,150 @@ private class Warna(aksen: String, gelap: Boolean?) {
     fun dari(f: (WarnaWidget) -> Color): androidx.glance.unit.ColorProvider = ColorProvider(day = f(siang), night = f(malam))
 }
 
+/**
+ * Susun atur sama dengan widget iOS (iOS rujukan): cip waktu berwarna di atas, masa besar,
+ * baki masa dan baris lokasi. Sederhana menambah baki di kanan cip, lokasi di kanan masa,
+ * dan lima waktu fardu di bawah. Widget satu baris (terlalu rendah) kekal ringkas.
+ */
 @Composable
 private fun Kandungan(ctx: Context, k: Keadaan) {
-    val besar = LocalSize.current.height >= SEDERHANA.height
+    val tinggi = LocalSize.current.height
+    val besar = tinggi >= SEDERHANA.height
+    val rendah = tinggi < KECIL_TINGGI.height
     val w = Warna(k.aksen, k.gelap)
     Box(
         GlanceModifier.fillMaxSize().background(w.dari { it.kad }).cornerRadius(24.dp)
-            .padding(if (besar) 12.dp else 10.dp).clickable(actionStartActivity(ComponentName(ctx, MainActivity::class.java))),
-        contentAlignment = Alignment.CenterStart,
+            .padding(if (rendah) 10.dp else 16.dp).clickable(actionStartActivity(ComponentName(ctx, MainActivity::class.java))),
+        contentAlignment = if (rendah) Alignment.CenterStart else Alignment.TopStart,
     ) {
         val isi = k.isi
         if (isi == null) {
             Text(
                 ctx.getString(R.string.widget_pilih_zon),
-                style = TextStyle(color = w.dari { it.teks }, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                style = TextStyle(color = w.dari { it.teks }, fontSize = 14.sp, fontWeight = FontWeight.Medium),
             )
         } else {
-            val i = indeksWaktu(isi.waktu)
             val baki = teksBaki(Duration.between(k.kini, isi.masa), ctx.getString(R.string.unit_jam)) { ctx.getString(R.string.widget_dalam, it) }
-            Column(GlanceModifier.fillMaxWidth()) {
-                // Tajuk seperti kad langit: "Zohor dalam 1j 5m", nama dalam warna waktunya.
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        nama(ctx, isi.waktu),
-                        style = TextStyle(color = w.dari { it.palet.w[i] }, fontSize = if (besar) 14.sp else 13.sp, fontWeight = FontWeight.Bold),
-                        maxLines = 1,
-                    )
-                    Text(
-                        " $baki",
-                        style = TextStyle(color = w.dari { it.redup }, fontSize = if (besar) 14.sp else 12.sp),
-                        maxLines = 1,
-                    )
-                }
-                Text(
-                    jam(isi.masa),
-                    style = TextStyle(color = w.dari { it.teks }, fontSize = if (besar) 26.sp else 18.sp, fontWeight = FontWeight.Bold),
-                    maxLines = 1,
-                )
-                if (besar) {
-                    Spacer(GlanceModifier.height(8.dp))
-                    // Waktu fardu pertama pada atau selepas waktu seterusnya, disorot seperti grid Hari ini.
-                    val disorot = (isi.hariIni.firstOrNull { !it.second.isBefore(isi.masa) } ?: isi.hariIni.first()).first
-                    Row(GlanceModifier.fillMaxWidth()) {
-                        isi.hariIni.forEach { (wk, m) ->
-                            val aktif = wk == disorot
-                            val iw = indeksWaktu(wk)
-                            Column(
-                                GlanceModifier.defaultWeight().cornerRadius(16.dp)
-                                    .background(if (aktif) w.dari { it.palet.lembut[iw] } else w.dari { it.kad })
-                                    .padding(vertical = 6.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(GlanceModifier.size(6.dp).cornerRadius(3.dp).background(w.dari { it.palet.w[iw] })) {}
-                                    Spacer(GlanceModifier.width(3.dp))
-                                    Text(
-                                        nama(ctx, wk),
-                                        style = TextStyle(
-                                            color = if (aktif) w.dari { it.palet.w[iw] } else w.dari { it.redup },
-                                            fontSize = 11.sp, fontWeight = if (aktif) FontWeight.Bold else FontWeight.Normal,
-                                        ),
-                                        maxLines = 1,
-                                    )
-                                }
-                                Text(
-                                    jam(m).removeSuffix(" AM").removeSuffix(" PM"),
-                                    style = TextStyle(
-                                        color = if (aktif) w.dari { it.palet.w[iw] } else w.dari { it.teks },
-                                        fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                                    ),
-                                    maxLines = 1,
-                                )
-                            }
-                        }
+            when {
+                rendah -> Rendah(ctx, isi, baki, w)
+                besar -> Sederhana(ctx, k, isi, baki, w)
+                else -> Kecil(ctx, k, isi, baki, w)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Cip(ctx: Context, wk: Waktu, w: Warna) {
+    val i = indeksWaktu(wk)
+    Row(
+        GlanceModifier.cornerRadius(14.dp).background(w.dari { it.palet.lembut[i] }).padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(GlanceModifier.size(7.dp).cornerRadius(4.dp).background(w.dari { it.palet.w[i] })) {}
+        Spacer(GlanceModifier.width(5.dp))
+        Text(nama(ctx, wk), style = TextStyle(color = w.dari { it.palet.w[i] }, fontSize = 14.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+    }
+}
+
+@Composable
+private fun TeksBaki(baki: String, w: Warna, align: TextAlign = TextAlign.Start, modifier: GlanceModifier = GlanceModifier) =
+    Text(baki, modifier, style = TextStyle(color = w.dari { it.redup }, fontSize = 13.sp, fontWeight = FontWeight.Medium, textAlign = align), maxLines = 1)
+
+@Composable
+private fun MasaBesar(isi: IsiWidget, w: Warna) =
+    Text(jam(isi.masa), style = TextStyle(color = w.dari { it.teks }, fontSize = 30.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+
+/** Widget satu baris: tiada ruang untuk cip; nama + baki, kemudian masa. */
+@Composable
+private fun Rendah(ctx: Context, isi: IsiWidget, baki: String, w: Warna) {
+    val i = indeksWaktu(isi.waktu)
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(nama(ctx, isi.waktu), style = TextStyle(color = w.dari { it.palet.w[i] }, fontSize = 13.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+            Text(" $baki", style = TextStyle(color = w.dari { it.redup }, fontSize = 12.sp), maxLines = 1)
+        }
+        Text(jam(isi.masa), style = TextStyle(color = w.dari { it.teks }, fontSize = 18.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+    }
+}
+
+@Composable
+private fun Kecil(ctx: Context, k: Keadaan, isi: IsiWidget, baki: String, w: Warna) {
+    Column(GlanceModifier.fillMaxSize()) {
+        Cip(ctx, isi.waktu, w)
+        Spacer(GlanceModifier.defaultWeight())
+        MasaBesar(isi, w)
+        TeksBaki(baki, w)
+        Spacer(GlanceModifier.height(2.dp))
+        Lokasi(k.namaZon, w)
+    }
+}
+
+@Composable
+private fun Sederhana(ctx: Context, k: Keadaan, isi: IsiWidget, baki: String, w: Warna) {
+    Column(GlanceModifier.fillMaxSize()) {
+        // Bertindih, bukan Row dengan berat: dalam Row Glance, latar cip meregang sepenuh baris.
+        Box(GlanceModifier.fillMaxWidth()) {
+            Cip(ctx, isi.waktu, w)
+            Box(GlanceModifier.fillMaxWidth().height(28.dp), contentAlignment = Alignment.CenterEnd) { TeksBaki(baki, w) }
+        }
+        Spacer(GlanceModifier.height(4.dp))
+        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            MasaBesar(isi, w)
+            Spacer(GlanceModifier.width(8.dp))
+            Box(GlanceModifier.defaultWeight(), contentAlignment = Alignment.CenterEnd) { Lokasi(k.namaZon, w) }
+        }
+        Spacer(GlanceModifier.defaultWeight())
+        // Waktu fardu pertama pada atau selepas waktu seterusnya, disorot seperti grid Hari ini.
+        val disorot = (isi.hariIni.firstOrNull { !it.second.isBefore(isi.masa) } ?: isi.hariIni.first()).first
+        Row(GlanceModifier.fillMaxWidth()) {
+            isi.hariIni.forEachIndexed { n, (wk, m) ->
+                if (n > 0) Spacer(GlanceModifier.width(4.dp))
+                val aktif = wk == disorot
+                val iw = indeksWaktu(wk)
+                Column(
+                    GlanceModifier.defaultWeight().cornerRadius(14.dp)
+                        .background(if (aktif) w.dari { it.palet.lembut[iw] } else w.dari { it.kad })
+                        .padding(vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(GlanceModifier.size(6.dp).cornerRadius(3.dp).background(w.dari { it.palet.w[iw] })) {}
+                        Spacer(GlanceModifier.width(3.dp))
+                        Text(
+                            nama(ctx, wk),
+                            style = TextStyle(
+                                color = if (aktif) w.dari { it.palet.w[iw] } else w.dari { it.redup },
+                                fontSize = 11.sp, fontWeight = if (aktif) FontWeight.Bold else FontWeight.Normal,
+                            ),
+                            maxLines = 1,
+                        )
                     }
+                    Spacer(GlanceModifier.height(2.dp))
+                    Text(
+                        jam(m).removeSuffix(" AM").removeSuffix(" PM"),
+                        style = TextStyle(
+                            color = if (aktif) w.dari { it.palet.w[iw] } else w.dari { it.teks },
+                            fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                        ),
+                        maxLines = 1,
+                    )
                 }
             }
         }
+    }
+}
+
+/** Baris lokasi: pin + nama zon (daerah), redup, satu baris dipotong "…". Tiada apa jika tiada zon. */
+@Composable
+private fun Lokasi(namaZon: String?, w: Warna) {
+    if (namaZon.isNullOrBlank()) return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Image(
+            ImageProvider(R.drawable.ic_lokasi), contentDescription = null,
+            modifier = GlanceModifier.size(11.dp), colorFilter = ColorFilter.tint(w.dari { it.redup }),
+        )
+        Spacer(GlanceModifier.width(3.dp))
+        Text(namaZon, style = TextStyle(color = w.dari { it.redup }, fontSize = 11.sp, fontWeight = FontWeight.Medium), maxLines = 1)
     }
 }

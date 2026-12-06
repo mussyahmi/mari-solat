@@ -13,6 +13,8 @@ struct EntriWaktu: TimelineEntry {
     let gelap: Bool?
     /// Zon sudah dipilih; menentukan teks apabila `isi` nil.
     var adaZon = false
+    /// Nama zon (daerah) untuk baris lokasi; nil = tiada baris.
+    var namaZon: String? = nil
 }
 
 /// Pautan yang dibuka apabila widget diketik: tab Hari ini.
@@ -61,6 +63,18 @@ struct PaparanWidget: View {
             .lineLimit(1)
     }
 
+    /// Baris lokasi: pin + nama zon, redup, dipotong dengan "…" jika panjang.
+    @ViewBuilder
+    private func lokasi(_ w: WarnaWidget) -> some View {
+        if let z = e.namaZon, !z.isEmpty {
+            HStack(spacing: 3) {
+                Image(systemName: "mappin").font(.system(size: 10, weight: .semibold))
+                Text(z).font(.system(size: 11, weight: .medium)).lineLimit(1).truncationMode(.tail)
+            }
+            .foregroundStyle(warna(w.redup))
+        }
+    }
+
     private func cip(_ waktu: Waktu, _ w: WarnaWidget) -> some View {
         let i = indeksWaktu(waktu)
         return HStack(spacing: 5) {
@@ -81,6 +95,7 @@ struct PaparanWidget: View {
                 .foregroundStyle(warna(w.teks))
                 .lineLimit(1).minimumScaleFactor(0.7)
             baki(isi, w, saiz: 13)
+            lokasi(w).padding(.top, 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -96,11 +111,15 @@ struct PaparanWidget: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.leading, 8)
             }
-            Text(jam(isi.masa))
-                .font(.system(size: 30, weight: .bold, design: .rounded))
-                .foregroundStyle(warna(w.teks))
-                .lineLimit(1)
-                .padding(.top, 4)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(jam(isi.masa))
+                    .font(.system(size: 30, weight: .bold, design: .rounded))
+                    .foregroundStyle(warna(w.teks))
+                    .lineLimit(1)
+                    .layoutPriority(1)
+                lokasi(w).frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .padding(.top, 4)
             Spacer(minLength: 6)
             HStack(spacing: 4) {
                 ForEach(isi.senarai, id: \.waktu) { s in

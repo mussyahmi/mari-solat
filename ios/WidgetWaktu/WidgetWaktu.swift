@@ -26,7 +26,7 @@ struct Penyedia: TimelineProvider {
 
     private func entri(_ d: Date, _ t: Tetapan, _ hari: [WaktuHari]) -> EntriWaktu {
         EntriWaktu(date: d, isi: isiPada(d, hari: hari), bahasa: t.bahasa, aksen: t.aksen, gelap: t.gelap,
-                   adaZon: t.zon != nil)
+                   adaZon: t.zon != nil, namaZon: t.namaZon)
     }
 
     func placeholder(in context: Context) -> EntriWaktu { Self.contoh(kini: .now) }
@@ -70,7 +70,8 @@ struct Penyedia: TimelineProvider {
         ]
         let senarai = Waktu.fardu.map { WaktuMasa(waktu: $0, masa: masa[$0]!) }
         let isi = IsiWidget(waktu: .zohor, masa: kini.addingTimeInterval(3900), senarai: senarai)
-        return EntriWaktu(date: kini, isi: isi, bahasa: t.bahasa, aksen: t.aksen, gelap: t.gelap)
+        return EntriWaktu(date: kini, isi: isi, bahasa: t.bahasa, aksen: t.aksen, gelap: t.gelap,
+                          namaZon: t.namaZon ?? "Kuala Lumpur")
     }
 }
 
