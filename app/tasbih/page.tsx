@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { motion } from 'motion/react';
 import { amiri } from './amiri';
-import { berperingkat, naikMasuk, spring } from '@/lib/motion';
+import { spring } from '@/lib/motion';
 import { toast } from 'sonner';
 import { Minus, RotateCcw, Check } from 'lucide-react';
 import { useTeks } from '@/components/BahasaProvider';
@@ -225,12 +225,9 @@ export default function TasbihPage() {
   return (
     <div className={`${amiri.variable}`}>
       <motion.main
-        variants={berperingkat()}
-        initial="sembunyi"
-        animate="tunjuk"
         className="mx-auto w-full max-w-7xl px-5 pb-16 pt-4 lg:px-10"
       >
-        <motion.header variants={naikMasuk}>
+        <motion.header>
           <h1 className="paparan text-4xl lg:text-5xl">Tasbih</h1>
           <p className="mt-3 max-w-[52ch] text-pretty text-lg leading-relaxed text-muted-foreground">
             {t.lede}
@@ -240,7 +237,6 @@ export default function TasbihPage() {
         {/* Pemilih zikir: baris cip pil yang boleh ditatal mendatar. Cip aktif
             mengambil warna zikir itu, sama seperti gelang di bawah. */}
         <motion.div
-          variants={naikMasuk}
           className="-mx-5 mt-8 overflow-x-auto px-5 py-1 lg:mx-0 lg:px-0"
           style={{ scrollbarWidth: 'none' }}
         >
@@ -268,7 +264,7 @@ export default function TasbihPage() {
           </div>
         </motion.div>
 
-        <motion.div variants={naikMasuk} className="flex select-none flex-col items-center pt-10">
+        <motion.div className="flex select-none flex-col items-center pt-10">
           {/* Lafaz ialah perkara yang dibaca, jadi ia mendapat saiz sebenar
               dan bukan sekadar kapsyen di atas bulatan. */}
           {preset.arabic ? (
@@ -383,7 +379,6 @@ export default function TasbihPage() {
 
         {/* Statistik sebagai jubin berwarna lembut. */}
         <motion.dl
-          variants={naikMasuk}
           className="mx-auto mt-12 grid max-w-md grid-cols-3 gap-2.5 sm:gap-3"
         >
           {([
@@ -404,7 +399,7 @@ export default function TasbihPage() {
         {/* Sebelum ini senarai ini tersembunyi di dalam helaian "Pilih" yang
             hanya mengulang baris tab di atas. Ia kini kekal di halaman. */}
         {tersimpan.length > 0 && (
-          <motion.section variants={naikMasuk} className="mx-auto mt-14 max-w-md">
+          <motion.section className="mx-auto mt-14 max-w-md">
             <h2 className="paparan text-2xl">{t.tersimpan}</h2>
             <div className="kad mt-5 divide-y divide-border/50 px-4">
               {tersimpan.map(p => (

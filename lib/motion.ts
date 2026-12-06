@@ -3,9 +3,9 @@ import type { Transition, Variants } from 'motion/react';
 /**
  * Token gerakan dikongsi.
  *
- * Gerakan yang tidak dicetuskan pengguna digunakan berhemat: satu urutan
- * ketika halaman dimuatkan, dan selebihnya hanya bertindak balas kepada
- * tindakan pengguna supaya jelas apa yang berubah.
+ * Gerakan hanya bertindak balas kepada tindakan pengguna supaya jelas apa
+ * yang berubah. Tiada animasi masuk semasa halaman dimuatkan atau ditatal
+ * (keputusan pemilik, 6 Dis 2026): kandungan terus kelihatan, seperti aplikasi.
  */
 
 export const tempoh = {
@@ -32,22 +32,6 @@ export const spring = {
   /** Peralihan susun atur am. */
   susunAtur: { type: 'spring', stiffness: 260, damping: 30 },
 } satisfies Record<string, Transition>;
-
-/** Satu urutan muat halaman: kandungan naik sedikit dan menjelma. */
-export const naikMasuk: Variants = {
-  sembunyi: { opacity: 0, y: 12 },
-  tunjuk: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: tempoh.perlahan, ease: lengkung.keluar },
-  },
-};
-
-/** Bekas untuk urutan berperingkat. Guna sekali sahaja setiap halaman. */
-export const berperingkat = (jeda = 0.06): Variants => ({
-  sembunyi: {},
-  tunjuk: { transition: { staggerChildren: jeda } },
-});
 
 /** Menjelma tanpa gerakan — untuk tukar kandungan di tempat yang sama. */
 export const jelma: Variants = {

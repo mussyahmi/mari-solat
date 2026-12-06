@@ -12,7 +12,7 @@ import { db } from '@/firebase';
 import { useAkaun } from '@/components/AkaunProvider';
 import InAppBrowserBanner from '@/components/InAppBrowserBanner';
 import { Skeleton } from '@/components/ui/skeleton';
-import { berperingkat, naikMasuk, spring } from '@/lib/motion';
+import { spring } from '@/lib/motion';
 import { isInAppBrowser, cn } from '@/lib/utils';
 import { todayStr } from '@/lib/qada';
 import { BULAN, BULAN_PENDEK, HARI, HARI_PENDEK, bahasaSemasa, teksSemasa, type Bahasa } from '@/lib/bahasa';
@@ -464,8 +464,8 @@ export default function AmalanPage() {
 
   if (!user) {
     return (
-      <motion.main variants={berperingkat()} initial="sembunyi" animate="tunjuk" className="mx-auto w-full max-w-7xl px-5 pb-16 pt-4 lg:px-10">
-        <motion.div variants={naikMasuk} className="max-w-xl">
+      <motion.main className="mx-auto w-full max-w-7xl px-5 pb-16 pt-4 lg:px-10">
+        <motion.div className="max-w-xl">
           <h1 className="paparan text-4xl lg:text-5xl">{t.tajuk}</h1>
           <p className="mt-3 text-pretty text-lg leading-relaxed text-muted-foreground">
             {t.pengenalan}
@@ -520,8 +520,8 @@ export default function AmalanPage() {
   };
 
   return (
-    <motion.main variants={berperingkat()} initial="sembunyi" animate="tunjuk" className="mx-auto w-full max-w-7xl px-5 pb-16 pt-4 lg:px-10">
-      <motion.header variants={naikMasuk} className="mb-12 flex items-start justify-between gap-6">
+    <motion.main className="mx-auto w-full max-w-7xl px-5 pb-16 pt-4 lg:px-10">
+      <motion.header className="mb-12 flex items-start justify-between gap-6">
         <div>
           <h1 className="paparan text-4xl lg:text-5xl">{t.tajuk}</h1>
           <p className="mt-3 max-w-[62ch] text-pretty text-lg leading-relaxed text-muted-foreground">
@@ -546,7 +546,7 @@ export default function AmalanPage() {
         </div>
       ) : (
         <>
-          <motion.div variants={naikMasuk} className="mb-8 flex">
+          <motion.div className="mb-8 flex">
             <div className="flex rounded-full bg-muted p-1">
               {(['hariIni', 'ringkasan'] as const).map(k => (
                 <button
@@ -570,7 +570,6 @@ export default function AmalanPage() {
           {tab === 'hariIni' && (
           /* ── Rekod hari dipilih ─────────────────────────────────── */
           <motion.section
-            variants={naikMasuk}
             // Leret ke kanan untuk hari sebelum, ke kiri untuk hari selepas —
             // untuk mengemas kini hari yang terlupa ditanda.
             onTouchStart={e => { sentuhRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
@@ -691,7 +690,7 @@ export default function AmalanPage() {
 
           {tab === 'ringkasan' && (<>
           {/* ── Pencapaian ─────────────────────────────────────────── */}
-          <motion.section variants={naikMasuk}>
+          <motion.section>
             <div className="flex flex-wrap items-center justify-between gap-4">
               <h2 className="paparan text-2xl">{t.pencapaian}</h2>
               <div className="flex items-center rounded-full bg-muted p-1">
@@ -811,7 +810,7 @@ export default function AmalanPage() {
           </motion.section>
 
           {/* ── Urus ───────────────────────────────────────────────── */}
-          <motion.section variants={naikMasuk} className="mt-14 max-w-xl">
+          <motion.section className="mt-14 max-w-xl">
             <h2 className="paparan text-2xl">{t.amalanSaya}</h2>
             <ul className="kad mt-5 divide-y divide-border/50 px-4">
               {senarai.map((a, i) => (

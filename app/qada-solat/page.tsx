@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { motion } from 'motion/react';
-import { berperingkat, naikMasuk, spring } from '@/lib/motion';
+import { spring } from '@/lib/motion';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import {
   doc, getDoc, setDoc, collection, getDocs,
@@ -913,16 +913,13 @@ export default function QadaSolatPage() {
 
   return (
     <motion.main
-      variants={berperingkat()}
-      initial="sembunyi"
-      animate="tunjuk"
       className="mx-auto w-full max-w-7xl px-5 pb-16 pt-4 lg:px-10"
     >
       {loading ? (
         <RangkaMuat />
       ) : !user ? (
         /* ── Belum log masuk ──────────────────────────────────────────────── */
-        <motion.div variants={naikMasuk} className="kad max-w-xl p-6 sm:p-8">
+        <motion.div className="kad max-w-xl p-6 sm:p-8">
           {/* Barisan cip waktu sebagai hiasan — lima solat yang dijejak. */}
           <div className="flex gap-2" aria-hidden>
             {PRAYERS.map(p => <CipWaktu key={p} prayer={p} kecil />)}
@@ -950,7 +947,7 @@ export default function QadaSolatPage() {
         </motion.div>
       ) : (
         <>
-          <motion.header variants={naikMasuk} className="mb-8 flex items-start justify-between gap-6">
+          <motion.header className="mb-8 flex items-start justify-between gap-6">
             <h1 className="paparan text-4xl lg:text-5xl">{t.tajuk}</h1>
             <button
               onClick={() => { setPreviewAlias(''); setShowAliasDialog(true); }}
@@ -972,7 +969,7 @@ export default function QadaSolatPage() {
               menurunkan nombor ini. */}
           {/* Satu kad padat: baki sebagai nombor utama, tiga statistik kecil
               sebaris di bawahnya, bukan empat jubin besar. */}
-          <motion.dl variants={naikMasuk} className="rounded-3xl bg-accent p-4 sm:p-5">
+          <motion.dl className="rounded-3xl bg-accent p-4 sm:p-5">
             <div className="flex items-end justify-between gap-4">
               <div>
                 <dt className="text-sm font-medium text-accent-foreground/80">{t.bakiQada}</dt>
@@ -1023,7 +1020,7 @@ export default function QadaSolatPage() {
             )}
           </motion.dl>
 
-          <motion.div variants={naikMasuk} className="mt-10">
+          <motion.div className="mt-10">
             <div className="flex w-fit items-center rounded-full bg-muted p-1">
               {TAB_LABEL.map(([tb, label]) => (
                 <button
