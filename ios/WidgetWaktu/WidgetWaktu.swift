@@ -81,9 +81,17 @@ struct PaparanEntri: View {
     @Environment(\.colorScheme) private var skema
 
     var body: some View {
-        PaparanWidget(e: e, keluarga: keluarga, skemaSistem: skema)
-            .containerBackground(for: .widget) { latarWidget(e, skemaSistem: skema) }
-            .widgetURL(URL_HARI_INI)
+        switch keluarga {
+        case .accessoryInline, .accessoryCircular, .accessoryRectangular:
+            // Skrin kunci: sistem melukis latar sendiri.
+            PaparanKunci(e: e, keluarga: keluarga)
+                .containerBackground(for: .widget) { Color.clear }
+                .widgetURL(URL_HARI_INI)
+        default:
+            PaparanWidget(e: e, keluarga: keluarga, skemaSistem: skema)
+                .containerBackground(for: .widget) { latarWidget(e, skemaSistem: skema) }
+                .widgetURL(URL_HARI_INI)
+        }
     }
 }
 
@@ -93,7 +101,7 @@ struct WidgetWaktu: Widget {
         return StaticConfiguration(kind: "my.marisolat.widget", provider: Penyedia()) { PaparanEntri(e: $0) }
             .configurationDisplayName("MariSolat")
             .description(TeksWidget.penerangan(bahasa: bahasa))
-            .supportedFamilies([.systemSmall, .systemMedium])
+            .supportedFamilies([.systemSmall, .systemMedium, .accessoryInline, .accessoryCircular, .accessoryRectangular])
     }
 }
 
