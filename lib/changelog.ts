@@ -27,10 +27,12 @@ export const CHANGELOG: Entri[] = [
       ms: [
         'Cabaran Qada kini menunjukkan kemajuan anda sendiri dan jumlah bersama semua peserta, tanpa menyenaraikan kedudukan sesiapa',
         'Cincin kemajuan di kad langit menunjukkan berapa solat telah ditunaikan hari ini. Ketik untuk ke Jejak Ibadah',
+        'Pemberitahuan azan di aplikasi Android dan iPhone kini menyebut masa dan zon anda, contohnya Waktu Zohor · 1:07 PM bagi Sepang',
       ],
       en: [
         'The Qada challenge now shows your own progress and the total everyone has made up together, without ranking anyone',
         'A progress ring on the sky card shows how many prayers you have done today. Tap it to open the Ibadah Tracker',
+        'Azan notifications in the Android and iPhone apps now show the time and your zone, for example Zohor time · 1:07 PM in Sepang',
       ],
     },
     baiki: {
