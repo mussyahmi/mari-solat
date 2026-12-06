@@ -89,8 +89,12 @@ struct PaparanWidget: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center) {
                 cip(isi.waktu, w)
-                Spacer(minLength: 8)
-                baki(isi, w, saiz: 13).fixedSize()
+                // Teks pemasa minta lebar yang sangat besar; .fixedSize() menolak susun atur keluar
+                // dan widget sederhana jadi kosong. Biar ia isi baki ruang, rata kanan.
+                baki(isi, w, saiz: 13)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.leading, 8)
             }
             Text(jam(isi.masa))
                 .font(.system(size: 30, weight: .bold, design: .rounded))
