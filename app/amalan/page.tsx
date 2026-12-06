@@ -446,18 +446,22 @@ export default function AmalanPage() {
   /* ── Belum log masuk ─────────────────────────────────────────────── */
 
   if (memuat || (user && amalan === null)) {
+    // Rangka meniru halaman yang dimuat blok demi blok (kepala, tab, tarikh,
+    // kad kemajuan, senarai solat) supaya tiada apa yang melompat.
     return (
       <main className="mx-auto w-full max-w-7xl px-5 pb-16 pt-4 lg:px-10">
-        <Skeleton className="h-11 w-60" />
-        <Skeleton className="mt-14 h-5 w-48" />
-        <div className="mt-6 max-w-xl border-t border-border/50">
-          {[0, 1, 2].map(i => (
-            <div key={i} className="flex items-center justify-between border-b border-border/50 py-5">
-              <Skeleton className="h-5 w-40" />
-              <Skeleton className="h-9 w-28 rounded-full" />
-            </div>
-          ))}
-        </div>
+        <header className="mb-12 flex items-start justify-between gap-6">
+          <div>
+            <h1 className="paparan text-4xl lg:text-5xl">{t.tajuk}</h1>
+            <p className="mt-3 max-w-[62ch] text-pretty text-lg leading-relaxed text-muted-foreground">
+              {user ? t.subtajuk : <TeksRangka>{t.subtajuk}</TeksRangka>}
+            </p>
+          </div>
+          <Skeleton aria-hidden className="flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-transparent pointer-coarse:min-h-11">
+            <Plus className="size-4" /> {t.amalan}
+          </Skeleton>
+        </header>
+        <RangkaHariIni />
       </main>
     );
   }
@@ -539,11 +543,7 @@ export default function AmalanPage() {
 
       {senarai.length === 0 ? (
         // Amalan lalai sedang dicipta — sekejap sahaja.
-        <div className="space-y-4">
-          <Skeleton className="h-10 w-56 rounded-full" />
-          <Skeleton className="h-24 w-full rounded-3xl" />
-          <Skeleton className="h-24 w-full rounded-3xl" />
-        </div>
+        <RangkaHariIni />
       ) : (
         <>
           <motion.div className="mb-8 flex">
@@ -965,6 +965,83 @@ function JaluranHari({
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/** Teks sebenar yang tidak kelihatan di atas jalur rangka: lebar dan bilangan baris tepat sama. */
+function TeksRangka({ children }: { children: React.ReactNode }) {
+  return <span aria-hidden className="animate-pulse rounded-md bg-accent text-transparent box-decoration-clone">{children}</span>;
+}
+
+/**
+ * Rangka tab Hari ini semasa data dimuat. Setiap blok memakai bekas, jarak dan
+ * saiz yang sama seperti halaman sebenar; teks lutsinar memberi tinggi baris tepat.
+ */
+function RangkaHariIni() {
+  const t = useTeks(TEKS);
+  return (
+    <div aria-hidden>
+      <div className="mb-8 flex">
+        <div className="flex rounded-full bg-muted p-1">
+          <Skeleton className="rounded-full bg-card px-5 py-2 text-sm font-semibold text-transparent pointer-coarse:min-h-11 dark:bg-accent">{t.tabHariIni}</Skeleton>
+          <span className="rounded-full px-5 py-2 text-sm text-transparent pointer-coarse:min-h-11">{t.tabRingkasan}</span>
+        </div>
+      </div>
+
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <p className={cn(labelBahagian, 'text-transparent')}><TeksRangka>{t.hariIni}</TeksRangka></p>
+          <h2 className="paparan mt-2 text-2xl text-transparent"><TeksRangka>Ahad, 6 Disember</TeksRangka></h2>
+        </div>
+        <div className="flex items-center gap-1 text-muted-foreground opacity-25">
+          <span className="p-2"><ChevronLeft className="size-4" /></span>
+          <span className="p-2"><ChevronRight className="size-4" /></span>
+        </div>
+      </div>
+      <div className="mt-4 flex pb-1">
+        <Skeleton className="flex w-12 flex-col items-center gap-1 rounded-2xl py-2 text-transparent">
+          <span className="text-[11px] uppercase">Ahd</span>
+          <span className="text-base font-bold leading-none">6</span>
+          <span className="h-3" />
+        </Skeleton>
+      </div>
+
+      <div className="relative mt-5 overflow-hidden rounded-3xl bg-card p-5 shadow-[var(--bayang-kad)]">
+        <p className="text-sm font-medium text-transparent"><TeksRangka>{t.teruskan}</TeksRangka></p>
+        <p className="mt-1 text-3xl font-extrabold text-transparent"><TeksRangka>{t.selesaiDaripada(0, 3)}</TeksRangka></p>
+        <Skeleton className="mt-3 h-2.5 rounded-full" />
+      </div>
+
+      <div className="mt-6 space-y-8">
+        <section>
+          <div className="mb-3 flex items-center gap-3">
+            <Skeleton className="size-9 shrink-0 rounded-2xl" />
+            <h3 className="paparan text-xl text-transparent"><TeksRangka>Solat 5 waktu</TeksRangka></h3>
+            <Skeleton className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-transparent">{t.lalai}</Skeleton>
+          </div>
+          <div className="grid gap-2">
+            {[0, 1, 2, 3, 4].map(i => (
+              <div key={i} className="flex items-center gap-3 rounded-2xl border bg-card p-3 shadow-[var(--bayang-kad)]">
+                <div className="min-w-0 flex-1">
+                  <p className="text-base font-bold leading-tight text-transparent"><TeksRangka>Maghrib</TeksRangka></p>
+                  <p className="mt-0.5 text-xs text-transparent"><TeksRangka>7:04 PM</TeksRangka></p>
+                </div>
+                <Skeleton className="size-9 shrink-0 rounded-full" />
+              </div>
+            ))}
+            <p className="px-2 text-xs text-transparent"><TeksRangka>Imsak 5:44 AM · Syuruk 7:04 AM · Dhuha 7:27 AM</TeksRangka></p>
+          </div>
+        </section>
+        <section>
+          <div className="mb-3 flex items-center gap-3">
+            <Skeleton className="size-9 shrink-0 rounded-2xl" />
+            <h3 className="paparan text-xl text-transparent"><TeksRangka>Zikir selepas solat</TeksRangka></h3>
+            <Skeleton className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-transparent">{t.lalai}</Skeleton>
+          </div>
+          <div className="kad h-40" />
+        </section>
+      </div>
     </div>
   );
 }

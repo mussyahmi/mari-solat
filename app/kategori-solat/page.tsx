@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Ban, CircleCheck, Hourglass, Sparkles, Star, type LucideIcon } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import PageShell from '@/components/PageShell';
-import { bakiMasaTeks, binaWaktu, fetchSolat, type WaktuSolat } from '@/lib/solat';
+import { bacaCacheWaktu, bakiMasaTeks, binaWaktu, fetchSolat, type WaktuSolat } from '@/lib/solat';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import {
   HURAIAN_KATEGORI,
@@ -13,6 +13,7 @@ import {
   julatKategori,
   kategoriPada,
   senaraiJulat,
+  type Julat,
   type KategoriId,
 } from '@/lib/kategori';
 import { palet, WARNA_WAKTU } from '@/lib/aksen';
@@ -78,11 +79,14 @@ function fmt12(d: Date) {
 
 export default function KategoriSolatPage() {
   const t = useTeks(TEKS);
-  const huraian = useTeks(HURAIAN_KATEGORI);
   const { bahasa } = useBahasa();
   const [memuat, setMemuat] = useState(true);
   const [tiadaZon, setTiadaZon] = useState(false);
   const [ralat, setRalat] = useState(false);
+  // Bentuk rangka semasa memuat: dalam waktu solat (kad kategori, empat
+  // jubin, jalur) atau di luar (satu kad "Sekarang"). Diteka daripada cache
+  // waktu hari ini supaya rangka sama dengan halaman yang bakal muncul.
+  const [rangkaDalamWaktu, setRangkaDalamWaktu] = useState(true);
   const [kini, setKini] = useState(() => new Date());
   const [waktuHari, setWaktuHari] = useState<{
     semalam?: WaktuSolat;
@@ -102,6 +106,15 @@ export default function KategoriSolatPage() {
       setMemuat(false);
       return;
     }
+
+    const cache = bacaCacheWaktu();
+    const sekarang = new Date();
+    setRangkaDalamWaktu(
+      cache
+        ? senaraiJulat(cache, sekarang).some(w => sekarang >= w.mula && sekarang < w.tamat)
+        : // Tanpa cache: di luar waktu hanya dari syuruk hingga zohor, kira-kira 7 pagi hingga 1 petang.
+          sekarang.getHours() < 7 || sekarang.getHours() >= 13
+    );
 
     (async () => {
       try {
@@ -155,18 +168,70 @@ export default function KategoriSolatPage() {
       lede={t.lede}
     >
       {memuat ? (
-        <div className="space-y-10">
-          <div className="space-y-3">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-10 w-56" />
-            <Skeleton className="h-4 w-44" />
-          </div>
-          <Skeleton className="h-4 w-full rounded-full" />
-          <div className="space-y-6">
-            {[0, 1, 2].map(i => (
-              <Skeleton key={i} className="h-16 w-full rounded-3xl" />
-            ))}
-          </div>
+        <div className="flex flex-col gap-5">
+          {rangkaDalamWaktu ? (
+            <>
+              <div className="flex flex-col items-start gap-3 rounded-3xl bg-accent/60 p-5 sm:p-6">
+                <p className="text-sm">
+                  <Isi className="w-40 bg-card/80" />
+                </p>
+                <div className="flex items-center gap-4">
+                  <Skeleton className="size-14 shrink-0 rounded-2xl bg-card/80 sm:size-16" />
+                  <p className="paparan flex text-[14vw] leading-none sm:text-6xl lg:text-7xl">
+                    <Isi className="h-[0.8em] w-[3.6em] bg-card/80" />
+                  </p>
+                </div>
+                {/* "Bertukar kepada Karahah dalam 1 jam 8 minit 53 saat" mengambil dua baris di telefon. */}
+                <p>
+                  <Isi className="w-60 bg-card/80" />
+                  <br className="sm:hidden" />
+                  <Isi className="w-28 bg-card/80 sm:hidden" />
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+                {[0, 1, 2, 3].map(i => (
+                  <div key={i} className="kad p-4">
+                    <p className="text-xs">
+                      <Isi className="w-14" />
+                    </p>
+                    <p className="mt-1.5 text-xl leading-tight sm:text-2xl">
+                      <Isi className="w-24" />
+                      {/* Julat kategori ("5:52 AM – 6:07 AM") melimpah ke baris kedua di telefon. */}
+                      {i === 3 && (
+                        <>
+                          <br className="sm:hidden" />
+                          <Isi className="w-16 sm:hidden" />
+                        </>
+                      )}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="kad p-5">
+                <Skeleton className="h-4 w-full rounded-full" />
+                <div className="mt-3 flex h-4 items-center justify-between text-xs">
+                  <Isi className="w-14" />
+                  <Isi className="w-14" />
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="kad flex flex-col items-start gap-2 p-5 sm:p-6">
+              <p className="text-sm text-muted-foreground">{t.sekarang}</p>
+              <p className="paparan text-4xl leading-tight lg:text-5xl">
+                <Isi className="w-[6.5em]" />
+              </p>
+              <p className="mt-1 flex">
+                <Isi className="h-6 w-56 rounded-full" />
+              </p>
+            </div>
+          )}
+
+          {/* Lima kategori ialah teks tetap, jadi ia dipaparkan terus; hanya
+              julat masanya menunggu data. */}
+          <SenaraiKategori kategoriSemasa={null} rangkaMasa={rangkaDalamWaktu} />
         </div>
       ) : tiadaZon ? (
         <Panduan
@@ -288,37 +353,7 @@ export default function KategoriSolatPage() {
             </section>
           )}
 
-          <ol className="kad divide-y divide-border/50 px-4 sm:px-5">
-            {KATEGORI.map(item => {
-              const aktif = item.id === kategoriSemasa;
-              const w = julat?.[item.id];
-              const p = palet(WARNA_KATEGORI[item.id]);
-              const Ikon = IKON_KATEGORI[item.id];
-              return (
-                <li key={item.id} className="flex gap-4 py-5">
-                  <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-2xl', p.lembut, p.teks)}>
-                    <Ikon className="size-5" strokeWidth={2} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <p className={cn('paparan text-lg', aktif && p.teks)}>{item.title}</p>
-                      {aktif && (
-                        <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold text-primary-foreground', p.pekat)}>
-                          {t.sekarang}
-                        </span>
-                      )}
-                      {w && (
-                        <p className="angka-paparan text-sm text-muted-foreground">
-                          {fmt12(w.dari)} – {fmt12(w.ke)}
-                        </p>
-                      )}
-                    </div>
-                    <p className="mt-1 max-w-[52ch] leading-relaxed text-muted-foreground">{huraian[item.id]}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+          <SenaraiKategori kategoriSemasa={kategoriSemasa} julat={julat} />
         </div>
       )}
     </PageShell>
@@ -340,4 +375,63 @@ function Panduan({ tajuk, teks, pautan }: { tajuk: string; teks: string; pautan?
       )}
     </div>
   );
+}
+
+/** Lima kategori. Teksnya tetap, jadi senarai yang sama dipaparkan semasa memuat. */
+function SenaraiKategori({
+  kategoriSemasa,
+  julat,
+  rangkaMasa,
+}: {
+  kategoriSemasa: KategoriId | null;
+  julat?: Record<KategoriId, Julat> | null;
+  /** Semasa memuat dalam waktu solat: ruang untuk julat masa setiap kategori. */
+  rangkaMasa?: boolean;
+}) {
+  const t = useTeks(TEKS);
+  const huraian = useTeks(HURAIAN_KATEGORI);
+  return (
+    <ol className="kad divide-y divide-border/50 px-4 sm:px-5">
+      {KATEGORI.map(item => {
+        const aktif = item.id === kategoriSemasa;
+        const w = julat?.[item.id];
+        const p = palet(WARNA_KATEGORI[item.id]);
+        const Ikon = IKON_KATEGORI[item.id];
+        return (
+          <li key={item.id} className="flex gap-4 py-5">
+            <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-2xl', p.lembut, p.teks)}>
+              <Ikon className="size-5" strokeWidth={2} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <p className={cn('paparan text-lg', aktif && p.teks)}>{item.title}</p>
+                {aktif && (
+                  <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold text-primary-foreground', p.pekat)}>
+                    {t.sekarang}
+                  </span>
+                )}
+                {w ? (
+                  <p className="angka-paparan text-sm text-muted-foreground">
+                    {fmt12(w.dari)} – {fmt12(w.ke)}
+                  </p>
+                ) : (
+                  rangkaMasa && (
+                    <p className="text-sm">
+                      <Isi className="w-32" />
+                    </p>
+                  )
+                )}
+              </div>
+              <p className="mt-1 max-w-[52ch] leading-relaxed text-muted-foreground">{huraian[item.id]}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** Pemegang tempat sebaris: tingginya ikut saiz teks induk, jadi baris kekal setinggi teks sebenar. */
+function Isi({ className }: { className?: string }) {
+  return <span className={cn('inline-block h-[0.8em] animate-pulse rounded-md bg-accent align-middle', className)} />;
 }

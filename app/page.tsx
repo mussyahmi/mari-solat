@@ -19,6 +19,7 @@ import PeringatanHariIni from "@/components/PeringatanHariIni";
 import KadIstighfar from "@/components/KadIstighfar";
 import HeroLangit from "@/components/HeroLangit";
 import StatusHariIni from "@/components/StatusHariIni";
+import { useAkaun } from "@/components/AkaunProvider";
 import { useBahasa, useTeks } from "@/components/BahasaProvider";
 import { KATEGORI, kategoriPada, julatKategori, julatSemasa } from "@/lib/kategori";
 import {
@@ -381,7 +382,7 @@ export default function HalamanUtama() {
           }}
         />
       ) : !waktuDipapar ? (
-        <RangkaMuat />
+        <RangkaMuat hariIni={hariIni} sembunyiLogMasuk={notisPrivasiBuka} />
       ) : (
         <>
           {/* Pada skrin lebar hero duduk di dalam mangkuk lengkung, jadi
@@ -441,26 +442,28 @@ export default function HalamanUtama() {
           {/* Kategori waktu dan satu pertiga malam kini dalam kad langit; kiblat
               dan qada dibuang dari halaman utama — kedua-duanya di bar bawah. */}
 
-          {/* Semalam dan esok berhenti di grid waktu — Al-Quran, Nafas Istighfar
-              dan peringatan hanya untuk hari ini. */}
-          {hariIni && (<>
-
-          <section className="mt-10">
-            <h2 className="mb-4 flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-2xl bg-w2-lembut text-w2">
-                <Wind className="size-5" />
-              </span>
-              <span className="paparan text-2xl">{t.nafasIstighfar}</span>
-            </h2>
-            <KadIstighfar />
-          </section>
-
-          <div className="mt-10">
-            <PeringatanHariIni />
-          </div>
-          </>)}
         </>
       )}
+
+      {/* Semalam dan esok berhenti di grid waktu — Al-Quran, Nafas Istighfar
+          dan peringatan hanya untuk hari ini. Bahagian ini tidak bergantung
+          pada waktu solat, jadi ia dipapar sejak rangka lagi dan tidak
+          dilekap semula apabila data tiba. */}
+      {hariIni && (waktuDipapar || !(tiadaZon || ralat)) && (<>
+        <section className="mt-10">
+          <h2 className="mb-4 flex items-center gap-3">
+            <span className="flex size-10 items-center justify-center rounded-2xl bg-w2-lembut text-w2">
+              <Wind className="size-5" />
+            </span>
+            <span className="paparan text-2xl">{t.nafasIstighfar}</span>
+          </h2>
+          <KadIstighfar />
+        </section>
+
+        <div className="mt-10">
+          <PeringatanHariIni />
+        </div>
+      </>)}
     </main>
   );
 }
@@ -617,55 +620,130 @@ function GagalMuat({ onCubaLagi }: { onCubaLagi: () => void }) {
 }
 
 /**
- * Mesti mencerminkan susun atur sebenar, bukan susun atur terdahulu.
- * Rangka lama masih melukis panel lengkung yang sudah tiada, jadi halaman
- * melompat apabila data tiba.
+ * Mesti mencerminkan susun atur sebenar, blok demi blok: kad langit, cip
+ * tarikh, grid lapan waktu dan Status hari ini. Setiap baris teks memakai
+ * saiz huruf dan tinggi baris yang sama dengan kandungan sebenar, jadi
+ * halaman tidak melompat apabila data tiba.
  */
-function RangkaMuat() {
+function RangkaMuat({ hariIni, sembunyiLogMasuk }: { hariIni: boolean; sembunyiLogMasuk: boolean }) {
+  const { user, memuat } = useAkaun();
+  const adaAkaun = !!user;
+  const baris = "inline-block align-middle";
   return (
     <>
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col items-start gap-5 rounded-3xl bg-muted/60 p-5 sm:p-7">
-          <div className="flex items-center gap-3">
-            <Skeleton className="size-12 rounded-2xl" />
-            <Skeleton className="h-8 w-40 lg:h-10" />
+      <section className="flex flex-col gap-3">
+        {/* Kad langit: bentuk, bucu dan padding yang sama dengan HeroLangit. */}
+        <div className="rounded-3xl bg-muted p-4 shadow-[var(--bayang-kad)] sm:p-6">
+          <div className="flex items-start justify-between gap-3">
+            <div className="text-[1.75rem] leading-tight sm:text-4xl">
+              <Skeleton className={`${baris} h-[0.8em] w-56 rounded-lg sm:w-80`} />
+            </div>
+            {hariIni && adaAkaun && <Skeleton className="size-11 shrink-0 rounded-full" />}
           </div>
-          <Skeleton className="h-[15vw] w-full max-w-[62%] lg:h-[12vw]" />
+          <div className="mt-1 text-sm sm:text-base">
+            <Skeleton className={`${baris} h-[0.85em] w-48`} />
+          </div>
+          {hariIni && (
+            <div className="mt-3 flex gap-1.5">
+              <Skeleton className="h-7 w-24 rounded-full" />
+            </div>
+          )}
+          {/* Ufuk dan lengkung matahari pada viewBox yang sama (340 × 128). */}
+          <svg
+            viewBox="0 0 340 128"
+            className={`mx-auto w-full max-w-xl animate-pulse overflow-visible text-accent ${hariIni ? "mt-1" : "mt-7"}`}
+            aria-hidden
+          >
+            <line x1="12" x2="328" y1="78" y2="78" stroke="currentColor" strokeWidth="1" />
+            <path d="M18 112 C 95 -20, 245 -20, 322 112" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+          </svg>
         </div>
-        <div className="kad grid gap-4 p-5 sm:grid-cols-3">
-          {[0, 1, 2].map(i => (
-            <div key={i} className="flex items-start gap-3">
-              <Skeleton className="size-10 rounded-2xl" />
-              <div className="space-y-2">
-                <Skeleton className="h-3.5 w-12" />
-                <Skeleton className="h-4 w-36" />
-              </div>
+
+        {/* Cip tarikh Masihi dan Hijri. */}
+        <div className="flex flex-wrap justify-center gap-2 text-sm">
+          {["w-32", "w-36"].map(w => (
+            <div key={w} className="flex items-center gap-1.5 rounded-full bg-card py-1.5 pl-1.5 pr-3 shadow-[var(--bayang-kad)]">
+              <Skeleton className="size-6 shrink-0 rounded-full" />
+              <span className="font-medium">
+                <Skeleton className={`${baris} h-3.5 ${w}`} />
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Grid lapan waktu: sel yang sama dengan RelWaktu. */}
+      <div className="kad shrink-0 p-2">
+        <div className="grid grid-cols-4 gap-1 lg:grid-cols-8">
+          {Array.from({ length: 8 }, (_, i) => (
+            <div key={i} className="flex flex-col items-center gap-1.5 rounded-2xl px-1 py-3.5 sm:px-2">
+              <span className="text-xs">
+                <Skeleton className={`${baris} h-3 w-12`} />
+              </span>
+              <span className="text-sm font-semibold">
+                <Skeleton className={`${baris} h-3.5 w-14`} />
+              </span>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="kad grid grid-cols-4 gap-1 p-2 lg:grid-cols-8">
-        {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="flex flex-col items-center gap-2 px-1 py-3.5 sm:px-2">
-            <Skeleton className="h-3.5 w-12" />
-            <Skeleton className="h-4 w-16" />
+      {/* Status hari ini: kad tiga baris bila log masuk, kad log masuk bila tidak. */}
+      {hariIni && (adaAkaun || memuat || !sembunyiLogMasuk) && (
+        <section className="mt-6">
+          <div className="mb-4 flex items-center gap-3">
+            <Skeleton className="size-10 rounded-2xl" />
+            <span className="paparan text-2xl">
+              <Skeleton className={`${baris} h-[0.8em] w-32`} />
+            </span>
           </div>
-        ))}
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-3">
-        {[0, 1, 2].map(i => (
-          <div key={i} className="kad flex flex-col gap-3 p-5">
-            <div className="flex items-center gap-3">
-              <Skeleton className="size-10 rounded-2xl" />
-              <Skeleton className="h-4 w-28" />
+          {adaAkaun || memuat ? (
+            <>
+              <div className="kad divide-y divide-border/50 p-5">
+                <div className="pb-3.5">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span><Skeleton className={`${baris} h-3.5 w-12`} /></span>
+                    <span><Skeleton className={`${baris} h-3.5 w-7`} /></span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-5 gap-1">
+                    {Array.from({ length: 5 }, (_, i) => (
+                      <Skeleton key={i} className="rounded-full border border-transparent py-1 text-[11px]">{"\u00a0"}</Skeleton>
+                    ))}
+                  </div>
+                </div>
+                <div className="py-3.5">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span><Skeleton className={`${baris} h-3.5 w-32`} /></span>
+                    <span><Skeleton className={`${baris} h-3.5 w-7`} /></span>
+                  </div>
+                  <div className="mt-2 flex gap-1.5">
+                    {Array.from({ length: 5 }, (_, i) => (
+                      <Skeleton key={i} className="h-1.5 flex-1 rounded-full" />
+                    ))}
+                  </div>
+                </div>
+                <div className="pt-3.5">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span><Skeleton className={`${baris} h-3.5 w-16`} /></span>
+                    <span><Skeleton className={`${baris} h-3.5 w-20`} /></span>
+                  </div>
+                  <div className="mt-2" />
+                </div>
+              </div>
+              <span className="mt-3 inline-flex items-center text-sm">
+                <span><Skeleton className={`${baris} h-3.5 w-44`} /></span>
+              </span>
+            </>
+          ) : (
+            <div className="kad p-5 text-sm">
+              <Skeleton className={`${baris} h-3.5 w-full max-w-72`} />
+              <div className="mt-3">
+                <Skeleton className={`${baris} h-3.5 w-24`} />
+              </div>
             </div>
-            <Skeleton className="h-8 w-32" />
-            <Skeleton className="h-4 w-40" />
-          </div>
-        ))}
-      </div>
+          )}
+        </section>
+      )}
     </>
   );
 }

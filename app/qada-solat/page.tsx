@@ -1226,7 +1226,15 @@ export default function QadaSolatPage() {
 
                   {loadingLb ? (
                     <div className="mt-5 grid grid-cols-3 gap-2.5 sm:gap-3">
-                      {[0, 1, 2].map(i => <Skeleton key={i} className="h-28 rounded-3xl" />)}
+                      {/* Jubin sama seperti di bawah; label tidak kelihatan menetapkan tinggi yang sama. */}
+                      {[t.jumlahPeserta, t.jumlahQadaBersama, t.jumlahHariBersama].map(label => (
+                        <Skeleton key={label} className="rounded-3xl p-4 sm:p-5">
+                          <span className="invisible block">
+                            <span className="angka-paparan block text-3xl leading-none sm:text-4xl">0</span>
+                            <span className="mt-2 block text-xs leading-snug sm:text-sm">{label}</span>
+                          </span>
+                        </Skeleton>
+                      ))}
                     </div>
                   ) : bersama.peserta === 0 ? (
                     <div className="kad mt-5 flex items-start gap-3 p-4 sm:p-5">
@@ -1508,26 +1516,72 @@ function GoogleIcon() {
     </svg>
   );
 }
-/** Rangka muat mencerminkan susun atur sebenar: tajuk, jubin baki, jubin meta, kad senarai. */
+/**
+ * Rangka muat mencerminkan halaman log masuk yang sebenar, blok demi blok,
+ * dengan kelas dan jarak yang sama: tajuk + cip pengguna, kotak baki (tanpa
+ * jalur statistik, seperti baki 0), pil tab, tajuk "Baki mengikut waktu" +
+ * butang, nota, dan kad lima baris. Teks tetap (tajuk, label tab, butang)
+ * dipakai sebagai pengukur yang tidak kelihatan supaya lebarnya tepat dalam
+ * kedua-dua bahasa.
+ */
 function RangkaMuat() {
+  const t = useTeks(TEKS);
+  // Batang teks di atas latar bg-accent memerlukan warna lain supaya kelihatan.
+  const atasAksen = 'bg-card/60';
   return (
-    <div>
-      <Skeleton className="h-11 w-52" />
-      <div className="mt-8 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-        <Skeleton className="col-span-2 h-44 rounded-3xl sm:h-56 lg:row-span-2 lg:h-auto" />
-        <Skeleton className="h-28 rounded-3xl" />
-        <Skeleton className="h-28 rounded-3xl" />
-        <Skeleton className="col-span-2 h-28 rounded-3xl" />
-      </div>
-      <Skeleton className="mt-10 h-10 w-64 rounded-full" />
-      <div className="kad mt-8 max-w-xl divide-y divide-border/50 px-4 sm:px-5">
-        {[0, 1, 2, 3, 4].map(i => (
-          <div key={i} className="flex items-center gap-3 py-3.5">
-            <Skeleton className="size-10 rounded-2xl" />
-            <Skeleton className="h-5 w-20" />
-            <Skeleton className="ml-auto h-9 w-32 rounded-full" />
+    <div aria-busy>
+      <header className="mb-8 flex items-start justify-between gap-6">
+        <h1 className="paparan text-4xl lg:text-5xl">{t.tajuk}</h1>
+        <Skeleton className="h-9 w-36 shrink-0 rounded-full pointer-coarse:h-11" />
+      </header>
+
+      <div className="rounded-3xl bg-accent p-4 sm:p-5">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-accent-foreground/80">{t.bakiQada}</p>
+            <Skeleton className={cn('mt-1 h-12 w-10 rounded-xl sm:h-15 sm:w-12', atasAksen)} />
           </div>
-        ))}
+          <Skeleton className={cn('mb-1.5 h-3.5 w-36', atasAksen)} />
+        </div>
+      </div>
+
+      <div className="mt-10">
+        <Skeleton className="flex w-fit rounded-full p-1">
+          {[t.tabRekod, t.tabCabaran, t.tabSembang].map(label => (
+            <span key={label} className="invisible px-4 py-1.5 text-sm font-semibold pointer-coarse:min-h-11">{label}</span>
+          ))}
+        </Skeleton>
+
+        <div className="max-w-xl space-y-8 pt-8">
+          <section>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="paparan text-2xl">{t.bakiMengikutWaktu}</h2>
+              <Skeleton className="rounded-full px-6 py-2.5 text-sm font-medium pointer-coarse:min-h-11">
+                <span className="invisible">{t.ubahBaki}</span>
+              </Skeleton>
+            </div>
+            <div className="mt-2 flex flex-col gap-1.5 py-0.75">
+              <Skeleton className="h-3.5 w-full" />
+              <Skeleton className="h-3.5 w-2/5" />
+            </div>
+
+            <div className="kad mt-4 divide-y divide-border/50 px-4 sm:px-5">
+              {PRAYERS.map(p => (
+                <div key={p} className="flex items-center gap-3 py-3">
+                  <Skeleton className="size-9 shrink-0 rounded-2xl" />
+                  <div className="flex-1">
+                    <Skeleton className="h-4 w-16" />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="size-9 rounded-full" />
+                    <Skeleton className="h-7 w-12 rounded-xl" />
+                    <Skeleton className="size-9 rounded-full" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );

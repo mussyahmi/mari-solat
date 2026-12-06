@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Clock, MoonStar, Sparkles } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
 import PageShell from '@/components/PageShell';
 import { formatTime } from '@/utils/format';
 import { fetchSolat, parseTime, pecahMs } from '@/lib/solat';
@@ -80,6 +79,8 @@ const ms = {
   jam: 'jam',
   minit: 'minit',
   saat: 'saat',
+  // Bentuk rangka semasa memuat, ikut panjang teks BM di telefon.
+  rangka: { label: 'w-[6em]', ayat: 2, langkah: [5, 3, 3, 4] },
 };
 const en: typeof ms = {
   tajuk: 'Last Third of the Night',
@@ -144,6 +145,7 @@ const en: typeof ms = {
   jam: 'hours',
   minit: 'minutes',
   saat: 'seconds',
+  rangka: { label: 'w-[4em]', ayat: 1, langkah: [5, 3, 2, 3] },
 };
 const TEKS = { ms, en };
 
@@ -242,14 +244,52 @@ export default function SatuPertigaMalamPage() {
       lede={t.lede}
     >
       {memuat ? (
-        <div className="space-y-10">
-          <div className="space-y-3">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-14 w-80" />
-            <Skeleton className="h-4 w-52" />
+        <div className="flex flex-col gap-5">
+          {/* Rangka kad kiraan detik: bentuk, ikon dan label tetap dipaparkan,
+              hanya nilai yang bergantung pada data menjadi pemegang tempat. */}
+          <div className="flex flex-col items-start gap-4 rounded-3xl bg-linear-to-br from-w6-lembut to-w1-lembut p-5 sm:p-7">
+            <div className="flex w-full flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-w1 text-primary-foreground">
+                  <MoonStar className="size-5" strokeWidth={2} />
+                </span>
+                <p className="paparan flex text-2xl leading-none lg:text-3xl">
+                  <Isi className={cn(t.rangka.label, 'bg-card/80')} />
+                </p>
+              </div>
+              <Isi className="h-7 w-30 rounded-full bg-card/80" />
+            </div>
+
+            <div className="flex items-start gap-3 lg:gap-4">
+              {[t.jam, t.minit, t.saat].map(label => (
+                <div key={label} className="flex flex-col items-center gap-1.5">
+                  <span className="angka-paparan flex text-[14vw] leading-none lg:text-[8vw]">
+                    <Isi className="h-[1em] w-[0.9em] bg-card/80" />
+                  </span>
+                  <span className="text-xs text-foreground/60">{label}</span>
+                </div>
+              ))}
+            </div>
+
+            <p>
+              {Array.from({ length: t.rangka.ayat }, (_, j) => (
+                <span key={j} className="flex h-6 items-center">
+                  <Isi className={cn('bg-card/80', j === t.rangka.ayat - 1 ? 'w-40' : 'w-64')} />
+                </span>
+              ))}
+            </p>
+
+            <div className="mt-2 w-full">
+              <div className="h-3 rounded-full bg-card/80" />
+              <div className="mt-2 flex items-center justify-between gap-2 text-xs text-foreground/70 sm:text-sm">
+                <span>Maghrib</span>
+                <Isi className="w-28 bg-card/80" />
+                <span>Subuh</span>
+              </div>
+            </div>
           </div>
-          <Skeleton className="h-24 w-full rounded-3xl" />
-          <Skeleton className="h-40 w-full rounded-3xl" />
+
+          <Butiran />
         </div>
       ) : tiadaZon ? (
         <Panduan
@@ -330,88 +370,18 @@ export default function SatuPertigaMalamPage() {
             )}
           </div>
 
-          <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-            {(
-              [
-                ['Maghrib', labelMaghrib, WARNA_WAKTU.maghrib],
-                ['Subuh', labelSubuh, WARNA_WAKTU.subuh],
-                [t.tempohMalam, t.tempoh(Math.floor(tempohMalam / 60), tempohMalam % 60), 5],
-                [t.satuPertiga, t.tempoh(Math.floor(tempohSatuPertiga / 60), tempohSatuPertiga % 60), 1],
-              ] as const
-            ).map(([label, nilai, w]) => (
-              <div key={label} className={cn('rounded-3xl p-4 sm:p-5', palet(w).lembut)}>
-                <dd className={cn('angka-paparan text-2xl leading-none sm:text-3xl', palet(w).teks)}>{nilai}</dd>
-                <dt className="mt-2 text-xs leading-snug text-foreground/70 sm:text-sm">{label}</dt>
-              </div>
-            ))}
-          </dl>
-
-          <section className="kad max-w-3xl p-5 sm:p-6">
-            <h2 className="paparan text-2xl">{t.caraDikira}</h2>
-
-            <p className="mt-3 leading-relaxed text-muted-foreground">
-              {t.pengenalan(
-                <span className="font-medium text-w4">{t.kataMaghrib}</span>,
-                <span className="font-medium text-w1">{t.kataSubuh}</span>
-              )}
-            </p>
-
-            <h3 className="paparan mt-7 text-lg">{t.langkahTajuk}</h3>
-            <ol className="mt-3 divide-y divide-border/50">
-              {t.langkah({
-                maghrib: labelMaghrib,
-                subuh: labelSubuh,
-                malamJ: Math.floor(tempohMalam / 60),
-                malamM: tempohMalam % 60,
-                pertigaJ: Math.floor(tempohSatuPertiga / 60),
-                pertigaM: tempohSatuPertiga % 60,
-                mula: fmt12(mulaSatuPertiga!),
-              }).map((langkah, i) => {
-                const p = palet(WARNA_LANGKAH[i % WARNA_LANGKAH.length]);
-                return (
-                  <li key={langkah.tajuk} className="flex gap-4 py-4 first:pt-1 last:pb-0">
-                    <span className={cn('angka-paparan flex size-10 shrink-0 items-center justify-center rounded-2xl text-lg', p.lembut, p.teks)}>
-                      {i + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="font-semibold">{langkah.tajuk}</p>
-                      <p className="mt-1 leading-relaxed text-muted-foreground">{langkah.teks}</p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-
-          <div className="grid max-w-3xl gap-5 sm:grid-cols-2">
-            <section className="kad p-5 sm:p-6">
-              <span className="flex size-10 items-center justify-center rounded-2xl bg-w6-lembut text-w6">
-                <Clock className="size-5" strokeWidth={2} />
-              </span>
-              <h3 className="paparan mt-4 text-lg">{t.bukanTengahMalam}</h3>
-              <p className="mt-2 leading-relaxed text-muted-foreground">
-                {t.tengahMalam(
-                  <span className="font-semibold text-w6">
-                    {fmt12(new Date(maghrib!.getTime() + (subuh!.getTime() - maghrib!.getTime()) / 2))}
-                  </span>
-                )}
-              </p>
-            </section>
-
-            <section className="kad p-5 sm:p-6">
-              <span className="flex size-10 items-center justify-center rounded-2xl bg-w1-lembut text-w1">
-                <Sparkles className="size-5" strokeWidth={2} />
-              </span>
-              <h3 className="paparan mt-4 text-lg">{t.kenapaDisebut}</h3>
-              <p className="mt-2 leading-relaxed text-muted-foreground">
-                {t.sebab}
-              </p>
-            </section>
-          </div>
-
-          <p className="max-w-3xl px-1 text-sm text-muted-foreground">
-            {t.sumber}
-          </p>
+          <Butiran
+            nilai={{
+              maghrib: labelMaghrib,
+              subuh: labelSubuh,
+              malamJ: Math.floor(tempohMalam / 60),
+              malamM: tempohMalam % 60,
+              pertigaJ: Math.floor(tempohSatuPertiga / 60),
+              pertigaM: tempohSatuPertiga % 60,
+              mula: fmt12(mulaSatuPertiga!),
+            }}
+            tengahMalam={new Date(maghrib!.getTime() + (subuh!.getTime() - maghrib!.getTime()) / 2)}
+          />
         </div>
       )}
     </PageShell>
@@ -457,4 +427,110 @@ function KiraTurun({ ms, aktif }: { ms: number; aktif: boolean }) {
       ))}
     </div>
   );
+}
+
+/**
+ * Jubin ringkasan dan penerangan kiraan. Label dan teks tetapnya sama sebelum
+ * dan selepas data tiba, jadi bahagian ini dipaparkan terus semasa memuat;
+ * tanpa `nilai`, hanya nombor yang menjadi pemegang tempat.
+ */
+function Butiran({ nilai, tengahMalam }: { nilai?: Nilai; tengahMalam?: Date }) {
+  const t = useTeks(TEKS);
+  const jubin = [
+    ['Maghrib', nilai?.maghrib, WARNA_WAKTU.maghrib],
+    ['Subuh', nilai?.subuh, WARNA_WAKTU.subuh],
+    [t.tempohMalam, nilai && t.tempoh(nilai.malamJ, nilai.malamM), 5],
+    [t.satuPertiga, nilai && t.tempoh(nilai.pertigaJ, nilai.pertigaM), 1],
+  ] as const;
+  const barisLangkah = t.rangka.langkah;
+  const langkah = t.langkah(
+    nilai ?? { maghrib: '', subuh: '', malamJ: 0, malamM: 0, pertigaJ: 0, pertigaM: 0, mula: '' }
+  );
+
+  return (
+    <>
+      <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+        {jubin.map(([label, n, w]) => (
+          <div key={label} className={cn('rounded-3xl p-4 sm:p-5', palet(w).lembut)}>
+            <dd className={cn('angka-paparan flex text-2xl leading-none sm:text-3xl', palet(w).teks)}>
+              {n ?? <Isi className="h-[1em] w-[4em] bg-card/80" />}
+            </dd>
+            <dt className="mt-2 text-xs leading-snug text-foreground/70 sm:text-sm">{label}</dt>
+          </div>
+        ))}
+      </dl>
+
+      <section className="kad max-w-3xl p-5 sm:p-6">
+        <h2 className="paparan text-2xl">{t.caraDikira}</h2>
+
+        <p className="mt-3 leading-relaxed text-muted-foreground">
+          {t.pengenalan(
+            <span className="font-medium text-w4">{t.kataMaghrib}</span>,
+            <span className="font-medium text-w1">{t.kataSubuh}</span>
+          )}
+        </p>
+
+        <h3 className="paparan mt-7 text-lg">{t.langkahTajuk}</h3>
+        <ol className="mt-3 divide-y divide-border/50">
+          {langkah.map((l, i) => {
+            const p = palet(WARNA_LANGKAH[i % WARNA_LANGKAH.length]);
+            return (
+              <li key={l.tajuk} className="flex gap-4 py-4 first:pt-1 last:pb-0">
+                <span className={cn('angka-paparan flex size-10 shrink-0 items-center justify-center rounded-2xl text-lg', p.lembut, p.teks)}>
+                  {i + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{l.tajuk}</p>
+                  {nilai ? (
+                    <p className="mt-1 leading-relaxed text-muted-foreground">{l.teks}</p>
+                  ) : (
+                    <p className="mt-1 leading-relaxed">
+                      {Array.from({ length: barisLangkah[i] }, (_, j) => (
+                        <span key={j} className="flex h-[1.625em] items-center">
+                          <Isi className={j === barisLangkah[i] - 1 ? 'w-2/3' : 'w-full'} />
+                        </span>
+                      ))}
+                    </p>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <div className="grid max-w-3xl gap-5 sm:grid-cols-2">
+        <section className="kad p-5 sm:p-6">
+          <span className="flex size-10 items-center justify-center rounded-2xl bg-w6-lembut text-w6">
+            <Clock className="size-5" strokeWidth={2} />
+          </span>
+          <h3 className="paparan mt-4 text-lg">{t.bukanTengahMalam}</h3>
+          <p className="mt-2 leading-relaxed text-muted-foreground">
+            {t.tengahMalam(
+              tengahMalam ? (
+                <span className="font-semibold text-w6">{fmt12(tengahMalam)}</span>
+              ) : (
+                <Isi className="w-10" />
+              )
+            )}
+          </p>
+        </section>
+
+        <section className="kad p-5 sm:p-6">
+          <span className="flex size-10 items-center justify-center rounded-2xl bg-w1-lembut text-w1">
+            <Sparkles className="size-5" strokeWidth={2} />
+          </span>
+          <h3 className="paparan mt-4 text-lg">{t.kenapaDisebut}</h3>
+          <p className="mt-2 leading-relaxed text-muted-foreground">{t.sebab}</p>
+        </section>
+      </div>
+
+      <p className="max-w-3xl px-1 text-sm text-muted-foreground">{t.sumber}</p>
+    </>
+  );
+}
+
+/** Pemegang tempat sebaris: tingginya ikut saiz teks induk. */
+function Isi({ className }: { className?: string }) {
+  return <span className={cn('inline-block h-[0.8em] animate-pulse rounded-md bg-accent align-middle', className)} />;
 }

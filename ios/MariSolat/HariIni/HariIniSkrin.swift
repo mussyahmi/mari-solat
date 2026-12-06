@@ -228,8 +228,14 @@ private struct RangkaMuat: View {
 
     var body: some View {
         VStack(spacing: 16) {
+            // Kad langit (tinggi sebenar ~265-297pt bergantung pada cip), kemudian cip tarikh.
             RoundedRectangle(cornerRadius: 28, style: .continuous).fill(tema.surfaceVariant.opacity(0.6))
-                .frame(height: 240)
+                .frame(height: 280)
+            HStack(spacing: 8) {
+                Capsule().fill(tema.surfaceVariant.opacity(0.6)).frame(width: 150, height: 36)
+                Capsule().fill(tema.surfaceVariant.opacity(0.6)).frame(width: 170, height: 36)
+            }
+            .frame(maxWidth: .infinity)
             Kad(padding: 8) {
                 ForEach(0..<2, id: \.self) { _ in
                     HStack(spacing: 0) {

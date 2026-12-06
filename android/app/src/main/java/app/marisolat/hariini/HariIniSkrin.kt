@@ -354,7 +354,12 @@ private fun NotisPrivasi(onBaca: () -> Unit, onTutup: () -> Unit) {
 @Composable
 private fun RangkaMuat() {
     val rangka = MaterialTheme.colorScheme.surfaceVariant
-    Box(Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(28.dp)).background(rangka.copy(alpha = 0.6f)))
+    // Kad langit (tinggi sebenar ~265-297dp bergantung pada cip), kemudian cip tarikh.
+    Box(Modifier.fillMaxWidth().height(280.dp).clip(RoundedCornerShape(28.dp)).background(rangka.copy(alpha = 0.6f)))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+        Box(Modifier.size(150.dp, 36.dp).clip(CircleShape).background(rangka.copy(alpha = 0.6f)))
+        Box(Modifier.size(170.dp, 36.dp).clip(CircleShape).background(rangka.copy(alpha = 0.6f)))
+    }
     Kad(Modifier.fillMaxWidth(), padding = 8.dp) {
         repeat(2) {
             Row(Modifier.fillMaxWidth()) {
