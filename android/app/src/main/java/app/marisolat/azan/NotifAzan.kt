@@ -11,7 +11,11 @@ import android.media.AudioManager
 import android.net.Uri
 import app.marisolat.MainActivity
 import app.marisolat.R
+import app.marisolat.solat.MYT
 import app.marisolat.solat.Waktu
+import java.time.Instant
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
  * Teks pemberitahuan. Peta Kotlin (bukan string resources) kerana penerima berjalan tanpa
@@ -20,6 +24,7 @@ import app.marisolat.solat.Waktu
 private class TeksNotif(
     val tajuk: (String) -> String,
     val badan: (String) -> String,
+    val badanZon: (String, String) -> String,
     val berhenti: String,
     val peringatanAkhir: String,
 )
@@ -27,6 +32,7 @@ private class TeksNotif(
 private val ms = TeksNotif(
     tajuk = { "Waktu $it" },
     badan = { "Sudah masuk waktu $it." },
+    badanZon = { w, z -> "Sudah masuk waktu $w bagi $z." },
     berhenti = "Berhenti",
     peringatanAkhir = "Buka MariSolat untuk meneruskan azan",
 )
@@ -34,11 +40,27 @@ private val ms = TeksNotif(
 private val en = TeksNotif(
     tajuk = { "$it time" },
     badan = { "It is now time for $it." },
+    badanZon = { w, z -> "It is now time for $w in $z." },
     berhenti = "Stop",
     peringatanAkhir = "Open MariSolat to keep the azan going",
 )
 
 private fun teks(bahasa: String) = if (bahasa == "en") en else ms
+
+private val FORMAT_JAM_NOTIF: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH).withZone(MYT)
+
+/** Tajuk, dengan masa waktu jika diberi: "Waktu Zohor · 1:07 PM" (MYT, sama seperti aplikasi). */
+fun tajukAzan(w: Waktu, masa: Instant?, bahasa: String): String {
+    val asas = teks(bahasa).tajuk(namaWaktu(w))
+    return if (masa == null) asas else "$asas · ${FORMAT_JAM_NOTIF.format(masa)}"
+}
+
+/** Isi, dengan nama zon jika ada: "Sudah masuk waktu Zohor bagi Sepang." */
+fun isiAzan(w: Waktu, zon: String?, bahasa: String): String {
+    val t = teks(bahasa)
+    val z = zon?.trim().orEmpty()
+    return if (z.isEmpty()) t.badan(namaWaktu(w)) else t.badanZon(namaWaktu(w), z)
+}
 
 /** Nama paparan waktu; sama dalam BM dan BI. */
 fun namaWaktu(w: Waktu): String = when (w) {
@@ -123,9 +145,11 @@ object NotifAzan {
     )
 
     /** Pemberitahuan azan dengan butang Berhenti/Stop. Dikongsi oleh penerima dan khidmat (id sama). */
-    fun azan(ctx: Context, id: Int, w: Waktu, bahasa: String, bunyi: Boolean = false): Notification {
+    fun azan(
+        ctx: Context, id: Int, w: Waktu, bahasa: String,
+        masa: Instant? = null, zon: String? = null, bunyi: Boolean = false,
+    ): Notification {
         val t = teks(bahasa)
-        val nama = namaWaktu(w)
         val henti = PendingIntent.getBroadcast(
             ctx, id,
             Intent(ctx, PenerimaAzan::class.java).setAction(PenerimaAzan.TINDAKAN_BERHENTI).putExtra(PenerimaAzan.EKSTRA_ID, id),
@@ -133,8 +157,8 @@ object NotifAzan {
         )
         return Notification.Builder(ctx, saluran(w, bunyi))
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle(t.tajuk(nama))
-            .setContentText(t.badan(nama))
+            .setContentTitle(tajukAzan(w, masa, bahasa))
+            .setContentText(isiAzan(w, zon, bahasa))
             .setCategory(Notification.CATEGORY_ALARM)
             .setContentIntent(bukaApl(ctx))
             .setDeleteIntent(henti)

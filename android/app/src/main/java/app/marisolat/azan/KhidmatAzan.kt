@@ -11,6 +11,7 @@ import android.os.IBinder
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import app.marisolat.solat.Waktu
+import java.time.Instant
 
 /**
  * Memainkan azan penuh sebagai khidmat latar depan (mediaPlayback). Pemberitahuannya ialah
@@ -39,10 +40,13 @@ class KhidmatAzan : Service() {
         val w = intent?.getStringExtra(PenerimaAzan.EKSTRA_WAKTU)
             ?.let { n -> Waktu.entries.firstOrNull { it.name == n } } ?: Waktu.ZOHOR
         val bahasa = intent?.getStringExtra(PenerimaAzan.EKSTRA_BAHASA) ?: "ms"
+        val masa = intent?.takeIf { it.hasExtra(PenerimaAzan.EKSTRA_MASA) }
+            ?.let { Instant.ofEpochMilli(it.getLongExtra(PenerimaAzan.EKSTRA_MASA, 0L)) }
+        val zon = intent?.getStringExtra(PenerimaAzan.EKSTRA_ZON)
 
         NotifAzan.cipta(this)
         ServiceCompat.startForeground(
-            this, id, NotifAzan.azan(this, id, w, bahasa),
+            this, id, NotifAzan.azan(this, id, w, bahasa, masa, zon),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
         )
 

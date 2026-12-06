@@ -438,11 +438,12 @@ private struct UjiAzanDebug: View {
             Task {
                 let bekas = Bekas.kongsi
                 _ = await bekas.penjadual.mintaIzin()
-                let b = bekas.tetapan.baca().bahasa
+                let t = bekas.tetapan.baca(), b = t.bahasa
+                let masa = Date().addingTimeInterval(60)
                 let p = PermintaanAzan(
-                    id: "uji-azan", masa: Date().addingTimeInterval(60), waktu: .zohor,
+                    id: "uji-azan", masa: masa, waktu: .zohor,
                     bunyi: bunyiAzan(.zohor),
-                    tajuk: TeksAzan.tajuk(.zohor, bahasa: b), isi: TeksAzan.isi(.zohor, bahasa: b))
+                    tajuk: TeksAzan.tajuk(.zohor, masa: masa, bahasa: b), isi: TeksAzan.isi(.zohor, zon: t.namaZon, bahasa: b))
                 let r = PenjadualAzan.permintaan(
                     p, pencetus: UNTimeIntervalNotificationTrigger(timeInterval: 60, repeats: false))
                 do {

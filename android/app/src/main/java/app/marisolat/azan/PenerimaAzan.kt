@@ -27,6 +27,7 @@ class PenerimaAzan : BroadcastReceiver() {
         const val EKSTRA_UJI = "uji"
         const val EKSTRA_BAHASA = "bahasa"
         const val EKSTRA_HINGGA = "hingga"
+        const val EKSTRA_ZON = "zon"
         private const val TAG = "PenerimaAzan"
         private val skop = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     }
@@ -87,7 +88,7 @@ class PenerimaAzan : BroadcastReceiver() {
         if (keputusan == KeputusanAzan.ABAI) return
 
         // Pemberitahuan senyap dahulu, supaya ia tetap muncul walaupun khidmat gagal bermula.
-        nm.notify(id, NotifAzan.azan(ctx, id, w, t.bahasa))
+        nm.notify(id, NotifAzan.azan(ctx, id, w, t.bahasa, masa, t.namaZon))
         if (keputusan == KeputusanAzan.SENYAP) return
         // Tanpa pemberitahuan yang kelihatan, tiada butang Berhenti: jangan bunyikan azan langsung.
         if (!NotificationManagerCompat.from(ctx).areNotificationsEnabled() ||
@@ -98,14 +99,16 @@ class PenerimaAzan : BroadcastReceiver() {
                 Intent(ctx, KhidmatAzan::class.java)
                     .putExtra(EKSTRA_ID, id)
                     .putExtra(EKSTRA_WAKTU, w.name)
-                    .putExtra(EKSTRA_BAHASA, t.bahasa),
+                    .putExtra(EKSTRA_BAHASA, t.bahasa)
+                    .putExtra(EKSTRA_MASA, masa.toEpochMilli())
+                    .putExtra(EKSTRA_ZON, t.namaZon),
             )
         } catch (e: Exception) {
             // Cth. ForegroundServiceStartNotAllowedException bila penggera tidak tepat (tiada izin).
             Log.w(TAG, "Khidmat azan tidak dapat dimulakan; guna saluran bunyi sandaran", e)
             // Hantar semula id yang sama pada saluran yang membawa bunyi azan; sistem memainkannya.
             // Hanya bila mod dering/Jangan Ganggu memang membenarkan bunyi.
-            if (NotifAzan.bolehBunyi(ctx)) nm.notify(id, NotifAzan.azan(ctx, id, w, t.bahasa, bunyi = true))
+            if (NotifAzan.bolehBunyi(ctx)) nm.notify(id, NotifAzan.azan(ctx, id, w, t.bahasa, masa, t.namaZon, bunyi = true))
         }
     }
 }

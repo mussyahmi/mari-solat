@@ -84,7 +84,7 @@ final class PelanAzanTest: XCTestCase {
         let pelan = pelanAzan(hari: empatPuluhHari(), t: aktif, kini: myt(2026, 12, 2, 0, 30))
         let subuh = pelan.first { $0.waktu == .subuh }!
         XCTAssertEqual(subuh.bunyi, "azan_subuh.caf")
-        XCTAssertEqual(subuh.tajuk, "Waktu Subuh")
+        XCTAssertTrue(subuh.tajuk.hasPrefix("Waktu Subuh · "), subuh.tajuk)
         XCTAssertEqual(subuh.isi, "Sudah masuk waktu Subuh.")
         XCTAssertEqual(pelan.first { $0.waktu == .maghrib }!.bunyi, "azan_standard.caf")
         XCTAssertEqual(pelan.last!.tajuk, "MariSolat")
@@ -104,6 +104,26 @@ final class PelanAzanTest: XCTestCase {
         XCTAssertEqual(TeksAzan.berhenti(bahasa: "ms"), "Berhenti")
         // Bahasa tidak dikenali jatuh ke BM.
         XCTAssertEqual(TeksAzan.tajuk(.asar, bahasa: "xx"), "Waktu Asar")
+    }
+
+    func testTeksDenganMasaDanZon() {
+        let masa = myt(2026, 12, 6, 13, 7)
+        XCTAssertEqual(TeksAzan.tajuk(.zohor, masa: masa, bahasa: "ms"), "Waktu Zohor · 1:07 PM")
+        XCTAssertEqual(TeksAzan.tajuk(.zohor, masa: masa, bahasa: "en"), "Zohor time · 1:07 PM")
+        XCTAssertEqual(TeksAzan.isi(.zohor, zon: "Sepang", bahasa: "ms"), "Sudah masuk waktu Zohor bagi Sepang.")
+        XCTAssertEqual(TeksAzan.isi(.zohor, zon: "Sepang", bahasa: "en"), "It is now time for Zohor in Sepang.")
+        // Tiada nama zon: ayat asal.
+        XCTAssertEqual(TeksAzan.isi(.zohor, zon: nil, bahasa: "ms"), "Sudah masuk waktu Zohor.")
+        XCTAssertEqual(TeksAzan.isi(.zohor, zon: "  ", bahasa: "en"), "It is now time for Zohor.")
+    }
+
+    func testPelanMembawaMasaDanZon() {
+        var t = aktif
+        t.namaZon = "Sepang"
+        let p = pelanAzan(hari: empatPuluhHari(), t: t, kini: myt(2026, 12, 2, 0, 30)).first!
+        XCTAssertTrue(p.tajuk.hasPrefix("Waktu Subuh · "))
+        XCTAssertTrue(p.tajuk.hasSuffix(" AM"))
+        XCTAssertEqual(p.isi, "Sudah masuk waktu Subuh bagi Sepang.")
     }
 
     func testIdBasiHanyaAzanYangTiadaDalamPelanBaharu() {

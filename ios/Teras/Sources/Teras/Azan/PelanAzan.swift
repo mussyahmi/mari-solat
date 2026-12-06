@@ -44,7 +44,8 @@ public func pelanAzan(hari: [WaktuHari], t: Tetapan, kini: Date) -> [PermintaanA
             azan.append(PermintaanAzan(
                 id: "\(AWALAN_ID_AZAN)\(h.tarikh)-\(w.rawValue)", masa: masa, waktu: w,
                 bunyi: bunyiAzan(w),
-                tajuk: TeksAzan.tajuk(w, bahasa: t.bahasa), isi: TeksAzan.isi(w, bahasa: t.bahasa)))
+                tajuk: TeksAzan.tajuk(w, masa: masa, bahasa: t.bahasa),
+                isi: TeksAzan.isi(w, zon: t.namaZon, bahasa: t.bahasa)))
         }
     }
     azan.sort { $0.masa < $1.masa }
