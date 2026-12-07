@@ -39,14 +39,6 @@ export const CHANGELOG: Entri[] = [
         'The Android and iPhone apps now have a Text size option: Small, Medium or Normal',
       ],
     },
-    baiki: {
-      ms: [
-        'Menukar nama samaran atau memadam akaun di hujung bulan kini sentiasa mengemas kini penyertaan Cabaran Qada anda, walaupun peranti anda di luar Malaysia',
-      ],
-      en: [
-        'Changing your nickname or deleting your account at the turn of a month now always updates your Qada challenge entry, even when your device is outside Malaysia',
-      ],
-    },
   },
   {
     versi: '2.3.2',
@@ -56,15 +48,13 @@ export const CHANGELOG: Entri[] = [
         'Cabaran Qada kini menunjukkan kemajuan anda sendiri dan jumlah bersama semua peserta, tanpa menyenaraikan kedudukan sesiapa',
         'Cincin kemajuan di kad langit menunjukkan berapa solat telah ditunaikan hari ini. Ketik untuk ke Jejak Ibadah',
         'Pemberitahuan azan di aplikasi Android dan iPhone kini menyebut masa dan zon anda, contohnya Waktu Zohor · 1:07 PM bagi Sepang',
-        'Widget skrin kunci baharu di iPhone: waktu seterusnya, kiraan detik dan zon anda tanpa membuka kunci telefon',
-        'Widget kini menunjukkan zon anda, dan kiraan detik widget Android kini berdetik setiap saat seperti di iPhone',
+        'Widget waktu solat untuk skrin utama Android dan iPhone, serta skrin kunci iPhone: waktu seterusnya, kiraan detik yang berdetik setiap saat dan zon anda',
       ],
       en: [
         'The Qada challenge now shows your own progress and the total everyone has made up together, without ranking anyone',
         'A progress ring on the sky card shows how many prayers you have done today. Tap it to open the Ibadah Tracker',
         'Azan notifications in the Android and iPhone apps now show the time and your zone, for example Zohor time · 1:07 PM in Sepang',
-        'New iPhone lock screen widgets: the next prayer, a countdown and your zone without unlocking your phone',
-        'Widgets now show your zone, and the Android widget countdown now ticks every second like on iPhone',
+        'Prayer time widgets for the Android and iPhone home screen and the iPhone lock screen: the next prayer, a countdown that ticks every second and your zone',
       ],
     },
     baiki: {
@@ -81,7 +71,6 @@ export const CHANGELOG: Entri[] = [
         'Kad kini kekal sama rupa semasa ditatal: warna waktu di latar berada di bahagian atas halaman dan menatal pergi bersama kandungan',
         'Halaman dan senarai terus kelihatan tanpa animasi masuk, sama seperti aplikasi',
         'Rangka semasa memuat kini sepadan dengan kandungan sebenar, jadi tiada apa yang melompat bila data sampai',
-        'Widget segi empat panjang di iPhone tidak lagi kosong, dan widget Android kini sama rupa dengan iPhone',
       ],
       en: [
         'Prayers you have done and days in the 30-day strip now show an icon, not just a colour',
@@ -96,7 +85,6 @@ export const CHANGELOG: Entri[] = [
         'Cards now look the same while you scroll: the time-of-day colour sits at the top of the page and scrolls away with the content',
         'Pages and lists appear straight away with no entrance animation, like the apps',
         'Loading placeholders now match the real content, so nothing jumps when the data arrives',
-        'The wide iPhone widget no longer shows blank, and Android widgets now look the same as on iPhone',
       ],
     },
   },
