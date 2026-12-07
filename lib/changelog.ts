@@ -39,6 +39,14 @@ export const CHANGELOG: Entri[] = [
         'The Android and iPhone apps now have a Text size option: Small, Medium or Normal',
       ],
     },
+    baiki: {
+      ms: [
+        'Menukar nama samaran atau memadam akaun di hujung bulan kini sentiasa mengemas kini penyertaan Cabaran Qada anda, walaupun peranti anda di luar Malaysia',
+      ],
+      en: [
+        'Changing your nickname or deleting your account at the turn of a month now always updates your Qada challenge entry, even when your device is outside Malaysia',
+      ],
+    },
   },
   {
     versi: '2.3.2',
