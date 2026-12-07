@@ -416,6 +416,15 @@
   z-index: 1 !important;
 }
 
+/* Sonner pada telefon menetapkan left + right DAN width: 100%, jadi kotaknya melimpah
+   16px ke kanan skrin. Di Safari iPhone limpahan itu meluaskan halaman dan menolak bar
+   bawah keluar dari skrin. Biar left/right sahaja yang menentukan lebar. */
+@media (max-width: 600px) {
+  [data-sonner-toaster][data-sonner-toaster] {
+    width: auto;
+  }
+}
+
 /* Toast sonner sebagai kaca beku. Pemilih ini mengatasi bayang dan latar
    lalai sonner (spesifisiti mereka lebih tinggi daripada satu kelas). */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'].toast-kaca {
