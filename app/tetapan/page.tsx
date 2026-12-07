@@ -27,6 +27,7 @@ import {
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { BAHASA, NAMA_BAHASA } from '@/lib/bahasa';
 import PemilihAksen from '@/components/PemilihAksen';
+import KadAkaun from '@/components/KadAkaun';
 import { APP_VERSION } from '@/lib/version';
 import Link from 'next/link';
 import { palet } from '@/lib/aksen';
@@ -354,6 +355,8 @@ export default function TetapanPage() {
             <PemilihAksen />
           </div>
         </section>
+
+        <KadAkaun />
 
         <Link href="/apa-baru" className="kad flex items-center gap-3 p-5 transition-colors hover:bg-muted/40">
           <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-2xl', palet(2).lembut, palet(2).teks)}>

@@ -2,21 +2,21 @@
 
 import { useEffect, useState } from 'react';
 import { useTheme } from 'next-themes';
-import { Check, Moon, Sun } from 'lucide-react';
+import { Check, Moon, SunMoon, Sun } from 'lucide-react';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { AKSEN, LALAI, aksenSemasa, tetapkanAksen, type Aksen } from '@/lib/aksen';
 import { SAIZ_TEKS, saizSemasa, tetapkanSaiz, type SaizTeks } from '@/lib/saiz-teks';
 import { cn } from '@/lib/utils';
 
-const ms = { warna: 'Warna tema', mod: 'Mod', cerah: 'Cerah', gelap: 'Gelap', saiz: 'Saiz teks' };
-const en: typeof ms = { warna: 'Theme colour', mod: 'Mode', cerah: 'Light', gelap: 'Dark', saiz: 'Text size' };
+const ms = { warna: 'Warna tema', mod: 'Mod', cerah: 'Cerah', gelap: 'Gelap', sistem: 'Sistem', saiz: 'Saiz teks' };
+const en: typeof ms = { warna: 'Theme colour', mod: 'Mode', cerah: 'Light', gelap: 'Dark', sistem: 'System', saiz: 'Text size' };
 const TEKS = { ms, en };
 
 /** Pilihan warna tema dan mod cerah/gelap, untuk halaman Tetapan. */
 export default function PemilihAksen() {
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
-  const { resolvedTheme, setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [aksen, setAksen] = useState<Aksen>(LALAI);
   const [saiz, setSaiz] = useState<SaizTeks>('normal');
   const [lekap, setLekap] = useState(false);
@@ -58,8 +58,9 @@ export default function PemilihAksen() {
       <div>
         <p className="text-sm text-muted-foreground">{t.mod}</p>
         <div className="mt-3 flex w-full rounded-full bg-muted p-1">
-          {(['light', 'dark'] as const).map(m => {
-            const aktif = lekap && resolvedTheme === m;
+          {/* Sistem ikut mod peranti, sama dengan Cerah/Gelap/Sistem dalam aplikasi Android dan iPhone. */}
+          {(['light', 'dark', 'system'] as const).map(m => {
+            const aktif = lekap && theme === m;
             return (
               <button
                 key={m}
@@ -70,8 +71,8 @@ export default function PemilihAksen() {
                   aktif ? 'bg-card font-semibold text-foreground shadow-sm dark:bg-accent dark:text-accent-foreground' : 'text-muted-foreground hover:text-foreground'
                 )}
               >
-                {m === 'light' ? <Sun className="size-4" /> : <Moon className="size-4" />}
-                {m === 'light' ? t.cerah : t.gelap}
+                {m === 'light' ? <Sun className="size-4" /> : m === 'dark' ? <Moon className="size-4" /> : <SunMoon className="size-4" />}
+                {m === 'light' ? t.cerah : m === 'dark' ? t.gelap : t.sistem}
               </button>
             );
           })}

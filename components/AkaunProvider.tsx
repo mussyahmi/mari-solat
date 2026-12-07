@@ -34,6 +34,8 @@ type Akaun = {
   memuat: boolean;
   masuk: () => Promise<void>;
   keluar: () => Promise<void>;
+  /** Kemas kini nama samaran selepas ia disimpan (di sini atau di /qada-solat). */
+  tukarAlias: (a: string) => void;
 };
 
 const KonteksAkaun = createContext<Akaun | null>(null);
@@ -109,7 +111,7 @@ export default function AkaunProvider({ children }: { children: React.ReactNode 
   };
 
   return (
-    <KonteksAkaun.Provider value={{ user, alias, bakiQada, memuat, masuk, keluar }}>
+    <KonteksAkaun.Provider value={{ user, alias, bakiQada, memuat, masuk, keluar, tukarAlias: setAlias }}>
       {children}
     </KonteksAkaun.Provider>
   );

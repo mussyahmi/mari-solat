@@ -8,21 +8,21 @@ import {
   doc, getDoc, setDoc, collection, getDocs,
   addDoc, onSnapshot, serverTimestamp, Timestamp,
   updateDoc, arrayUnion, arrayRemove, deleteDoc,
-  query, where, writeBatch,
 } from 'firebase/firestore';
 import { auth, db } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import {
-  Calculator, CalendarCheck, CalendarDays, Flame, Heart, Loader2, MessageCircle, Moon,
-  RefreshCcw, SendHorizontal, Sun, SunMedium, Sunrise, Sunset, Users, UserRound,
+  Calculator, CalendarCheck, CalendarDays, Flame, Heart, MessageCircle, Moon,
+  SendHorizontal, Sun, SunMedium, Sunrise, Sunset, Users, UserRound,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { palet, WARNA_WAKTU } from "@/lib/aksen";
 import { isInAppBrowser } from "@/lib/utils";
 import InAppBrowserBanner from '@/components/InAppBrowserBanner';
+import PilihSamaran from '@/components/PilihSamaran';
+import { useAkaun } from '@/components/AkaunProvider';
 import {
   PRAYERS, DEFAULT, REPORT_THRESHOLD, DAILY_REPORT_LIMIT, MUTE_DURATIONS_MIN,
   EDIT_DELETE_LIMIT_MS, CHALLENGE_START,
@@ -299,9 +299,9 @@ const btnSekunder = 'rounded-full bg-muted px-6 py-2.5 text-sm font-medium trans
 export default function QadaSolatPage() {
   const [user, setUser] = useState<User | null>(null);
   const [alias, setAlias] = useState('');
+  // Nama samaran yang dijana di sini juga dikongsi dengan butang akaun di kepala.
+  const { tukarAlias } = useAkaun();
   const [showAliasDialog, setShowAliasDialog] = useState(false);
-  const [previewAlias, setPreviewAlias] = useState('');
-  const [aliasChecking, setAliasChecking] = useState(false);
 
   // Rekod state
   const [counts, setCounts] = useState<QadaCounts>(DEFAULT);
@@ -381,6 +381,7 @@ export default function QadaSolatPage() {
             await setDoc(doc(db, 'aliases', loadedAlias), { uid: u.uid });
           }
           setAlias(loadedAlias);
+          tukarAlias(loadedAlias);
 
           const snap = await getDoc(doc(db, 'users', u.uid, 'qada', 'counts'));
           if (snap.exists()) {
@@ -447,7 +448,7 @@ export default function QadaSolatPage() {
       setLoading(false);
     });
     return unsub;
-  }, []);
+  }, [tukarAlias]); // setState yang stabil; kesan ini tetap berjalan sekali
 
   // ─── Chat real-time listener ───────────────────────────────────────────────
 
@@ -691,66 +692,6 @@ export default function QadaSolatPage() {
 
   // ─── Alias actions ────────────────────────────────────────────────────────
 
-  const generateFreeAlias = async () => {
-    if (!user) return;
-    setAliasChecking(true);
-    try {
-      for (let i = 0; i < 15; i++) {
-        const candidate = generateAlias();
-        const snap = await getDoc(doc(db, 'aliases', candidate));
-        if (!snap.exists()) {
-          setPreviewAlias(candidate);
-          return;
-        }
-      }
-      setPreviewAlias(generateAlias());
-    } finally {
-      setAliasChecking(false);
-    }
-  };
-
-  const saveAlias = async (trimmed: string) => {
-    if (!trimmed || !user) return;
-    try {
-      setAliasChecking(true);
-      const aliasSnap = await getDoc(doc(db, 'aliases', trimmed));
-      if (aliasSnap.exists() && aliasSnap.data().uid !== user.uid) {
-        toast.error(t.samaranDigunakan);
-        return;
-      }
-
-      const mk = monthKey();
-      const batch = writeBatch(db);
-
-      if (alias && alias !== trimmed) {
-        const oldAliasSnap = await getDoc(doc(db, 'aliases', alias));
-        if (oldAliasSnap.exists()) {
-          batch.delete(doc(db, 'aliases', alias));
-        }
-      }
-      batch.set(doc(db, 'aliases', trimmed), { uid: user.uid });
-      batch.set(doc(db, 'users', user.uid), { alias: trimmed }, { merge: true });
-
-      const partSnap = await getDoc(doc(db, 'challenge', mk, 'participants', user.uid));
-      if (partSnap.exists()) {
-        batch.update(doc(db, 'challenge', mk, 'participants', user.uid), { alias: trimmed });
-      }
-
-      const chatSnap = await getDocs(query(collection(db, 'chat'), where('uid', '==', user.uid)));
-      chatSnap.forEach(d => batch.update(d.ref, { alias: trimmed }));
-
-      await batch.commit();
-      setAlias(trimmed);
-      setShowAliasDialog(false);
-      toast.success(t.samaranDikemaskini);
-    } catch (e) {
-      console.error('saveAlias error:', e);
-      toast.error(t.gagalSamaran);
-    } finally {
-      setAliasChecking(false);
-    }
-  };
-
   // ─── Chat actions ─────────────────────────────────────────────────────────
 
   const sendChat = async () => {
@@ -950,7 +891,7 @@ export default function QadaSolatPage() {
           <motion.header className="mb-8 flex items-start justify-between gap-6">
             <h1 className="paparan text-4xl lg:text-5xl">{t.tajuk}</h1>
             <button
-              onClick={() => { setPreviewAlias(''); setShowAliasDialog(true); }}
+              onClick={() => setShowAliasDialog(true)}
               className="flex shrink-0 items-center gap-2 rounded-full bg-muted py-1 pl-1 pr-3.5 text-sm font-medium transition-colors hover:bg-muted/70 pointer-coarse:min-h-11"
             >
               {user.photoURL ? (
@@ -1456,52 +1397,23 @@ export default function QadaSolatPage() {
       )}
 
       {/* ── Dialog nama samaran ──────────────────────────────────────────── */}
-      <Dialog open={showAliasDialog} onOpenChange={setShowAliasDialog}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle className="paparan text-2xl">{t.namaSamaran}</DialogTitle>
-          </DialogHeader>
-          <div className="pt-2">
-            <div className="flex items-center gap-3 rounded-3xl bg-accent p-4">
-              <CipIkon ikon={UserRound} w={0} />
-              <p className="paparan min-w-0 flex-1 truncate text-xl text-accent-foreground">{previewAlias || alias}</p>
-              <button
-                onClick={generateFreeAlias}
-                disabled={aliasChecking}
-                aria-label={t.janaNamaLain}
-                className="sentuh flex size-9 shrink-0 items-center justify-center rounded-full bg-card/70 text-accent-foreground transition-colors hover:bg-card disabled:opacity-40"
-              >
-                {aliasChecking ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <RefreshCcw className="size-4" />
-                )}
-              </button>
-            </div>
-            <div className="mt-5 flex gap-3">
-              <button
-                onClick={() => saveAlias(previewAlias)}
-                disabled={aliasChecking || !previewAlias || previewAlias === alias}
-                className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-40 pointer-coarse:min-h-11"
-              >
-                {t.guna}
-              </button>
-              <button
-                onClick={() => setShowAliasDialog(false)}
-                className={btnSekunder}
-              >
-                {t.batal}
-              </button>
-            </div>
+      {user && (
+        <PilihSamaran
+          buka={showAliasDialog}
+          onBuka={setShowAliasDialog}
+          uid={user.uid}
+          alias={alias}
+          onDisimpan={baru => { setAlias(baru); tukarAlias(baru); }}
+          kaki={
             <button
               onClick={() => { setShowAliasDialog(false); signOut(auth); }}
               className="mt-5 w-full rounded-full py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {t.logKeluar}
             </button>
-          </div>
-        </DialogContent>
-      </Dialog>
+          }
+        />
+      )}
     </motion.main>
   );
 }

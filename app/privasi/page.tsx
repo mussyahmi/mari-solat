@@ -63,7 +63,7 @@ const ms = {
     {
       tajuk: 'Memadam data anda',
       titik: [
-        'Padam akaun dalam Tetapan aplikasi Android atau iPhone memadam rekod Tracker Ibadah dan Qada anda, nama samaran, mesej sembang dan akaun log masuk anda.',
+        'Padam akaun dalam Tetapan (di laman web atau aplikasi Android dan iPhone) memadam rekod Tracker Ibadah dan Qada anda, nama samaran, mesej sembang dan akaun log masuk anda.',
         'Semua statistik lawatan laman web, dan penyertaan cabaran yang lebih lama daripada dua tahun, tidak dipadam secara automatik. Emel kami untuk memintanya dipadam.',
         'Anda boleh meminta pemadaman penuh dengan menghubungi kami di bawah.',
       ],
@@ -121,7 +121,7 @@ const en: typeof ms = {
     {
       tajuk: 'Deleting your data',
       titik: [
-        'Delete account in the Settings of the Android or iPhone app removes your Ibadah Tracker and Qada records, nickname, chat messages and sign-in account.',
+        'Delete account in Settings (on the website or in the Android and iPhone apps) removes your Ibadah Tracker and Qada records, nickname, chat messages and sign-in account.',
         'All website visit statistics, and challenge entries older than two years, are not deleted automatically. Email us to have them removed.',
         'You can ask for full deletion by contacting us below.',
       ],
