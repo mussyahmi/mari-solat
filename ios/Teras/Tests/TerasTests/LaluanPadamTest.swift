@@ -25,15 +25,16 @@ final class LaluanPadamTest: XCTestCase {
     func testKunciBulan() {
         let d = kalendarMYT.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: 12))!
         let k = kunciBulan(d)
-        XCTAssertEqual(k.count, 25)
-        XCTAssertEqual(k.first, "2026-12")
+        XCTAssertEqual(k.count, 26)
+        XCTAssertEqual(k.first, "2027-01")
+        XCTAssertEqual(k[1], "2026-12")
         XCTAssertEqual(k.last, "2024-12")
-        XCTAssertEqual(k[11], "2026-01")
+        XCTAssertEqual(k[12], "2026-01")
     }
 
     func testKunciBulanHujungBulan() {
         let d = kalendarMYT.date(from: DateComponents(year: 2026, month: 3, day: 31, hour: 12))!
-        XCTAssertEqual(kunciBulan(d, bilangan: 2), ["2026-03", "2026-02", "2026-01"])
+        XCTAssertEqual(kunciBulan(d, bilangan: 2), ["2026-04", "2026-03", "2026-02", "2026-01"])
     }
 
     func testKeadaanKekalJikaPenggunaSama() {

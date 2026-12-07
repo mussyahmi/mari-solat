@@ -2,7 +2,7 @@ import {
   collection, doc, getDoc, getDocs, query, where, writeBatch,
 } from 'firebase/firestore';
 import { db } from '@/firebase';
-import { generateAlias, monthKey } from '@/lib/qada';
+import { generateAlias, kunciBulanCabaran } from '@/lib/qada';
 
 /**
  * Nama samaran: nama awanama pengguna dalam Cabaran Qada dan sembangnya. Nama sebenar tidak
@@ -37,8 +37,10 @@ export async function simpanSamaran(uid: string, lama: string, baru: string): Pr
   batch.set(doc(db, 'aliases', baru), { uid });
   batch.set(doc(db, 'users', uid), { alias: baru }, { merge: true });
 
-  const peserta = doc(db, 'challenge', monthKey(), 'participants', uid);
-  if ((await getDoc(peserta)).exists()) batch.update(peserta, { alias: baru });
+  for (const bulan of kunciBulanCabaran()) {
+    const peserta = doc(db, 'challenge', bulan, 'participants', uid);
+    if ((await getDoc(peserta)).exists()) batch.update(peserta, { alias: baru });
+  }
 
   const sembang = await getDocs(query(collection(db, 'chat'), where('uid', '==', uid)));
   sembang.forEach(d => batch.update(d.ref, { alias: baru }));

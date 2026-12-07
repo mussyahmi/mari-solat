@@ -33,6 +33,18 @@ suspend fun calonBebas(rawak: Random = Random.Default, cuba: Int = 15, wujud: su
 /** `yyyy-MM` mengikut waktu tempatan (seperti `monthKey()` web). */
 fun kunciBulanIni(hariIni: LocalDate): String = "%04d-%02d".format(hariIni.year, hariIni.monthValue)
 
+/**
+ * Kunci bulan cabaran yang mungkin: bulan tempatan dan bulan MYT (berbeza hanya di sempadan
+ * bulan bila zon telefon bukan MYT). Sama seperti `kunciBulanCabaran()` web.
+ */
+fun kunciBulanCabaran(
+    kini: java.time.Instant = java.time.Instant.now(),
+    zon: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+): List<String> = listOf(
+    kunciBulanIni(kini.atZone(zon).toLocalDate()),
+    kunciBulanIni(kini.atZone(java.time.ZoneId.of("Asia/Kuala_Lumpur")).toLocalDate()),
+).distinct()
+
 enum class HasilSamaran { BERJAYA, DIAMBIL }
 
 suspend fun FirebaseFirestore.samaranSemasa(uid: String): String? =
@@ -51,8 +63,10 @@ suspend fun FirebaseFirestore.simpanSamaran(uid: String, baru: String, lama: Str
     }
     b.set(document("aliases/$baru"), mapOf("uid" to uid))
     b.set(document("users/$uid"), mapOf("alias" to baru), com.google.firebase.firestore.SetOptions.merge())
-    val peserta = document("challenge/${kunciBulanIni(LocalDate.now())}/participants/$uid")
-    if (peserta.get().await().exists()) b.update(peserta, "alias", baru)
+    for (bulan in kunciBulanCabaran()) {
+        val peserta = document("challenge/$bulan/participants/$uid")
+        if (peserta.get().await().exists()) b.update(peserta, "alias", baru)
+    }
     collection("chat").whereEqualTo("uid", uid).get().await().documents.forEach { b.update(it.reference, "alias", baru) }
     b.commit().await()
     return HasilSamaran.BERJAYA

@@ -39,3 +39,11 @@ public func kunciBulanTempatan(_ kini: Date, kalendar: Calendar = .current) -> S
     let c = kalendar.dateComponents([.year, .month], from: kini)
     return String(format: "%04d-%02d", c.year!, c.month!)
 }
+
+/// Kunci bulan cabaran yang mungkin: bulan tempatan dan bulan MYT (berbeza hanya di sempadan
+/// bulan bila zon peranti bukan MYT). Sama seperti `kunciBulanCabaran()` web.
+public func kunciBulanCabaran(_ kini: Date, kalendar: Calendar = .current) -> [String] {
+    let tempatan = kunciBulanTempatan(kini, kalendar: kalendar)
+    let myt = kunciBulanTempatan(kini, kalendar: kalendarMYT)
+    return tempatan == myt ? [tempatan] : [tempatan, myt]
+}

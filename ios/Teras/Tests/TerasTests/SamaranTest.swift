@@ -33,4 +33,17 @@ final class SamaranTest: XCTestCase {
         let d = k.date(from: DateComponents(year: 2026, month: 12, day: 6))!
         XCTAssertEqual(kunciBulanTempatan(d, kalendar: k), "2026-12")
     }
+
+    func testKunciBulanCabaranSamaDiMalaysia() {
+        let d = kalendarMYT.date(from: DateComponents(year: 2026, month: 12, day: 6, hour: 12))!
+        XCTAssertEqual(kunciBulanCabaran(d, kalendar: kalendarMYT), ["2026-12"])
+    }
+
+    func testKunciBulanCabaranSempadanBulan() {
+        // 31 Dis 20:00 di London = 1 Jan 04:00 di Malaysia: kedua-dua bulan diperiksa.
+        var london = Calendar(identifier: .gregorian)
+        london.timeZone = TimeZone(identifier: "Europe/London")!
+        let d = london.date(from: DateComponents(year: 2026, month: 12, day: 31, hour: 20))!
+        XCTAssertEqual(kunciBulanCabaran(d, kalendar: london), ["2026-12", "2027-01"])
+    }
 }

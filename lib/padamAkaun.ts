@@ -41,7 +41,8 @@ export async function padamAkaun(user: User): Promise<HasilPadam> {
   laluan.push(`${u}/qada/counts`, `${u}/moderation/daily`);
   laluan.push(...await idMilik('aliases', uid));
   const kini = new Date();
-  for (let i = 0; i <= 24; i++) {
+  // Bulan depan juga: peranti lain mungkin berada dalam zon yang sudah masuk bulan baharu.
+  for (let i = -1; i <= 24; i++) {
     laluan.push(`challenge/${monthKey(new Date(kini.getFullYear(), kini.getMonth() - i, 1))}/participants/${uid}`);
   }
   laluan.push(...await idMilik('chat', uid));

@@ -26,9 +26,12 @@ fun laluanPadam(
     add(u)
 }
 
-/** `yyyy-MM` bulan ini dan [belakang] bulan sebelumnya (seperti `monthKey()` web). */
+/**
+ * `yyyy-MM` bulan depan, bulan ini dan [belakang] bulan sebelumnya (seperti `monthKey()` web).
+ * Bulan depan kerana peranti lain mungkin dalam zon yang sudah masuk bulan baharu.
+ */
 fun kunciBulan(hariIni: LocalDate, belakang: Int): List<String> =
-    (0..belakang).map { hariIni.minusMonths(it.toLong()).let { d -> "%04d-%02d".format(d.year, d.monthValue) } }
+    (-1..belakang).map { hariIni.minusMonths(it.toLong()).let { d -> "%04d-%02d".format(d.year, d.monthValue) } }
 
 private suspend fun FirebaseFirestore.padamLaluan(laluan: List<String>) {
     for (blok in laluan.chunked(500)) {

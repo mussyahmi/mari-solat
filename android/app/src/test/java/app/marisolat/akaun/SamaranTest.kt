@@ -40,4 +40,17 @@ class SamaranTest {
         assertEquals("2026-12", kunciBulanIni(LocalDate.of(2026, 12, 6)))
         assertEquals("2026-01", kunciBulanIni(LocalDate.of(2026, 1, 31)))
     }
+
+    @Test fun kunciBulanCabaranSamaDiMalaysia() {
+        val kl = java.time.ZoneId.of("Asia/Kuala_Lumpur")
+        val t = java.time.ZonedDateTime.of(2026, 12, 6, 12, 0, 0, 0, kl).toInstant()
+        assertEquals(listOf("2026-12"), kunciBulanCabaran(t, kl))
+    }
+
+    @Test fun kunciBulanCabaranSempadanBulan() {
+        // 31 Dis 20:00 di London = 1 Jan 04:00 di Malaysia: kedua-dua bulan diperiksa.
+        val london = java.time.ZoneId.of("Europe/London")
+        val t = java.time.ZonedDateTime.of(2026, 12, 31, 20, 0, 0, 0, london).toInstant()
+        assertEquals(listOf("2026-12", "2027-01"), kunciBulanCabaran(t, london))
+    }
 }

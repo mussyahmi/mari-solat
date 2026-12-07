@@ -86,6 +86,16 @@ export function monthKey(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
 
+/**
+ * Kunci bulan cabaran yang mungkin bagi [date]: bulan tempatan pelayar dan bulan waktu Malaysia
+ * (sama kecuali di sempadan bulan bila zon peranti bukan MYT). Untuk mencari dokumen sedia ada.
+ */
+export function kunciBulanCabaran(date = new Date()): string[] {
+  const myt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit' })
+    .format(date).slice(0, 7);
+  return [...new Set([monthKey(date), myt])];
+}
+
 export function daysBetween(a: string, b: string): number {
   if (!a || !b) return 999;
   const dateA = new Date(a + 'T00:00:00');

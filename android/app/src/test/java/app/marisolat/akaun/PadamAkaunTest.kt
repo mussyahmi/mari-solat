@@ -23,9 +23,10 @@ class PadamAkaunTest {
 
     @Test fun kunciBulan() {
         val k = kunciBulan(java.time.LocalDate.of(2026, 12, 2), 24)
-        assertEquals(25, k.size)
-        assertEquals("2026-12", k.first())
+        assertEquals(26, k.size)
+        assertEquals("2027-01", k.first())
+        assertEquals("2026-12", k[1])
         assertEquals("2024-12", k.last())
-        assertEquals("2026-01", k[11])
+        assertEquals("2026-01", k[12])
     }
 }

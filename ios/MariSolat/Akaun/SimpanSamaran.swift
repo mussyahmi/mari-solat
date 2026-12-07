@@ -31,8 +31,10 @@ func simpanSamaran(db: Firestore, uid: String, baru: String, lama: String?) asyn
     }
     b.setData(["uid": uid], forDocument: rujukBaru)
     b.setData(["alias": baru], forDocument: db.document("users/\(uid)"), merge: true)
-    let peserta = db.document("challenge/\(kunciBulanTempatan(Date()))/participants/\(uid)")
-    if try await peserta.getDocument().exists { b.updateData(["alias": baru], forDocument: peserta) }
+    for bulan in kunciBulanCabaran(Date()) {
+        let peserta = db.document("challenge/\(bulan)/participants/\(uid)")
+        if try await peserta.getDocument().exists { b.updateData(["alias": baru], forDocument: peserta) }
+    }
     let sembang = try await db.collection("chat").whereField("uid", isEqualTo: uid).getDocuments()
     for d in sembang.documents { b.updateData(["alias": baru], forDocument: d.reference) }
     try await b.commit()
