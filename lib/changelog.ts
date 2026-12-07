@@ -41,10 +41,12 @@ export const CHANGELOG: Entri[] = [
       ms: [
         'Membuang zikir kini berlaku serta-merta dengan butang Buat asal selama beberapa saat, tanpa langkah pengesahan',
         'Mesej versi baharu tidak lagi menolak bar navigasi bawah keluar dari skrin di iPhone',
+        'Hadis dalam Peringatan yang kadang-kadang gagal dimuatkan kini dimuatkan daripada sumber sandaran',
       ],
       en: [
         'Removing a zikir now happens straight away, with an Undo button for a few seconds instead of a confirm step',
         'The new version message no longer pushes the bottom navigation bar off the screen on iPhone',
+        'Hadith in Reminders that sometimes failed to load now load from a backup source',
       ],
     },
   },
