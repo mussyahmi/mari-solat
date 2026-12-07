@@ -39,6 +39,8 @@ struct Kerangka: View {
     @Environment(Tema.self) private var tema
     @Environment(\.colorScheme) private var skema
     @State private var tab: TabUtama = .hariIni
+    /// Bertambah setiap kali Hari ini diketik semula (tab atau logo): tutup Peringatan, tatal ke atas.
+    @State private var hariIniSemula = 0
     @State private var fasa: Fasa = .siang
     /// Tab yang kandungannya sudah ditatal dari bahagian paling atas (kepala menjadi kaca).
     @State private var ditatal: Set<TabUtama> = []
@@ -55,6 +57,12 @@ struct Kerangka: View {
     var body: some View {
         let t = tema.tetapan
         tabView
+            // Ketik semula tab Hari ini: tutup Peringatan dan tatal ke atas (KetikSemulaTab).
+            .background {
+                KetikSemulaTab(dipilih: tab.rawValue, bilangan: TabUtama.allCases.count) { i in
+                    if i == TabUtama.hariIni.rawValue { hariIniSemula += 1 }
+                }
+            }
             .foregroundStyle(tema.onBackground)
             .font(Fon.badan)
             .tint(tema.primary)
@@ -125,7 +133,7 @@ struct Kerangka: View {
             onBahasa: { bekas.tetapan.ubah { $0.bahasa = $0.bahasa == "ms" ? "en" : "ms" } },
             onTema: { let g = skema == .dark; bekas.tetapan.ubah { $0.gelap = !g } },
             onAkaun: ketikAkaun,
-            onLogo: { tab = .hariIni }
+            onLogo: { if tab == .hariIni { hariIniSemula += 1 }; tab = .hariIni }
         )
     }
 
@@ -145,7 +153,7 @@ struct Kerangka: View {
 
     @ViewBuilder private func kandungan(_ k: TabUtama) -> some View {
         switch k {
-        case .hariIni: HariIniSkrin(onBukaJejak: { tab = .jejak }, onBukaTetapan: { tab = .tetapan })
+        case .hariIni: HariIniSkrin(semula: hariIniSemula, onBukaJejak: { tab = .jejak }, onBukaTetapan: { tab = .tetapan })
         case .jejak: JejakSkrin()
         case .kiblat: KiblatSkrin()
         case .tetapan: TetapanSkrin(onSamaran: { pemilihSamaran = true })

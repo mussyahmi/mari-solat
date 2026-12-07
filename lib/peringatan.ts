@@ -151,9 +151,13 @@ function simpanCache(id: string, t: Teks) {
 }
 
 const API_HADIS = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions';
+// jsDelivr menolak sesetengah fail repo ini (403 "Package size exceeded") bila ia tiada dalam
+// cache CDN; salinan GitHub mentah ialah sandaran yang disyorkan oleh hadith-api sendiri.
+const API_HADIS_SANDARAN = 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions';
 
 async function ambilHadis(edisi: string, no: number) {
-  const r = await fetch(`${API_HADIS}/${edisi}/${no}.json`);
+  let r = await fetch(`${API_HADIS}/${edisi}/${no}.json`).catch(() => null);
+  if (!r?.ok) r = await fetch(`${API_HADIS_SANDARAN}/${edisi}/${no}.json`);
   if (!r.ok) throw new Error(edisi);
   const d = await r.json();
   return String(d.hadiths?.[0]?.text ?? '').trim();

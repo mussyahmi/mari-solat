@@ -263,4 +263,37 @@
     <string name="ikut_lokasi_privasi">Hanya lokasi anggaran digunakan, kira-kira sekali setiap dua jam, semata-mata untuk mencari zon terdekat. Ia hanya dihantar kepada api.waktusolat.app, perkhidmatan waktu solat, untuk mencari zon anda. MariSolat tidak menyimpannya atau berkongsi dengan sesiapa lagi.</string>
     <string name="ikut_lokasi_langkah">Seterusnya, pilih \"Benarkan sepanjang masa\" untuk MariSolat. Anda boleh mematikannya di sini bila-bila masa.</string>
     <string name="ikut_lokasi_teruskan">Teruskan</string>
+    <!-- Peringatan (app/peringatan, KadPeringatan, PeringatanHariIni web) -->
+    <string name="peringatan_tajuk">Peringatan</string>
+    <string name="peringatan_lede">Ayat Al-Quran dan hadis sahih mengikut topik. Teks diambil terus daripada sumber asal: terjemahan Basmeih bagi Al-Quran, Sahih al-Bukhari dan Sahih Muslim bagi hadis.</string>
+    <string name="peringatan_semua">Semua</string>
+    <string name="peringatan_disimpan">Disimpan</string>
+    <string name="peringatan_tiada_simpan">Belum ada yang disimpan. Tekan ikon hati pada mana-mana peringatan untuk menyimpannya di sini.</string>
+    <string name="peringatan_sebelum">Halaman sebelum</string>
+    <string name="peringatan_selepas">Halaman seterusnya</string>
+    <string name="peringatan_halaman">Halaman %1$d</string>
+    <string name="peringatan_julat">%1$d–%2$d daripada %3$d</string>
+    <string name="peringatan_topik_keibubapaan">Keibubapaan</string>
+    <string name="peringatan_topik_sabar">Sabar &amp; marah</string>
+    <string name="peringatan_topik_solat">Solat</string>
+    <string name="peringatan_topik_zikir">Zikir &amp; syukur</string>
+    <string name="peringatan_topik_quran">Al-Quran</string>
+    <string name="peringatan_topik_rahmat">Harapan &amp; rahmat</string>
+    <string name="peringatan_quran">Al-Quran</string>
+    <string name="peringatan_hadis">Hadis</string>
+    <string name="peringatan_kedua">Kedua-dua</string>
+    <string name="peringatan_indonesia">Terjemahan Bahasa Indonesia (tiada terjemahan Melayu rasmi)</string>
+    <string name="peringatan_baca_penuh">Baca penuh</string>
+    <string name="peringatan_ringkas">Ringkaskan</string>
+    <string name="peringatan_simpan">Simpan</string>
+    <string name="peringatan_buang">Buang dari simpanan</string>
+    <string name="peringatan_gagal">Teks tidak dapat dimuatkan. Semak sambungan internet.</string>
+    <string name="peringatan_kongsi">Kongsi</string>
+    <string name="peringatan_hari_ini">Peringatan hari ini</string>
+    <string name="peringatan_lain">Lain</string>
+    <string name="peringatan_fokus">Fokus</string>
+    <string name="peringatan_tukar">tukar</string>
+    <string name="peringatan_siap">siap</string>
+    <string name="peringatan_lihat_semua">Lihat semua peringatan</string>
+    <string name="peringatan_kembali">Kembali ke Hari ini</string>
 </resources>

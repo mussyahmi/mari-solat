@@ -157,13 +157,13 @@ func warnaBasuh(_ f: Fasa, rona: Double, gelap: Bool) -> Color {
  * dan didaftar semasa pelancaran; paksi boleh ubah ditetapkan terus (wght, opsz, SOFT, WONK).
  */
 enum Fon {
-    private static let deskriptor: (fraunces: CTFontDescriptor?, jakarta: CTFontDescriptor?) = {
+    private static let deskriptor: (fraunces: CTFontDescriptor?, jakarta: CTFontDescriptor?, amiri: CTFontDescriptor?) = {
         func daftar(_ nama: String) -> CTFontDescriptor? {
             guard let url = Bundle.main.url(forResource: nama, withExtension: "ttf") else { return nil }
             CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
             return (CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor])?.first
         }
-        return (daftar("fraunces"), daftar("jakarta"))
+        return (daftar("fraunces"), daftar("jakarta"), daftar("amiri"))
     }()
 
     private static func tag(_ s: String) -> Int {
@@ -212,6 +212,11 @@ enum Fon {
     /// `.angka-paparan`: wght 500, opsz 144, SOFT 40, WONK 0 (digit selari ditambah oleh pemanggil).
     static func angkaPaparan(_ saiz: CGFloat) -> Font {
         Font(fon(deskriptor.fraunces, saiz: skala(saiz), paksi: ["wght": 500, "opsz": 144, "SOFT": 40, "WONK": 0]))
+    }
+
+    /// Amiri (`--font-arab` web, OFL): teks Arab Al-Quran, doa dan zikir sahaja (DESIGN.md §4).
+    static func arab(_ saiz: CGFloat) -> Font {
+        Font(fon(deskriptor.amiri, saiz: skala(saiz), paksi: [:]))
     }
 
     /// Teks badan web: text-base 16 dan text-sm 14.

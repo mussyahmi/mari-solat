@@ -42,7 +42,6 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.NightsStay
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.VerifiedUser
 import app.marisolat.ui.ButangPil
@@ -185,7 +184,6 @@ private fun waktuSlot(s: String) = Waktu.valueOf(s.uppercase())
 
 private val PAUTAN = listOf(
     Triple("qada-solat", R.string.laman_qada, Icons.Outlined.History),
-    Triple("peringatan", R.string.laman_peringatan, Icons.Outlined.Notifications),
     Triple("istighfar", R.string.laman_istighfar, Icons.Outlined.Air),
     Triple("tasbih", R.string.laman_tasbih, Icons.Outlined.TouchApp),
     Triple("kategori-solat", R.string.laman_kategori, Icons.Outlined.Category),
@@ -198,7 +196,7 @@ private fun bukaLaman(k: Context, laluan: String) {
 }
 
 @Composable
-fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> Unit) {
+fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> Unit, onBukaPeringatan: () -> Unit) {
     val konteks = LocalContext.current
     val bekas = (konteks.applicationContext as MariSolatApp).container
     val vm: HariIniViewModel = viewModel(factory = HariIniViewModel.Kilang(bekas))
@@ -302,6 +300,13 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
                         s != null -> StatusHariIni(s, hari, kini, bahasa, onBukaJejak)
                     }
                 }
+            }
+            // Peringatan hari ini (web: selepas Nafas Istighfar, hari ini sahaja): tidak bergantung
+            // pada waktu solat, jadi ia dipapar semasa memuat juga, tetapi tidak di atas ralat.
+            if (offset == 0 && !(m != null && m.hari == null)) {
+                app.marisolat.peringatan.PeringatanHariIni(
+                    hariIni, bahasa, onLihatSemua = onBukaPeringatan, modifier = Modifier.padding(top = 24.dp),
+                )
             }
             LamanWeb()
         }

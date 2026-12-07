@@ -276,3 +276,37 @@
 "tetapan_zon_widget_hidup" = "Dengan widget MariSolat pada skrin, zon dan azan anda dikemas kini sendiri semasa anda berjalan jauh.";
 "tetapan_zon_widget_isi" = "Mahu zon dan azan dikemas kini sendiri semasa berjalan jauh? Tambah widget MariSolat, kemudian benarkan lokasi untuk widget juga dalam Tetapan iPhone.";
 "tetapan_zon_widget_butang" = "Buka tetapan lokasi";
+
+/* Peringatan (app/peringatan/page.tsx, components/KadPeringatan.tsx, PeringatanHariIni.tsx web). */
+"peringatan_tajuk" = "Peringatan";
+"peringatan_lede" = "Ayat Al-Quran dan hadis sahih mengikut topik. Teks diambil terus daripada sumber asal: terjemahan Basmeih bagi Al-Quran, Sahih al-Bukhari dan Sahih Muslim bagi hadis.";
+"peringatan_semua" = "Semua";
+"peringatan_disimpan" = "Disimpan";
+"peringatan_tiada_simpan" = "Belum ada yang disimpan. Tekan ikon hati pada mana-mana peringatan untuk menyimpannya di sini.";
+"peringatan_sebelum" = "Halaman sebelum";
+"peringatan_selepas" = "Halaman seterusnya";
+"peringatan_halaman" = "Halaman %1$ld";
+"peringatan_julat" = "%1$ld–%2$ld daripada %3$ld";
+"peringatan_topik_keibubapaan" = "Keibubapaan";
+"peringatan_topik_sabar" = "Sabar & marah";
+"peringatan_topik_solat" = "Solat";
+"peringatan_topik_zikir" = "Zikir & syukur";
+"peringatan_topik_quran" = "Al-Quran";
+"peringatan_topik_rahmat" = "Harapan & rahmat";
+"peringatan_quran" = "Al-Quran";
+"peringatan_hadis" = "Hadis";
+"peringatan_kedua" = "Kedua-dua";
+"peringatan_indonesia" = "Terjemahan Bahasa Indonesia (tiada terjemahan Melayu rasmi)";
+"peringatan_baca_penuh" = "Baca penuh";
+"peringatan_ringkas" = "Ringkaskan";
+"peringatan_simpan" = "Simpan";
+"peringatan_buang" = "Buang dari simpanan";
+"peringatan_gagal" = "Teks tidak dapat dimuatkan. Semak sambungan internet.";
+"peringatan_cuba_lagi" = "Cuba lagi";
+"peringatan_kongsi" = "Kongsi";
+"peringatan_hari_ini" = "Peringatan hari ini";
+"peringatan_lain" = "Lain";
+"peringatan_fokus" = "Fokus";
+"peringatan_tukar" = "tukar";
+"peringatan_siap" = "siap";
+"peringatan_lihat_semua" = "Lihat semua peringatan";

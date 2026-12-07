@@ -99,6 +99,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import kotlinx.coroutines.CancellationException
 import app.marisolat.hariini.HariIniSkrin
 import app.marisolat.kiblat.KiblatSkrin
+import app.marisolat.peringatan.PeringatanSkrin
 import app.marisolat.solat.Fasa
 import app.marisolat.solat.MYT
 import app.marisolat.solat.fasaPada
@@ -116,6 +117,10 @@ import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.withContext
 
 /**
@@ -128,6 +133,9 @@ private enum class Tab(val laluan: String, val label: Int, val ikon: ImageVector
     KIBLAT("kiblat", R.string.tab_kiblat, Icons.Outlined.Explore, Icons.Filled.Explore),
     TETAPAN("tetapan", R.string.tab_tetapan, Icons.Outlined.Settings, Icons.Filled.Settings),
 }
+
+/** Laluan halaman Peringatan: bukan tab, dibuka dari Hari ini. */
+private const val LALUAN_PERINGATAN = "peringatan"
 
 @Composable
 fun Kerangka() {
@@ -255,7 +263,16 @@ fun Kerangka() {
                                 CompositionLocalProvider(LocalLaluanSkrin provides tab.laluan, content = isi)
                             }
                             skrin(Tab.HARI_INI) {
-                                HariIniSkrin(t.bahasa, onBukaJejak = { ke(Tab.JEJAK) }, onBukaTetapan = { ke(Tab.TETAPAN) })
+                                HariIniSkrin(
+                                    t.bahasa, onBukaJejak = { ke(Tab.JEJAK) }, onBukaTetapan = { ke(Tab.TETAPAN) },
+                                    onBukaPeringatan = { nav.navigate(LALUAN_PERINGATAN) { launchSingleTop = true } },
+                                )
+                            }
+                            // Peringatan dibuka dari Hari ini, di atas tab itu (bar kekal pada Hari ini).
+                            composable(LALUAN_PERINGATAN) {
+                                CompositionLocalProvider(LocalLaluanSkrin provides LALUAN_PERINGATAN) {
+                                    PeringatanSkrin(t.bahasa, onKembali = { nav.popBackStack() })
+                                }
                             }
                             skrin(Tab.JEJAK) { JejakSkrin(t.bahasa) }
                             skrin(Tab.KIBLAT) { KiblatSkrin(t.bahasa) }
@@ -290,15 +307,38 @@ fun Kerangka() {
                         }
                     } else lembaranAkaun = true
                 },
-                onLogo = { ke(Tab.HARI_INI) },
+                onLogo = { if (laluanSemasa == LALUAN_PERINGATAN) nav.popBackStack() else ke(Tab.HARI_INI) },
                 modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { ruangKepala = with(ketumpatan) { it.height.toDp() } },
             )
 
             BarKaca(
                 item = Tab.entries.map { ItemBar(it.ikon, it.ikonPilih, stringResource(it.label)) },
-                aktif = Tab.entries.indexOfFirst { it.laluan == laluanSemasa },
+                aktif = if (laluanSemasa == LALUAN_PERINGATAN) Tab.HARI_INI.ordinal else Tab.entries.indexOfFirst { it.laluan == laluanSemasa },
+                // Ketik semula tab Hari ini (termasuk semasa Peringatan terbuka): tutup Peringatan dan
+                // tatal Hari ini ke atas, seperti iPhone. Tab lain: tukar tab seperti biasa.
+                onPilih = {
+                    val dipilih = Tab.entries[it]
+                    val semula = dipilih == Tab.HARI_INI &&
+                        (laluanSemasa == LALUAN_PERINGATAN || laluanSemasa == Tab.HARI_INI.laluan)
+                    if (semula) {
+                        val tutup = laluanSemasa == LALUAN_PERINGATAN
+                        val lama = keadaanKepala.skrolUntuk(Tab.HARI_INI.laluan)
+                        if (tutup) nav.popBackStack()
+                        skop.launch {
+                            // Selepas menutup Peringatan, Hari ini dibina semula dengan ScrollState
+                            // baharu (kedudukan lama dipulihkan): tunggu ia mendaftar, kemudian tatal.
+                            if (tutup) {
+                                withTimeoutOrNull(1000) {
+                                    snapshotFlow { keadaanKepala.skrolUntuk(Tab.HARI_INI.laluan) }
+                                        .first { it != null && it !== lama }
+                                }
+                                withFrameNanos { }
+                            }
+                            keadaanKepala.keAtas(Tab.HARI_INI.laluan)
+                        }
+                    } else ke(dipilih)
+                },
                 latar = latarKaca,
-                onPilih = { ke(Tab.entries[it]) },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
 

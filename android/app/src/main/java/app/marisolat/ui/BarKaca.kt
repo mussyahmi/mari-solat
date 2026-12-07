@@ -433,7 +433,7 @@ fun BarKaca(
                         dipilih = i == aktif,
                         kurang = kurang,
                         warna = if (i == aktif) utama else skema.onSurface,
-                        onKlik = { if (i != aktif) onPilih(i) },
+                        onKlik = { onPilih(i) }, // termasuk tab semasa: Hari ini menutup Peringatan
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }

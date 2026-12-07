@@ -8,6 +8,9 @@ import androidx.credentials.CredentialManager
 import app.marisolat.akaun.Akaun
 import app.marisolat.akaun.StorSamaran
 import app.marisolat.azan.PenjadualAzan
+import app.marisolat.peringatan.StorPeringatan
+import app.marisolat.peringatan.SumberTeks
+import app.marisolat.peringatan.ambilDenganOkHttp
 import app.marisolat.solat.ApiSolat
 import app.marisolat.solat.StorWaktu
 import app.marisolat.tetapan.StorTetapan
@@ -29,7 +32,8 @@ class AppContainer(context: Context) {
 
     val ds: DataStore<Preferences> = app.dsTetapan
     val tetapan = StorTetapan(ds)
-    val api = ApiSolat(OkHttpClient())
+    private val http = OkHttpClient()
+    val api = ApiSolat(http)
     val storWaktu = StorWaktu(File(app.filesDir, "waktu"), api::bulan)
     val penjadual = PenjadualAzan(app, ds, tetapan, storWaktu)
 
@@ -38,4 +42,8 @@ class AppContainer(context: Context) {
 
     /** Nama samaran dikongsi lembaran akaun dan Tetapan. */
     val samaran = StorSamaran(akaun, skop)
+
+    /** Peringatan: topik dan simpanan di DataStore, teks di cakera selepas dibaca sekali. */
+    val peringatan = StorPeringatan(ds)
+    val teksPeringatan = SumberTeks(File(app.filesDir, "peringatan-teks.json"), ambil = ambilDenganOkHttp(http))
 }

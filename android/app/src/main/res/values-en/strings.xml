@@ -258,4 +258,37 @@
     <string name="ikut_lokasi_privasi">Only your approximate location is used, about once every two hours, just to find the nearest zone. It is sent only to api.waktusolat.app, the prayer times service, to look up your zone. MariSolat does not store it or share it with anyone else.</string>
     <string name="ikut_lokasi_langkah">Next, choose \"Allow all the time\" for MariSolat. You can turn this off here any time.</string>
     <string name="ikut_lokasi_teruskan">Continue</string>
+    <!-- Reminders (app/peringatan, KadPeringatan, PeringatanHariIni on the web) -->
+    <string name="peringatan_tajuk">Reminders</string>
+    <string name="peringatan_lede">Quran verses and authentic hadith by topic. Text comes straight from the original sources: Sahih International for the Quran, Sahih al-Bukhari and Sahih Muslim for hadith.</string>
+    <string name="peringatan_semua">All</string>
+    <string name="peringatan_disimpan">Saved</string>
+    <string name="peringatan_tiada_simpan">Nothing saved yet. Tap the heart on any reminder to keep it here.</string>
+    <string name="peringatan_sebelum">Previous page</string>
+    <string name="peringatan_selepas">Next page</string>
+    <string name="peringatan_halaman">Page %1$d</string>
+    <string name="peringatan_julat">%1$d–%2$d of %3$d</string>
+    <string name="peringatan_topik_keibubapaan">Parenting</string>
+    <string name="peringatan_topik_sabar">Patience &amp; anger</string>
+    <string name="peringatan_topik_solat">Solat</string>
+    <string name="peringatan_topik_zikir">Zikir &amp; gratitude</string>
+    <string name="peringatan_topik_quran">Quran</string>
+    <string name="peringatan_topik_rahmat">Hope &amp; mercy</string>
+    <string name="peringatan_quran">Quran</string>
+    <string name="peringatan_hadis">Hadith</string>
+    <string name="peringatan_kedua">Both</string>
+    <string name="peringatan_indonesia">Indonesian translation (no official Malay translation exists)</string>
+    <string name="peringatan_baca_penuh">Read in full</string>
+    <string name="peringatan_ringkas">Show less</string>
+    <string name="peringatan_simpan">Save</string>
+    <string name="peringatan_buang">Remove from saved</string>
+    <string name="peringatan_gagal">Couldn\'t load the text. Check your internet connection.</string>
+    <string name="peringatan_kongsi">Share</string>
+    <string name="peringatan_hari_ini">Today\'s reminder</string>
+    <string name="peringatan_lain">Another</string>
+    <string name="peringatan_fokus">Focus</string>
+    <string name="peringatan_tukar">change</string>
+    <string name="peringatan_siap">done</string>
+    <string name="peringatan_lihat_semua">See all reminders</string>
+    <string name="peringatan_kembali">Back to Today</string>
 </resources>

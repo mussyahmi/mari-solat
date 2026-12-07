@@ -55,7 +55,6 @@ private func labelWaktu(_ w: Waktu) -> String { T.teks("waktu_\(w.rawValue)") }
 
 private let PAUTAN: [(laluan: String, kunci: String, ikon: String)] = [
     ("qada-solat", "laman_qada", "clock.arrow.circlepath"),
-    ("peringatan", "laman_peringatan", "bell"),
     ("istighfar", "laman_istighfar", "wind"),
     ("tasbih", "laman_tasbih", "hand.tap"),
     ("kategori-solat", "laman_kategori", "square.grid.2x2"),
@@ -74,6 +73,13 @@ struct HariIniSkrin: View {
     @State private var muatan: Muatan?
     @State private var kunciMuatan: String?
     @State private var dialogZon = false
+    /// Skrin Peringatan terbuka di atas Hari ini (dalam tab yang sama).
+    @State private var peringatan = false
+    /// Dinaikkan oleh kerangka apabila Hari ini dipilih semula; menutup Peringatan.
+    var semula = 0
+    /// Jarak tatal Hari ini sebelum Peringatan dibuka, dipulihkan untuk basuhan latar bila kembali.
+    @State private var tatalHariIni: CGFloat = 0
+    @Environment(TatalBasuh.self) private var tatalBasuh: TatalBasuh?
     let onBukaJejak: () -> Void
     let onBukaTetapan: () -> Void
 
@@ -82,7 +88,38 @@ struct HariIniSkrin: View {
         // Paling banyak satu kad yang meminta sesuatu (DESIGN.md §11): prompt zon, kemudian notis
         // privasi, kemudian log masuk. Yang pertama berkenaan sahaja dipaparkan.
         let privasi = t.zon != nil && model.tunjukPrivasi(t)
-        SkrolTab {
+        ZStack {
+            kandunganHariIni(t: t, privasi: privasi)
+                // Hari ini kekal hidup (kedudukan tatal dan data) semasa Peringatan terbuka.
+                .opacity(peringatan ? 0 : 1)
+                .allowsHitTesting(!peringatan)
+                .accessibilityHidden(peringatan)
+                .transformPreference(KepalaDitatal.self) { if peringatan { $0 = false } }
+            if peringatan {
+                PeringatanSkrin(onTutup: tutupPeringatan)
+            }
+        }
+        .onChange(of: t.zon) { _, z in if z == nil { tutupPeringatan() } }
+        // Ketik semula tab Hari ini: tutup Peringatan dan mula semula dari atas (bukan kedudukan lama).
+        .onChange(of: semula) {
+            peringatan = false
+            tatalBasuh?.y = 0
+        }
+    }
+
+    private func bukaPeringatan() {
+        tatalHariIni = tatalBasuh?.y ?? 0
+        peringatan = true
+    }
+
+    private func tutupPeringatan() {
+        guard peringatan else { return }
+        peringatan = false
+        tatalBasuh?.y = tatalHariIni
+    }
+
+    @ViewBuilder private func kandunganHariIni(t: Tetapan, privasi: Bool) -> some View {
+        SkrolTab(keAtas: semula) {
             if privasi {
                 NotisPrivasi(
                     onBaca: { model.tandaPrivasiDilihat(); bukaLaman("privasi") },
@@ -149,6 +186,10 @@ struct HariIniSkrin: View {
             GagalMuat { model.disambung() }
         } else {
             RangkaMuat()
+        }
+        // Seperti web: hanya untuk hari ini, semasa memuat atau selepas data tiba (bukan bila gagal).
+        if offset == 0 && !(m != nil && m?.hari == nil) {
+            PeringatanHariIni(tarikh: hariIni, onSemua: bukaPeringatan)
         }
         LamanWeb()
     }

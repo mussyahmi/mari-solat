@@ -5,6 +5,8 @@ import SwiftUI
 /// bar atas menjadi kaca semasa ditatal dan kembali biasa hanya di atas sekali.
 struct SkrolTab<Isi: View>: View {
     var jarak: CGFloat = 16
+    /// Bila nilai ini berubah, tatal ke bahagian paling atas (ketik semula tab).
+    var keAtas = 0
     @ViewBuilder var isi: () -> Isi
     @State private var ditatal = false
     /// Ukuran setiap bingkai (iOS 17) disimpan di luar keadaan SwiftUI supaya kandungan tab
@@ -44,8 +46,10 @@ struct SkrolTab<Isi: View>: View {
     }
 
     private func skrol(ukur: Bool) -> some View {
+        ScrollViewReader { pembaca in
         ScrollView {
             VStack(alignment: .leading, spacing: jarak) { isi() }
+                .id(Self.idAtas)
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, 16)
@@ -58,7 +62,11 @@ struct SkrolTab<Isi: View>: View {
                 }
         }
         .scrollContentBackground(.hidden)
+        .onChange(of: keAtas) { withAnimation { pembaca.scrollTo(Self.idAtas, anchor: .top) } }
+        }
     }
+
+    private static var idAtas: String { "skrol-tab-atas" }
 
     private func kemas() {
         tatalBasuh?.y = max(0, ukuran.atasSkrol - ukuran.atasKandungan)

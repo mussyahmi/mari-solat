@@ -43,6 +43,14 @@ class KeadaanKepala {
      * hanya melukis semula, tanpa menyusun semula.
      */
     fun anjakan(l: String?): Int = l?.let { skrol[it]?.value } ?: 0
+
+    /** [ScrollState] yang didaftarkan oleh skrin [l] sekarang. */
+    fun skrolUntuk(l: String): ScrollState? = skrol[l]
+
+    /** Tatal tab [l] ke bahagian paling atas (ketik semula tab, seperti iPhone). */
+    suspend fun keAtas(l: String) {
+        skrol[l]?.animateScrollTo(0)
+    }
 }
 
 /** Keadaan kepala yang dikongsi; null di luar kerangka (pratonton, ujian). */

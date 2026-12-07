@@ -50,6 +50,9 @@ val FrauncesAngka = FontFamily(
     ),
 )
 
+/** Amiri (`--font-arab` web, OFL): teks Arab Al-Quran, doa dan zikir sahaja (DESIGN.md §4). */
+val Amiri = FontFamily(Font(R.font.amiri, FontWeight.Normal))
+
 /** Tajuk paparan (Fraunces) pada saiz Tailwind: text-xl 20, text-2xl 24, text-4xl 36. */
 fun paparan(saiz: TextUnit, tinggi: TextUnit = TextUnit.Unspecified) = TextStyle(
     fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = saiz,

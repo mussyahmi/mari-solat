@@ -276,3 +276,37 @@
 "tetapan_zon_widget_hidup" = "With a MariSolat widget on your screen, your zone and azan update by themselves when you travel.";
 "tetapan_zon_widget_isi" = "Want your zone and azan to update by themselves when you travel? Add a MariSolat widget, then allow location \"While Using the App or Widgets\" in iPhone Settings.";
 "tetapan_zon_widget_butang" = "Open location settings";
+
+/* Reminders (app/peringatan/page.tsx, components/KadPeringatan.tsx, PeringatanHariIni.tsx on the web). */
+"peringatan_tajuk" = "Reminders";
+"peringatan_lede" = "Quran verses and authentic hadith by topic. Text comes straight from the original sources: Sahih International for the Quran, Sahih al-Bukhari and Sahih Muslim for hadith.";
+"peringatan_semua" = "All";
+"peringatan_disimpan" = "Saved";
+"peringatan_tiada_simpan" = "Nothing saved yet. Tap the heart on any reminder to keep it here.";
+"peringatan_sebelum" = "Previous page";
+"peringatan_selepas" = "Next page";
+"peringatan_halaman" = "Page %1$ld";
+"peringatan_julat" = "%1$ld–%2$ld of %3$ld";
+"peringatan_topik_keibubapaan" = "Parenting";
+"peringatan_topik_sabar" = "Patience & anger";
+"peringatan_topik_solat" = "Solat";
+"peringatan_topik_zikir" = "Zikir & gratitude";
+"peringatan_topik_quran" = "Quran";
+"peringatan_topik_rahmat" = "Hope & mercy";
+"peringatan_quran" = "Quran";
+"peringatan_hadis" = "Hadith";
+"peringatan_kedua" = "Both";
+"peringatan_indonesia" = "Indonesian translation (no official Malay translation exists)";
+"peringatan_baca_penuh" = "Read in full";
+"peringatan_ringkas" = "Show less";
+"peringatan_simpan" = "Save";
+"peringatan_buang" = "Remove from saved";
+"peringatan_gagal" = "Couldn't load the text. Check your internet connection.";
+"peringatan_cuba_lagi" = "Try again";
+"peringatan_kongsi" = "Share";
+"peringatan_hari_ini" = "Today's reminder";
+"peringatan_lain" = "Another";
+"peringatan_fokus" = "Focus";
+"peringatan_tukar" = "change";
+"peringatan_siap" = "done";
+"peringatan_lihat_semua" = "See all reminders";

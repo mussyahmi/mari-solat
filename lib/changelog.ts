@@ -25,32 +25,26 @@ export const CHANGELOG: Entri[] = [
     tarikh: '2026-12-07',
     perubahan: {
       ms: [
-        'Ketik ikon profil untuk membuka akaun anda: nama samaran, Qada Solat dan Log keluar di satu tempat, di laman web, Android dan iPhone',
+        'Ketik ikon profil untuk membuka akaun anda: nama samaran, Qada Solat dan Log keluar di satu tempat',
         'Pilih nama samaran baharu terus dari ikon profil. Ketik ikon putar untuk nama lain, nama sebenar anda tidak pernah ditunjuk kepada orang lain',
         'Laman web kini ada kad Akaun di Tetapan, termasuk Padam akaun',
         'Laman web kini ada mod Sistem, yang mengikut tetapan cerah atau gelap peranti anda',
-        'Aplikasi Android dan iPhone kini ada pilihan Saiz teks: Kecil, Sederhana atau Biasa',
-        'Zon, widget dan waktu azan dalam aplikasi kini mengikut anda semasa berjalan tanpa perlu membuka aplikasi: hidupkan Ikut lokasi semasa berjalan di Tetapan pada Android, atau benarkan lokasi untuk widget pada iPhone',
       ],
       en: [
-        'Tap the profile icon to open your account: nickname, Qada Solat and Sign out in one place, on the website, Android and iPhone',
+        'Tap the profile icon to open your account: nickname, Qada Solat and Sign out in one place',
         'Pick a new nickname right from the profile icon. Tap the refresh icon for another name, and your real name is never shown to others',
         'The website now has an Account card in Settings, including Delete account',
         'The website now has a System mode that follows the light or dark setting on your device',
-        'The Android and iPhone apps now have a Text size option: Small, Medium or Normal',
-        'The zone, widget and azan times in the apps now follow you when you travel, without opening the app: turn on Follow my location when travelling in Settings on Android, or allow location for widgets on iPhone',
       ],
     },
     baiki: {
       ms: [
         'Membuang zikir kini berlaku serta-merta dengan butang Buat asal selama beberapa saat, tanpa langkah pengesahan',
         'Mesej versi baharu tidak lagi menolak bar navigasi bawah keluar dari skrin di iPhone',
-        'Dasar privasi kini menerangkan lokasi semasa berjalan dan menyebut api.waktusolat.app',
       ],
       en: [
         'Removing a zikir now happens straight away, with an Undo button for a few seconds instead of a confirm step',
         'The new version message no longer pushes the bottom navigation bar off the screen on iPhone',
-        'The privacy policy now explains location while travelling and names api.waktusolat.app',
       ],
     },
   },
@@ -61,14 +55,10 @@ export const CHANGELOG: Entri[] = [
       ms: [
         'Cabaran Qada kini menunjukkan kemajuan anda sendiri dan jumlah bersama semua peserta, tanpa menyenaraikan kedudukan sesiapa',
         'Cincin kemajuan di kad langit menunjukkan berapa solat telah ditunaikan hari ini. Ketik untuk ke Jejak Ibadah',
-        'Pemberitahuan azan di aplikasi Android dan iPhone kini menyebut masa dan zon anda, contohnya Waktu Zohor · 1:07 PM bagi Sepang',
-        'Widget waktu solat untuk skrin utama Android dan iPhone, serta skrin kunci iPhone: waktu seterusnya, kiraan detik yang berdetik setiap saat dan zon anda',
       ],
       en: [
         'The Qada challenge now shows your own progress and the total everyone has made up together, without ranking anyone',
         'A progress ring on the sky card shows how many prayers you have done today. Tap it to open the Ibadah Tracker',
-        'Azan notifications in the Android and iPhone apps now show the time and your zone, for example Zohor time · 1:07 PM in Sepang',
-        'Prayer time widgets for the Android and iPhone home screen and the iPhone lock screen: the next prayer, a countdown that ticks every second and your zone',
       ],
     },
     baiki: {
@@ -83,7 +73,7 @@ export const CHANGELOG: Entri[] = [
         'Di laman web, butang ikon kecil lebih mudah diketik, teks Arab lebih seragam saiznya dan jarak antara kad lebih lega',
         'Anggaran tarikh siap qada kini dipaparkan kemas sebagai nombor dan tarikh, walaupun tempohnya bertahun-tahun',
         'Kad kini kekal sama rupa semasa ditatal: warna waktu di latar berada di bahagian atas halaman dan menatal pergi bersama kandungan',
-        'Halaman dan senarai terus kelihatan tanpa animasi masuk, sama seperti aplikasi',
+        'Halaman dan senarai terus kelihatan tanpa animasi masuk',
         'Rangka semasa memuat kini sepadan dengan kandungan sebenar, jadi tiada apa yang melompat bila data sampai',
       ],
       en: [
@@ -97,7 +87,7 @@ export const CHANGELOG: Entri[] = [
         'On the website, small icon buttons are easier to tap, Arabic text sizes are more consistent and cards have a little more space between them',
         'The qada finish estimate now shows neatly as a number and a date, even when it is years away',
         'Cards now look the same while you scroll: the time-of-day colour sits at the top of the page and scrolls away with the content',
-        'Pages and lists appear straight away with no entrance animation, like the apps',
+        'Pages and lists appear straight away with no entrance animation',
         'Loading placeholders now match the real content, so nothing jumps when the data arrives',
       ],
     },
@@ -108,12 +98,10 @@ export const CHANGELOG: Entri[] = [
     perubahan: { ms: [], en: [] },
     baiki: {
       ms: [
-        'Aplikasi Android dan iPhone kini menggunakan ID my.marisolat. Jika anda memasang versi lama, padam aplikasi lama selepas memasang yang baharu',
-        'Panduan reka bentuk baharu supaya laman web, Android dan iPhone kekal sama rupa dan bahasa',
+        'Kemas reka bentuk di seluruh laman web supaya warna, butang dan jarak lebih seragam',
       ],
       en: [
-        'The Android and iPhone apps now use the ID my.marisolat. If you installed an older build, delete the old app after installing the new one',
-        'A new design guide keeps the website, Android and iPhone looking and sounding the same',
+        'Design tidy-up across the website so colours, buttons and spacing are more consistent',
       ],
     },
   },
@@ -133,13 +121,13 @@ export const CHANGELOG: Entri[] = [
     baiki: {
       ms: [
         'Bar navigasi bawah kini kekal saiz penuh semasa menatal, sama seperti iPhone, supaya setiap tab sentiasa mudah diketik',
-        'Maklumat Dhuha, pemilih zon dan penanda bacaan Al-Quran kini muncul dari bawah skrin pada telefon, sama seperti aplikasi MariSolat',
+        'Maklumat Dhuha, pemilih zon dan penanda bacaan Al-Quran kini muncul dari bawah skrin pada telefon',
         'Pemilih zon kini ada carian: taip nama daerah, negeri atau kod zon untuk terus menemuinya',
         'Dalam mod gelap, kad kini kelihatan timbul dan bukan tenggelam: kad lebih cerah, ada kilauan nipis di tepi atas, cahaya ungu di atas halaman lebih lembut, dan garis putih terang di sekeliling kad telah dibuang',
       ],
       en: [
         'The bottom navigation bar now stays full size while scrolling, just like iPhone, so every tab is always easy to tap',
-        'Dhuha info, the zone picker and the Quran bookmark now slide up from the bottom of the screen on phones, just like the MariSolat app',
+        'Dhuha info, the zone picker and the Quran bookmark now slide up from the bottom of the screen on phones',
         'The zone picker now has search: type a district, state or zone code to find it straight away',
         'In dark mode, cards now look raised instead of sunken: they are lighter, have a faint highlight along the top edge, the purple glow at the top of the page is softer, and the bright white outline around cards is gone',
       ],
@@ -164,14 +152,12 @@ export const CHANGELOG: Entri[] = [
       ms: [
         'Notifikasi tolak di laman web telah dibuang kerana tidak lagi dapat dihantar',
         'Nama "Jejak Ibadah" kini sama di menu dan di halaman',
-        'Butang "Muat semula" bagi versi baharu kini memuat semula setiap tab MariSolat yang terbuka, dan berfungsi dengan betul pada aplikasi yang dipasang di iPhone',
-        'Dasar privasi kini turut menerangkan aplikasi iPhone',
+        'Butang "Muat semula" bagi versi baharu kini memuat semula setiap tab MariSolat yang terbuka, dan berfungsi dengan betul apabila laman web ditambah ke skrin utama iPhone',
       ],
       en: [
         'Web push notifications have been removed, as they can no longer be sent',
         'The name "Ibadah Tracker" is now the same in the menu and on the page',
-        'The "Refresh" button for a new version now refreshes every open MariSolat tab, and works properly in the app installed on iPhone',
-        'The privacy policy now also covers the iPhone app',
+        'The "Refresh" button for a new version now refreshes every open MariSolat tab, and works properly when the website is added to your iPhone home screen',
       ],
     },
   },
