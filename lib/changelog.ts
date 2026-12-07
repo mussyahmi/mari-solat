@@ -21,6 +21,26 @@ export type Entri = {
 
 export const CHANGELOG: Entri[] = [
   {
+    versi: '2.4.0',
+    tarikh: '2026-12-07',
+    perubahan: {
+      ms: [
+        'Ketik ikon profil untuk membuka akaun anda: nama samaran, Qada Solat dan Log keluar di satu tempat, di laman web, Android dan iPhone',
+        'Pilih nama samaran baharu terus dari ikon profil. Ketik ikon putar untuk nama lain, nama sebenar anda tidak pernah ditunjuk kepada orang lain',
+        'Laman web kini ada kad Akaun di Tetapan, termasuk Padam akaun',
+        'Laman web kini ada mod Sistem, yang mengikut tetapan cerah atau gelap peranti anda',
+        'Aplikasi Android dan iPhone kini ada pilihan Saiz teks: Kecil, Sederhana atau Biasa',
+      ],
+      en: [
+        'Tap the profile icon to open your account: nickname, Qada Solat and Sign out in one place, on the website, Android and iPhone',
+        'Pick a new nickname right from the profile icon. Tap the refresh icon for another name, and your real name is never shown to others',
+        'The website now has an Account card in Settings, including Delete account',
+        'The website now has a System mode that follows your device's light or dark setting',
+        'The Android and iPhone apps now have a Text size option: Small, Medium or Normal',
+      ],
+    },
+  },
+  {
     versi: '2.3.2',
     tarikh: '2026-12-06',
     perubahan: {
