@@ -233,4 +233,19 @@
     <string name="widget_dalam">in %1$s</string>
     <string name="zon_pilih_negeri">Choose a state first.</string>
     <string name="zon_semua_negeri">← All states</string>
+    <string name="samaran_label">Nickname</string>
+    <string name="samaran_pilih">Choose a nickname</string>
+    <string name="samaran_huraian">Your real name is never shown to other users.</string>
+    <string name="samaran_jana">Generate another name</string>
+    <string name="samaran_guna">Use</string>
+    <string name="samaran_batal">Cancel</string>
+    <string name="samaran_siap">Nickname updated.</string>
+    <string name="samaran_diambil">This nickname is already taken. Try another.</string>
+    <string name="samaran_gagal">Your nickname wasn\'t changed. Check your connection and try again.</string>
+    <string name="akaun_belum_bermula">Not started</string>
+    <string name="akaun_baki">%1$d left</string>
+    <string name="tetapan_saiz_teks">Text size</string>
+    <string name="tetapan_saiz_kecil">Small</string>
+    <string name="tetapan_saiz_sederhana">Medium</string>
+    <string name="tetapan_saiz_normal">Normal</string>
 </resources>

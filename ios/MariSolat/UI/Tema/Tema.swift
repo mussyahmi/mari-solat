@@ -81,6 +81,9 @@ struct Skema {
 final class Tema {
     private(set) var tetapan: Tetapan
     private(set) var skema: Skema
+    /// Pekali saiz teks: pilihan pengguna * Dynamic Type (dihadkan). Dibaca oleh setiap token supaya
+    /// setiap paparan yang memakai tema dilukis semula apabila ia berubah (Fon membacanya terus).
+    private(set) var faktor: Double = 1
     @ObservationIgnored private var tugas: Task<Void, Never>?
 
     init(stor: StorTetapan) {
@@ -88,6 +91,12 @@ final class Tema {
         tetapan = t
         skema = Skema(rona: ronaAksen(t.aksen))
         BahasaSemasa.kongsi.tetapkan(t.bahasa)
+        kemasFaktor()
+        NotificationCenter.default.addObserver(
+            forName: UIContentSizeCategory.didChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.kemasFaktor() }
+        }
         tugas = Task { [weak self] in
             for await baru in stor.aliran() {
                 guard let self else { return }
@@ -100,11 +109,23 @@ final class Tema {
         if t.aksen != tetapan.aksen { skema = Skema(rona: ronaAksen(t.aksen)) }
         if t != tetapan { tetapan = t }
         BahasaSemasa.kongsi.tetapkan(t.bahasa)
+        kemasFaktor()
+    }
+
+    /// Fon.pekali ditetapkan dahulu, kemudian `faktor` yang diperhati, supaya lukisan semula nampak nilai baharu.
+    private func kemasFaktor() {
+        let dinamik = SaizTeks.faktorDinamik(Double(UIFontMetrics.default.scaledValue(for: 100)) / 100)
+        let f = SaizTeks.skala(tetapan.saizTeks) * dinamik
+        Fon.pekali = CGFloat(f)
+        if f != faktor { faktor = f }
     }
 
     var rona: Double { ronaAksen(tetapan.aksen) }
 
-    subscript<V>(dynamicMember kp: KeyPath<Skema, V>) -> V { skema[keyPath: kp] }
+    subscript<V>(dynamicMember kp: KeyPath<Skema, V>) -> V {
+        _ = faktor   // jadikan setiap pembaca token bergantung pada saiz teks
+        return skema[keyPath: kp]
+    }
 }
 
 /// `--fasa-*` dalam globals.css.
@@ -171,8 +192,12 @@ enum Fon {
         return f
     }
 
-    /// Saiz ikut tetapan saiz teks sistem (seperti `sp` di Android).
-    private static func skala(_ saiz: CGFloat) -> CGFloat { UIFontMetrics.default.scaledValue(for: saiz) }
+    /// Pekali semasa: saiz teks pilihan * Dynamic Type (had 1.35), ditetapkan oleh `Tema`.
+    /// Hanya ditulis di utas utama; fon dibina semasa `body` (utas utama) juga.
+    nonisolated(unsafe) static var pekali: CGFloat = 1
+
+    /// Saiz ikut saiz teks pilihan dan tetapan saiz teks sistem (seperti `sp` di Android).
+    private static func skala(_ saiz: CGFloat) -> CGFloat { saiz * pekali }
 
     /// Plus Jakarta Sans pada berat `berat` (300...800).
     static func jakarta(_ saiz: CGFloat, _ berat: CGFloat = 400) -> Font {
@@ -197,11 +222,11 @@ enum Fon {
 extension View {
     /// Tajuk paparan Fraunces (letter-spacing -0.02em).
     func paparan(_ saiz: CGFloat) -> some View {
-        font(Fon.paparan(saiz)).tracking(-0.02 * saiz)
+        font(Fon.paparan(saiz)).tracking(-0.02 * saiz * Fon.pekali)
     }
 
     /// Angka paparan Fraunces dengan digit selari (letter-spacing -0.03em).
     func angkaPaparan(_ saiz: CGFloat) -> some View {
-        font(Fon.angkaPaparan(saiz)).monospacedDigit().tracking(-0.03 * saiz)
+        font(Fon.angkaPaparan(saiz)).monospacedDigit().tracking(-0.03 * saiz * Fon.pekali)
     }
 }

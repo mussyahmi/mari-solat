@@ -238,4 +238,19 @@
     <string name="widget_dalam">dalam %1$s</string>
     <string name="zon_pilih_negeri">Pilih negeri dahulu.</string>
     <string name="zon_semua_negeri">← Semua negeri</string>
+    <string name="samaran_label">Nama samaran</string>
+    <string name="samaran_pilih">Pilih nama samaran</string>
+    <string name="samaran_huraian">Nama sebenar anda tidak pernah dipaparkan kepada pengguna lain.</string>
+    <string name="samaran_jana">Jana nama lain</string>
+    <string name="samaran_guna">Guna</string>
+    <string name="samaran_batal">Batal</string>
+    <string name="samaran_siap">Nama samaran dikemaskini.</string>
+    <string name="samaran_diambil">Nama samaran ini sudah digunakan. Jana semula.</string>
+    <string name="samaran_gagal">Nama samaran tidak ditukar. Semak sambungan dan cuba lagi.</string>
+    <string name="akaun_belum_bermula">Belum bermula</string>
+    <string name="akaun_baki">%1$d baki</string>
+    <string name="tetapan_saiz_teks">Saiz teks</string>
+    <string name="tetapan_saiz_kecil">Kecil</string>
+    <string name="tetapan_saiz_sederhana">Sederhana</string>
+    <string name="tetapan_saiz_normal">Normal</string>
 </resources>

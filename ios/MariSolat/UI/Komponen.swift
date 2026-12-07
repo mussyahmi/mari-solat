@@ -177,6 +177,8 @@ struct PilSegmen<Nilai: Hashable>: View {
     /// Mod gelap: label aktif dalam accent-foreground (pil Tetapan) atau foreground (pemilih hari).
     var teksAksenGelap = false
     var ikon: ((Nilai, Bool) -> AnyView)?
+    /// Ikon di atas label (dua baris), bukan di sebelahnya.
+    var menegak = false
     let onPilih: (Nilai) -> Void
 
     var body: some View {
@@ -188,7 +190,7 @@ struct PilSegmen<Nilai: Hashable>: View {
                 let warna = !aktif ? tema.onSurfaceVariant
                     : (gelap && teksAksenGelap ? tema.onPrimaryContainer : tema.onSurface)
                 Button { onPilih(kod) } label: {
-                    HStack(spacing: 6) {
+                    LetakLabel(menegak: menegak) {
                         ikon?(kod, aktif)
                         Text(label)
                             .font(Fon.jakarta(14, aktif ? 600 : 400))
@@ -215,6 +217,15 @@ struct PilSegmen<Nilai: Hashable>: View {
         .fixedSize(horizontal: false, vertical: true)
         .padding(4)
         .background(tema.surfaceVariant, in: Capsule())
+    }
+}
+
+/// Ikon di sebelah label (HStack) atau di atasnya (VStack).
+private struct LetakLabel<Isi: View>: View {
+    let menegak: Bool
+    @ViewBuilder let isi: Isi
+    var body: some View {
+        if menegak { VStack(spacing: 0) { isi } } else { HStack(spacing: 6) { isi } }
     }
 }
 

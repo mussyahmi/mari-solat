@@ -9,6 +9,7 @@ public struct Tetapan: Codable, Equatable, Sendable {
     public var bahasa: String
     public var aksen: String
     public var gelap: Bool?
+    public var saizTeks: String
     public var privasiDilihat: String?
 
     public init(
@@ -16,11 +17,13 @@ public struct Tetapan: Codable, Equatable, Sendable {
         azanAktif: Bool = false,
         azanWaktu: [Waktu: Bool] = Tetapan.azanLalai,
         bahasa: String = "ms", aksen: String = "ungu", gelap: Bool? = nil,
+        saizTeks: String = SaizTeks.lalai,
         privasiDilihat: String? = nil
     ) {
         self.zon = zon; self.namaZon = namaZon; self.zonManual = zonManual
         self.azanAktif = azanAktif; self.azanWaktu = azanWaktu
         self.bahasa = bahasa; self.aksen = aksen; self.gelap = gelap
+        self.saizTeks = saizTeks
         self.privasiDilihat = privasiDilihat
     }
 
@@ -38,6 +41,7 @@ public final class StorTetapan: @unchecked Sendable {
         static let bahasa = "msolat_bahasa"
         static let aksen = "msolat_aksen"
         static let gelap = "msolat_gelap"
+        static let saizTeks = SaizTeks.kunci
         static let privasiDilihat = "msolat_privasi_dilihat"
     }
 
@@ -103,6 +107,7 @@ public final class StorTetapan: @unchecked Sendable {
             azanAktif: defaults.object(forKey: K.azan) as? Bool ?? asal.azanAktif,
             azanWaktu: waktu, bahasa: bahasa, aksen: aksen,
             gelap: defaults.object(forKey: K.gelap) as? Bool,
+            saizTeks: SaizTeks.sah(defaults.string(forKey: K.saizTeks)),
             privasiDilihat: defaults.string(forKey: K.privasiDilihat))
     }
 
@@ -114,6 +119,7 @@ public final class StorTetapan: @unchecked Sendable {
         defaults.set(t.bahasa, forKey: K.bahasa)
         defaults.set(t.aksen, forKey: K.aksen)
         tulis(K.gelap, t.gelap)
+        defaults.set(SaizTeks.sah(t.saizTeks), forKey: K.saizTeks)
         tulis(K.privasiDilihat, t.privasiDilihat)
     }
 

@@ -9,7 +9,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useAkaun } from '@/components/AkaunProvider';
@@ -81,12 +80,9 @@ export default function ButangAkaun() {
 
       <Dialog open={buka} onOpenChange={setBuka}>
         <DialogContent lembaran className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle className="paparan text-2xl">{alias || t.akaunAnda}</DialogTitle>
-            <DialogDescription>
-              {t.privasi}
-            </DialogDescription>
-          </DialogHeader>
+          {/* Tiada tajuk kelihatan: dua kad dan Log keluar sahaja. Tajuk kekal untuk pembaca skrin. */}
+          <DialogTitle className="sr-only">{t.akaunAnda}</DialogTitle>
+          <DialogDescription className="sr-only">{t.privasi}</DialogDescription>
 
           <div className="flex flex-col gap-2">
             {/* Nama samaran: tanpanya, baris ini jemputan untuk memilih satu. */}

@@ -92,13 +92,19 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.marisolat.MariSolatApp
 import app.marisolat.R
+import app.marisolat.akaun.LembaranAkaun
+import app.marisolat.akaun.LembaranSamaran
 import app.marisolat.amalan.JejakSkrin
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import kotlinx.coroutines.CancellationException
 import app.marisolat.hariini.HariIniSkrin
 import app.marisolat.kiblat.KiblatSkrin
 import app.marisolat.solat.Fasa
 import app.marisolat.solat.MYT
 import app.marisolat.solat.fasaPada
+import app.marisolat.tetapan.SaizTeks
 import app.marisolat.tetapan.TetapanSkrin
+import androidx.compose.ui.unit.Density
 import app.marisolat.ui.tema.LocalGelap
 import app.marisolat.ui.tema.LocalRona
 import app.marisolat.ui.tema.TemaMariSolat
@@ -167,6 +173,12 @@ fun Kerangka() {
     }
 
     val gelap = t.gelap ?: isSystemInDarkTheme()
+    // Saiz teks = skala fon telefon x pilihan; sp di seluruh aplikasi mengikutinya serta-merta.
+    val kepadatanSistem = LocalDensity.current
+    val ketumpatanTeks = remember(kepadatanSistem, t.saizTeks) {
+        Density(kepadatanSistem.density, kepadatanSistem.fontScale * SaizTeks.skala(t.saizTeks))
+    }
+    CompositionLocalProvider(LocalDensity provides ketumpatanTeks) {
     TemaMariSolat(aksen = t.aksen, gelap = gelap) {
         val latar = MaterialTheme.colorScheme.background
         val aktiviti = androidx.activity.compose.LocalActivity.current
@@ -192,6 +204,10 @@ fun Kerangka() {
             }
         }
         val skop = rememberCoroutineScope()
+        val pengguna by bekas.akaun.pengguna.collectAsState()
+        var lembaranAkaun by remember { mutableStateOf(false) }
+        var pilihSamaran by remember { mutableStateOf(false) }
+        val gagalMasuk = stringResource(R.string.tetapan_log_masuk_gagal)
         val basuh = warnaBasuh(fasa, LocalRona.current, LocalGelap.current)
         val latarKaca = rememberLatarKaca()
         val snack = remember { SnackbarHostState() }
@@ -257,7 +273,23 @@ fun Kerangka() {
                 latar = latarKaca,
                 onBahasa = { skop.launch { bekas.tetapan.ubah { it.copy(bahasa = if (t.bahasa == "ms") "en" else "ms") } } },
                 onTema = { skop.launch { bekas.tetapan.ubah { it.copy(gelap = !gelap) } } },
-                onAkaun = { ke(Tab.TETAPAN) },
+                onAkaun = {
+                    if (pengguna == null) {
+                        aktiviti?.let { a ->
+                            skop.launch {
+                                try {
+                                    bekas.akaun.masukGoogle(a)
+                                } catch (e: GetCredentialCancellationException) {
+                                    // Dibatalkan pengguna: tiada mesej.
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    snack.showSnackbar(gagalMasuk)
+                                }
+                            }
+                        }
+                    } else lembaranAkaun = true
+                },
                 onLogo = { ke(Tab.HARI_INI) },
                 modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { ruangKepala = with(ketumpatan) { it.height.toDp() } },
             )
@@ -270,11 +302,25 @@ fun Kerangka() {
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
 
+            CompositionLocalProvider(LocalSnackKaca provides snack) {
+                if (lembaranAkaun && pengguna != null) {
+                    LembaranAkaun(
+                        st = bekas.samaran,
+                        onTutup = { lembaranAkaun = false },
+                        onSamaran = { bekas.samaran.buka(); pilihSamaran = true },
+                        onQada = { bukaPautan(aktiviti ?: konteksApl, "https://marisolat.web.app/qada-solat") },
+                        onLogKeluar = { bekas.akaun.keluar() },
+                    )
+                }
+                if (pilihSamaran && pengguna != null) LembaranSamaran(bekas.samaran) { pilihSamaran = false }
+            }
+
             // Di luar sumber kaca supaya kapsul boleh mengaburkan kandungan di belakangnya.
             SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(bottom = ruangBarKaca() + 16.dp)) {
                 SnackKaca(it, latarKaca)
             }
         }
+    }
     }
 }
 

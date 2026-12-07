@@ -24,6 +24,12 @@ func bukaPautan(_ url: URL) {
     vc.present(SFSafariViewController(url: url), animated: true)
 }
 
+/// Halaman web MariSolat (`laluan` tanpa garis condong di depan), dibuka seperti `bukaPautan`.
+@MainActor
+func bukaPautan(laluan: String) {
+    if let url = URL(string: "https://marisolat.web.app/\(laluan)") { bukaPautan(url) }
+}
+
 /// Halaman aplikasi ini dalam Tetapan sistem (notifikasi, lokasi).
 @MainActor
 func bukaTetapanApl() {

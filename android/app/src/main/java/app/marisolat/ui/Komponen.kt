@@ -181,6 +181,8 @@ fun <T> PilSegmen(
     /** Mod gelap: label aktif dalam accent-foreground (pil Tetapan) atau foreground (pemilih hari). */
     teksAksenGelap: Boolean = false,
     ikon: (@Composable (T, Boolean) -> Unit)? = null,
+    /** Pratonton di atas label (dua baris), cth "Aa" pada saiz pilihan; warna teks diberi. */
+    atas: (@Composable (T, Boolean, Color) -> Unit)? = null,
     onPilih: (T) -> Unit,
 ) {
     val gelap = LocalGelap.current
@@ -210,16 +212,18 @@ fun <T> PilSegmen(
                     else -> MaterialTheme.colorScheme.onSurface
                 }
                 CompositionLocalProvider(LocalContentColor provides warna) { ikon?.invoke(kod, aktif) }
-                Text(
-                    label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (aktif) FontWeight.SemiBold else FontWeight.Normal,
-                    color = warna,
-                    // Teks besar sistem: balut ke baris kedua, jangan potong.
-                    maxLines = 2,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
+                Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
+                    atas?.invoke(kod, aktif, warna)
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (aktif) FontWeight.SemiBold else FontWeight.Normal,
+                        color = warna,
+                        // Teks besar sistem: balut ke baris kedua, jangan potong.
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }

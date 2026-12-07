@@ -51,6 +51,7 @@ final class TetapanModel {
     func setBahasa(_ kod: String) { stor.ubah { $0.bahasa = kod } }
     func setAksen(_ id: String) { stor.ubah { $0.aksen = id } }
     func setGelap(_ g: Bool?) { stor.ubah { $0.gelap = g } }
+    func setSaizTeks(_ id: String) { stor.ubah { $0.saizTeks = SaizTeks.sah(id) } }
 
     // MARK: Zon
 

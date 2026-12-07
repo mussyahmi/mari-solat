@@ -20,6 +20,7 @@ data class Tetapan(
     val bahasa: String = "ms",
     val aksen: String = "ungu",
     val gelap: Boolean? = null,
+    val saizTeks: String = SaizTeks.LALAI,
 )
 
 class StorTetapan(private val ds: DataStore<Preferences>) {
@@ -32,6 +33,7 @@ class StorTetapan(private val ds: DataStore<Preferences>) {
         val bahasa = stringPreferencesKey("msolat_bahasa")
         val aksen = stringPreferencesKey("msolat_aksen")
         val gelap = booleanPreferencesKey("msolat_gelap")
+        val saizTeks = stringPreferencesKey("msolat_saiz_teks")
         val privasiDilihat = stringPreferencesKey("msolat_privasi_dilihat")
     }
 
@@ -55,6 +57,7 @@ class StorTetapan(private val ds: DataStore<Preferences>) {
             p[K.bahasa] = t.bahasa
             p[K.aksen] = t.aksen
             tulis(p, K.gelap, t.gelap)
+            p[K.saizTeks] = SaizTeks.sah(t.saizTeks)
         }
     }
 
@@ -74,6 +77,7 @@ class StorTetapan(private val ds: DataStore<Preferences>) {
             bahasa = p[K.bahasa]?.takeIf { it == "ms" || it == "en" } ?: asal.bahasa,
             aksen = p[K.aksen]?.takeIf { it.isNotBlank() } ?: asal.aksen,
             gelap = p[K.gelap],
+            saizTeks = SaizTeks.sah(p[K.saizTeks]),
         )
     }
 }

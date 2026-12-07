@@ -55,6 +55,15 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
     private val _logMasukGagal = MutableStateFlow(false)
     val logMasukGagal: StateFlow<Boolean> = _logMasukGagal.asStateFlow()
 
+    private val st get() = c.samaran
+    val samaran get() = st.samaran
+    val calon get() = st.calon
+    val samaranSibuk get() = st.sibuk
+    val samaranHasil get() = st.hasil
+    fun bukaSamaran() = st.buka()
+    fun janaCalon() = st.jana()
+    fun gunaSamaran(selesai: () -> Unit) = st.guna(selesai)
+
     init {
         viewModelScope.launch {
             c.akaun.pengguna.collect { u ->
@@ -80,6 +89,8 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
     fun setBahasa(kod: String) = ubah { it.copy(bahasa = kod) }
 
     fun setAksen(id: String) { viewModelScope.launch { c.tetapan.ubah { it.copy(aksen = id) } } }
+
+    fun setSaizTeks(id: String) { viewModelScope.launch { c.tetapan.ubah { it.copy(saizTeks = SaizTeks.sah(id)) } } }
 
     fun setGelap(g: Boolean?) { viewModelScope.launch { c.tetapan.ubah { it.copy(gelap = g) } } }
 

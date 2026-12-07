@@ -20,11 +20,13 @@ import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
@@ -33,6 +35,8 @@ import app.marisolat.ui.ruangAtas
 import app.marisolat.ui.ruangBawah
 import app.marisolat.ui.CipIkon
 import app.marisolat.ui.Kad
+import app.marisolat.akaun.LembaranSamaran
+import app.marisolat.ui.LocalSnackKaca
 import app.marisolat.ui.KepalaKad
 import app.marisolat.ui.PilSegmen
 import app.marisolat.ui.TajukHalaman
@@ -79,6 +83,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -90,6 +95,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -162,6 +168,8 @@ fun TetapanSkrin(t: Tetapan) {
     val logMasukGagal by vm.logMasukGagal.collectAsState()
     var dialogZon by remember { mutableStateOf(false) }
     var dialogPadam by remember { mutableStateOf(false) }
+    var dialogSamaran by remember { mutableStateOf(false) }
+    val samaran by vm.samaran.collectAsState()
 
     // Keadaan kebenaran dibaca semula setiap kali skrin disambung (pengguna kembali dari Tetapan sistem).
     var perluTepat by remember { mutableStateOf(perluIzinTepat(konteks)) }
@@ -323,6 +331,21 @@ fun TetapanSkrin(t: Tetapan) {
                     )
                 },
             ) { vm.setGelap(when (it) { "cerah" -> false; "gelap" -> true; else -> null }) }
+            Text(stringResource(R.string.tetapan_saiz_teks), Modifier.padding(top = 20.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            PilSegmen(
+                listOf(
+                    "kecil" to stringResource(R.string.tetapan_saiz_kecil),
+                    "sederhana" to stringResource(R.string.tetapan_saiz_sederhana),
+                    "normal" to stringResource(R.string.tetapan_saiz_normal),
+                ),
+                terpilih = SaizTeks.sah(t.saizTeks),
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                penuh = true,
+                teksAksenGelap = true,
+                atas = { kod, aktif, warna ->
+                    Text("Aa", color = warna, fontSize = (SaizTeks.CONTOH[kod] ?: 16f).sp, fontWeight = if (aktif) FontWeight.SemiBold else FontWeight.Normal)
+                },
+            ) { vm.setSaizTeks(it) }
         }
 
         // Akaun: di web ia di butang avatar kepala; di sini satu kad.
@@ -352,7 +375,21 @@ fun TetapanSkrin(t: Tetapan) {
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                 ) { Text(stringResource(R.string.tetapan_log_masuk)) }
             } else {
-                u.displayName?.takeIf { it.isNotBlank() }?.let { Text(it, fontWeight = FontWeight.SemiBold) }
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                        .clickable { vm.bukaSamaran(); dialogSamaran = true }.padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(stringResource(R.string.samaran_label), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        samaran ?: stringResource(R.string.samaran_pilih),
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (samaran == null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    )
+                    Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 u.email?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
                 val sibuk = padam == PadamKeadaan.MEMADAM
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -423,6 +460,7 @@ fun TetapanSkrin(t: Tetapan) {
             onTutup = { dialogZon = false },
         )
     }
+    if (dialogSamaran && pengguna != null) LembaranSamaran(bekas.samaran) { dialogSamaran = false }
     if (dialogPadam) {
         AlertKaca(
             onTutup = { dialogPadam = false },

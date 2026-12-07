@@ -27,6 +27,9 @@ struct TetapanSkrin: View {
     @State private var model = TetapanModel()
     @State private var dialogZon = false
     @State private var dialogPadam = false
+    @Environment(ProfilAkaun.self) private var profil
+    /// Buka pemilih samaran (dibentangkan oleh Kerangka, dikongsi dengan lembaran akaun).
+    let onSamaran: () -> Void
 
     var body: some View {
         let t = tema.tetapan
@@ -169,7 +172,22 @@ struct TetapanSkrin: View {
                 .padding(.top, 20)
             pilMod(t)
                 .padding(.top, 12)
+            Text(T.teks("tetapan_saiz_teks")).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+                .padding(.top, 20)
+            pilSaiz(t)
+                .padding(.top, 12)
         }
+    }
+
+    /// Saiz teks: "Aa" dilukis pada saiz pilihan itu (14/16/18, seperti web) di atas namanya.
+    private func pilSaiz(_ t: Tetapan) -> some View {
+        let pilihan: [(String, String)] = SaizTeks.semua.map { ($0.id, T.teks("saiz_\($0.id)")) }
+        let contoh: [String: CGFloat] = ["kecil": 14, "sederhana": 16, "normal": 18]
+        return PilSegmen(pilihan: pilihan, terpilih: SaizTeks.sah(t.saizTeks), penuh: true, teksAksenGelap: true,
+                         ikon: { kod, aktif in
+                             AnyView(Text(verbatim: "Aa").font(Fon.jakarta(contoh[kod] ?? 16, aktif ? 600 : 400))
+                                 .accessibilityHidden(true))
+                         }, menegak: true) { model.setSaizTeks($0) }
     }
 
     private func pilMod(_ t: Tetapan) -> some View {
@@ -196,7 +214,7 @@ struct TetapanSkrin: View {
                 .padding(.bottom, 4)
             statusPadam
             if let u = akaun.pengguna {
-                akaunMasuk(nama: u.displayName, email: u.email)
+                akaunMasuk(email: u.email)
             } else {
                 akaunKeluar
             }
@@ -221,10 +239,8 @@ struct TetapanSkrin: View {
         }
     }
 
-    @ViewBuilder private func akaunMasuk(nama: String?, email: String?) -> some View {
-        if let nama, !nama.trimmingCharacters(in: .whitespaces).isEmpty {
-            Text(nama).font(Fon.jakarta(16, 600))
-        }
+    @ViewBuilder private func akaunMasuk(email: String?) -> some View {
+        barisSamaran
         if let email {
             Text(email).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
         }
@@ -237,6 +253,37 @@ struct TetapanSkrin: View {
             }
         }
         .disabled(model.padam == .memadam)
+    }
+
+    /// Nama samaran (bukan nama Google): baris yang boleh disentuh, membuka pemilih.
+    private var barisSamaran: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button {
+                profil.bukaSamaran()
+                onSamaran()
+            } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(T.teks("tetapan_samaran")).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+                        if let s = profil.samaran {
+                            Text(verbatim: s).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface)
+                        } else {
+                            Text(T.teks("tetapan_samaran_pilih")).font(Fon.jakarta(16, 600)).foregroundStyle(tema.primary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.right").font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(tema.onSurfaceVariant)
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if profil.samaranDikemaskini {
+                Text(T.teks("tetapan_samaran_siap")).font(Fon.kecil).foregroundStyle(tema.primary)
+            }
+        }
     }
 
     @ViewBuilder private var akaunKeluar: some View {
@@ -329,7 +376,7 @@ private struct Nota: View {
 }
 
 /// Butang pil dengan ikon pilihan: utama (primary), lembut (primaryContainer), garis, bahaya.
-private struct ButangIkon: View {
+struct ButangIkon: View {
     enum Gaya { case utama, lembut, garis, bahaya }
     @Environment(Tema.self) private var tema
     @Environment(\.isEnabled) private var aktif
@@ -337,6 +384,7 @@ private struct ButangIkon: View {
     let label: String
     let gaya: Gaya
     var sibuk = false
+    var penuh = false
     let aksi: () -> Void
 
     var body: some View {
@@ -357,7 +405,7 @@ private struct ButangIkon: View {
             }
             .foregroundStyle(teks)
             .padding(.horizontal, ikon == nil && !sibuk ? 20 : 24)
-            .frame(minHeight: 44)
+            .frame(maxWidth: penuh ? .infinity : nil, minHeight: 44)
             .background(latar, in: Capsule())
             .overlay {
                 if gaya == .garis { Capsule().strokeBorder(tema.outline, lineWidth: 1) }

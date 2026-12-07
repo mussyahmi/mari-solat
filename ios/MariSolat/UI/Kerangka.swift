@@ -44,6 +44,12 @@ struct Kerangka: View {
     @State private var ditatal: Set<TabUtama> = []
     /// Jarak tatal setiap tab, untuk basuhan yang menatal bersama kandungan.
     @State private var tatalTab = Dictionary(uniqueKeysWithValues: TabUtama.allCases.map { ($0, TatalBasuh()) })
+    @Environment(Akaun.self) private var akaun
+    @State private var profil = ProfilAkaun()
+    @State private var lembaranAkaun = false
+    @State private var pemilihSamaran = false
+    /// Tutup lembaran akaun dahulu, buka pemilih selepas ia selesai ditutup.
+    @State private var terusKePemilih = false
     private let bekas = Bekas.kongsi
 
     var body: some View {
@@ -55,6 +61,22 @@ struct Kerangka: View {
             .overlay(alignment: .top) {
                 SepandukAzan(pemain: bekas.pemain, bahasa: t.bahasa)
                     .animation(.default, value: bekas.pemain.sedangMain)
+            }
+            .environment(profil)
+            .onChange(of: akaun.pengguna?.uid, initial: true) { _, uid in profil.penggunaBerubah(uid) }
+            .sheet(isPresented: $lembaranAkaun, onDismiss: {
+                if terusKePemilih { terusKePemilih = false; pemilihSamaran = true }
+            }) {
+                LembaranAkaun(
+                    onSamaran: { profil.bukaSamaran(); terusKePemilih = true; lembaranAkaun = false },
+                    onQada: { lembaranAkaun = false; bukaPautan(laluan: "qada-solat") },
+                    onKeluar: { lembaranAkaun = false; akaun.keluar() }
+                )
+                .environment(tema).environment(akaun).environment(profil)
+            }
+            .sheet(isPresented: $pemilihSamaran) {
+                LembaranSamaran(tutup: { pemilihSamaran = false })
+                    .environment(tema).environment(akaun).environment(profil)
             }
             .task(id: t.zon) { await jejakFasa(zon: t.zon) }
             .preferredColorScheme(t.gelap.map { $0 ? .dark : .light })
@@ -102,9 +124,23 @@ struct Kerangka: View {
             gelap: skema == .dark,
             onBahasa: { bekas.tetapan.ubah { $0.bahasa = $0.bahasa == "ms" ? "en" : "ms" } },
             onTema: { let g = skema == .dark; bekas.tetapan.ubah { $0.gelap = !g } },
-            onAkaun: { tab = .tetapan },
+            onAkaun: ketikAkaun,
             onLogo: { tab = .hariIni }
         )
+    }
+
+    /// Ikon profil: log keluar = terus log masuk Google; log masuk = lembaran akaun.
+    private func ketikAkaun() {
+        if akaun.pengguna == nil {
+            Task {
+                do { try await akaun.masukGoogle() }
+                catch let e as GIDSignInError where e.code == .canceled { }
+                catch { print("Kerangka: log masuk gagal: \(error)") }
+            }
+        } else {
+            profil.muatBaki()
+            lembaranAkaun = true
+        }
     }
 
     @ViewBuilder private func kandungan(_ k: TabUtama) -> some View {
@@ -112,7 +148,7 @@ struct Kerangka: View {
         case .hariIni: HariIniSkrin(onBukaJejak: { tab = .jejak }, onBukaTetapan: { tab = .tetapan })
         case .jejak: JejakSkrin()
         case .kiblat: KiblatSkrin()
-        case .tetapan: TetapanSkrin()
+        case .tetapan: TetapanSkrin(onSamaran: { pemilihSamaran = true })
         }
     }
 
