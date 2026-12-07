@@ -253,4 +253,14 @@
     <string name="tetapan_saiz_kecil">Kecil</string>
     <string name="tetapan_saiz_sederhana">Sederhana</string>
     <string name="tetapan_saiz_normal">Normal</string>
+    <string name="tetapan_ikut_lokasi">Ikut lokasi semasa berjalan</string>
+    <string name="tetapan_ikut_lokasi_huraian">Zon, widget dan waktu azan bertukar sendiri apabila anda tiba di zon lain, walaupun aplikasi tidak dibuka.</string>
+    <string name="tetapan_ikut_lokasi_manual">Anda memilih zon sendiri, jadi ia tidak akan bertukar. Tekan Kesan dari lokasi semasa untuk mula mengikut lokasi anda.</string>
+    <string name="tetapan_ikut_lokasi_ditolak">Lokasi latar belakang tidak dibenarkan, jadi zon anda kekal dan tidak bertukar sendiri. Untuk menghidupkannya, pilih \"Benarkan sepanjang masa\" dalam tetapan lokasi MariSolat.</string>
+    <string name="tetapan_ikut_lokasi_buka">Buka tetapan lokasi</string>
+    <string name="ikut_lokasi_tajuk">Guna lokasi di latar belakang?</string>
+    <string name="ikut_lokasi_isi">MariSolat mengumpul data lokasi anda untuk memastikan zon waktu solat, widget dan waktu azan kekal betul apabila anda berjalan ke zon lain, walaupun aplikasi ditutup atau tidak digunakan.</string>
+    <string name="ikut_lokasi_privasi">Hanya lokasi anggaran digunakan, kira-kira sekali setiap dua jam, semata-mata untuk mencari zon terdekat. Ia hanya dihantar kepada api.waktusolat.app, perkhidmatan waktu solat, untuk mencari zon anda. MariSolat tidak menyimpannya atau berkongsi dengan sesiapa lagi.</string>
+    <string name="ikut_lokasi_langkah">Seterusnya, pilih \"Benarkan sepanjang masa\" untuk MariSolat. Anda boleh mematikannya di sini bila-bila masa.</string>
+    <string name="ikut_lokasi_teruskan">Teruskan</string>
 </resources>

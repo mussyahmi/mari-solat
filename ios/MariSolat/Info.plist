@@ -51,7 +51,7 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>MariSolat menggunakan lokasi anda untuk memilih zon waktu solat yang paling hampir dan mengira arah kiblat.</string>
+	<string>MariSolat menggunakan lokasi anda untuk memilih zon waktu solat yang paling hampir dan mengira arah kiblat. Jika dibenarkan untuk widget juga, zon dan azan dikemas kini sendiri semasa anda berjalan jauh.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

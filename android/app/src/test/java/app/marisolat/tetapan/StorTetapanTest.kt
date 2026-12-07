@@ -31,6 +31,9 @@ class StorTetapanTest {
         assertEquals(setOf(Waktu.SUBUH), b.azanWaktu)
         s.ubah { it.copy(gelap = null) }
         assertNull(s.aliran.first().gelap)
+        assertEquals(false, s.aliran.first().ikutLokasi)
+        s.ubah { it.copy(ikutLokasi = true) }
+        assertEquals(true, s.aliran.first().ikutLokasi)
     }
 
     @Test fun waktuTakDikenali_diabaikan() = runBlocking {

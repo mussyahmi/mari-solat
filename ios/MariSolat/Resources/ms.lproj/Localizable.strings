@@ -271,3 +271,8 @@
 "saiz_kecil" = "Kecil";
 "saiz_sederhana" = "Sederhana";
 "saiz_normal" = "Normal";
+
+/* Zon automatik oleh widget semasa berjalan jauh (iOS sahaja). */
+"tetapan_zon_widget_hidup" = "Dengan widget MariSolat pada skrin, zon dan azan anda dikemas kini sendiri semasa anda berjalan jauh.";
+"tetapan_zon_widget_isi" = "Mahu zon dan azan dikemas kini sendiri semasa berjalan jauh? Tambah widget MariSolat, kemudian benarkan lokasi untuk widget juga dalam Tetapan iPhone.";
+"tetapan_zon_widget_butang" = "Buka tetapan lokasi";

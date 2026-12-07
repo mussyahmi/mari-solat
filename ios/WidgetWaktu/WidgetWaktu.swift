@@ -9,9 +9,10 @@ private let logWidget = Logger(subsystem: "my.marisolat.widget", category: "time
 #endif
 
 /**
- * Membaca fail Kumpulan Aplikasi sahaja: `StorTetapan` untuk zon, bahasa dan rupa, `StorWaktu.julat`
- * untuk waktu. Sambungan TIDAK PERNAH memanggil `segarkan`/`pastikan` (tiada rangkaian dari sini);
- * aplikasi memuat semula timeline selepas data atau tetapan berubah.
+ * Membaca fail Kumpulan Aplikasi: `StorTetapan` untuk zon, bahasa dan rupa, `StorWaktu.julat`
+ * untuk waktu. Satu-satunya rangkaian dari sini ialah `ZonWidget.semak` (zon automatik semasa
+ * berjalan jauh, dalam `getTimeline` sahaja); aplikasi memuat semula timeline selepas data atau
+ * tetapan berubah.
  */
 struct Penyedia: TimelineProvider {
     private func baca(kini: Date) async -> (Tetapan, [WaktuHari]) {
@@ -43,7 +44,10 @@ struct Penyedia: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<EntriWaktu>) -> Void) {
         Task {
             let kini = Date()
+            // Zon dahulu (berhad masa), supaya timeline di bawah dibina daripada zon terkini.
+            _ = await ZonWidget.semak(kumpulan: KUMPULAN, kini: kini)
             let (t, hari) = await baca(kini: kini)
+            let auto = await ZonWidget.auto(t)
             let masa = entriTimeline(hari: Array(hari.prefix(2)), kini: kini)
             let senarai = masa.map { entri($0, t, hari) }
             #if DEBUG
@@ -53,8 +57,10 @@ struct Penyedia: TimelineProvider {
                 logWidget.notice("entri \(f.string(from: e.date), privacy: .public) -> \(e.isi.map { "\($0.waktu.rawValue) \(f.string(from: $0.masa)) sorot=\($0.disorot.rawValue) senarai=\($0.senarai.first.map { f.string(from: $0.masa) } ?? "-")" } ?? "tiada", privacy: .public)")
             }
             #endif
-            // Selepas entri terakhir (Isyak esok) minta timeline baharu; tiada data = cuba lagi sejam.
-            let polisi: TimelineReloadPolicy = senarai.count > 1 ? .atEnd : .after(kini.addingTimeInterval(3600))
+            // Selepas entri terakhir (Isyak esok) minta timeline baharu; tiada data = cuba lagi sejam;
+            // zon automatik = paling lewat setiap 30 minit supaya perjalanan dikesan.
+            let polisi: TimelineReloadPolicy = masaMuatWidget(kini: kini, adaEntri: senarai.count > 1, auto: auto)
+                .map { .after($0) } ?? .atEnd
             completion(Timeline(entries: senarai, policy: polisi))
         }
     }

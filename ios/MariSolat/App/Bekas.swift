@@ -3,7 +3,8 @@ import Teras
 import UIKit
 import WidgetKit
 
-/// Satu StorTetapan, satu StorWaktu dan satu penjadual bagi setiap proses. Widget hanya membaca.
+/// Satu StorTetapan, satu StorWaktu dan satu penjadual bagi setiap proses. Widget hanya menulis
+/// bila ia menukar zon automatik (lihat WidgetWaktu/ZonWidget.swift).
 @MainActor
 final class Bekas {
     static let kongsi = Bekas()
@@ -37,6 +38,7 @@ final class Bekas {
         guard !dimulakan else { return }
         dimulakan = true
         TugasLatar.jadual()
+        Task.detached(priority: .utility) { PenjadualAzan.salinBunyi() }
         Task {
             await penjadual.jadualSemula()
             await segarkan()
@@ -67,6 +69,9 @@ final class Bekas {
     /// Kembali ke latar depan: tetingkap 12 hari bergerak, dan data mungkin baharu.
     func aktif() {
         TugasLatar.jadual()
+        // Widget mungkin telah menukar zon automatik semasa aplikasi digantung: hantar tetapan
+        // semasa kepada pendengar (Tema, dan pendengar di atas yang menyegar dan menjadual semula).
+        tetapan.umumSemula()
         Task {
             await penjadual.jadualSemula()
             await segarkan()

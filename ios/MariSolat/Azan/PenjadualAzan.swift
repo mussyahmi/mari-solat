@@ -67,44 +67,33 @@ final class PenjadualAzan: @unchecked Sendable {
     }
 
     private func laksana() async {
-        let t = tetapan.baca()
-        let kini = Date()
-        var hari: [WaktuHari] = []
-        if let zon = t.zon, t.azanAktif {
-            hari = await waktu.julat(zon: zon, dari: tarikhMyt(kini), bilangan: HARI_PELAN_AZAN)
-        }
-        let pelan = pelanAzan(hari: hari, t: t, kini: kini)
-
-        // Tambah dahulu (id sama menggantikan), kemudian buang yang basi sahaja: jika kerja terpotong
-        // separuh jalan, jadual lama masih utuh dan bukan separuh kosong.
-        for p in pelan {
-            do { try await pusat.add(Self.permintaan(p)) } catch {
-                logAzan.error("gagal tambah \(p.id, privacy: .public): \(error.localizedDescription, privacy: .public)")
-            }
-        }
-        let lama = await pusat.pendingNotificationRequests().map(\.identifier)
-        let basi = idBasi(lama: lama, baharu: pelan.map(\.id))
-        pusat.removePendingNotificationRequests(withIdentifiers: basi)
+        let (dibuang, dijadual) = await JadualAzan.laksana(tetapan: tetapan, waktu: waktu, pusat: pusat, log: logAzan)
         WidgetCenter.shared.reloadAllTimelines()
         let menunggu = await pusat.pendingNotificationRequests()
-        logAzan.notice("jadualSemula: \(basi.count) dibuang, \(pelan.count) dijadual, \(menunggu.count) menunggu; asar=\(menunggu.contains { $0.identifier.hasSuffix("-asar") }, privacy: .public)")
+        logAzan.notice("jadualSemula: \(dibuang) dibuang, \(dijadual) dijadual, \(menunggu.count) menunggu; asar=\(menunggu.contains { $0.identifier.hasSuffix("-asar") }, privacy: .public)")
     }
 
     static func permintaan(_ p: PermintaanAzan, pencetus: UNNotificationTrigger? = nil) -> UNNotificationRequest {
-        let c = UNMutableNotificationContent()
-        c.title = p.tajuk
-        c.body = p.isi
-        c.sound = p.bunyi.map { UNNotificationSound(named: UNNotificationSoundName($0)) }
-        c.interruptionLevel = .active
-        if let w = p.waktu { c.userInfo = ["waktu": w.rawValue] }
-        return UNNotificationRequest(identifier: p.id, content: c, trigger: pencetus ?? Self.pencetus(p.masa))
+        JadualAzan.permintaan(p, pencetus: pencetus)
     }
 
-    /// Komponen dalam MYT (bukan zon peranti), dengan zon masa dilekatkan supaya tepat di mana-mana.
-    static func pencetus(_ masa: Date) -> UNCalendarNotificationTrigger {
-        var k = kalendarMYT.dateComponents([.year, .month, .day, .hour, .minute, .second], from: masa)
-        k.calendar = kalendarMYT
-        k.timeZone = MYT
-        return UNCalendarNotificationTrigger(dateMatching: k, repeats: false)
+    /// Salin klip azan ke `Library/Sounds` Kumpulan Aplikasi, supaya pemberitahuan yang dijadualkan
+    /// oleh widget (sambungan, bukan bundle aplikasi) masih menjumpai bunyinya. Sekali sahaja.
+    static func salinBunyi() {
+        let fm = FileManager.default
+        guard let akar = fm.containerURL(forSecurityApplicationGroupIdentifier: JadualAzan.kumpulan) else { return }
+        let dir = akar.appendingPathComponent("Library/Sounds", isDirectory: true)
+        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        for nama in Set(Waktu.fardu.map(bunyiAzan)) {
+            guard let asal = Bundle.main.url(forResource: nama, withExtension: nil) else { continue }
+            let ke = dir.appendingPathComponent(nama)
+            let saizAsal = (try? fm.attributesOfItem(atPath: asal.path)[.size] as? Int) ?? -1
+            let saizKe = (try? fm.attributesOfItem(atPath: ke.path)[.size] as? Int) ?? -2
+            guard saizAsal != saizKe else { continue }
+            try? fm.removeItem(at: ke)
+            do { try fm.copyItem(at: asal, to: ke) } catch {
+                logAzan.error("salin bunyi \(nama, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            }
+        }
     }
 }

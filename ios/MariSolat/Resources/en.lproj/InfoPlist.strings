@@ -1,2 +1,2 @@
 /* Info.plist text in English. */
-"NSLocationWhenInUseUsageDescription" = "MariSolat uses your location to choose the nearest prayer time zone and to work out the Qibla direction.";
+"NSLocationWhenInUseUsageDescription" = "MariSolat uses your location to choose the nearest prayer time zone and to work out the Qibla direction. If you also allow it for widgets, your zone and azan update by themselves when you travel.";

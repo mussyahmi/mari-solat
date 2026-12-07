@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import app.marisolat.AppContainer
 import app.marisolat.akaun.padamAkaun
+import app.marisolat.lokasi.KerjaLokasi
 import app.marisolat.lokasi.zonDikesan
 import app.marisolat.solat.MYT
 import app.marisolat.solat.Waktu
@@ -93,6 +94,16 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
     fun setSaizTeks(id: String) { viewModelScope.launch { c.tetapan.ubah { it.copy(saizTeks = SaizTeks.sah(id)) } } }
 
     fun setGelap(g: Boolean?) { viewModelScope.launch { c.tetapan.ubah { it.copy(gelap = g) } } }
+
+    /** Suis "Ikut lokasi". Dihidupkan hanya selepas izin latar diberi; terus kesan sekali. */
+    fun setIkutLokasi(konteks: Context, hidup: Boolean) {
+        val k = konteks.applicationContext
+        viewModelScope.launch {
+            c.tetapan.ubah { it.copy(ikutLokasi = hidup) }
+            KerjaLokasi.selaras(k, hidup)
+            if (hidup) KerjaLokasi.sekali(k)
+        }
+    }
 
     fun jadualSemula() { viewModelScope.launch(Dispatchers.IO) { c.penjadual.jadualSemula() } }
 

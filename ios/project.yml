@@ -24,6 +24,8 @@ targets:
     platform: iOS
     sources:
       - MariSolat
+      # Penjadualan azan dikongsi dengan widget (widget menjadual semula bila ia menukar zon).
+      - Kongsi
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: my.marisolat
@@ -41,7 +43,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [ms, en]
         UILaunchScreen: {}
-        NSLocationWhenInUseUsageDescription: MariSolat menggunakan lokasi anda untuk memilih zon waktu solat yang paling hampir dan mengira arah kiblat.
+        NSLocationWhenInUseUsageDescription: MariSolat menggunakan lokasi anda untuk memilih zon waktu solat yang paling hampir dan mengira arah kiblat. Jika dibenarkan untuk widget juga, zon dan azan dikemas kini sendiri semasa anda berjalan jauh.
         BGTaskSchedulerPermittedIdentifiers: [my.marisolat.segarkan]
         UIBackgroundModes: [fetch]
         CFBundleURLTypes:
@@ -67,6 +69,7 @@ targets:
     platform: iOS
     sources:
       - WidgetWaktu
+      - Kongsi
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: my.marisolat.widget
@@ -83,6 +86,9 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        # Gesaan lokasi menawarkan "Semasa Guna Apl atau Widget", supaya widget boleh mengesan zon
+        # semasa berjalan jauh tanpa aplikasi dibuka (tiada izin "Sentiasa").
+        NSWidgetWantsLocation: true
     dependencies:
       - package: Teras
         product: Teras

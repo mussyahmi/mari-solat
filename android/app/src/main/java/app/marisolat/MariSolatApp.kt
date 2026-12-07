@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import app.marisolat.azan.KerjaHarian
 import app.marisolat.azan.NotifAzan
 import app.marisolat.azan.penggunaTerbuka
+import app.marisolat.lokasi.KerjaLokasi
 import app.marisolat.ui.tema.modMalam
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -41,6 +42,11 @@ class MariSolatApp : Application() {
         container.skop.launch {
             runCatching { container.penjadual.jadualSemula() }
                 .onFailure { Log.e("MariSolatApp", "Jadual azan gagal", it) }
+        }
+        // Kerja "Ikut lokasi" ikut tetapan dan izin semasa (izin mungkin ditarik dalam Tetapan sistem).
+        container.skop.launch {
+            runCatching { KerjaLokasi.selaras(this@MariSolatApp, container.tetapan.aliran.first().ikutLokasi) }
+                .onFailure { Log.e("MariSolatApp", "Selaras kerja lokasi gagal", it) }
         }
     }
 }

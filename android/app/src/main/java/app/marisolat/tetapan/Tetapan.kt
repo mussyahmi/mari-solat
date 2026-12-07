@@ -21,6 +21,8 @@ data class Tetapan(
     val aksen: String = "ungu",
     val gelap: Boolean? = null,
     val saizTeks: String = SaizTeks.LALAI,
+    /** "Ikut lokasi semasa berjalan": zon dikesan semula di latar belakang (KerjaLokasi). */
+    val ikutLokasi: Boolean = false,
 )
 
 class StorTetapan(private val ds: DataStore<Preferences>) {
@@ -35,6 +37,7 @@ class StorTetapan(private val ds: DataStore<Preferences>) {
         val gelap = booleanPreferencesKey("msolat_gelap")
         val saizTeks = stringPreferencesKey("msolat_saiz_teks")
         val privasiDilihat = stringPreferencesKey("msolat_privasi_dilihat")
+        val ikutLokasi = booleanPreferencesKey("msolat_ikut_lokasi")
     }
 
     val aliran: Flow<Tetapan> = ds.data.map { baca(it) }
@@ -58,6 +61,7 @@ class StorTetapan(private val ds: DataStore<Preferences>) {
             p[K.aksen] = t.aksen
             tulis(p, K.gelap, t.gelap)
             p[K.saizTeks] = SaizTeks.sah(t.saizTeks)
+            p[K.ikutLokasi] = t.ikutLokasi
         }
     }
 
@@ -78,6 +82,7 @@ class StorTetapan(private val ds: DataStore<Preferences>) {
             aksen = p[K.aksen]?.takeIf { it.isNotBlank() } ?: asal.aksen,
             gelap = p[K.gelap],
             saizTeks = SaizTeks.sah(p[K.saizTeks]),
+            ikutLokasi = p[K.ikutLokasi] ?: asal.ikutLokasi,
         )
     }
 }

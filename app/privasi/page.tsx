@@ -41,6 +41,7 @@ const ms = {
       titik: [
         'Lokasi digunakan untuk mencari zon waktu solat anda dan arah kiblat. Anda boleh menolak kebenaran lokasi dan memilih zon sendiri.',
         'Dalam aplikasi Android dan iPhone, lokasi hanya dibaca pada telefon anda. Aplikasi hanya menghantar koordinat anda kepada api.waktusolat.app untuk mencari zon, dan tidak menyimpannya. Arah kiblat dikira pada telefon anda. Laman web berbuat demikian juga, dan turut merekodnya dalam statistik lawatan jika anda telah memberi kebenaran lokasi kepadanya (lihat di bawah).',
+        'Ikut lokasi semasa berjalan: jika anda menghidupkannya, aplikasi Android menyemak lokasi anggaran anda kira-kira sekali setiap dua jam walaupun aplikasi ditutup, dan widget iPhone menyemaknya apabila widget dikemas kini. Tujuannya hanya supaya zon, widget dan waktu azan kekal betul apabila anda berjalan. Koordinat dihantar kepada api.waktusolat.app sahaja untuk mencari zon, dan tidak disimpan. Ia tidak berjalan jika anda memilih zon sendiri, dan anda boleh mematikannya di Tetapan atau menarik balik kebenaran lokasi pada bila-bila masa.',
         'Zon yang anda pilih disimpan pada peranti anda. Zon juga disertakan dalam statistik lawatan yang diterangkan di bawah.',
       ],
     },
@@ -99,6 +100,7 @@ const en: typeof ms = {
       titik: [
         'Location is used to find your prayer time zone and the Qibla direction. You can decline the location permission and pick your zone yourself.',
         'In the Android and iPhone apps, location is only read on your phone. The app only sends your coordinates to api.waktusolat.app to look up your zone, and does not store them. The Qibla direction is worked out on your phone. The website does the same, and also records them in visit statistics if you have given it location permission (see below).',
+        'Follow my location when travelling: if you turn it on, the Android app checks your approximate location about once every two hours even when the app is closed, and the iPhone widget checks it when the widget refreshes. This is only to keep your zone, widget and azan times right when you travel. The coordinates are sent only to api.waktusolat.app to look up your zone, and are not stored. It does not run if you picked your zone yourself, and you can turn it off in Settings or remove the location permission at any time.',
         'The zone you choose is kept on your device. The zone is also included in the visit statistics described below.',
       ],
     },

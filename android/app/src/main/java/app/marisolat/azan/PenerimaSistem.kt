@@ -6,6 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import app.marisolat.MariSolatApp
+import app.marisolat.lokasi.KerjaLokasi
+import app.marisolat.lokasi.adaIzinLokasiLatar
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,6 +36,10 @@ class PenerimaSistem : BroadcastReceiver() {
         skop.launch {
             try {
                 app.container.penjadual.jadualSemula()
+                // Selepas but: telefon mungkin sudah dibawa ke zon lain semasa ia mati.
+                if (intent.action == Intent.ACTION_BOOT_COMPLETED &&
+                    app.container.tetapan.aliran.first().ikutLokasi && adaIzinLokasiLatar(app)
+                ) KerjaLokasi.sekali(app)
             } catch (e: Exception) {
                 Log.e("PenerimaSistem", "Jadual semula gagal", e)
             } finally {

@@ -19,3 +19,16 @@ fun kesanSemula(t: Tetapan, dikesan: Zon?): Tetapan? {
     if (dikesan == null) return null
     return t.copy(zon = dikesan.jakimCode, namaZon = dikesan.daerah, zonManual = false)
 }
+
+/**
+ * Pengesanan di latar belakang hanya berjalan jika pengguna menghidupkan "Ikut lokasi semasa berjalan",
+ * izin lokasi latar ada, dan zon tidak dipilih sendiri (pilihan manual sentiasa menang).
+ */
+fun perluKesanLatar(t: Tetapan, izinLatar: Boolean): Boolean = t.ikutLokasi && izinLatar && !t.zonManual
+
+/** Zon baharu dari pengesanan latar belakang, atau null jika tiada apa yang patut berubah. */
+fun zonLatar(t: Tetapan, izinLatar: Boolean, dikesan: Zon?): Tetapan? =
+    if (perluKesanLatar(t, izinLatar)) putuskanZon(t, dikesan) else null
+
+/** Suis di Tetapan kelihatan hidup hanya jika pilihan disimpan DAN izin latar masih ada. */
+fun suisIkutLokasi(t: Tetapan, izinLatar: Boolean): Boolean = t.ikutLokasi && izinLatar

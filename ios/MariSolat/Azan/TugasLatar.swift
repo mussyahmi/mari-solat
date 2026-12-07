@@ -2,7 +2,9 @@ import BackgroundTasks
 import Foundation
 
 /// Segar semula waktu dan jadual azan di latar kira-kira setiap 6 jam, supaya tetingkap 12 hari
-/// terus bergerak walaupun aplikasi tidak dibuka.
+/// terus bergerak walaupun aplikasi tidak dibuka. Ia juga jaring keselamatan bagi zon yang ditukar
+/// oleh widget: `jadualSemula` sentiasa membaca zon semasa dari Kumpulan Aplikasi, jadi jika widget
+/// gagal menjadual sendiri, azan tetap mengikut zon baharu pada larian seterusnya.
 enum TugasLatar {
     static let id = "my.marisolat.segarkan"
 

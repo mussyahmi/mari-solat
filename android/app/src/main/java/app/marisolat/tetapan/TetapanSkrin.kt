@@ -243,6 +243,7 @@ fun TetapanSkrin(t: Tetapan) {
                     Text(stringResource(if (mengesan) R.string.tetapan_mengesan else R.string.tetapan_kesan_semula))
                 }
             }
+            BahagianIkutLokasi(t, vm, Modifier.padding(top = 24.dp))
         }
 
         Kad(Modifier.fillMaxWidth()) {
@@ -506,7 +507,7 @@ private fun BarisSuis(label: String, hidup: Boolean, warna: Color?, onUbah: (Boo
 }
 
 @Composable
-private fun Nota(isi: Int, butang: Int, onKlik: () -> Unit) {
+internal fun Nota(isi: Int, butang: Int, onKlik: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(LocalPalet.current.w5Lembut).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),

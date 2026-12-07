@@ -47,10 +47,10 @@ struct TetapanSkrin: View {
                       huraian: T.teks("tetapan_privasi_huraian")) { bukaLaman("privasi") }
             kadAplikasiLain
         }
-        .task { await model.semakNotif() }
+        .task { model.semakLokasi(); await model.semakNotif() }
         .onChange(of: fasa) { _, f in
-            // Kembali dari Tetapan iOS: kebenaran notifikasi mungkin berubah.
-            if f == .active { Task { await model.semakNotif() } }
+            // Kembali dari Tetapan iOS: kebenaran notifikasi atau lokasi mungkin berubah.
+            if f == .active { model.semakLokasi(); Task { await model.semakNotif() } }
         }
         .onChange(of: akaun.pengguna?.uid, initial: true) { _, uid in model.penggunaBerubah(uid) }
         .sheet(isPresented: $dialogZon) {
@@ -86,6 +86,18 @@ struct TetapanSkrin: View {
                 }
                 if model.kesanGagal {
                     Text(T.teks("tetapan_kesan_gagal")).font(Fon.kecil).foregroundStyle(tema.error)
+                }
+                // Zon automatik sahaja: zon pilihan sendiri tidak pernah ditukar oleh widget.
+                if !t.zonManual && model.lokasiApl == true {
+                    if model.lokasiWidget == true {
+                        Text(T.teks("tetapan_zon_widget_hidup")).font(Fon.kecil)
+                            .foregroundStyle(tema.onSurfaceVariant)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if model.lokasiWidget == false {
+                        Nota(isi: T.teks("tetapan_zon_widget_isi"), butang: T.teks("tetapan_zon_widget_butang")) {
+                            bukaTetapanApl()
+                        }
+                    }
                 }
             }
             .padding(.top, 20)

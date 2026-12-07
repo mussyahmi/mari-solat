@@ -271,3 +271,8 @@
 "saiz_kecil" = "Small";
 "saiz_sederhana" = "Medium";
 "saiz_normal" = "Normal";
+
+/* Automatic zone from the widget while travelling (iOS only). */
+"tetapan_zon_widget_hidup" = "With a MariSolat widget on your screen, your zone and azan update by themselves when you travel.";
+"tetapan_zon_widget_isi" = "Want your zone and azan to update by themselves when you travel? Add a MariSolat widget, then allow location \"While Using the App or Widgets\" in iPhone Settings.";
+"tetapan_zon_widget_butang" = "Open location settings";

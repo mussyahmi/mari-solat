@@ -1,3 +1,4 @@
+import CoreLocation
 import FirebaseFirestore
 import Foundation
 import GoogleSignIn
@@ -16,6 +17,9 @@ final class TetapanModel {
     private(set) var kesanGagal = false
     /// nil = belum dibaca. False bila pengguna menyekat notifikasi dalam Tetapan iOS.
     private(set) var notifBoleh: Bool?
+    /// Lokasi dibenarkan untuk aplikasi, dan untuk widget juga? nil = belum dibaca.
+    private(set) var lokasiApl: Bool?
+    private(set) var lokasiWidget: Bool?
     private(set) var padam: KeadaanPadam = .sedia
     private(set) var sedangMasuk = false
     private(set) var logMasukGagal = false
@@ -54,6 +58,14 @@ final class TetapanModel {
     func setSaizTeks(_ id: String) { stor.ubah { $0.saizTeks = SaizTeks.sah(id) } }
 
     // MARK: Zon
+
+    /// Baca semula kebenaran lokasi (aplikasi dan widget), bersama `semakNotif`.
+    func semakLokasi() {
+        let m = CLLocationManager()
+        let s = m.authorizationStatus
+        lokasiApl = s == .authorizedWhenInUse || s == .authorizedAlways
+        lokasiWidget = m.isAuthorizedForWidgetUpdates
+    }
 
     func pilihZon(_ z: Zon) {
         kesanGagal = false

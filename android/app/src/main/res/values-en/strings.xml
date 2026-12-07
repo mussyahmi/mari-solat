@@ -248,4 +248,14 @@
     <string name="tetapan_saiz_kecil">Small</string>
     <string name="tetapan_saiz_sederhana">Medium</string>
     <string name="tetapan_saiz_normal">Normal</string>
+    <string name="tetapan_ikut_lokasi">Follow my location when travelling</string>
+    <string name="tetapan_ikut_lokasi_huraian">Your zone, widget and azan times change by themselves when you reach another zone, even when the app is closed.</string>
+    <string name="tetapan_ikut_lokasi_manual">You chose your zone yourself, so it won\'t change. Tap Detect from current location to start following your location.</string>
+    <string name="tetapan_ikut_lokasi_ditolak">Background location wasn\'t allowed, so your zone stays as it is. To turn this on, choose \"Allow all the time\" in MariSolat\'s location settings.</string>
+    <string name="tetapan_ikut_lokasi_buka">Open location settings</string>
+    <string name="ikut_lokasi_tajuk">Use your location in the background?</string>
+    <string name="ikut_lokasi_isi">MariSolat collects your location data to keep your prayer zone, widget and azan times right when you travel to another zone, even when the app is closed or not in use.</string>
+    <string name="ikut_lokasi_privasi">Only your approximate location is used, about once every two hours, just to find the nearest zone. It is sent only to api.waktusolat.app, the prayer times service, to look up your zone. MariSolat does not store it or share it with anyone else.</string>
+    <string name="ikut_lokasi_langkah">Next, choose \"Allow all the time\" for MariSolat. You can turn this off here any time.</string>
+    <string name="ikut_lokasi_teruskan">Continue</string>
 </resources>

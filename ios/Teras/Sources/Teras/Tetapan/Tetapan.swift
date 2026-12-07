@@ -82,6 +82,16 @@ public final class StorTetapan: @unchecked Sendable {
         }
     }
 
+    /// Hantar nilai semasa kepada semua pelanggan. Untuk perubahan yang ditulis oleh proses lain
+    /// (widget menukar zon automatik), yang tidak melalui `ubah` dalam proses ini.
+    public func umumSemula() {
+        kunci.lock()
+        let t = bacaTanpaKunci()
+        let semua = Array(pelanggan.values)
+        kunci.unlock()
+        for c in semua { c.yield(t) }
+    }
+
     var bilanganPelanggan: Int {
         kunci.lock(); defer { kunci.unlock() }
         return pelanggan.count
