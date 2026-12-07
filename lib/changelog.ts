@@ -35,7 +35,7 @@ export const CHANGELOG: Entri[] = [
         'Tap the profile icon to open your account: nickname, Qada Solat and Sign out in one place, on the website, Android and iPhone',
         'Pick a new nickname right from the profile icon. Tap the refresh icon for another name, and your real name is never shown to others',
         'The website now has an Account card in Settings, including Delete account',
-        'The website now has a System mode that follows your device's light or dark setting',
+        'The website now has a System mode that follows the light or dark setting on your device',
         'The Android and iPhone apps now have a Text size option: Small, Medium or Normal',
       ],
     },
