@@ -30,6 +30,7 @@ export const CHANGELOG: Entri[] = [
         'Laman web kini ada kad Akaun di Tetapan, termasuk Padam akaun',
         'Laman web kini ada mod Sistem, yang mengikut tetapan cerah atau gelap peranti anda',
         'Aplikasi Android dan iPhone kini ada pilihan Saiz teks: Kecil, Sederhana atau Biasa',
+        'Zon, widget dan waktu azan dalam aplikasi kini mengikut anda semasa berjalan tanpa perlu membuka aplikasi: hidupkan Ikut lokasi semasa berjalan di Tetapan pada Android, atau benarkan lokasi untuk widget pada iPhone',
       ],
       en: [
         'Tap the profile icon to open your account: nickname, Qada Solat and Sign out in one place, on the website, Android and iPhone',
@@ -37,6 +38,19 @@ export const CHANGELOG: Entri[] = [
         'The website now has an Account card in Settings, including Delete account',
         'The website now has a System mode that follows the light or dark setting on your device',
         'The Android and iPhone apps now have a Text size option: Small, Medium or Normal',
+        'The zone, widget and azan times in the apps now follow you when you travel, without opening the app: turn on Follow my location when travelling in Settings on Android, or allow location for widgets on iPhone',
+      ],
+    },
+    baiki: {
+      ms: [
+        'Membuang zikir kini berlaku serta-merta dengan butang Buat asal selama beberapa saat, tanpa langkah pengesahan',
+        'Mesej versi baharu tidak lagi menolak bar navigasi bawah keluar dari skrin di iPhone',
+        'Dasar privasi kini menerangkan lokasi semasa berjalan dan menyebut api.waktusolat.app',
+      ],
+      en: [
+        'Removing a zikir now happens straight away, with an Undo button for a few seconds instead of a confirm step',
+        'The new version message no longer pushes the bottom navigation bar off the screen on iPhone',
+        'The privacy policy now explains location while travelling and names api.waktusolat.app',
       ],
     },
   },
