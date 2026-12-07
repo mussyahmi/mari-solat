@@ -143,7 +143,8 @@ const ms = {
   buangZikir: (n: string) => `Buang ${n}`,
   tandaWaktu: (w: string) => `Tandakan semua zikir ${w}`,
   gagalUbah: 'Perubahan tidak disimpan. Senarai kekal seperti tadi. Semak sambungan dan cuba lagi.',
-  pastiBuang: 'Buang zikir?',
+  dibuang: (n: string) => `${n} dibuang`,
+  buatAsal: 'Buat asal',
   solatBelum: 'Solat 5 waktu belum dijejak. Tambahkannya untuk menanda setiap waktu dan melihatnya dalam jadual pencapaian.',
   tambahSolat: 'Tambah Solat 5 waktu',
 };
@@ -237,7 +238,8 @@ const en: typeof ms = {
   buangZikir: n => `Remove ${n}`,
   tandaWaktu: w => `Mark all zikir for ${w}`,
   gagalUbah: "Your change wasn't saved. The list stays as it was. Check your connection and try again.",
-  pastiBuang: 'Remove zikir?',
+  dibuang: n => `${n} removed`,
+  buatAsal: 'Undo',
   solatBelum: "Your five daily prayers aren't tracked yet. Add them to tick each prayer and see them in your progress table.",
   tambahSolat: 'Add five daily prayers',
 };
@@ -1279,8 +1281,6 @@ function BarisZikir({
   const [buka, setBuka] = useState<Slot | null>(() => (s === hariIni ? slotSekarang() : null));
   const [ubah, setUbah] = useState(false);
   const [baru, setBaru] = useState('');
-  /** Item yang sedang menunggu ketikan kedua untuk dibuang. */
-  const [sediaBuang, setSediaBuang] = useState<string | null>(null);
   const sekarang = s === hariIni ? slotSekarang() : null;
   const siapSlot = SLOT.filter(sl => slotLengkap(hari, sl, n)).length;
 
@@ -1300,6 +1300,25 @@ function BarisZikir({
       const slot = Object.fromEntries(SLOT.map(x => [x, (hariLog.slot?.[x] ?? []).filter(id => senarai.some(it => it.id === id))]));
       onTulis({ slot, n: senarai.length });
     }
+  };
+  /**
+   * Buang terus, dengan Buat asal dalam toast (DESIGN.md: buang item senarai boleh dibuat
+   * asal, jadi tiada pengesahan). Buat asal memulihkan senarai DAN tanda hari ini.
+   */
+  const buang = (it: ItemZikir) => {
+    const senaraiLama = item;
+    const slotLama = s === hariIni ? hariLog?.slot : undefined;
+    simpanSenarai(item.filter(x => x.id !== it.id));
+    toast(t.dibuang(it.nama), {
+      duration: 5000,
+      action: {
+        label: t.buatAsal,
+        onClick: () => {
+          onUbah({ item: senaraiLama });
+          if (slotLama) onTulis({ slot: slotLama, n: senaraiLama.length });
+        },
+      },
+    });
   };
   const tambah = () => {
     const nama = baru.trim();
@@ -1353,7 +1372,7 @@ function BarisZikir({
                 />
                 <button type="button" aria-label={t.naik} disabled={i === 0} onClick={() => { const x = [...item]; [x[i - 1], x[i]] = [x[i], x[i - 1]]; simpanSenarai(x); }} className="sentuh rounded-full p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowUp className="size-4" /></button>
                 <button type="button" aria-label={t.turun} disabled={i === item.length - 1} onClick={() => { const x = [...item]; [x[i], x[i + 1]] = [x[i + 1], x[i]]; simpanSenarai(x); }} className="sentuh rounded-full p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowDown className="size-4" /></button>
-                <button type="button" aria-label={t.buangZikir(it.nama)} disabled={item.length === 1} onClick={() => simpanSenarai(item.filter(x => x.id !== it.id))} className="rounded-full px-2.5 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10 disabled:opacity-25 pointer-coarse:min-h-11">{t.buang}</button>
+                <button type="button" aria-label={t.buangZikir(it.nama)} disabled={item.length === 1} onClick={() => buang(it)} className="rounded-full px-2.5 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10 disabled:opacity-25 pointer-coarse:min-h-11">{t.buang}</button>
               </li>
             ))}
           </ul>
@@ -1422,29 +1441,16 @@ function BarisZikir({
                                 <TandaKotak aktif={ada} warna={p.css} />
                                 <span className={cn(ada && 'text-muted-foreground line-through decoration-muted-foreground/40')}>{it.nama}</span>
                               </button>
-                              {/* Buang dari senarai terus di sini; ketikan kedua mengesahkan
-                                  supaya ibu jari yang tersasar tidak memadam zikir. */}
+                              {/* Buang terus; ibu jari yang tersasar dibetulkan dengan Buat asal. */}
                               {item.length > 1 && (
-                                sediaBuang === it.id ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => { setSediaBuang(null); simpanSenarai(item.filter(x => x.id !== it.id)); }}
-                                    onBlur={() => setSediaBuang(null)}
-                                    autoFocus
-                                    className="shrink-0 rounded-full bg-destructive px-3 py-1 text-xs font-semibold text-white pointer-coarse:min-h-11"
-                                  >
-                                    {t.pastiBuang}
-                                  </button>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => setSediaBuang(it.id)}
-                                    aria-label={t.buangZikir(it.nama)}
-                                    className="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10 pointer-coarse:min-h-11"
-                                  >
-                                    {t.buang}
-                                  </button>
-                                )
+                                <button
+                                  type="button"
+                                  onClick={() => buang(it)}
+                                  aria-label={t.buangZikir(it.nama)}
+                                  className="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10 pointer-coarse:min-h-11"
+                                >
+                                  {t.buang}
+                                </button>
                               )}
                             </li>
                           );

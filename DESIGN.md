@@ -261,6 +261,7 @@ The tokens say which value; these say which arrangement. Two screens can use onl
 - **The delete red must never look like the theme colour.** Today it sits about 32° from the pink theme (`--rona` 355) at a similar lightness: check a delete button against a normal button in the pink theme, in light and dark, whenever buttons change. Never move `--destructive` or a theme hue toward the other.
 
 ### Confirm dialogs
+- **Confirm only what can't be undone.** Removing an item from a list (a zikir, a list entry) happens straight away and shows a toast naming it, with **Buat asal / Undo** for about 5 seconds; no confirm step. A confirm dialog is for things that delete records or an account (delete a habit with its history, delete account). Owner decided 7 Dec 2026.
 - **The title names the thing:** "Padam penanda?" / "Delete bookmark?", never "Anda pasti?" / "Are you sure?".
 - **The body says what changes, then what doesn't change.** The second line (smaller, muted) is what makes a safe action feel safe: "Kiraan qada anda tidak terjejas." / "Your qada counts are not affected."
 - Footer: Batal / Cancel as outline, the action solid (solid red if it deletes).
