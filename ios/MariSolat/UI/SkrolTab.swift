@@ -19,6 +19,7 @@ struct SkrolTab<Isi: View>: View {
         Group {
             if #available(iOS 18.0, *) {
                 skrol(ukur: false)
+                    .modifier(KeAtasTepi(keAtas: keAtas))
                     .onScrollGeometryChange(for: Bool.self) { g in
                         // Lantunan getah di atas memberi nilai negatif: kekal "di atas".
                         g.contentOffset.y + g.contentInsets.top > 0.5
@@ -62,7 +63,12 @@ struct SkrolTab<Isi: View>: View {
                 }
         }
         .scrollContentBackground(.hidden)
-        .onChange(of: keAtas) { withAnimation { pembaca.scrollTo(Self.idAtas, anchor: .top) } }
+        // iOS 17 sahaja: iOS 18+ guna KeAtasTepi. scrollTo(id, anchor: .top) mengabaikan inset
+        // kandungan (bar atas), jadi ia menatal melepasi bahagian atas dan kawasan sentuh butang
+        // tidak lagi sejajar dengan lukisannya (pepijat 8 Dis 2026: Lihat semua tidak boleh diketik).
+        .onChange(of: keAtas) {
+            if ukur { withAnimation { pembaca.scrollTo(Self.idAtas, anchor: .top) } }
+        }
         }
     }
 
@@ -72,6 +78,19 @@ struct SkrolTab<Isi: View>: View {
         tatalBasuh?.y = max(0, ukuran.atasSkrol - ukuran.atasKandungan)
         let baru = ukuran.atasKandungan < ukuran.atasSkrol - 0.5
         if baru != ditatal { ditatal = baru }
+    }
+}
+
+/// Ketik semula tab (iOS 18+): tatal ke tepi atas sebenar, mengambil kira inset bar atas.
+@available(iOS 18.0, *)
+private struct KeAtasTepi: ViewModifier {
+    let keAtas: Int
+    @State private var kedudukan = ScrollPosition(edge: .top)
+
+    func body(content: Content) -> some View {
+        content
+            .scrollPosition($kedudukan)
+            .onChange(of: keAtas) { withAnimation { kedudukan.scrollTo(edge: .top) } }
     }
 }
 

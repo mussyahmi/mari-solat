@@ -20,6 +20,8 @@ final class AliranPeringatan: XCTestCase {
         // 1-2: Hari ini, Lihat semua peringatan.
         bukaSemua(app)
         XCTAssertTrue(lede.waitForExistence(timeout: 5), "langkah 2: Peringatan tidak terbuka")
+        sleep(2)
+        tangkap("2-peringatan", app)
 
         // 3: tab Hari ini menutup Peringatan.
         tabHariIni(app)
@@ -28,12 +30,14 @@ final class AliranPeringatan: XCTestCase {
         // ...dan Hari ini bermula dari atas (pilihan Semalam/Hari ini/Esok kelihatan).
         let semalam = ["Yesterday", "Semalam"].map { app.buttons[$0].firstMatch }.first { $0.exists }
         XCTAssertTrue(semalam?.isHittable ?? false, "langkah 3: Hari ini tidak ditatal ke atas")
+        tangkap("3-hari-ini-atas", app)
 
         // 4: Lihat semua sekali lagi: mesti terbuka dan kekal terbuka.
         bukaSemua(app)
         XCTAssertTrue(lede.waitForExistence(timeout: 5), "langkah 4: Peringatan tidak terbuka semula")
         sleep(2)
         XCTAssertTrue(lede.exists, "langkah 4: Peringatan tertutup sendiri")
+        tangkap("4-peringatan-semula", app)
 
         // Menatal dalam Peringatan tidak menutupnya.
         app.swipeUp(velocity: .slow)
@@ -46,7 +50,15 @@ final class AliranPeringatan: XCTestCase {
     private func bukaSemua(_ app: XCUIApplication) {
         for _ in 0..<10 {
             if let b = ["See all reminders", "Lihat semua peringatan"].map({ app.buttons[$0].firstMatch })
-                .first(where: { $0.exists && $0.isHittable }) { b.tap(); return }
+                .first(where: { $0.exists && $0.isHittable }) {
+                // Kad hari ini (ayat dan hadis) sebelum membuka skrin penuh.
+                app.swipeDown(velocity: .slow); sleep(2)
+                tangkap("1-kad-hari-ini-\(Int(Date().timeIntervalSince1970) % 1000)", app)
+                app.swipeUp(velocity: .slow); sleep(1)
+                let semula = ["See all reminders", "Lihat semua peringatan"].map({ app.buttons[$0].firstMatch })
+                    .first(where: { $0.exists && $0.isHittable }) ?? b
+                semula.tap(); return
+            }
             app.swipeUp(velocity: .slow)
         }
         XCTFail("Butang Lihat semua peringatan tiada")
@@ -58,6 +70,13 @@ final class AliranPeringatan: XCTestCase {
             if b.waitForExistence(timeout: 2) { b.tap(); return }
         }
         XCTFail("Tab Hari ini tiada")
+    }
+
+    private func tangkap(_ nama: String, _ app: XCUIApplication) {
+        let a = XCTAttachment(screenshot: app.screenshot())
+        a.name = nama
+        a.lifetime = .keepAlways
+        add(a)
     }
 
     /// Jika Hari ini meminta zon, pilih WLY01 melalui carian pemilih zon (seperti LawatanSkrin).

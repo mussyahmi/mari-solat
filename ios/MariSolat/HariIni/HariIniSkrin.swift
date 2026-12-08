@@ -77,6 +77,10 @@ struct HariIniSkrin: View {
     @State private var peringatan = false
     /// Dinaikkan oleh kerangka apabila Hari ini dipilih semula; menutup Peringatan.
     var semula = 0
+    /// Isyarat tatal ke atas (beranimasi) untuk SkrolTab Hari ini.
+    @State private var keAtas = 0
+    /// Dinaikkan untuk membina semula kandungan Hari ini dari atas (selepas Peringatan ditutup oleh tab).
+    @State private var segar = 0
     /// Jarak tatal Hari ini sebelum Peringatan dibuka, dipulihkan untuk basuhan latar bila kembali.
     @State private var tatalHariIni: CGFloat = 0
     @Environment(TatalBasuh.self) private var tatalBasuh: TatalBasuh?
@@ -90,6 +94,7 @@ struct HariIniSkrin: View {
         let privasi = t.zon != nil && model.tunjukPrivasi(t)
         ZStack {
             kandunganHariIni(t: t, privasi: privasi)
+                .id(segar)
                 // Hari ini kekal hidup (kedudukan tatal dan data) semasa Peringatan terbuka.
                 .opacity(peringatan ? 0 : 1)
                 .allowsHitTesting(!peringatan)
@@ -102,8 +107,17 @@ struct HariIniSkrin: View {
         .onChange(of: t.zon) { _, z in if z == nil { tutupPeringatan() } }
         // Ketik semula tab Hari ini: tutup Peringatan dan mula semula dari atas (bukan kedudukan lama).
         .onChange(of: semula) {
+            let tersorok = peringatan
             peringatan = false
             tatalBasuh?.y = 0
+            if tersorok {
+                // Hari ini tersorok di belakang Peringatan: bina semula dari atas. Menatal ScrollView
+                // lama yang tersorok menyebabkan lukisannya tidak sejajar dengan kawasan sentuh pada
+                // iPhone sebenar (pepijat 8 Dis 2026: Lihat semua tidak boleh diketik pada langkah 4).
+                segar += 1
+            } else {
+                keAtas += 1
+            }
         }
     }
 
@@ -119,7 +133,7 @@ struct HariIniSkrin: View {
     }
 
     @ViewBuilder private func kandunganHariIni(t: Tetapan, privasi: Bool) -> some View {
-        SkrolTab(keAtas: semula) {
+        SkrolTab(keAtas: keAtas) {
             if privasi {
                 NotisPrivasi(
                     onBaca: { model.tandaPrivasiDilihat(); bukaLaman("privasi") },
