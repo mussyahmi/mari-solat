@@ -215,6 +215,7 @@ No sharp corners anywhere, and never mix square and rounded on one screen.
 - Calm and short. Durations: 150 to 200 ms for taps and toggles, 300 ms for sheets and pages, 500 to 700 ms only for slow ambient change (the sky moving through the day).
 - Ease out when things enter, ease in when they leave. On iOS, use the default spring.
 - **No entrance animations.** Content is simply there when a page opens or scrolls into view: nothing fades, slides or staggers in (owner decision, 6 Dec 2026). Motion only answers something the user did.
+- **Page and tab changes are instant** on web, Android and iOS: switching tabs or opening a page (such as Reminders) has no fade, slide or push (owner decision, 8 Dec 2026). Sheets and dialogs keep their system motion.
 - Countdowns tick without animating each digit.
 - **Numbers appear; they don't count up or roll** (qada counts, the "3/5" summary, any future stats).
 - No bounce, confetti or celebratory bursts. A finished habit gets a gentle check and a soft colour fill.

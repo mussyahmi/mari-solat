@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -257,7 +259,16 @@ fun Kerangka() {
                         LocalKeadaanKepala provides keadaanKepala,
                         LocalSnackKaca provides snack,
                     ) {
-                        NavHost(nav, startDestination = Tab.HARI_INI.laluan) {
+                        // Tukar tab dan buka halaman serta-merta, sama seperti iOS dan web (DESIGN.md §9).
+                        // Tanpa ini, Navigation Compose memudar silang setiap halaman selama 700 ms.
+                        NavHost(
+                            nav,
+                            startDestination = Tab.HARI_INI.laluan,
+                            enterTransition = { EnterTransition.None },
+                            exitTransition = { ExitTransition.None },
+                            popEnterTransition = { EnterTransition.None },
+                            popExitTransition = { ExitTransition.None },
+                        ) {
                             // Setiap skrin tahu laluannya supaya kedudukan tatalnya dilaporkan ke kepala.
                             fun skrin(tab: Tab, isi: @Composable () -> Unit) = composable(tab.laluan) {
                                 CompositionLocalProvider(LocalLaluanSkrin provides tab.laluan, content = isi)
