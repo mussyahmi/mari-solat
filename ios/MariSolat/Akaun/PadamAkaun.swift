@@ -27,7 +27,6 @@ private func jalankanPadam(_ db: Firestore, _ user: User) async throws {
     var lain: [String] = []
     lain += try await idDokumen(db.collection("aliases").whereField("uid", isEqualTo: uid), "aliases")
     for k in kunciBulan(Date(), bilangan: 24) { lain.append("challenge/\(k)/participants/\(uid)") }
-    lain += try await idDokumen(db.collection("chat").whereField("uid", isEqualTo: uid), "chat")
     lain += try await idDokumen(db.collection("fcm_tokens").whereField("uid", isEqualTo: uid), "fcm_tokens")
     let laluan = laluanPadam(uid: uid, amalanIds: amalan, tahunPerAmalan: tahun, lain: lain)
     // users/{uid} terakhir dan berasingan supaya kegagalan awal tidak meninggalkan akaun separuh dipadam.

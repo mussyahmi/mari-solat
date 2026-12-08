@@ -5,7 +5,7 @@ final class LaluanPadamTest: XCTestCase {
     func testSusunanLaluan() {
         let l = laluanPadam(uid: "u1", amalanIds: ["a", "b"],
                             tahunPerAmalan: ["a": ["2025", "2026"], "b": ["2026"]],
-                            lain: ["aliases/x", "chat/m1"])
+                            lain: ["aliases/x", "fcm_tokens/t1"])
         XCTAssertEqual(l.last, "users/u1")
         for id in ["a", "b"] {
             let doc = l.firstIndex(of: "users/u1/amalan/\(id)")
@@ -19,7 +19,7 @@ final class LaluanPadamTest: XCTestCase {
         XCTAssertLessThan(i("users/u1/amalan/b"), i("users/u1/qada/counts"))
         XCTAssertLessThan(i("users/u1/qada/counts"), i("users/u1/moderation/daily"))
         XCTAssertLessThan(i("users/u1/moderation/daily"), i("aliases/x"))
-        XCTAssertLessThan(i("chat/m1"), i("users/u1"))
+        XCTAssertLessThan(i("fcm_tokens/t1"), i("users/u1"))
     }
 
     func testKunciBulan() {

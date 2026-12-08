@@ -32,8 +32,7 @@ const ms = {
       tajuk: 'Data yang disimpan dalam akaun anda',
       titik: [
         'Rekod Tracker Ibadah dan bilangan solat qada anda disimpan di Firestore. Ia peribadi dan hanya akaun anda yang boleh membacanya.',
-        'Jika anda menyertai cabaran bulanan, statistik cabaran anda (seperti streak dan jumlah qada bulan itu) boleh dilihat oleh pengguna lain yang log masuk, bersama nama samaran anda.',
-        'Mesej yang anda hantar dalam sembang Qada Solat boleh dibaca oleh pengguna lain yang log masuk, bersama nama samaran anda, bukan nama sebenar anda.',
+        'Jika anda menyertai cabaran bulanan, statistik cabaran anda (seperti streak dan jumlah qada bulan itu) boleh dilihat oleh pengguna lain yang log masuk, bersama nama samaran anda, bukan nama sebenar anda.',
       ],
     },
     {
@@ -64,7 +63,7 @@ const ms = {
     {
       tajuk: 'Memadam data anda',
       titik: [
-        'Padam akaun dalam Tetapan (di laman web atau aplikasi Android dan iPhone) memadam rekod Tracker Ibadah dan Qada anda, nama samaran, mesej sembang dan akaun log masuk anda.',
+        'Padam akaun dalam Tetapan (di laman web atau aplikasi Android dan iPhone) memadam rekod Tracker Ibadah dan Qada anda, nama samaran dan akaun log masuk anda.',
         'Semua statistik lawatan laman web, dan penyertaan cabaran yang lebih lama daripada dua tahun, tidak dipadam secara automatik. Emel kami untuk memintanya dipadam.',
         'Anda boleh meminta pemadaman penuh dengan menghubungi kami di bawah.',
       ],
@@ -91,8 +90,7 @@ const en: typeof ms = {
       tajuk: 'Data stored in your account',
       titik: [
         'Your Ibadah Tracker records and qada prayer counts are stored in Firestore. They are private and only your account can read them.',
-        "If you join the monthly challenge, your challenge stats (such as streak and that month's qada total) can be seen by other signed-in users, together with your nickname.",
-        'Messages you send in the Qada Prayers chat can be read by other signed-in users, together with your nickname, not your real name.',
+        "If you join the monthly challenge, your challenge stats (such as streak and that month's qada total) can be seen by other signed-in users, together with your nickname, not your real name.",
       ],
     },
     {
@@ -123,7 +121,7 @@ const en: typeof ms = {
     {
       tajuk: 'Deleting your data',
       titik: [
-        'Delete account in Settings (on the website or in the Android and iPhone apps) removes your Ibadah Tracker and Qada records, nickname, chat messages and sign-in account.',
+        'Delete account in Settings (on the website or in the Android and iPhone apps) removes your Ibadah Tracker and Qada records, nickname and sign-in account.',
         'All website visit statistics, and challenge entries older than two years, are not deleted automatically. Email us to have them removed.',
         'You can ask for full deletion by contacting us below.',
       ],

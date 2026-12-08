@@ -1,4 +1,3 @@
-import type { Timestamp } from 'firebase/firestore';
 import { BULAN, BULAN_PENDEK, type Bahasa } from '@/lib/bahasa';
 
 /**
@@ -13,8 +12,7 @@ import { BULAN, BULAN_PENDEK, type Bahasa } from '@/lib/bahasa';
 export const PRAYERS = ['subuh', 'zohor', 'asar', 'maghrib', 'isyak'] as const;
 export type Prayer = typeof PRAYERS[number];
 export type QadaCounts = Record<Prayer, number>;
-export type Tab = 'rekod' | 'cabaran' | 'chat';
-export type LbView = 'streak' | 'qada' | 'hari';
+export type Tab = 'rekod' | 'cabaran';
 
 export const DEFAULT: QadaCounts = { subuh: 0, zohor: 0, asar: 0, maghrib: 0, isyak: 0 };
 
@@ -27,29 +25,10 @@ export type Participant = {
   totalQada: number;
   lastLogDate: string;
   qadaDone: boolean;
-  mutedUntil?: Timestamp;
-  muteCount?: number;
-};
-
-export type RankedParticipant = Participant & { rank: number };
-
-export type ChatMessage = {
-  id: string;
-  uid: string;
-  alias: string;
-  text: string;
-  createdAt: Timestamp | null;
-  editedAt?: Timestamp | null;
-  hidden: boolean;
-  reports: string[];
 };
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-export const REPORT_THRESHOLD = 5;
-export const DAILY_REPORT_LIMIT = 3;
-export const MUTE_DURATIONS_MIN = [60, 180, 360, 720, 1440];
-export const EDIT_DELETE_LIMIT_MS = 5 * 60 * 1000;
 export const CHALLENGE_START = { year: 2026, month: 4 };
 
 export const MALAY_MONTHS = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogs', 'Sep', 'Okt', 'Nov', 'Dis'];
@@ -194,10 +173,4 @@ export function lastDayOfMonth(mk: string, bahasa: Bahasa = 'ms'): string {
   const [year, month] = mk.split('-').map(Number);
   const d = new Date(year, month, 0);
   return `${d.getDate()} ${BULAN[bahasa][d.getMonth()]} ${d.getFullYear()}`;
-}
-
-export function getLbValue(p: Participant, view: LbView) {
-  if (view === 'streak') return p.longestStreak;
-  if (view === 'qada') return p.totalQada;
-  return p.activeDays;
 }

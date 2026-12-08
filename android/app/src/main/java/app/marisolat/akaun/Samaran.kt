@@ -67,7 +67,6 @@ suspend fun FirebaseFirestore.simpanSamaran(uid: String, baru: String, lama: Str
         val peserta = document("challenge/$bulan/participants/$uid")
         if (peserta.get().await().exists()) b.update(peserta, "alias", baru)
     }
-    collection("chat").whereEqualTo("uid", uid).get().await().documents.forEach { b.update(it.reference, "alias", baru) }
     b.commit().await()
     return HasilSamaran.BERJAYA
 }

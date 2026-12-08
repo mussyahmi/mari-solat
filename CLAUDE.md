@@ -37,7 +37,7 @@ Fetched from `https://api.waktusolat.app/` on the client side. Zone codes (e.g. 
 No global state library. State lives in:
 - **localStorage** — zone selection, azan preferences, user UUID for analytics
 - **React hooks** — page-level state, prayer countdown (updates every second)
-- **Firestore** — qada prayer counts, challenge participation, chat messages
+- **Firestore** — qada prayer counts, challenge participation
 
 ### Firebase
 `firebase.ts` initialises the client SDK (Auth + Firestore). The server-side route `/api/pantau` uses Firebase Admin via `lib/firebase-admin.ts`. Firestore security rules are in `firestore.rules` — user data is strictly UID-scoped.

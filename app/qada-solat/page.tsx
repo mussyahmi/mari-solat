@@ -1,20 +1,18 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { spring } from '@/lib/motion';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import {
-  doc, getDoc, setDoc, collection, getDocs,
-  addDoc, onSnapshot, serverTimestamp, Timestamp,
-  updateDoc, arrayUnion, arrayRemove, deleteDoc,
+  doc, getDoc, setDoc, collection, getDocs, deleteDoc,
 } from 'firebase/firestore';
 import { auth, db } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import {
-  Calculator, CalendarCheck, CalendarDays, Flame, Heart, MessageCircle, Moon,
-  SendHorizontal, Sun, SunMedium, Sunrise, Sunset, Users, UserRound,
+  Calculator, CalendarCheck, CalendarDays, Flame, Heart, Moon,
+  Sun, SunMedium, Sunrise, Sunset, Users, UserRound,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -24,12 +22,11 @@ import InAppBrowserBanner from '@/components/InAppBrowserBanner';
 import PilihSamaran from '@/components/PilihSamaran';
 import { useAkaun } from '@/components/AkaunProvider';
 import {
-  PRAYERS, DEFAULT, REPORT_THRESHOLD, DAILY_REPORT_LIMIT, MUTE_DURATIONS_MIN,
-  EDIT_DELETE_LIMIT_MS, CHALLENGE_START,
+  PRAYERS, DEFAULT, CHALLENGE_START,
   generateAlias, todayStr, monthKey, daysBetween,
   formatMalayDateTime, estimateCompletion,
   type Prayer, type QadaCounts, type Tab,
-  type Participant, type ChatMessage,
+  type Participant,
 } from '@/lib/qada';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { BULAN, teksSemasa } from '@/lib/bahasa';
@@ -42,20 +39,9 @@ const ms = {
   samaranDigunakan: 'Nama samaran ini sudah digunakan. Jana semula.',
   samaranDikemaskini: 'Nama samaran dikemaskini.',
   gagalSamaran: 'Nama samaran tidak ditukar. Semak sambungan dan cuba lagi.',
-  dimute: (n: number) => `Anda dimute selama ${n} minit lagi.`,
-  gagalHantar: 'Mesej tidak dihantar. Teks anda masih di kotak tulis. Semak sambungan dan cuba lagi.',
-  tidakBolehLapor: 'Tidak boleh lapor mesej sendiri.',
-  laporanDibatal: 'Laporan dibatalkan.',
-  gagalBatalLaporan: 'Laporan belum dibatalkan. Semak sambungan dan cuba lagi.',
-  hadLaporan: (n: number) => `Had laporan harian (${n}) telah dicapai.`,
-  laporanDihantar: 'Laporan dihantar.',
-  gagalLapor: 'Laporan mungkin tidak dihantar. Semak sambungan dan cuba lagi.',
-  gagalEditMesej: 'Mesej tidak diubah. Semak sambungan dan cuba lagi.',
-  gagalPadamMesej: 'Tiada apa yang dipadam. Semak sambungan dan cuba lagi.',
   gagalLogMasuk: 'Anda belum log masuk. Cuba lagi, atau buka halaman ini dalam pelayar seperti Chrome atau Safari.',
   tabRekod: 'Rekod',
   tabCabaran: 'Cabaran',
-  tabSembang: 'Sembang',
   jejakTajuk: 'Jejak qada anda',
   jejakHuraian: 'Simpan kiraan solat yang tertinggal, tetapkan kadar harian, dan lihat anggaran tarikh anda selesai. Sertai cabaran bulanan jika mahu ditemani.',
   logMasukGoogle: 'Log masuk dengan Google',
@@ -93,7 +79,6 @@ const ms = {
   kurangLog: (p: string) => `Kurangkan log ${p}`,
   tambahLog: (p: string) => `Tambah log ${p}`,
   sahkan: 'Sahkan',
-  batal: 'Batal',
   batalLog: 'Batal log',
   dikemasKiniPada: 'Dikemas kini pada',
   bulanIni: 'Bulan ini',
@@ -118,28 +103,8 @@ const ms = {
     'Semua kiraan cabaran bermula semula setiap awal bulan.',
     'Streak terpanjang, qada selesai dan hari aktif ialah kemajuan anda sendiri. Jumlah bersama menggabungkan semua peserta, tanpa nama.',
   ],
-  adabTajuk: 'Adab ruang sembang',
-  notaAdab: [
-    'Mesej sendiri boleh diedit atau dipadam dalam masa 5 minit.',
-    'Ketik mesej orang lain untuk melaporkannya. Mesej yang cukup laporan akan disembunyikan.',
-    'Had tiga laporan sehari, dan laporan boleh dibatalkan.',
-    'Mesej lama dipadam selepas 30 hari.',
-  ],
   namaSamaran: 'Nama samaran',
   namaSamaranHuraian: 'Nama sebenar anda tidak pernah dipaparkan. Ketik nama samaran di atas untuk menukarnya bila-bila masa.',
-  sembang: 'Sembang',
-  laporan: 'Laporan:',
-  tiadaMesej: 'Tiada mesej lagi. Mulakan perbualan.',
-  padam: 'Padam',
-  mesejDisembunyi: '[Mesej ini disembunyikan]',
-  diedit: '(diedit)',
-  padamMesejIni: 'Padam mesej ini?',
-  padamMesejKekal: 'Mesej lain dan kemajuan cabaran anda tidak terjejas.',
-  laporMesejIni: 'Lapor mesej ini?',
-  yaPadam: 'Ya, padam',
-  yaLapor: 'Ya, lapor',
-  tulisMesej: 'Tulis mesej…',
-  hantarMesej: 'Hantar mesej',
   janaNamaLain: 'Jana nama lain',
   guna: 'Guna',
   logKeluar: 'Log keluar',
@@ -152,20 +117,9 @@ const en: typeof ms = {
   samaranDigunakan: 'This nickname is already taken. Try another.',
   samaranDikemaskini: 'Nickname updated.',
   gagalSamaran: "Your nickname wasn't changed. Check your connection and try again.",
-  dimute: n => `You're muted for another ${n} ${n === 1 ? 'minute' : 'minutes'}.`,
-  gagalHantar: "Message not sent. Your text is still in the box. Check your connection and try again.",
-  tidakBolehLapor: "You can't report your own message.",
-  laporanDibatal: 'Report withdrawn.',
-  gagalBatalLaporan: "The report wasn't withdrawn. Check your connection and try again.",
-  hadLaporan: n => `You've reached the daily report limit (${n}).`,
-  laporanDihantar: 'Report sent.',
-  gagalLapor: "The report may not have been sent. Check your connection and try again.",
-  gagalEditMesej: "The message wasn't changed. Check your connection and try again.",
-  gagalPadamMesej: "Nothing was deleted. Check your connection and try again.",
   gagalLogMasuk: "You're not signed in. Try again, or open this page in a browser like Chrome or Safari.",
   tabRekod: 'Record',
   tabCabaran: 'Challenge',
-  tabSembang: 'Chat',
   jejakTajuk: 'Track your qada',
   jejakHuraian: 'Keep count of missed prayers, set a daily pace, and see when you’re likely to finish. Join the monthly challenge if you’d like some company.',
   logMasukGoogle: 'Sign in with Google',
@@ -203,7 +157,6 @@ const en: typeof ms = {
   kurangLog: p => `Decrease ${p} log`,
   tambahLog: p => `Increase ${p} log`,
   sahkan: 'Confirm',
-  batal: 'Cancel',
   batalLog: 'Undo log',
   dikemasKiniPada: 'Updated',
   bulanIni: 'This month',
@@ -228,28 +181,8 @@ const en: typeof ms = {
     'All challenge counts start over at the beginning of each month.',
     'Longest streak, qada done and active days are your own progress. Group totals add up everyone taking part, without names.',
   ],
-  adabTajuk: 'Chat etiquette',
-  notaAdab: [
-    'You can edit or delete your own message within 5 minutes.',
-    'Tap someone else’s message to report it. Messages with enough reports are hidden.',
-    'You can make up to three reports a day, and reports can be withdrawn.',
-    'Old messages are deleted after 30 days.',
-  ],
   namaSamaran: 'Nickname',
   namaSamaranHuraian: 'Your real name is never shown. Tap your nickname above to change it anytime.',
-  sembang: 'Chat',
-  laporan: 'Reports:',
-  tiadaMesej: 'No messages yet. Start the conversation.',
-  padam: 'Delete',
-  mesejDisembunyi: '[This message has been hidden]',
-  diedit: '(edited)',
-  padamMesejIni: 'Delete this message?',
-  padamMesejKekal: 'Other messages and your challenge progress are not affected.',
-  laporMesejIni: 'Report this message?',
-  yaPadam: 'Yes, delete',
-  yaLapor: 'Yes, report',
-  tulisMesej: 'Write a message…',
-  hantarMesej: 'Send message',
   janaNamaLain: 'Generate another name',
   guna: 'Use',
   logKeluar: 'Sign out',
@@ -281,13 +214,6 @@ function CipIkon({ ikon: Ikon, w }: { ikon: LucideIcon; w: number }) {
       <Ikon className="size-5" strokeWidth={2} />
     </span>
   );
-}
-
-/** Warna tetap bagi setiap nama samaran supaya pengirim mudah dikenal dalam sembang. */
-function warnaSamaran(alias: string) {
-  let h = 0;
-  for (let i = 0; i < alias.length; i++) h = (h * 31 + alias.charCodeAt(i)) | 0;
-  return palet(Math.abs(h));
 }
 
 
@@ -336,19 +262,6 @@ export default function QadaSolatPage() {
     return mk;
   });
   const [loadingLb, setLoadingLb] = useState(false);
-
-  // Chat state
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [chatInput, setChatInput] = useState('');
-  const [sendingChat, setSendingChat] = useState(false);
-  const [reportCountToday, setReportCountToday] = useState(0);
-  const [editingMsgId, setEditingMsgId] = useState<string | null>(null);
-  const [editMsgInput, setEditMsgInput] = useState('');
-  const [confirmAction, setConfirmAction] = useState<{ type: 'delete' | 'report'; msg: ChatMessage } | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const [unreadChat, setUnreadChat] = useState(false);
-  const tabRef = useRef<Tab>('rekod');
-  const chatLoadedRef = useRef(false);
 
   const [inAppBrowser, setInAppBrowser] = useState(false);
   const t = useTeks(TEKS);
@@ -425,11 +338,6 @@ export default function QadaSolatPage() {
             setMyChallenge({ uid: u.uid, ...partSnap.data() } as Participant);
           }
 
-          const today = todayStr();
-          const reportSnap = await getDoc(doc(db, 'users', u.uid, 'moderation', 'daily'));
-          if (reportSnap.exists() && reportSnap.data().date === today) {
-            setReportCountToday(reportSnap.data().count ?? 0);
-          }
         } catch (err) {
           toast.error(teksSemasa(TEKS).gagalMuat);
           console.error(err);
@@ -450,35 +358,10 @@ export default function QadaSolatPage() {
     return unsub;
   }, [tukarAlias]); // setState yang stabil; kesan ini tetap berjalan sekali
 
-  // ─── Chat real-time listener ───────────────────────────────────────────────
-
-  useEffect(() => { tabRef.current = tab; }, [tab]);
-
-  useEffect(() => {
-    if (!user) return;
-    chatLoadedRef.current = false;
-    const thirtyDaysAgo = Timestamp.fromMillis(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    const unsub = onSnapshot(collection(db, 'chat'), (snap) => {
-      const msgs = snap.docs
-        .map(d => ({ id: d.id, ...d.data() } as ChatMessage))
-        .filter(m => !m.createdAt || m.createdAt.toMillis() > thirtyDaysAgo.toMillis())
-        .sort((a, b) => (a.createdAt?.toMillis() ?? Infinity) - (b.createdAt?.toMillis() ?? Infinity))
-        .slice(-50);
-      setMessages(msgs);
-      if (!chatLoadedRef.current) {
-        chatLoadedRef.current = true;
-      } else if (tabRef.current !== 'chat') {
-        setUnreadChat(true);
-      }
-      setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
-    });
-    return unsub;
-  }, [user]);
-
   // ─── Leaderboard load ─────────────────────────────────────────────────────
 
   useEffect(() => {
-    if (tab === 'chat' || !user) return;
+    if (!user) return;
     loadLeaderboard();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, lbMonth, user]);
@@ -565,8 +448,6 @@ export default function QadaSolatPage() {
         totalQada: newTotalQada,
         lastLogDate: today,
         qadaDone,
-        muteCount: existing?.muteCount ?? 0,
-        ...(existing?.mutedUntil ? { mutedUntil: existing.mutedUntil } : {}),
       };
 
       await setDoc(partRef, updated);
@@ -690,124 +571,6 @@ export default function QadaSolatPage() {
     }
   };
 
-  // ─── Alias actions ────────────────────────────────────────────────────────
-
-  // ─── Chat actions ─────────────────────────────────────────────────────────
-
-  const sendChat = async () => {
-    if (!user || !chatInput.trim() || sendingChat) return;
-    const mk = monthKey();
-
-    try {
-      const partSnap = await getDoc(doc(db, 'challenge', mk, 'participants', user.uid));
-      if (partSnap.exists()) {
-        const mute = partSnap.data().mutedUntil as Timestamp | undefined;
-        if (mute && mute.toMillis() > Date.now()) {
-          const remaining = Math.ceil((mute.toMillis() - Date.now()) / 60000);
-          toast.error(t.dimute(remaining));
-          return;
-        }
-      }
-    } catch { }
-
-    setSendingChat(true);
-    try {
-      await addDoc(collection(db, 'chat'), {
-        uid: user.uid,
-        alias,
-        text: chatInput.trim(),
-        createdAt: serverTimestamp(),
-        hidden: false,
-        reports: [],
-      });
-      setChatInput('');
-    } catch {
-      toast.error(t.gagalHantar);
-    } finally {
-      setSendingChat(false);
-    }
-  };
-
-  const reportMessage = async (msg: ChatMessage) => {
-    if (!user) return;
-    if (msg.uid === user.uid) { toast.error(t.tidakBolehLapor); return; }
-
-    const alreadyReported = msg.reports.includes(user.uid);
-
-    if (alreadyReported) {
-      try {
-        await updateDoc(doc(db, 'chat', msg.id), {
-          reports: arrayRemove(user.uid),
-        });
-        const newCount = Math.max(0, reportCountToday - 1);
-        await setDoc(doc(db, 'users', user.uid, 'moderation', 'daily'), { date: today, count: newCount });
-        setReportCountToday(newCount);
-        toast.success(t.laporanDibatal);
-      } catch {
-        toast.error(t.gagalBatalLaporan);
-      }
-      return;
-    }
-
-    if (reportCountToday >= DAILY_REPORT_LIMIT) {
-      toast.error(t.hadLaporan(DAILY_REPORT_LIMIT));
-      return;
-    }
-
-    try {
-      const newReports = [...msg.reports, user.uid];
-      const shouldHide = newReports.length >= REPORT_THRESHOLD;
-
-      await updateDoc(doc(db, 'chat', msg.id), {
-        reports: arrayUnion(user.uid),
-        ...(shouldHide ? { hidden: true } : {}),
-      });
-
-      if (shouldHide) {
-        const mk = monthKey();
-        const senderRef = doc(db, 'challenge', mk, 'participants', msg.uid);
-        const senderSnap = await getDoc(senderRef);
-        if (senderSnap.exists()) {
-          const mc = (senderSnap.data().muteCount ?? 0) + 1;
-          const durMin = MUTE_DURATIONS_MIN[Math.min(mc - 1, MUTE_DURATIONS_MIN.length - 1)];
-          const mutedUntil = Timestamp.fromMillis(Date.now() + durMin * 60000);
-          await updateDoc(senderRef, { mutedUntil, muteCount: mc });
-        }
-      }
-
-      const newCount = reportCountToday + 1;
-      await setDoc(doc(db, 'users', user.uid, 'moderation', 'daily'), { date: today, count: newCount });
-      setReportCountToday(newCount);
-      toast.success(t.laporanDihantar);
-    } catch {
-      toast.error(t.gagalLapor);
-    }
-  };
-
-  // ─── Edit / Delete own message ────────────────────────────────────────────
-
-  const editMessage = async (msg: ChatMessage) => {
-    const trimmed = editMsgInput.trim();
-    if (!trimmed || trimmed === msg.text) { setEditingMsgId(null); return; }
-    try {
-      await updateDoc(doc(db, 'chat', msg.id), {
-        text: trimmed,
-        editedAt: serverTimestamp(),
-      });
-      setEditingMsgId(null);
-    } catch {
-      toast.error(t.gagalEditMesej);
-    }
-  };
-
-  const deleteMessage = async (msgId: string) => {
-    try {
-      await deleteDoc(doc(db, 'chat', msgId));
-    } catch {
-      toast.error(t.gagalPadamMesej);
-    }
-  };
-
   // ─── Derived values ───────────────────────────────────────────────────────
 
   const estimation = estimateCompletion(total, dailyRate, bahasa);
@@ -849,7 +612,6 @@ export default function QadaSolatPage() {
   const TAB_LABEL: [Tab, string][] = [
     ['rekod', t.tabRekod],
     ['cabaran', t.tabCabaran],
-    ['chat', t.tabSembang],
   ];
 
   return (
@@ -966,7 +728,7 @@ export default function QadaSolatPage() {
               {TAB_LABEL.map(([tb, label]) => (
                 <button
                   key={tb}
-                  onClick={() => { if (tb === 'chat') setUnreadChat(false); setTab(tb); }}
+                  onClick={() => setTab(tb)}
                   className="group relative rounded-full px-4 py-1.5 text-sm pointer-coarse:min-h-11"
                 >
                   {tab === tb && (
@@ -979,9 +741,6 @@ export default function QadaSolatPage() {
                   <span className={cn('relative', tab === tb ? 'font-semibold' : 'text-muted-foreground group-hover:text-foreground')}>
                     {label}
                   </span>
-                  {tb === 'chat' && unreadChat && tab !== 'chat' && (
-                    <span className="relative ml-1.5 inline-block size-1.5 rounded-full bg-w4 align-top" />
-                  )}
                 </button>
               ))}
             </div>
@@ -1126,7 +885,7 @@ export default function QadaSolatPage() {
               </div>
 
             /* ── Cabaran ────────────────────────────────────────────────── */
-            ) : tab === 'cabaran' ? (
+            ) : (
               <div className="pt-8">
                 <h2 className="paparan text-2xl">{t.bulanIni}</h2>
                 {myChallenge ? (
@@ -1215,7 +974,6 @@ export default function QadaSolatPage() {
 
                   {([
                     [Calculator, 5, t.caraDikira, t.notaKiraan],
-                    [MessageCircle, 1, t.adabTajuk, t.notaAdab],
                   ] as [LucideIcon, number, string, string[]][]).map(([ikon, w, tajuk, nota]) => (
                     <section key={tajuk} className="kad p-5 sm:p-6">
                       <div className="flex items-center gap-3">
@@ -1242,153 +1000,6 @@ export default function QadaSolatPage() {
                       {t.namaSamaranHuraian}
                     </p>
                   </section>
-                </div>
-              </div>
-
-            /* ── Sembang ────────────────────────────────────────────────── */
-            ) : (
-              <div className="pt-8">
-                <div className="flex max-w-2xl items-baseline justify-between gap-4">
-                  <h2 className="paparan text-2xl">{t.sembang}</h2>
-                  {reportCountToday > 0 && (
-                    <p className="rounded-full bg-amaran-lembut px-3 py-1 text-xs font-medium text-amaran">
-                      {t.laporan} {reportCountToday}/{DAILY_REPORT_LIMIT}
-                    </p>
-                  )}
-                </div>
-
-                <div className="kad mt-5 flex max-w-2xl flex-col overflow-hidden">
-                  <div className="flex h-[55vh] min-h-80 flex-col justify-end overflow-y-auto px-4 py-4">
-                    {messages.length === 0 ? (
-                      <div className="flex flex-col items-center py-16 text-center text-muted-foreground">
-                        <CipIkon ikon={MessageCircle} w={1} />
-                        <p className="mt-3">{t.tiadaMesej}</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-1">
-                        {messages.map(msg => {
-                          if (msg.hidden && msg.uid !== user.uid) return null;
-                          const isMe = msg.uid === user.uid;
-                          const iReported = msg.reports.includes(user.uid);
-                          const ts = msg.createdAt ? new Date(msg.createdAt.toMillis()) : null;
-                          const ageMs = msg.createdAt ? Date.now() - msg.createdAt.toMillis() : Infinity;
-                          const canEditDelete = isMe && !msg.hidden && ageMs < EDIT_DELETE_LIMIT_MS;
-                          const isEditingThis = editingMsgId === msg.id;
-                          const w = warnaSamaran(msg.alias ?? '');
-                          return (
-                            <div key={msg.id} className={`flex flex-col gap-0.5 py-0.5 ${isMe ? 'items-end' : 'items-start'}`}>
-                              {!isMe && (
-                                <span className={cn('px-1 text-xs font-semibold', w.teks)}>{msg.alias}</span>
-                              )}
-                              {isEditingThis ? (
-                                <div className={`flex max-w-[78%] items-center gap-2 ${isMe ? 'flex-row-reverse' : ''}`}>
-                                  <input
-                                    type="text"
-                                    value={editMsgInput}
-                                    onChange={e => setEditMsgInput(e.target.value)}
-                                    onKeyDown={e => {
-                                      if (e.key === 'Enter') editMessage(msg);
-                                      if (e.key === 'Escape') setEditingMsgId(null);
-                                    }}
-                                    onBlur={() => editMessage(msg)}
-                                    maxLength={300}
-                                    className="min-w-0 flex-1 rounded-2xl bg-accent px-3.5 py-2 text-sm text-accent-foreground ring-2 ring-primary/40 focus:outline-none"
-                                    autoFocus
-                                  />
-                                  <button
-                                    onMouseDown={e => { e.preventDefault(); setConfirmAction({ type: 'delete', msg }); setEditingMsgId(null); }}
-                                    className="shrink-0 rounded-full px-3 py-1 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 pointer-coarse:min-h-11"
-                                  >{t.padam}</button>
-                                </div>
-                              ) : (
-                                <div
-                                  onClick={() => {
-                                    if (canEditDelete) { setEditingMsgId(msg.id); setEditMsgInput(msg.text); }
-                                    else if (!isMe && !msg.hidden) {
-                                      iReported
-                                        ? reportMessage(msg)
-                                        : setConfirmAction({ type: 'report', msg });
-                                    }
-                                  }}
-                                  className={cn(
-                                    'max-w-[78%] rounded-3xl px-4 py-2 text-sm leading-relaxed transition-opacity',
-                                    (canEditDelete || (!isMe && !msg.hidden)) && 'cursor-pointer active:opacity-70',
-                                    isMe
-                                      ? 'rounded-br-md bg-accent text-accent-foreground'
-                                      : msg.hidden
-                                        ? 'rounded-bl-md bg-muted italic text-muted-foreground'
-                                        : cn('rounded-bl-md text-foreground', w.lembut),
-                                  )}
-                                >
-                                  {msg.hidden && msg.uid === user.uid ? t.mesejDisembunyi : msg.text}
-                                </div>
-                              )}
-                              {ts && (
-                                <span className="px-1 text-xs text-muted-foreground">
-                                  {ts.getHours() % 12 || 12}:{String(ts.getMinutes()).padStart(2, '0')} {ts.getHours() < 12 ? 'AM' : 'PM'}
-                                  {msg.editedAt && <span className="ml-1">{t.diedit}</span>}
-                                </span>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                    <div ref={messagesEndRef} />
-                  </div>
-
-                  {confirmAction && (
-                    <div className="mx-3 mb-3 rounded-2xl border border-border bg-card px-4 py-3.5">
-                      <p className="font-semibold">
-                        {confirmAction.type === 'delete' ? t.padamMesejIni : t.laporMesejIni}
-                      </p>
-                      <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{confirmAction.msg.text}</p>
-                      {confirmAction.type === 'delete' && (
-                        <p className="mt-1 text-xs text-muted-foreground">{t.padamMesejKekal}</p>
-                      )}
-                      <div className="mt-3 flex justify-end gap-2">
-                        <button
-                          onClick={() => setConfirmAction(null)}
-                          className="rounded-full border border-border px-4 py-1.5 text-sm font-medium transition-colors hover:bg-muted pointer-coarse:min-h-11"
-                        >{t.batal}</button>
-                        <button
-                          onClick={() => {
-                            if (confirmAction.type === 'delete') deleteMessage(confirmAction.msg.id);
-                            else reportMessage(confirmAction.msg);
-                            setConfirmAction(null);
-                          }}
-                          className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors pointer-coarse:min-h-11 ${confirmAction.type === 'delete'
-                            ? 'bg-destructive text-white hover:bg-destructive/90'
-                            : 'bg-primary text-primary-foreground hover:bg-primary/90'
-                            }`}
-                        >
-                          {confirmAction.type === 'delete' ? t.yaPadam : t.yaLapor}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="flex shrink-0 items-center gap-2 border-t border-border/50 p-3">
-                    <input
-                      type="text"
-                      value={chatInput}
-                      onChange={e => setChatInput(e.target.value)}
-                      onKeyDown={e => {
-                        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
-                      }}
-                      placeholder={t.tulisMesej}
-                      maxLength={300}
-                      className="min-w-0 flex-1 rounded-full bg-muted px-4 py-2.5 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
-                    />
-                    <button
-                      onClick={sendChat}
-                      disabled={!chatInput.trim() || sendingChat}
-                      aria-label={t.hantarMesej}
-                      className="sentuh flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-30"
-                    >
-                      <SendHorizontal className="size-4" />
-                    </button>
-                  </div>
                 </div>
               </div>
             )}
@@ -1459,7 +1070,7 @@ function RangkaMuat() {
 
       <div className="mt-10">
         <Skeleton className="flex w-fit rounded-full p-1">
-          {[t.tabRekod, t.tabCabaran, t.tabSembang].map(label => (
+          {[t.tabRekod, t.tabCabaran].map(label => (
             <span key={label} className="invisible px-4 py-1.5 text-sm font-semibold pointer-coarse:min-h-11">{label}</span>
           ))}
         </Skeleton>

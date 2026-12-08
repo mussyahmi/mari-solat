@@ -35,8 +35,6 @@ func simpanSamaran(db: Firestore, uid: String, baru: String, lama: String?) asyn
         let peserta = db.document("challenge/\(bulan)/participants/\(uid)")
         if try await peserta.getDocument().exists { b.updateData(["alias": baru], forDocument: peserta) }
     }
-    let sembang = try await db.collection("chat").whereField("uid", isEqualTo: uid).getDocuments()
-    for d in sembang.documents { b.updateData(["alias": baru], forDocument: d.reference) }
     try await b.commit()
     return .berjaya
 }

@@ -22,7 +22,7 @@ public func kunciBulan(_ kini: Date, bilangan: Int = 24) -> [String] {
 }
 
 /// Laluan dokumen yang dipadam, mengikut urutan: tahun, amalan, qada, moderation,
-/// `lain` (alias/peserta/chat/token), kemudian users/{uid}.
+/// `lain` (alias/peserta/token), kemudian users/{uid}.
 public func laluanPadam(uid: String, amalanIds: [String], tahunPerAmalan: [String: [String]],
                         lain: [String]) -> [String] {
     let u = "users/\(uid)"

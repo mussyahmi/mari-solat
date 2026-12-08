@@ -9,7 +9,7 @@ import java.time.LocalDate
 
 /**
  * Laluan dokumen yang dipadam (di bawah pengguna), mengikut urutan:
- * tahun, amalan, qada, moderation, `lain` (alias/peserta/chat/token), kemudian users/{uid}.
+ * tahun, amalan, qada, moderation, `lain` (alias/peserta/token), kemudian users/{uid}.
  */
 fun laluanPadam(
     uid: String,
@@ -50,7 +50,6 @@ private suspend fun jalankanPadam(db: FirebaseFirestore, user: FirebaseUser) {
     val lain = buildList {
         db.collection("aliases").whereEqualTo("uid", uid).get().await().documents.forEach { add("aliases/${it.id}") }
         kunciBulan(LocalDate.now(), 24).forEach { add("challenge/$it/participants/$uid") }
-        db.collection("chat").whereEqualTo("uid", uid).get().await().documents.forEach { add("chat/${it.id}") }
         db.collection("fcm_tokens").whereEqualTo("uid", uid).get().await().documents.forEach { add("fcm_tokens/${it.id}") }
     }
     val laluan = laluanPadam(uid, amalan, tahun, lain)

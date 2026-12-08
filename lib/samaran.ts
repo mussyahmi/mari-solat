@@ -1,11 +1,9 @@
-import {
-  collection, doc, getDoc, getDocs, query, where, writeBatch,
-} from 'firebase/firestore';
+import { doc, getDoc, writeBatch } from 'firebase/firestore';
 import { db } from '@/firebase';
 import { generateAlias, kunciBulanCabaran } from '@/lib/qada';
 
 /**
- * Nama samaran: nama awanama pengguna dalam Cabaran Qada dan sembangnya. Nama sebenar tidak
+ * Nama samaran: nama awanama pengguna dalam Cabaran Qada. Nama sebenar tidak
  * pernah dipaparkan. Dikongsi oleh /qada-solat dan butang akaun di kepala (dan dicerminkan
  * oleh aplikasi Android dan iOS, yang menulis dokumen yang sama).
  */
@@ -21,8 +19,8 @@ export async function cariSamaranBebas(): Promise<string> {
 }
 
 /**
- * Simpan [baru] sebagai nama samaran [uid] dalam satu kelompok: daftar nama, profil, peserta
- * cabaran bulan ini dan mesej sembang lama. 'diguna' jika orang lain sudah memilikinya.
+ * Simpan [baru] sebagai nama samaran [uid] dalam satu kelompok: daftar nama, profil dan peserta
+ * cabaran. 'diguna' jika orang lain sudah memilikinya.
  * Ralat rangkaian dilempar.
  */
 export async function simpanSamaran(uid: string, lama: string, baru: string): Promise<'ok' | 'diguna'> {
@@ -41,9 +39,6 @@ export async function simpanSamaran(uid: string, lama: string, baru: string): Pr
     const peserta = doc(db, 'challenge', bulan, 'participants', uid);
     if ((await getDoc(peserta)).exists()) batch.update(peserta, { alias: baru });
   }
-
-  const sembang = await getDocs(query(collection(db, 'chat'), where('uid', '==', uid)));
-  sembang.forEach(d => batch.update(d.ref, { alias: baru }));
 
   await batch.commit();
   return 'ok';
