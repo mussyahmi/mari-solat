@@ -21,6 +21,15 @@ export type Entri = {
 
 export const CHANGELOG: Entri[] = [
   {
+    versi: '2.4.1',
+    tarikh: '2026-12-08',
+    perubahan: { ms: [], en: [] },
+    baiki: {
+      ms: ['Sembang dibuang daripada Qada Solat'],
+      en: ['Chat removed from Qada Solat'],
+    },
+  },
+  {
     versi: '2.4.0',
     tarikh: '2026-12-07',
     perubahan: {
