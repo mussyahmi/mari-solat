@@ -48,7 +48,8 @@ import { spring } from "@/lib/motion";
 
 type Hari = "semalam" | "hariIni" | "esok";
 type WaktuMengikutHari = Partial<Record<Hari, WaktuSolat>>;
-type Seterusnya = { label: Waktu | null; masa: Date | null };
+/** `esok`: sasaran ialah Subuh esok (selepas Isyak); grid hari ini tidak menyerlahkan apa-apa, seperti apl. */
+type Seterusnya = { label: Waktu | null; masa: Date | null; esok?: boolean };
 
 const ms = {
   hari: { semalam: "Semalam", hariIni: "Hari ini", esok: "Esok" } as Record<Hari, string>,
@@ -299,7 +300,7 @@ export default function HalamanUtama() {
     // pada Hari ini sehingga tarikh benar-benar bertukar pada 12 tengah malam.
     const subuhEsok = parseTime(waktuHari.esok?.subuh ?? waktu.subuh);
     subuhEsok.setDate(subuhEsok.getDate() + 1);
-    setSeterusnya({ label: hari === "hariIni" ? "subuh" : null, masa: subuhEsok });
+    setSeterusnya({ label: hari === "hariIni" ? "subuh" : null, masa: subuhEsok, esok: true });
   }, [waktuHari, hari, kini]);
 
 
@@ -436,7 +437,7 @@ export default function HalamanUtama() {
 
           {/* Grid lapan waktu untuk setiap hari; hari ini juga mendapat kad lima
               waktu yang boleh ditanda di bawahnya. */}
-          <RelWaktu waktu={waktuDipapar} minit={minit} seterusnya={hariIni ? seterusnya.label : null} hariIni={hariIni} />
+          <RelWaktu waktu={waktuDipapar} minit={minit} seterusnya={hariIni && !seterusnya.esok ? seterusnya.label : null} hariIni={hariIni} />
           {hariIni && <StatusHariIni waktu={waktuDipapar} kini={kini} sembunyiLogMasuk={notisPrivasiBuka} />}
 
           {/* Kategori waktu dan satu pertiga malam kini dalam kad langit; kiblat
