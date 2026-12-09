@@ -21,6 +21,15 @@ export type Entri = {
 
 export const CHANGELOG: Entri[] = [
   {
+    versi: '2.4.2',
+    tarikh: '2026-12-09',
+    perubahan: { ms: [], en: [] },
+    baiki: {
+      ms: ['Selepas Isyak, Hari ini tidak lagi menyerlahkan Subuh yang sudah berlalu'],
+      en: ['After Isyak, Today no longer highlights the Subuh that has already passed'],
+    },
+  },
+  {
     versi: '2.4.1',
     tarikh: '2026-12-08',
     perubahan: { ms: [], en: [] },
