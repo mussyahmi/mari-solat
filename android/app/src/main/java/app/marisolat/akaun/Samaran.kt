@@ -3,6 +3,7 @@ package app.marisolat.akaun
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 import java.time.LocalDate
+import java.util.Locale
 import kotlin.random.Random
 
 /** Nama samaran tanpa nama; sama dengan senarai web: kata nama + kata sifat, mis. "KucingTenang". */
@@ -31,7 +32,7 @@ suspend fun calonBebas(rawak: Random = Random.Default, cuba: Int = 15, wujud: su
 }
 
 /** `yyyy-MM` mengikut waktu tempatan (seperti `monthKey()` web). */
-fun kunciBulanIni(hariIni: LocalDate): String = "%04d-%02d".format(hariIni.year, hariIni.monthValue)
+fun kunciBulanIni(hariIni: LocalDate): String = String.format(Locale.ROOT, "%04d-%02d", hariIni.year, hariIni.monthValue)
 
 /**
  * Kunci bulan cabaran yang mungkin: bulan tempatan dan bulan MYT (berbeza hanya di sempadan

@@ -6,6 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import java.util.Locale
 import org.junit.Test
 
 class QadaTest {
@@ -232,5 +233,18 @@ class QadaTest {
         assertTrue(p.qadaDone)
         assertNotNull(PesertaCabaran.dariPeta(mapOf("streak" to Double.NaN, "totalQada" to true)))
         assertEquals(0, PesertaCabaran.dariPeta(mapOf("streak" to Double.NaN, "totalQada" to true)).totalQada)
+    }
+
+    @Test fun lokalNonAsciiTidakRosakkanKunci() {
+        val asal = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+            assertEquals("2026-12-09", tarikhTempatan(LocalDate.of(2026, 12, 9)))
+            assertEquals("2026-12", pilihanBulan(LocalDate.of(2026, 12, 9)).first())
+            assertEquals("2026-12", app.marisolat.akaun.kunciBulanIni(LocalDate.of(2026, 12, 9)))
+            assertEquals("2027-01", app.marisolat.akaun.kunciBulan(LocalDate.of(2026, 12, 2), 24).first())
+        } finally {
+            Locale.setDefault(asal)
+        }
     }
 }

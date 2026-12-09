@@ -2,6 +2,7 @@ package app.marisolat.qada
 
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -163,7 +164,7 @@ private const val MULA_TAHUN = 2026
 private const val MULA_BULAN = 4
 
 /** Tarikh `YYYY-MM-DD` (seperti `localDateStr` web). */
-fun tarikhTempatan(d: LocalDate): String = "%04d-%02d-%02d".format(d.year, d.monthValue, d.dayOfMonth)
+fun tarikhTempatan(d: LocalDate): String = String.format(Locale.ROOT, "%04d-%02d-%02d", d.year, d.monthValue, d.dayOfMonth)
 
 /** Bilangan hari dari [a] ke [b] (`YYYY-MM-DD`); 999 jika salah satu kosong atau tidak sah. */
 fun hariAntara(a: String, b: String): Int {
@@ -318,7 +319,7 @@ fun pilihanBulan(hariIni: LocalDate): List<String> {
     val hasil = mutableListOf<String>()
     repeat(24) {
         if (y < MULA_TAHUN || (y == MULA_TAHUN && m < MULA_BULAN)) return hasil
-        hasil.add("%04d-%02d".format(y, m))
+        hasil.add(String.format(Locale.ROOT, "%04d-%02d", y, m))
         m -= 1
         if (m == 0) { m = 12; y -= 1 }
     }
