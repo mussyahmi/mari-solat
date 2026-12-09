@@ -229,4 +229,20 @@ final class QadaTest: XCTestCase {
         XCTAssertEqual(Set(p.peta().keys), ["uid", "alias", "streak", "longestStreak", "activeDays",
                                             "totalQada", "lastLogDate", "qadaDone"])
     }
+
+    func testAngkaNSNumber() {
+        let r = RekodQada(peta: ["subuh": NSNumber(value: 1), "zohor": NSNumber(value: 0),
+                                 "asar": NSNumber(value: 5), "maghrib": 3.0,
+                                 "isyak": NSNumber(value: true), "dailyRate": NSNumber(value: 1),
+                                 "initialTotal": NSNumber(value: 0), "streak": NSNumber(value: 1)])
+        XCTAssertEqual(r.kira, k(1, 0, 5, 3, 0))
+        XCTAssertEqual(r.streak, 1); XCTAssertEqual(r.jumlahAwal, 0); XCTAssertEqual(r.kadarHarian, 1)
+        XCTAssertEqual(RekodQada(peta: ["dailyRate": true]).kadarHarian, 1)
+        XCTAssertEqual(RekodQada(peta: ["streak": Double.nan, "subuh": 1e30]).streak, 0)
+        let p = PesertaCabaran(peta: ["streak": NSNumber(value: 1), "longestStreak": NSNumber(value: 0),
+                                      "activeDays": NSNumber(value: 5), "totalQada": 3.0,
+                                      "qadaDone": true])
+        XCTAssertEqual([p.streak, p.longestStreak, p.activeDays, p.totalQada], [1, 0, 5, 3])
+        XCTAssertTrue(p.qadaDone)
+    }
 }

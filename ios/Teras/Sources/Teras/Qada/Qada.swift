@@ -53,11 +53,18 @@ public struct KiraQada: Equatable, Sendable {
     }
 }
 
-/// Nombor Firestore (Int atau Double, bukan Bool) kepada Int; selain itu nil.
+/// Nombor Firestore (NSNumber, Int atau Double) kepada Int; selain itu nil.
+/// Boolean sebenar ditolak (NSNumber 0/1 ialah nombor, bukan boolean).
 private func angka(_ v: Any?) -> Int? {
-    if v is Bool { return nil }
+    guard let v else { return nil }
+    if let n = v as? NSNumber {
+        if CFGetTypeID(n) == CFBooleanGetTypeID() { return nil }
+        if let i = Int(exactly: n.int64Value), Double(i) == n.doubleValue { return i }
+        let d = n.doubleValue
+        return d.isFinite ? Int(exactly: d.rounded(.towardZero)) : nil
+    }
     if let i = v as? Int { return i }
-    if let d = v as? Double { return Int(d) }
+    if let d = v as? Double, d.isFinite { return Int(exactly: d.rounded(.towardZero)) }
     return nil
 }
 
