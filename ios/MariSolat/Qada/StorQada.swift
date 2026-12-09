@@ -46,7 +46,8 @@ final class StorQada {
     /// Bulan yang dokumen pesertanya berjaya dibaca ke `cabaranSaya` (jadi nil bermaksud "tiada");
     /// nil jika belum diketahui.
     @ObservationIgnored private var bulanCabaran: String?
-    /// Naik pada setiap muat dan setiap perubahan tempatan: hasil muat yang lebih lama dibuang.
+    /// Naik pada setiap muat dan pada `kosongkan()` sahaja: hasil muat yang lebih lama dibuang.
+    /// Tulisan tidak menaikkannya (tulisan tidak boleh bermula semasa muat).
     @ObservationIgnored private var generasi = 0
     @ObservationIgnored private weak var profil: ProfilAkaun?
     @ObservationIgnored private let db = Firestore.firestore()
@@ -64,6 +65,7 @@ final class StorQada {
             uid = u
         }
         // Simpanan sedang berjalan: keadaan tempatan lebih baharu daripada yang akan dibaca.
+        // (Sebaliknya, tulisan diabaikan semasa `memuat`, jadi kedua-duanya tidak pernah bertindih.)
         guard !menyimpan else { return }
         generasi += 1
         let gen = generasi
@@ -82,7 +84,6 @@ final class StorQada {
             if snap.exists, let data = snap.data() {
                 let h = muatRekod(RekodQada(peta: data), hariIni: hariIni)
                 rekod = h.rekod
-                rekodDimuat = true
                 if h.tulisSemula {
                     try await rujukRekod(u).setData(h.rekod.peta())
                     guard masih(u, gen) else { return }
@@ -103,6 +104,8 @@ final class StorQada {
         } catch {
             guard masih(u, gen) else { return }
             print("StorQada: muat gagal: \(error)")
+            // Muat semula gagal: rekod dalam ingatan mungkin lapuk, jadi tiada tulisan sehingga muat berjaya.
+            rekodDimuat = false
             ralat = "qada_gagal_muat"
         }
     }
@@ -145,11 +148,10 @@ final class StorQada {
 
     /// Satu ketikan +1 / -1 (`qadaSatu` → `confirmLog` web).
     func qadaSatu(_ s: SolatQada, delta: Int) async {
-        guard let u = uid, rekodDimuat, !menyimpan else { return }
+        guard let u = uid, rekodDimuat, !memuat, !menyimpan else { return }
         let hariIni = tarikhTempatan(Date())
         guard let input = inputSatu(rekod, solat: s, delta: delta, hariIni: hariIni) else { return }
         menyimpan = true
-        generasi += 1
         defer { if uid == u { menyimpan = false } }
 
         let hasil = logQada(rekod, input: input, hariIni: hariIni, kini: kiniISO())
@@ -194,9 +196,8 @@ final class StorQada {
 
     /// Batal log hari ini (`undoToday` web).
     func batal() async {
-        guard let u = uid, rekodDimuat, !menyimpan else { return }
+        guard let u = uid, rekodDimuat, !memuat, !menyimpan else { return }
         menyimpan = true
-        generasi += 1
         defer { if uid == u { menyimpan = false } }
 
         let baru = batalLog(rekod)
@@ -221,19 +222,18 @@ final class StorQada {
 
     /// Suntingan terus baki satu waktu (+/- atau nombor ditaip).
     func ubahKira(_ s: SolatQada, nilai: Int) async {
-        guard let u = uid, rekodDimuat, !menyimpan else { return }
+        guard let u = uid, rekodDimuat, !memuat, !menyimpan else { return }
         await simpanPerubahan(kiraDiubah(rekod, solat: s, nilai: nilai, kini: kiniISO()), uid: u)
     }
 
     /// Kadar harian −/+ (minimum 1).
     func ubahKadar(_ delta: Int) async {
-        guard let u = uid, rekodDimuat, !menyimpan else { return }
+        guard let u = uid, rekodDimuat, !memuat, !menyimpan else { return }
         await simpanPerubahan(kadarDiubah(rekod, delta: delta), uid: u)
     }
 
     private func simpanPerubahan(_ baru: RekodQada, uid u: String) async {
         menyimpan = true
-        generasi += 1
         defer { if uid == u { menyimpan = false } }
         rekod = baru
         _ = await simpan(baru, uid: u)
