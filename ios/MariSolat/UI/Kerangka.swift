@@ -6,14 +6,16 @@ import UIKit
 /// Skema URL aplikasi; widget memakai `marisolat://hari-ini`.
 let SKEMA_URL = "marisolat"
 
-/// Empat tab; ikon sepadan dengan bar bawah web (Clock3, Sprout, Compass) dan gear untuk Tetapan.
+/// Lima tab; ikon sepadan dengan bar bawah web (Clock3, Sprout, kalendar bertanda untuk Qada,
+/// Compass) dan gear untuk Tetapan.
 enum TabUtama: Int, CaseIterable {
-    case hariIni, jejak, kiblat, tetapan
+    case hariIni, jejak, qada, kiblat, tetapan
 
     var kunciLabel: String {
         switch self {
         case .hariIni: return "tab_hari_ini"
         case .jejak: return "tab_jejak"
+        case .qada: return "tab_qada"
         case .kiblat: return "tab_kiblat"
         case .tetapan: return "tab_tetapan"
         }
@@ -23,6 +25,7 @@ enum TabUtama: Int, CaseIterable {
         switch self {
         case .hariIni: return "clock"
         case .jejak: return "leaf"
+        case .qada: return "calendar.badge.checkmark"
         case .kiblat: return "safari"
         case .tetapan: return "gearshape"
         }
@@ -41,18 +44,28 @@ struct Kerangka: View {
     @State private var tab: TabUtama = .hariIni
     /// Bertambah setiap kali Hari ini diketik semula (tab atau logo): tutup Peringatan, tatal ke atas.
     @State private var hariIniSemula = 0
+    /// Bertambah setiap kali tab Qada diketik semula: tatal ke atas.
+    @State private var qadaSemula = 0
     @State private var fasa: Fasa = .siang
     /// Tab yang kandungannya sudah ditatal dari bahagian paling atas (kepala menjadi kaca).
     @State private var ditatal: Set<TabUtama> = []
     /// Jarak tatal setiap tab, untuk basuhan yang menatal bersama kandungan.
     @State private var tatalTab = Dictionary(uniqueKeysWithValues: TabUtama.allCases.map { ($0, TatalBasuh()) })
     @Environment(Akaun.self) private var akaun
-    @State private var profil = ProfilAkaun()
+    @State private var profil: ProfilAkaun
+    /// Stor Qada dengan ProfilAkaun yang sama, supaya baki dalam lembaran akaun dikemas kini selepas simpan.
+    @State private var qada: StorQada
     @State private var lembaranAkaun = false
     @State private var pemilihSamaran = false
     /// Tutup lembaran akaun dahulu, buka pemilih selepas ia selesai ditutup.
     @State private var terusKePemilih = false
     private let bekas = Bekas.kongsi
+
+    init() {
+        let p = ProfilAkaun()
+        _profil = State(initialValue: p)
+        _qada = State(initialValue: StorQada(profil: p))
+    }
 
     var body: some View {
         let t = tema.tetapan
@@ -61,6 +74,7 @@ struct Kerangka: View {
             .background {
                 KetikSemulaTab(dipilih: tab.rawValue, bilangan: TabUtama.allCases.count) { i in
                     if i == TabUtama.hariIni.rawValue { hariIniSemula += 1 }
+                    if i == TabUtama.qada.rawValue { qadaSemula += 1 }
                 }
             }
             .foregroundStyle(tema.onBackground)
@@ -71,13 +85,19 @@ struct Kerangka: View {
                     .animation(.default, value: bekas.pemain.sedangMain)
             }
             .environment(profil)
-            .onChange(of: akaun.pengguna?.uid, initial: true) { _, uid in profil.penggunaBerubah(uid) }
+            .environment(qada)
+            .onChange(of: akaun.pengguna?.uid, initial: true) { _, uid in
+                profil.penggunaBerubah(uid)
+                // Log keluar: buang keadaan Qada akaun lama di mana-mana tab pun pengguna berada.
+                // (uid baharu dimuat oleh tab Qada; StorQada.muat mengosongkan uid lain dahulu.)
+                if uid == nil { qada.kosongkan() }
+            }
             .sheet(isPresented: $lembaranAkaun, onDismiss: {
                 if terusKePemilih { terusKePemilih = false; pemilihSamaran = true }
             }) {
                 LembaranAkaun(
                     onSamaran: { profil.bukaSamaran(); terusKePemilih = true; lembaranAkaun = false },
-                    onQada: { lembaranAkaun = false; bukaPautan(laluan: "qada-solat") },
+                    onQada: { lembaranAkaun = false; tab = .qada },
                     onKeluar: { lembaranAkaun = false; akaun.keluar() }
                 )
                 .environment(tema).environment(akaun).environment(profil)
@@ -155,6 +175,7 @@ struct Kerangka: View {
         switch k {
         case .hariIni: HariIniSkrin(semula: hariIniSemula, onBukaJejak: { tab = .jejak }, onBukaTetapan: { tab = .tetapan })
         case .jejak: JejakSkrin()
+        case .qada: QadaSkrin(keAtas: qadaSemula, onSamaran: { pemilihSamaran = true })
         case .kiblat: KiblatSkrin()
         case .tetapan: TetapanSkrin(onSamaran: { pemilihSamaran = true })
         }

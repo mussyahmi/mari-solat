@@ -36,6 +36,19 @@ final class LawatanSkrin: XCTestCase {
         tangkap("\(p)-jejak-1", app)
         for i in 2...4 { app.swipeUp(velocity: .slow); tangkap("\(p)-jejak-\(i)", app) }
 
+        // Qada: tanpa log masuk (simulator) hanya kad log masuk; dengan log masuk, Rekod dan Cabaran.
+        tab(["Qada"], app)
+        sleep(2)
+        tatalKeAtas(app)
+        tangkap("\(p)-qada-1", app)
+        for i in 2...3 { app.swipeUp(velocity: .slow); tangkap("\(p)-qada-\(i)", app) }
+        if let cabaran = cari(app.buttons, ["Cabaran", "Challenge"], app) {
+            tatalKeAtas(app)
+            if cabaran.isHittable { cabaran.tap(); sleep(2) }
+            tangkap("\(p)-qada-cabaran-1", app)
+            for i in 2...3 { app.swipeUp(velocity: .slow); tangkap("\(p)-qada-cabaran-\(i)", app) }
+        }
+
         tab(["Kiblat", "Qibla"], app)
         sleep(2)
         tatalKeAtas(app)
