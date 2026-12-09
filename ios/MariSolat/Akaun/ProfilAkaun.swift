@@ -39,6 +39,13 @@ final class ProfilAkaun {
         muatBaki()
     }
 
+    /// Samaran yang dibaca atau dicipta oleh stor Qada (seperti `tukarAlias` web), supaya
+    /// lembaran akaun dan Tetapan menunjukkannya tanpa baca semula.
+    func samaranDiketahui(_ s: String, uid uidSamaran: String) {
+        guard uid == uidSamaran else { return }
+        samaran = s
+    }
+
     /// Baca baki qada (dipanggil bila lembaran akaun dibuka).
     func muatBaki() {
         guard let uidSemasa = uid else { return }
