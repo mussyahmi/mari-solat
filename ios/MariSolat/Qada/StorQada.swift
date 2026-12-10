@@ -42,7 +42,8 @@ final class StorQada {
     @ObservationIgnored private var sebelumCabaran: SebelumCabaran = .tidakDiketahui
     /// `qada/counts` uid ini sudah berjaya dibaca. Tiada tulisan sebelum itu, supaya muat yang gagal
     /// tidak pernah menulis nilai lalai (semua 0) di atas baki sebenar.
-    @ObservationIgnored private var rekodDimuat = false
+    /// Diperhati (baca sahaja di luar) supaya UI tidak memaparkan kawalan bila stor tidak boleh menulis.
+    private(set) var rekodDimuat = false
     /// Bulan yang dokumen pesertanya berjaya dibaca ke `cabaranSaya` (jadi nil bermaksud "tiada");
     /// nil jika belum diketahui.
     @ObservationIgnored private var bulanCabaran: String?

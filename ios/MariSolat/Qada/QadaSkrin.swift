@@ -115,10 +115,13 @@ struct QadaSkrin: View {
         SkrolTab(keAtas: keAtas) {
             if uid == nil {
                 KadMasukQada(sedang: sedangMasuk, ralat: ralatMasuk, onMasuk: masuk)
-            } else if dimuatUntuk != uid {
-                RangkaQada()
-            } else {
+            } else if qada.rekodDimuat {
                 kandungan
+            } else if dimuatUntuk != uid || qada.memuat {
+                RangkaQada()
+            } else if let uid {
+                // Muat gagal: stor tidak menulis sehingga muat berjaya, jadi tiada kawalan (bukan baki sifar).
+                GagalMuatQada { Task { await qada.muat(uid: uid) } }
             }
         }
         .overlay(alignment: .bottom) {
@@ -212,6 +215,23 @@ struct QadaSkrin: View {
         tugasTost = Task {
             try? await Task.sleep(for: .seconds(saat))
             if !Task.isCancelled { withAnimation(kurangGerak ? nil : .easeIn(duration: 0.2)) { tost = nil } }
+        }
+    }
+}
+
+// MARK: - Gagal muat
+
+/// Muat pertama gagal: tajuk, sebab dan Cuba lagi, tanpa baki atau kawalan.
+private struct GagalMuatQada: View {
+    @Environment(Tema.self) private var tema
+    let onCubaLagi: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(T.teks("qada_tajuk")).paparan(36).accessibilityAddTraits(.isHeader)
+            Text(T.teks("qada_gagal_muat")).foregroundStyle(tema.onSurfaceVariant)
+                .fixedSize(horizontal: false, vertical: true)
+            ButangPil(label: T.teks("data_cuba_lagi"), aksi: onCubaLagi)
         }
     }
 }
