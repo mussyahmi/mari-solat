@@ -291,4 +291,8 @@
     <string name="peringatan_siap">done</string>
     <string name="peringatan_lihat_semua">See all reminders</string>
     <string name="peringatan_kembali">Back to Today</string>
+    <string name="qada_gagal_muat">Your qada data couldn\'t be loaded. Your records weren\'t changed. Check your connection and try again in a moment.</string>
+    <string name="qada_gagal_simpan">Your change wasn\'t saved to your account. Check your connection and try again in a moment.</string>
+    <string name="qada_gagal_muat_bersama">Group totals couldn\'t be loaded. Your own progress isn\'t affected. Try again in a moment.</string>
+    <string name="qada_dikurang">%1$d qada cleared</string>
 </resources>

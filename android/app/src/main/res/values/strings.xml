@@ -296,4 +296,8 @@
     <string name="peringatan_siap">siap</string>
     <string name="peringatan_lihat_semua">Lihat semua peringatan</string>
     <string name="peringatan_kembali">Kembali ke Hari ini</string>
+    <string name="qada_gagal_muat">Data qada anda tidak dapat dimuatkan. Rekod anda tidak diubah. Semak sambungan dan cuba lagi sebentar.</string>
+    <string name="qada_gagal_simpan">Perubahan tidak disimpan ke akaun anda. Semak sambungan dan cuba lagi sebentar.</string>
+    <string name="qada_gagal_muat_bersama">Jumlah bersama tidak dapat dimuatkan. Kemajuan anda tidak terjejas. Cuba lagi sebentar.</string>
+    <string name="qada_dikurang">%1$d qada dikurangkan</string>
 </resources>

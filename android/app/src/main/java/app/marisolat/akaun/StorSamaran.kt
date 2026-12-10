@@ -52,6 +52,15 @@ class StorSamaran(private val akaun: Akaun, skop: CoroutineScope) {
         }
     }
 
+    /**
+     * Samaran yang dibaca atau dicipta oleh Qada Solat (seperti `tukarAlias` web), supaya lembaran
+     * akaun dan Tetapan menunjukkannya tanpa baca semula. Diabaikan jika [uid] bukan pengguna semasa.
+     */
+    fun samaranDiketahui(s: String, uid: String) {
+        if (akaun.pengguna.value?.uid != uid) return
+        _samaran.value = s
+    }
+
     /** Baca semula baki qada (dipanggil bila lembaran akaun dibuka). */
     fun muatQada() {
         val u = akaun.pengguna.value ?: return
