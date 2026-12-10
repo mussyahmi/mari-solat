@@ -38,7 +38,6 @@ import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.NightsStay
@@ -183,7 +182,6 @@ private fun labelWaktu(w: Waktu): Int = when (w) {
 private fun waktuSlot(s: String) = Waktu.valueOf(s.uppercase())
 
 private val PAUTAN = listOf(
-    Triple("qada-solat", R.string.laman_qada, Icons.Outlined.History),
     Triple("istighfar", R.string.laman_istighfar, Icons.Outlined.Air),
     Triple("tasbih", R.string.laman_tasbih, Icons.Outlined.TouchApp),
     Triple("kategori-solat", R.string.laman_kategori, Icons.Outlined.Category),
@@ -1005,7 +1003,8 @@ private fun LamanWeb() {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    CipIkon(ikon, i % 6)
+                    // +1: Qada Solat dahulu di kedudukan 0 (kini tab sendiri); setiap pautan kekal warnanya.
+                    CipIkon(ikon, (i + 1) % 6)
                     Text(stringResource(label), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                     Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                 }

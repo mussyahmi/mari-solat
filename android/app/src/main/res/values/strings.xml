@@ -300,4 +300,70 @@
     <string name="qada_gagal_simpan">Perubahan tidak disimpan ke akaun anda. Semak sambungan dan cuba lagi sebentar.</string>
     <string name="qada_gagal_muat_bersama">Jumlah bersama tidak dapat dimuatkan. Kemajuan anda tidak terjejas. Cuba lagi sebentar.</string>
     <string name="qada_dikurang">%1$d qada dikurangkan</string>
+    <string name="tab_qada">Qada</string>
+    <string name="qada_tab_rekod">Rekod</string>
+    <string name="qada_tab_cabaran">Cabaran</string>
+    <string name="qada_jejak_tajuk">Jejak qada anda</string>
+    <string name="qada_jejak_huraian">Simpan kiraan solat yang tertinggal, tetapkan kadar harian, dan lihat anggaran tarikh anda selesai. Sertai cabaran bulanan jika mahu ditemani.</string>
+    <string name="qada_rekod_peribadi">Rekod anda disimpan pada akaun anda sahaja.</string>
+    <string name="qada_tajuk">Qada Solat</string>
+    <string name="qada_memuat">Memuatkan qada</string>
+    <string name="qada_baki_qada">Baki qada</string>
+    <string name="qada_tiada_baki">Tiada baki tertinggal.</string>
+    <string name="qada_solat_lagi">solat lagi untuk diqada</string>
+    <string name="qada_kadar_harian">Kadar harian</string>
+    <string name="qada_kurang_kadar">Kurangkan kadar harian</string>
+    <string name="qada_tambah_kadar">Tambah kadar harian</string>
+    <string name="qada_anggaran_selesai">Siap dalam</string>
+    <string name="qada_streak">Streak</string>
+    <plurals name="qada_hari">
+        <item quantity="one">hari</item>
+        <item quantity="other">hari</item>
+    </plurals>
+    <string name="qada_hari_ini">Qada hari ini</string>
+    <string name="qada_hari_ini_nota">Tekan \"+1\" setiap kali anda selesai satu solat qada.</string>
+    <string name="qada_sasaran_hari">%1$d / %2$d hari ini</string>
+    <string name="qada_sasaran_capai">Sasaran hari ini tercapai, alhamdulillah!</string>
+    <string name="qada_satu_selesai">Tandakan satu qada %1$s selesai</string>
+    <string name="qada_kurang_satu">Kurangkan satu qada %1$s hari ini</string>
+    <string name="qada_baki">baki %1$d</string>
+    <string name="qada_baki_mengikut_waktu">Baki mengikut waktu</string>
+    <string name="qada_ubah_baki">Ubah baki</string>
+    <string name="qada_ubah_baki_nota">Untuk menetapkan atau membetulkan jumlah solat yang perlu diqada. Untuk merekod qada yang sudah dibuat, guna \"Qada hari ini\" di atas.</string>
+    <string name="qada_siap_ubah">Siap</string>
+    <string name="qada_mula_baki">Mula dengan memasukkan berapa solat yang perlu diqada.</string>
+    <string name="qada_kurang">Kurangkan %1$s</string>
+    <string name="qada_tambah">Tambah %1$s</string>
+    <string name="qada_taip">Taip baki %1$s</string>
+    <string name="qada_batal_log">Batal log</string>
+    <string name="qada_dikemas_kini_pada">Dikemas kini pada</string>
+    <string name="qada_bulan_ini">Bulan ini</string>
+    <string name="qada_streak_semasa">Streak semasa</string>
+    <string name="qada_streak_terpanjang">Streak terpanjang</string>
+    <string name="qada_selesai">Qada selesai</string>
+    <string name="qada_hari_aktif">Hari aktif</string>
+    <string name="qada_belum_sertai">Belum sertai. Log qada dalam tab Rekod untuk masuk cabaran bulan ini.</string>
+    <string name="qada_bersama_tajuk">Bersama</string>
+    <string name="qada_bersama_nota">Jumlah semua peserta digabungkan, tanpa nama atau kedudukan.</string>
+    <string name="qada_jumlah_peserta">peserta</string>
+    <string name="qada_jumlah_qada_bersama">qada ditunaikan bersama</string>
+    <string name="qada_jumlah_hari_bersama">hari aktif bersama</string>
+    <string name="qada_belum_ada_peserta">Belum ada peserta pada bulan ini. Log qada dalam tab Rekod untuk menjadi yang pertama.</string>
+    <string name="qada_pilih_bulan">Pilih bulan</string>
+    <string name="qada_kenapa_tajuk">Kenapa ada cabaran ini</string>
+    <string name="qada_kenapa_1">Bila kita nampak ada orang lain yang turut serta, kita pun jadi lebih bersemangat. Log sahaja, in shaa Allah mereka pun akan ikut sama.</string>
+    <string name="qada_kenapa_2">Betulkan semula niat: buat kerana Allah. Streak dan jumlah bersama hanyalah pemangkin semangat, bukan matlamat.</string>
+    <string name="qada_cara_dikira">Cara ia dikira</string>
+    <string-array name="qada_nota_kiraan">
+        <item>Satu log sehari sudah memadai untuk streak. Log yang sama masih boleh diedit pada hari itu.</item>
+        <item>Terlepas sehari dua? Teruskan esok untuk mula semula.</item>
+        <item>Semua kiraan cabaran bermula semula setiap awal bulan.</item>
+        <item>Streak terpanjang, qada selesai dan hari aktif ialah kemajuan anda sendiri. Jumlah bersama menggabungkan semua peserta, tanpa nama.</item>
+    </string-array>
+    <string name="qada_nama_samaran">Nama samaran</string>
+    <string name="qada_nama_samaran_huraian">Nama sebenar anda tidak pernah dipaparkan. Ketik nama samaran di atas untuk menukarnya bila-bila masa.</string>
+    <string-array name="nama_bulan_pendek">
+        <item>Jan</item><item>Feb</item><item>Mac</item><item>Apr</item><item>Mei</item><item>Jun</item>
+        <item>Jul</item><item>Ogs</item><item>Sep</item><item>Okt</item><item>Nov</item><item>Dis</item>
+    </string-array>
 </resources>

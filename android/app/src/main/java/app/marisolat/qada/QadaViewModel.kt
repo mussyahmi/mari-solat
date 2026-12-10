@@ -334,7 +334,8 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
     /** Jumlah bersama bagi [bulan] (`loadLeaderboard` web): peserta dengan hari aktif sahaja. */
     fun muatBersama(bulan: String) {
         val u = uid ?: return
-        _keadaan.update { it.copy(bulanBersama = bulan, memuatBersama = true) }
+        // Jumlah bulan sebelumnya dibuang, supaya kegagalan tidak memaparkannya di bawah bulan baharu.
+        _keadaan.update { it.copy(bulanBersama = bulan, bersama = null, memuatBersama = true) }
         viewModelScope.launch {
             try {
                 val snap = db.collection("challenge/$bulan/participants").get().await()

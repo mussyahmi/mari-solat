@@ -31,11 +31,13 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Eco
+import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
@@ -101,6 +103,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import kotlinx.coroutines.CancellationException
 import app.marisolat.hariini.HariIniSkrin
 import app.marisolat.kiblat.KiblatSkrin
+import app.marisolat.qada.QadaSkrin
 import app.marisolat.peringatan.PeringatanSkrin
 import app.marisolat.solat.Fasa
 import app.marisolat.solat.MYT
@@ -126,12 +129,13 @@ import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.withContext
 
 /**
- * Empat tab spec, seperti SF Symbols di bar tab iOS (jam, daun, kompas, gear): ikon garis bila
- * tidak dipilih, ikon penuh bila dipilih.
+ * Lima tab, seperti SF Symbols di bar tab iOS (jam, daun, kalendar bertanda untuk Qada, kompas,
+ * gear): ikon garis bila tidak dipilih, ikon penuh bila dipilih.
  */
 private enum class Tab(val laluan: String, val label: Int, val ikon: ImageVector, val ikonPilih: ImageVector) {
     HARI_INI("hari-ini", R.string.tab_hari_ini, Icons.Outlined.Schedule, Icons.Filled.Schedule),
     JEJAK("jejak", R.string.tab_jejak, Icons.Outlined.Eco, Icons.Filled.Eco),
+    QADA("qada", R.string.tab_qada, Icons.Outlined.EventAvailable, Icons.Filled.EventAvailable),
     KIBLAT("kiblat", R.string.tab_kiblat, Icons.Outlined.Explore, Icons.Filled.Explore),
     TETAPAN("tetapan", R.string.tab_tetapan, Icons.Outlined.Settings, Icons.Filled.Settings),
 }
@@ -286,6 +290,7 @@ fun Kerangka() {
                                 }
                             }
                             skrin(Tab.JEJAK) { JejakSkrin(t.bahasa) }
+                            skrin(Tab.QADA) { QadaSkrin(t.bahasa, onSamaran = { pilihSamaran = true }) }
                             skrin(Tab.KIBLAT) { KiblatSkrin(t.bahasa) }
                             skrin(Tab.TETAPAN) { TetapanSkrin(t) }
                         }
@@ -347,6 +352,9 @@ fun Kerangka() {
                             }
                             keadaanKepala.keAtas(Tab.HARI_INI.laluan)
                         }
+                    } else if (dipilih == Tab.QADA && laluanSemasa == Tab.QADA.laluan) {
+                        // Ketik semula tab Qada: tatal ke atas (seperti iOS).
+                        skop.launch { keadaanKepala.keAtas(Tab.QADA.laluan) }
                     } else ke(dipilih)
                 },
                 latar = latarKaca,
@@ -359,7 +367,7 @@ fun Kerangka() {
                         st = bekas.samaran,
                         onTutup = { lembaranAkaun = false },
                         onSamaran = { bekas.samaran.buka(); pilihSamaran = true },
-                        onQada = { bukaPautan(aktiviti ?: konteksApl, "https://marisolat.web.app/qada-solat") },
+                        onQada = { lembaranAkaun = false; ke(Tab.QADA) },
                         onLogKeluar = { bekas.akaun.keluar() },
                     )
                 }

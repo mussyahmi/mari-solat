@@ -295,4 +295,70 @@
     <string name="qada_gagal_simpan">Your change wasn\'t saved to your account. Check your connection and try again in a moment.</string>
     <string name="qada_gagal_muat_bersama">Group totals couldn\'t be loaded. Your own progress isn\'t affected. Try again in a moment.</string>
     <string name="qada_dikurang">%1$d qada cleared</string>
+    <string name="tab_qada">Qada</string>
+    <string name="qada_tab_rekod">Record</string>
+    <string name="qada_tab_cabaran">Challenge</string>
+    <string name="qada_jejak_tajuk">Track your qada</string>
+    <string name="qada_jejak_huraian">Keep count of missed prayers, set a daily pace, and see when you’re likely to finish. Join the monthly challenge if you’d like some company.</string>
+    <string name="qada_rekod_peribadi">Your record is saved to your account only.</string>
+    <string name="qada_tajuk">Qada Prayers</string>
+    <string name="qada_memuat">Loading qada</string>
+    <string name="qada_baki_qada">Qada remaining</string>
+    <string name="qada_tiada_baki">Nothing left to make up.</string>
+    <string name="qada_solat_lagi">prayers left to make up</string>
+    <string name="qada_kadar_harian">Daily pace</string>
+    <string name="qada_kurang_kadar">Decrease daily pace</string>
+    <string name="qada_tambah_kadar">Increase daily pace</string>
+    <string name="qada_anggaran_selesai">Done in</string>
+    <string name="qada_streak">Streak</string>
+    <plurals name="qada_hari">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <string name="qada_hari_ini">Today\'s qada</string>
+    <string name="qada_hari_ini_nota">Tap \"+1\" each time you finish one qada prayer.</string>
+    <string name="qada_sasaran_hari">%1$d / %2$d today</string>
+    <string name="qada_sasaran_capai">Today\'s target reached, alhamdulillah!</string>
+    <string name="qada_satu_selesai">Mark one %1$s qada done</string>
+    <string name="qada_kurang_satu">Remove one %1$s qada from today</string>
+    <string name="qada_baki">%1$d left</string>
+    <string name="qada_baki_mengikut_waktu">Balance by prayer</string>
+    <string name="qada_ubah_baki">Edit balance</string>
+    <string name="qada_ubah_baki_nota">To set or correct how many prayers you need to make up. To record qada you have done, use \"Today\'s qada\" above.</string>
+    <string name="qada_siap_ubah">Done</string>
+    <string name="qada_mula_baki">Start by entering how many prayers you need to make up.</string>
+    <string name="qada_kurang">Decrease %1$s</string>
+    <string name="qada_tambah">Increase %1$s</string>
+    <string name="qada_taip">Type %1$s balance</string>
+    <string name="qada_batal_log">Undo log</string>
+    <string name="qada_dikemas_kini_pada">Updated</string>
+    <string name="qada_bulan_ini">This month</string>
+    <string name="qada_streak_semasa">Current streak</string>
+    <string name="qada_streak_terpanjang">Longest streak</string>
+    <string name="qada_selesai">Qada done</string>
+    <string name="qada_hari_aktif">Active days</string>
+    <string name="qada_belum_sertai">You haven\'t joined yet. Log your qada in the Record tab to enter this month\'s challenge.</string>
+    <string name="qada_bersama_tajuk">Together</string>
+    <string name="qada_bersama_nota">Everyone\'s totals combined, with no names or rankings.</string>
+    <string name="qada_jumlah_peserta">taking part</string>
+    <string name="qada_jumlah_qada_bersama">qada made up together</string>
+    <string name="qada_jumlah_hari_bersama">active days together</string>
+    <string name="qada_belum_ada_peserta">No one has joined this month yet. Log a qada in the Record tab to be the first.</string>
+    <string name="qada_pilih_bulan">Choose month</string>
+    <string name="qada_kenapa_tajuk">Why this challenge</string>
+    <string name="qada_kenapa_1">When we see others taking part, we feel more motivated too. Just log, in shaa Allah, they will follow along.</string>
+    <string name="qada_kenapa_2">Renew your intention: do it for Allah. Streaks and group totals are only there to spur you on, not the goal itself.</string>
+    <string name="qada_cara_dikira">How it’s counted</string>
+    <string-array name="qada_nota_kiraan">
+        <item>One log a day is enough for your streak. You can still edit that log on the same day.</item>
+        <item>Missed a day or two? Pick it up tomorrow to start again.</item>
+        <item>All challenge counts start over at the beginning of each month.</item>
+        <item>Longest streak, qada done and active days are your own progress. Group totals add up everyone taking part, without names.</item>
+    </string-array>
+    <string name="qada_nama_samaran">Nickname</string>
+    <string name="qada_nama_samaran_huraian">Your real name is never shown. Tap your nickname above to change it anytime.</string>
+    <string-array name="nama_bulan_pendek">
+        <item>Jan</item><item>Feb</item><item>Mar</item><item>Apr</item><item>May</item><item>Jun</item>
+        <item>Jul</item><item>Aug</item><item>Sep</item><item>Oct</item><item>Nov</item><item>Dec</item>
+    </string-array>
 </resources>

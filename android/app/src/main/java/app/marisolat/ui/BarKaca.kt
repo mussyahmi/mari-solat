@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -457,7 +458,8 @@ private fun Tab(
     val skala by animateFloatAsState(if (ditekan) 0.92f else 1f, if (kurang) snap() else spring(0.6f, 600f), label = "tekan")
     Column(
         modifier
-            .clip(CircleShape)
+            // Tanpa klip: label panjang (cth. "Ibadah Tracker" dalam lima tab) boleh melimpah sedikit
+            // ke ruang tab jiran yang berlabel pendek, seperti bar tab iOS, bukan dipotong.
             .clickable(interactionSource = tekan, indication = null, role = Role.Tab, onClick = onKlik)
             .semantics(mergeDescendants = true) { selected = dipilih }
             .graphicsLayer { scaleX = skala; scaleY = skala },
@@ -473,8 +475,9 @@ private fun Tab(
             lineHeight = 13.sp,
             fontWeight = if (dipilih) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 2.dp, start = 2.dp, end = 2.dp),
+            softWrap = false,
+            overflow = TextOverflow.Visible,
+            modifier = Modifier.wrapContentWidth(unbounded = true).padding(top = 2.dp),
         )
     }
 }
