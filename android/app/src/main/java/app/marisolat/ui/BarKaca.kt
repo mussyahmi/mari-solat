@@ -32,7 +32,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -66,6 +66,11 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
+import kotlin.math.roundToInt
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -402,6 +407,18 @@ fun BarKaca(
 
         val warnaPil = if (gelap) Color.White.copy(alpha = 0.13f) else Color.Black.copy(alpha = 0.07f)
 
+        // Lebar setiap tab ikut labelnya, seperti bar tab iOS: label diukur pada saiz dan tebal
+        // sebenar (termasuk skala fon sistem), kemudian ruang lebihan dibahagi sama rata.
+        val pengukur = rememberTextMeasurer()
+        val ketumpatan = LocalDensity.current
+        val gaya = TextStyle(fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold)
+        val lebarPx = with(ketumpatan) { (lebar - PAD_DALAM * 2).toPx() }
+        val slot = remember(item.map { it.label }, lebarPx, ketumpatan, gaya) {
+            val label = item.map { pengukur.measure(it.label, gaya, maxLines = 1, softWrap = false).size.width.toFloat() }
+            with(ketumpatan) { lebarSlot(label, lebarPx, PAD_LABEL.toPx(), 24.dp.toPx()) }
+        }
+        val mula = remember(slot) { slot.runningFold(0f) { a, b -> a + b } }
+
         KapsulKaca(
             latar,
             Modifier
@@ -411,13 +428,22 @@ fun BarKaca(
                 .semantics { traversalIndex = 1f },
         ) {
             if (aktif >= 0) {
-                val slot = (lebar - PAD_DALAM * 2) / item.size
                 Box(
                     Modifier
                         .offset(x = PAD_DALAM, y = PAD_DALAM)
-                        .size(slot, TINGGI - PAD_DALAM * 2)
+                        // Kedudukan dan lebar pil diinterpolasi antara tab bersebelahan semasa bergerak.
+                        .layout { ukur, had ->
+                            val p = posisi.value.coerceIn(0f, (slot.size - 1).toFloat())
+                            val i = p.toInt().coerceAtMost(slot.size - 1)
+                            val j = (i + 1).coerceAtMost(slot.size - 1)
+                            val f = p - i
+                            val x = mula[i] + (mula[j] - mula[i]) * f
+                            val w = (slot[i] + (slot[j] - slot[i]) * f).roundToInt()
+                            val h = (TINGGI - PAD_DALAM * 2).roundToPx()
+                            val b = ukur.measure(Constraints.fixed(w, h))
+                            layout(w, h) { b.place(x.roundToInt(), 0) }
+                        }
                         .graphicsLayer {
-                            translationX = slot.toPx() * posisi.value
                             val regang = (abs(posisi.velocity) * 0.05f).coerceAtMost(0.32f)
                             scaleX = 1f + regang
                             scaleY = 1f - regang * 0.35f
@@ -435,12 +461,31 @@ fun BarKaca(
                         kurang = kurang,
                         warna = if (i == aktif) utama else skema.onSurface,
                         onKlik = { onPilih(i) }, // termasuk tab semasa: Hari ini menutup Peringatan
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        modifier = Modifier.width(with(ketumpatan) { slot[i].toDp() }).fillMaxHeight(),
                     )
                 }
             }
         }
     }
+}
+
+/** Ruang di kiri dan kanan label dalam tab (dan dalam pil terpilih). */
+private val PAD_LABEL = 10.dp
+
+/**
+ * Lebar setiap tab (px) bagi [label] (lebar label, px; sekurang-kurangnya [ikon]) dalam [ada] px:
+ * label + [pad] di kedua-dua sisi, dan ruang lebihan dibahagi sama rata. Jika tidak muat, pad
+ * dikecilkan dahulu; jika label sendiri tidak muat (fon sistem sangat besar), lebar dibahagi
+ * mengikut nisbah label dan label dipendekkan. Jumlahnya sentiasa [ada].
+ */
+internal fun lebarSlot(label: List<Float>, ada: Float, pad: Float, ikon: Float): List<Float> {
+    if (label.isEmpty()) return emptyList()
+    val asas = label.map { maxOf(it, ikon) }
+    val jumlahAsas = asas.sum()
+    if (jumlahAsas >= ada) return asas.map { ada * it / jumlahAsas }
+    val p = minOf(pad, (ada - jumlahAsas) / (2 * label.size))
+    val lebihan = (ada - jumlahAsas - 2 * p * label.size) / label.size
+    return asas.map { it + 2 * p + lebihan }
 }
 
 @Composable
@@ -458,8 +503,6 @@ private fun Tab(
     val skala by animateFloatAsState(if (ditekan) 0.92f else 1f, if (kurang) snap() else spring(0.6f, 600f), label = "tekan")
     Column(
         modifier
-            // Tanpa klip: label panjang (cth. "Ibadah Tracker" dalam lima tab) boleh melimpah sedikit
-            // ke ruang tab jiran yang berlabel pendek, seperti bar tab iOS, bukan dipotong.
             .clickable(interactionSource = tekan, indication = null, role = Role.Tab, onClick = onKlik)
             .semantics(mergeDescendants = true) { selected = dipilih }
             .graphicsLayer { scaleX = skala; scaleY = skala },
@@ -476,8 +519,9 @@ private fun Tab(
             fontWeight = if (dipilih) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,
             softWrap = false,
-            overflow = TextOverflow.Visible,
-            modifier = Modifier.wrapContentWidth(unbounded = true).padding(top = 2.dp),
+            // Tab sudah selebar labelnya; hanya fon sistem yang sangat besar memendekkannya.
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 2.dp),
         )
     }
 }
