@@ -59,7 +59,7 @@ final class StorQada {
 
     // MARK: - Muat
 
-    /// Muat semula untuk [uid] (setiap kali tab Qada muncul dan bila uid bertukar).
+    /// Muat semula untuk [uid] (setiap kali tab Qada muncul, bila apl kembali aktif dan bila uid bertukar).
     func muat(uid u: String) async {
         if uid != u {
             kosongkan()
@@ -195,9 +195,11 @@ final class StorQada {
         }
     }
 
-    /// Batal log hari ini (`undoToday` web).
+    /// Batal log hari ini (`undoToday` web). Tiada apa-apa jika log terakhir bukan hari ini (tarikh
+    /// diambil ketika ketikan): selepas tengah malam, dokumen peserta bulan ini mungkin bukan bulan log.
     func batal() async {
-        guard let u = uid, rekodDimuat, !memuat, !menyimpan else { return }
+        guard let u = uid, rekodDimuat, !memuat, !menyimpan,
+              bolehBatal(rekod, hariIni: tarikhTempatan(Date())) else { return }
         menyimpan = true
         defer { if uid == u { menyimpan = false } }
 
@@ -259,6 +261,8 @@ final class StorQada {
     func muatBersama(bulan: String) async {
         guard let u = uid else { return }
         bulanBersama = bulan
+        // Jumlah bulan lain tidak dipaparkan di bawah bulan ini (juga jika muat ini gagal).
+        bersama = nil
         memuatBersama = true
         do {
             let snap = try await db.collection("challenge/\(bulan)/participants").getDocuments()

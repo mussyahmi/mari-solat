@@ -259,6 +259,12 @@ fun kemaskiniCabaran(
     )
 }
 
+/**
+ * Batal hanya untuk log hari ini ([hariIni] diambil ketika ketikan). Selepas tengah malam log
+ * semalam tidak boleh dibatalkan: dokumen peserta bulan ini mungkin bukan bulan log itu.
+ */
+fun bolehBatal(r: RekodQada, hariIni: String): Boolean = r.logTerakhir.isNotEmpty() && r.logTerakhir == hariIni
+
 /** `undoToday` web: pulihkan baki sebelum log, streak -1, kosongkan tarikh log. */
 fun batalLog(r: RekodQada): RekodQada =
     r.copy(kira = r.sebelumLog ?: r.kira, streak = max(0, r.streak - 1), logTerakhir = "", sebelumLog = null)

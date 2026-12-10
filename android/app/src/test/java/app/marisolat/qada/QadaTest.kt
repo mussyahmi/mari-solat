@@ -125,6 +125,13 @@ class QadaTest {
         assertFalse(cab(null, 1, KiraQada.KOSONG, 0).qadaDone)
     }
 
+    @Test fun bolehBatalTest() {
+        assertTrue(bolehBatal(rekod(logTerakhir = "2026-12-09"), "2026-12-09"))
+        // Selepas tengah malam (dan merentas bulan): log semalam tidak boleh dibatalkan.
+        assertFalse(bolehBatal(rekod(logTerakhir = "2026-11-30"), "2026-12-01"))
+        assertFalse(bolehBatal(rekod(logTerakhir = ""), "2026-12-09"))
+    }
+
     @Test fun batalLogTest() {
         var r = rekod(kira = k(8), streak = 4, logTerakhir = "2026-12-09", logHariIni = k(2), sebelumLog = k(10))
         var u = batalLog(r)

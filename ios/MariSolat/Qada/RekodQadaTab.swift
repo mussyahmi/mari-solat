@@ -24,7 +24,7 @@ struct RekodQadaTab: View {
 
     var body: some View {
         let jumlah = rekod.kira.jumlah
-        let selesaiHariIni = rekod.logTerakhir == hariIni
+        let selesaiHariIni = bolehBatal(rekod, hariIni: hariIni)
         VStack(alignment: .leading, spacing: 32) {
             if jumlah > 0 || selesaiHariIni {
                 kadHariIni(selesaiHariIni: selesaiHariIni)

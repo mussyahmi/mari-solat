@@ -84,7 +84,7 @@ internal fun RekodQadaTab(
     modifier: Modifier = Modifier,
 ) {
     val jumlah = rekod.kira.jumlah
-    val selesaiHariIni = rekod.logTerakhir == hariIni
+    val selesaiHariIni = bolehBatal(rekod, hariIni)
     Column(modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(32.dp)) {
         if (jumlah > 0 || selesaiHariIni) KadHariIni(rekod, selesaiHariIni, sibuk, onSatu, onBatal)
         BahagianBaki(rekod, jumlah, selesaiHariIni, sibuk, ubahBaki, onUbahBaki, onUbahKira)

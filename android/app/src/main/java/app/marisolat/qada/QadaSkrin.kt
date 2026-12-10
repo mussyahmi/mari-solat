@@ -38,7 +38,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -70,6 +72,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.marisolat.MariSolatApp
 import app.marisolat.R
@@ -89,6 +92,7 @@ import app.marisolat.ui.tema.indeksWaktu
 import app.marisolat.ui.tema.paparan
 import app.marisolat.ui.warnaPembahagi
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -260,6 +264,26 @@ fun QadaSkrin(bahasa: String, onSamaran: () -> Unit) {
         }
     }
 
+    // Apl kembali aktif dengan tab ini terbuka: baca semula juga, supaya log di web atau telefon lain
+    // semasa apl digantung tidak ditimpa oleh rekod lapuk (seperti scenePhase iOS). Resume pertama
+    // datang bersama komposisi dan sudah dimuat di atas, jadi dilangkau. `muat` menyimpan data yang
+    // dimuat (tiada rangka) dan tidak berjalan semasa simpanan.
+    val uidKini by rememberUpdatedState(uid)
+    var resumePertama by remember { mutableStateOf(true) }
+    LifecycleResumeEffect(Unit) {
+        if (resumePertama) resumePertama = false else uidKini?.let(vm::muat)
+        onPauseOrDispose { }
+    }
+
+    // Dikira semula setiap minit: selepas tengah malam kad "hari ini" dan Batal tidak lagi memaparkan
+    // log semalam walaupun skrin terbuka tanpa sentuhan (TimelineView iOS).
+    val hariIni by produceState(tarikhTempatan(LocalDate.now())) {
+        while (true) {
+            value = tarikhTempatan(LocalDate.now())
+            delay(60_000)
+        }
+    }
+
     // Tost sepanjang skrin hidup: ralat 6 saat, berjaya 3 saat (iOS). Teks diselesaikan dengan
     // konteks aktiviti supaya bahasa aplikasi semasa digunakan.
     LaunchedEffect(vm) {
@@ -311,7 +335,7 @@ fun QadaSkrin(bahasa: String, onSamaran: () -> Unit) {
                 when (tab) {
                     TabQada.REKOD -> RekodQadaTab(
                         rekod = k.rekod,
-                        hariIni = tarikhTempatan(LocalDate.now()),
+                        hariIni = hariIni,
                         sibuk = sibuk,
                         ubahBaki = ubahBaki,
                         onUbahBaki = { ubahBaki = it },

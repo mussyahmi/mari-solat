@@ -123,7 +123,7 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
 
     // ---- Muat ----
 
-    /** Muat semula untuk [u] (setiap kali tab Qada muncul dan bila uid bertukar). */
+    /** Muat semula untuk [u] (setiap kali tab Qada muncul, bila apl kembali aktif dan bila uid bertukar). */
     fun muat(u: String) {
         if (uid != u) {
             kosongkan()
@@ -260,9 +260,12 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
         }
     }
 
-    /** Batal log hari ini (`undoToday` web). */
+    /**
+     * Batal log hari ini (`undoToday` web). Tiada apa-apa jika log terakhir bukan hari ini (tarikh
+     * diambil ketika ketikan): selepas tengah malam, dokumen peserta bulan ini mungkin bukan bulan log.
+     */
     fun batal() {
-        if (!bolehTulis()) return
+        if (!bolehTulis() || !bolehBatal(k.rekod, tarikhTempatan(LocalDate.now()))) return
         val u = uid ?: return
         val baru = batalLog(k.rekod)
         _keadaan.update { it.copy(rekod = baru, menyimpan = true) }

@@ -30,6 +30,40 @@ final class QadaTest: XCTestCase {
         XCTAssertEqual(tarikhTempatan(d, kalendar: kal), "2026-12-09")
     }
 
+    /// Peranti dengan kalendar Islam (Tetapan > Bahasa & Rantau > Kalendar): kunci tetap Gregorian.
+    func islam(_ zon: String = "Asia/Kuala_Lumpur") -> Calendar {
+        var k = Calendar(identifier: .islamicUmmAlQura)
+        k.timeZone = TimeZone(identifier: zon)!
+        return k
+    }
+
+    func testTarikhTempatanKalendarIslam() {
+        let d = kalendarMYT.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 1))!
+        XCTAssertEqual(tarikhTempatan(d, kalendar: islam()), "2026-12-09")
+        XCTAssertEqual(tarikhTempatan(d, kalendar: Calendar(identifier: .buddhist)).prefix(4), "2026")
+        // Zon kalendar tetap digunakan: 01:00 MYT = 8 Dis di London.
+        XCTAssertEqual(tarikhTempatan(d, kalendar: islam("Europe/London")), "2026-12-08")
+    }
+
+    func testPilihanBulanKalendarIslam() {
+        let d = kalendarMYT.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 12))!
+        let a = pilihanBulan(kini: d, kalendar: islam())
+        XCTAssertEqual(a.first, "2026-12"); XCTAssertEqual(a.last, "2026-04"); XCTAssertEqual(a.count, 9)
+    }
+
+    func testAnggaranSiapKalendarIslam() {
+        let d = kalendarMYT.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 12))!
+        let a = anggaranSiap(jumlah: 30, kadar: 1, bahasa: "ms", kini: d, kalendar: islam())!
+        XCTAssertEqual(tarikhTempatan(a.tarikh, kalendar: kalendarMYT), "2027-01-08")
+    }
+
+    func testBolehBatal() {
+        XCTAssertTrue(bolehBatal(rekod(logTerakhir: hariIni), hariIni: hariIni))
+        // Selepas tengah malam (dan merentas bulan): log semalam tidak boleh dibatalkan.
+        XCTAssertFalse(bolehBatal(rekod(logTerakhir: "2026-11-30"), hariIni: "2026-12-01"))
+        XCTAssertFalse(bolehBatal(rekod(logTerakhir: ""), hariIni: hariIni))
+    }
+
     func testMuatRekod() {
         var r = muatRekod(rekod(streak: 3, logTerakhir: "2026-12-07"), hariIni: hariIni)
         XCTAssertEqual(r.rekod.streak, 3); XCTAssertFalse(r.tulisSemula)

@@ -15,6 +15,18 @@ public var kalendarMYT: Calendar {
     return k
 }
 
+/// Kalendar Gregorian dalam zon waktu peranti, untuk tarikh dan kunci bulan yang dikongsi dengan web
+/// (`localDateStr`, `monthKey()`). Jangan guna Calendar.current: ia mengikut tetapan Kalendar
+/// peranti (Islam, Buddha, Jepun), lalu menulis kunci seperti "1448-06" yang web tidak dapat baca.
+public var kalendarTempatan: Calendar { gregorian(dalamZon: .current) }
+
+/// Kalendar Gregorian dalam zon [zon].
+public func gregorian(dalamZon zon: TimeZone) -> Calendar {
+    var k = Calendar(identifier: .gregorian)
+    k.timeZone = zon
+    return k
+}
+
 public struct ApiRalat: Error, Equatable {
     public let mesej: String
     public init(_ mesej: String) { self.mesej = mesej }

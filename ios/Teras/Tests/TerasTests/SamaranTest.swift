@@ -34,6 +34,16 @@ final class SamaranTest: XCTestCase {
         XCTAssertEqual(kunciBulanTempatan(d, kalendar: k), "2026-12")
     }
 
+    func testKunciBulanKalendarIslam() {
+        var islam = Calendar(identifier: .islamicUmmAlQura)
+        islam.timeZone = TimeZone(identifier: "Asia/Kuala_Lumpur")!
+        let d = kalendarMYT.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 12))!
+        XCTAssertEqual(kunciBulanTempatan(d, kalendar: islam), "2026-12")
+        XCTAssertEqual(kunciBulanCabaran(d, kalendar: islam), ["2026-12"])
+        XCTAssertEqual(kalendarTempatan.identifier, .gregorian)
+        XCTAssertEqual(kalendarTempatan.timeZone, TimeZone.current)
+    }
+
     func testKunciBulanCabaranSamaDiMalaysia() {
         let d = kalendarMYT.date(from: DateComponents(year: 2026, month: 12, day: 6, hour: 12))!
         XCTAssertEqual(kunciBulanCabaran(d, kalendar: kalendarMYT), ["2026-12"])

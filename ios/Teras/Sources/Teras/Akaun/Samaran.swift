@@ -34,15 +34,16 @@ public func calonBebas(cuba: Int = 15, jana: () -> String = { janaSamaran() },
     return jana()
 }
 
-/// Kunci bulan `yyyy-MM` mengikut masa tempatan (seperti `monthKey()` web).
-public func kunciBulanTempatan(_ kini: Date, kalendar: Calendar = .current) -> String {
-    let c = kalendar.dateComponents([.year, .month], from: kini)
+/// Kunci bulan `yyyy-MM` mengikut masa tempatan (seperti `monthKey()` web). Sentiasa Gregorian:
+/// hanya zon waktu [kalendar] yang digunakan.
+public func kunciBulanTempatan(_ kini: Date, kalendar: Calendar = kalendarTempatan) -> String {
+    let c = gregorian(dalamZon: kalendar.timeZone).dateComponents([.year, .month], from: kini)
     return String(format: "%04d-%02d", c.year!, c.month!)
 }
 
 /// Kunci bulan cabaran yang mungkin: bulan tempatan dan bulan MYT (berbeza hanya di sempadan
 /// bulan bila zon peranti bukan MYT). Sama seperti `kunciBulanCabaran()` web.
-public func kunciBulanCabaran(_ kini: Date, kalendar: Calendar = .current) -> [String] {
+public func kunciBulanCabaran(_ kini: Date, kalendar: Calendar = kalendarTempatan) -> [String] {
     let tempatan = kunciBulanTempatan(kini, kalendar: kalendar)
     let myt = kunciBulanTempatan(kini, kalendar: kalendarMYT)
     return tempatan == myt ? [tempatan] : [tempatan, myt]

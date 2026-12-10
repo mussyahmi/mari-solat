@@ -35,18 +35,18 @@ struct CipWaktuQada: View {
     }
 }
 
-/// `formatMalayDate` web: "9 Dis 2026" / "9 Dec 2026", tarikh tempatan peranti.
+/// `formatMalayDate` web: "9 Dis 2026" / "9 Dec 2026", tarikh Gregorian dalam zon peranti.
 func tarikhQada(_ d: Date) -> String {
-    let c = Calendar.current.dateComponents([.year, .month, .day], from: d)
+    let c = kalendarTempatan.dateComponents([.year, .month, .day], from: d)
     return "\(c.day!) \(T.teks("nama_bulan_pendek.\(c.month! - 1)")) \(c.year!)"
 }
 
-/// `formatMalayDateTime` web: "9 Dis, 1:05 PM", waktu tempatan peranti; nil jika ISO tidak sah.
+/// `formatMalayDateTime` web: "9 Dis, 1:05 PM", waktu tempatan peranti (Gregorian); nil jika ISO tidak sah.
 func masaQada(_ iso: String) -> String? {
     let f = ISO8601DateFormatter()
     f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
     guard let d = f.date(from: iso) ?? ISO8601DateFormatter().date(from: iso) else { return nil }
-    let c = Calendar.current.dateComponents([.month, .day, .hour, .minute], from: d)
+    let c = kalendarTempatan.dateComponents([.month, .day, .hour, .minute], from: d)
     let h = c.hour!, jam = h % 12 == 0 ? 12 : h % 12
     return "\(c.day!) \(T.teks("nama_bulan_pendek.\(c.month! - 1)")), \(jam):\(String(format: "%02d", c.minute!)) \(h < 12 ? "AM" : "PM")"
 }
@@ -95,6 +95,7 @@ struct QadaSkrin: View {
     @Environment(StorQada.self) private var qada
     @Environment(ProfilAkaun.self) private var profil
     @Environment(\.accessibilityReduceMotion) private var kurangGerak
+    @Environment(\.scenePhase) private var fasaApl
     /// Bila berubah, tatal ke atas (ketik semula tab Qada).
     var keAtas = 0
     /// Buka pemilih nama samaran (dibentangkan oleh Kerangka).
@@ -144,6 +145,13 @@ struct QadaSkrin: View {
             await qada.muat(uid: uid)
             if akaun.pengguna?.uid == uid { dimuatUntuk = uid }
         }
+        // Apl kembali aktif dengan tab ini terbuka: baca semula juga, supaya log di web atau telefon lain
+        // semasa apl digantung tidak ditimpa oleh rekod lapuk. `muat` menyimpan data yang dimuat
+        // (tiada rangka) dan tidak berjalan semasa simpanan, sama seperti muat bila tab muncul.
+        .onChange(of: fasaApl) { _, f in
+            guard f == .active, let uid else { return }
+            Task { await qada.muat(uid: uid) }
+        }
         .onChange(of: uid) { _, _ in
             // Akaun bertukar atau log keluar: rangka sehingga data akaun ini dimuat (bukan sifar dahulu).
             dimuatUntuk = nil
@@ -176,12 +184,16 @@ struct QadaSkrin: View {
             .padding(.top, 24)
         switch tab {
         case .rekod:
-            RekodQadaTab(
-                rekod: qada.rekod, hariIni: tarikhTempatan(Date()), sibuk: sibuk, ubahBaki: $ubahBaki,
-                onSatu: { s, d in Task { await qada.qadaSatu(s, delta: d) } },
-                onBatal: { Task { await qada.batal() } },
-                onUbahKira: { s, n in Task { await qada.ubahKira(s, nilai: n) } }
-            )
+            // Dikira semula setiap minit: selepas tengah malam kad "hari ini" dan Batal tidak lagi
+            // memaparkan log semalam walaupun skrin terbuka tanpa sentuhan.
+            TimelineView(.everyMinute) { masa in
+                RekodQadaTab(
+                    rekod: qada.rekod, hariIni: tarikhTempatan(masa.date), sibuk: sibuk, ubahBaki: $ubahBaki,
+                    onSatu: { s, d in Task { await qada.qadaSatu(s, delta: d) } },
+                    onBatal: { Task { await qada.batal() } },
+                    onUbahKira: { s, n in Task { await qada.ubahKira(s, nilai: n) } }
+                )
+            }
             .padding(.top, 8)
         case .cabaran:
             CabaranQadaTab(

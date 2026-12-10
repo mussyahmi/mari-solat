@@ -177,9 +177,10 @@ public struct Anggaran: Equatable {
 private let mulaCabaranTahun = 2026
 private let mulaCabaranBulan = 4
 
-/// Tarikh tempatan `YYYY-MM-DD` (seperti `localDateStr` web).
-public func tarikhTempatan(_ d: Date, kalendar: Calendar = .current) -> String {
-    let c = kalendar.dateComponents([.year, .month, .day], from: d)
+/// Tarikh tempatan `YYYY-MM-DD` (seperti `localDateStr` web). Sentiasa Gregorian: hanya zon waktu
+/// [kalendar] yang digunakan, supaya kalendar Islam atau lain pada peranti tidak mengubah kunci.
+public func tarikhTempatan(_ d: Date, kalendar: Calendar = kalendarTempatan) -> String {
+    let c = gregorian(dalamZon: kalendar.timeZone).dateComponents([.year, .month, .day], from: d)
     return String(format: "%04d-%02d-%02d", c.year!, c.month!, c.day!)
 }
 
@@ -285,6 +286,12 @@ public func kemaskiniCabaran(_ ada: PesertaCabaran?, uid: String, alias: String,
 }
 
 /// `undoToday` web: pulihkan baki sebelum log, streak -1, kosongkan tarikh log.
+/// Batal hanya untuk log hari ini ([hariIni] diambil ketika ketikan). Selepas tengah malam log
+/// semalam tidak boleh dibatalkan: dokumen peserta bulan ini mungkin bukan bulan log itu.
+public func bolehBatal(_ r: RekodQada, hariIni: String) -> Bool {
+    !r.logTerakhir.isEmpty && r.logTerakhir == hariIni
+}
+
 public func batalLog(_ r: RekodQada) -> RekodQada {
     var h = r
     h.kira = r.sebelumLog ?? r.kira
@@ -310,12 +317,14 @@ public func ubahKadar(_ r: RekodQada, delta: Int) -> RekodQada {
 }
 
 /// `estimateCompletion` web. [bahasa] ialah "ms" atau "en".
-public func anggaranSiap(jumlah: Int, kadar: Int, bahasa: String, kini: Date) -> Anggaran? {
+/// Tarikh siap ditambah dalam kalendar Gregorian zon [kalendar].
+public func anggaranSiap(jumlah: Int, kadar: Int, bahasa: String, kini: Date,
+                         kalendar: Calendar = kalendarTempatan) -> Anggaran? {
     if jumlah <= 0 || kadar <= 0 { return nil }
     let ms = bahasa == "ms"
     func s(_ n: Int, _ satu: String, _ banyak: String) -> String { n == 1 ? satu : banyak }
     let hari = Int((Double(jumlah) / Double(kadar)).rounded(.up))
-    let tarikh = Calendar.current.date(byAdding: .day, value: hari, to: kini)!
+    let tarikh = gregorian(dalamZon: kalendar.timeZone).date(byAdding: .day, value: hari, to: kini)!
     let label: String, nilai: Int, unit: String
     if hari < 30 {
         label = hari == 1 ? (ms ? "Esok" : "Tomorrow")
@@ -346,9 +355,9 @@ public func anggaranSiap(jumlah: Int, kadar: Int, bahasa: String, kini: Date) ->
 }
 
 /// Kunci bulan untuk pemilih cabaran: bulan ini ke belakang, sehingga 24 bulan dan tidak lebih awal
-/// daripada permulaan cabaran (2026-04). Terbaharu dahulu.
-public func pilihanBulan(kini: Date, kalendar: Calendar = .current) -> [String] {
-    let c = kalendar.dateComponents([.year, .month], from: kini)
+/// daripada permulaan cabaran (2026-04). Terbaharu dahulu. Gregorian dalam zon [kalendar].
+public func pilihanBulan(kini: Date, kalendar: Calendar = kalendarTempatan) -> [String] {
+    let c = gregorian(dalamZon: kalendar.timeZone).dateComponents([.year, .month], from: kini)
     var y = c.year!, m = c.month!
     var hasil: [String] = []
     for _ in 0..<24 {
