@@ -125,6 +125,8 @@ struct QadaSkrin: View {
                 GagalMuatQada { Task { await qada.muat(uid: uid) } }
             }
         }
+        // Tatal menutup papan kekunci baki; hilang fokus itu menyimpan nombor yang ditaip (RekodQadaTab).
+        .scrollDismissesKeyboard(.immediately)
         .overlay(alignment: .bottom) {
             if let tost {
                 Text(tost)
@@ -191,7 +193,8 @@ struct QadaSkrin: View {
                     rekod: qada.rekod, hariIni: tarikhTempatan(masa.date), sibuk: sibuk, ubahBaki: $ubahBaki,
                     onSatu: { s, d in Task { await qada.qadaSatu(s, delta: d) } },
                     onBatal: { Task { await qada.batal() } },
-                    onUbahKira: { s, n in Task { await qada.ubahKira(s, nilai: n) } }
+                    onUbahKira: { s, n in Task { await qada.ubahKira(s, nilai: n) } },
+                    onTambahKira: { s, d in Task { await qada.tambahKira(s, delta: d) } }
                 )
             }
             .padding(.top, 8)

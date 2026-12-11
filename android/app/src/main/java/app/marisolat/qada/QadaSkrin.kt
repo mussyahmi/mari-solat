@@ -3,6 +3,7 @@ package app.marisolat.qada
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +57,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -313,8 +315,16 @@ fun QadaSkrin(bahasa: String, onSamaran: () -> Unit) {
         }
     }
 
+    // Ketik di luar medan baki atau mula menatal: lepaskan fokus, jadi papan kekunci tutup dan nombor
+    // yang ditaip disimpan (RekodQadaTab). Seret sahaja, bukan tatal oleh aturcara (bawa medan ke pandangan).
+    val fokus = LocalFocusManager.current
+    val ketikMedan = remember { KetikMedan() }
+    val skrol = rememberSkrolKepala()
+    LaunchedEffect(skrol, fokus) {
+        skrol.interactionSource.interactions.collect { if (it is DragInteraction.Start) fokus.clearFocus() }
+    }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala())
+        Modifier.fillMaxSize().ketikLuarMedan(ketikMedan, fokus).verticalScroll(skrol)
             .padding(start = 16.dp, end = 16.dp, top = ruangAtas() + 16.dp, bottom = ruangBawah()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -342,6 +352,8 @@ fun QadaSkrin(bahasa: String, onSamaran: () -> Unit) {
                         onSatu = vm::qadaSatu,
                         onBatal = vm::batal,
                         onUbahKira = vm::ubahKira,
+                        onTambahKira = vm::tambahKira,
+                        ketikMedan = ketikMedan,
                         modifier = Modifier.padding(top = 8.dp),
                     )
                     TabQada.CABARAN -> CabaranQadaTab(

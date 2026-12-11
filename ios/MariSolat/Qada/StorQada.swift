@@ -39,6 +39,8 @@ final class StorQada {
     }
 
     @ObservationIgnored private var uid: String?
+    /// Suntingan baki tiba semasa tulisan lain berjalan; disimpan bila tulisan itu selesai.
+    @ObservationIgnored private var bakiTertunda = false
     @ObservationIgnored private var sebelumCabaran: SebelumCabaran = .tidakDiketahui
     /// `qada/counts` uid ini sudah berjaya dibaca. Tiada tulisan sebelum itu, supaya muat yang gagal
     /// tidak pernah menulis nilai lalai (semua 0) di atas baki sebenar.
@@ -126,6 +128,7 @@ final class StorQada {
         memuat = false
         memuatBersama = false
         menyimpan = false
+        bakiTertunda = false
         ralat = nil
         berjaya = nil
     }
@@ -152,24 +155,23 @@ final class StorQada {
         guard let u = uid, rekodDimuat, !memuat, !menyimpan else { return }
         let hariIni = tarikhTempatan(Date())
         guard let input = inputSatu(rekod, solat: s, delta: delta, hariIni: hariIni) else { return }
-        menyimpan = true
-        defer { if uid == u { menyimpan = false } }
-
-        let hasil = logQada(rekod, input: input, hariIni: hariIni, kini: kiniISO())
-        if hasil.logPertamaHariIni {
-            // Hanya jika dokumen bulan ini sudah dibaca; jika tidak, Batal tidak menyentuhnya.
-            sebelumCabaran = bulanCabaran == kunciBulanTempatan(Date())
-                ? .diketahui(cabaranSaya) : .tidakDiketahui
-        }
-        rekod = hasil.rekod
-        let disimpan = await simpan(hasil.rekod, uid: u)
-        guard uid == u else { return }
-        // Web tetap mengemas kini cabaran walaupun simpanan baki gagal.
-        if hasil.patutKemaskiniCabaran {
-            await kemaskiniCabaranSelepasLog(uid: u, delta: hasil.deltaCabaran, rekod: hasil.rekod,
-                                             hariIni: hariIni)
+        await menulis(uid: u) {
+            let hasil = logQada(rekod, input: input, hariIni: hariIni, kini: kiniISO())
+            if hasil.logPertamaHariIni {
+                // Hanya jika dokumen bulan ini sudah dibaca; jika tidak, Batal tidak menyentuhnya.
+                sebelumCabaran = bulanCabaran == kunciBulanTempatan(Date())
+                    ? .diketahui(cabaranSaya) : .tidakDiketahui
+            }
+            rekod = hasil.rekod
+            let disimpan = await simpan(hasil.rekod, uid: u)
             guard uid == u else { return }
-            if hasil.dikurang > 0, disimpan { berjaya = T.teks("qada_dikurang", hasil.dikurang) }
+            // Web tetap mengemas kini cabaran walaupun simpanan baki gagal.
+            if hasil.patutKemaskiniCabaran {
+                await kemaskiniCabaranSelepasLog(uid: u, delta: hasil.deltaCabaran, rekod: hasil.rekod,
+                                                 hariIni: hariIni)
+                guard uid == u else { return }
+                if hasil.dikurang > 0, disimpan { berjaya = T.teks("qada_dikurang", hasil.dikurang) }
+            }
         }
     }
 
@@ -200,46 +202,72 @@ final class StorQada {
     func batal() async {
         guard let u = uid, rekodDimuat, !memuat, !menyimpan,
               bolehBatal(rekod, hariIni: tarikhTempatan(Date())) else { return }
-        menyimpan = true
-        defer { if uid == u { menyimpan = false } }
-
-        let baru = batalLog(rekod)
-        rekod = baru
-        _ = await simpan(baru, uid: u)
-        guard uid == u else { return }
-        guard case .diketahui(let lama) = sebelumCabaran else { return }
-        let bulan = kunciBulanTempatan(Date())
-        let rujuk = rujukPeserta(u, bulan: bulan)
-        do {
-            if let lama { try await rujuk.setData(lama.peta()) } else { try await rujuk.delete() }
-        } catch {
-            print("StorQada: pulih cabaran gagal: \(error)")
-            if uid == u { ralat = "qada_gagal_simpan" }
-            return
+        await menulis(uid: u) {
+            let baru = batalLog(rekod)
+            rekod = baru
+            _ = await simpan(baru, uid: u)
+            guard uid == u else { return }
+            guard case .diketahui(let lama) = sebelumCabaran else { return }
+            let bulan = kunciBulanTempatan(Date())
+            let rujuk = rujukPeserta(u, bulan: bulan)
+            do {
+                if let lama { try await rujuk.setData(lama.peta()) } else { try await rujuk.delete() }
+            } catch {
+                print("StorQada: pulih cabaran gagal: \(error)")
+                if uid == u { ralat = "qada_gagal_simpan" }
+                return
+            }
+            guard uid == u else { return }
+            cabaranSaya = lama
+            bulanCabaran = bulan
+            sebelumCabaran = .tidakDiketahui
         }
-        guard uid == u else { return }
-        cabaranSaya = lama
-        bulanCabaran = bulan
-        sebelumCabaran = .tidakDiketahui
     }
 
-    /// Suntingan terus baki satu waktu (+/- atau nombor ditaip).
+    /// Suntingan terus baki satu waktu (nombor ditaip, atau −/+ pada baris yang sedang ditaip).
     func ubahKira(_ s: SolatQada, nilai: Int) async {
-        guard let u = uid, rekodDimuat, !memuat, !menyimpan else { return }
-        await simpanPerubahan(kiraDiubah(rekod, solat: s, nilai: nilai, kini: kiniISO()), uid: u)
+        await suntingBaki { kiraDiubah($0, solat: s, nilai: nilai, kini: kiniISO()) }
+    }
+
+    /// −/+ baki satu waktu, dikira daripada baki terkini dalam stor (termasuk nombor ditaip yang
+    /// baru disimpan pada ketikan yang sama), bukan daripada nilai yang dilukis.
+    func tambahKira(_ s: SolatQada, delta: Int) async {
+        await suntingBaki { kiraDiubah($0, solat: s, nilai: $0.kira[s] + delta, kini: kiniISO()) }
+    }
+
+    /// Suntingan baki tidak diabaikan semasa simpanan lain berjalan: satu ketikan di luar medan boleh
+    /// menyimpan nombor ditaip dan menekan butang serentak. Ia digunakan pada rekod tempatan serta-merta
+    /// dan disimpan oleh `menulis` sebaik tulisan semasa selesai.
+    private func suntingBaki(_ ubah: (RekodQada) -> RekodQada) async {
+        guard let u = uid, rekodDimuat, !memuat else { return }
+        rekod = ubah(rekod)
+        if menyimpan {
+            bakiTertunda = true
+            return
+        }
+        await menulis(uid: u) { _ = await simpan(rekod, uid: u) }
     }
 
     /// Kadar harian −/+ (minimum 1).
     func ubahKadar(_ delta: Int) async {
         guard let u = uid, rekodDimuat, !memuat, !menyimpan else { return }
-        await simpanPerubahan(kadarDiubah(rekod, delta: delta), uid: u)
+        let baru = kadarDiubah(rekod, delta: delta)
+        await menulis(uid: u) {
+            rekod = baru
+            _ = await simpan(baru, uid: u)
+        }
     }
 
-    private func simpanPerubahan(_ baru: RekodQada, uid u: String) async {
+    /// Satu tulisan di bawah `menyimpan`. Suntingan baki yang tiba semasa itu disimpan sebelum
+    /// `menyimpan` dilepaskan, supaya muat semula tidak boleh menyelit dan menimpanya.
+    private func menulis(uid u: String, _ kerja: () async -> Void) async {
         menyimpan = true
         defer { if uid == u { menyimpan = false } }
-        rekod = baru
-        _ = await simpan(baru, uid: u)
+        await kerja()
+        while uid == u, bakiTertunda {
+            bakiTertunda = false
+            _ = await simpan(rekod, uid: u)
+        }
     }
 
     /// `saveQada` web: tulis penuh tanpa gabung. Gagal → toast; keadaan tempatan dikekalkan (seperti web).

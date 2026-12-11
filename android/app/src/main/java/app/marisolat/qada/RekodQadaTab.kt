@@ -2,6 +2,8 @@ package app.marisolat.qada
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,10 +35,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringArrayResource
@@ -80,16 +85,48 @@ internal fun RekodQadaTab(
     onUbahBaki: (Boolean) -> Unit,
     onSatu: (SolatQada, Int) -> Unit,
     onBatal: () -> Unit,
+    /** Tetapkan baki satu waktu (nombor ditaip). */
     onUbahKira: (SolatQada, Int) -> Unit,
+    /** -/+ baki satu waktu, daripada baki terkini dalam ViewModel. */
+    onTambahKira: (SolatQada, Int) -> Unit,
+    /** Dikongsi dengan [ketikLuarMedan] pada skrin, supaya ketikan dalam medan tidak menutupnya. */
+    ketikMedan: KetikMedan,
     modifier: Modifier = Modifier,
 ) {
     val jumlah = rekod.kira.jumlah
     val selesaiHariIni = bolehBatal(rekod, hariIni)
     Column(modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(32.dp)) {
         if (jumlah > 0 || selesaiHariIni) KadHariIni(rekod, selesaiHariIni, sibuk, onSatu, onBatal)
-        BahagianBaki(rekod, jumlah, selesaiHariIni, sibuk, ubahBaki, onUbahBaki, onUbahKira)
+        BahagianBaki(rekod, jumlah, selesaiHariIni, sibuk, ubahBaki, onUbahBaki, onUbahKira, onTambahKira, ketikMedan)
     }
 }
+
+/** Sentuhan semasa bermula di dalam medan baki (ditanda oleh medan, dibaca oleh [ketikLuarMedan]). */
+internal class KetikMedan {
+    var dalam = false
+}
+
+/**
+ * Ketik di mana-mana pada skrin Qada, di luar medan baki, melepaskan fokus; medan menyimpan nombor
+ * yang ditaip bila hilang fokus (seperti Siap). Dibaca pada laluan Final selepas jari diangkat:
+ * butang di bawah jari sudah bertindak pada laluan Main, dan tiada apa-apa dimakan di sini, jadi
+ * satu ketikan menutup papan kekunci dan butang tetap bertindak. Seret (tatal) bukan ketikan.
+ */
+internal fun Modifier.ketikLuarMedan(medan: KetikMedan, fokus: FocusManager): Modifier =
+    pointerInput(medan, fokus) {
+        awaitEachGesture {
+            // Laluan Initial bergerak dari induk ke anak: ini berjalan sebelum medan menanda sentuhannya.
+            val turun = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            medan.dalam = false
+            var ketik = true
+            while (true) {
+                val c = awaitPointerEvent(PointerEventPass.Final).changes.firstOrNull { it.id == turun.id } ?: break
+                if ((c.position - turun.position).getDistance() > viewConfiguration.touchSlop) ketik = false
+                if (!c.pressed) break
+            }
+            if (ketik && !medan.dalam) fokus.clearFocus()
+        }
+    }
 
 @Composable
 private fun Pembahagi() {
@@ -200,6 +237,7 @@ private fun BarisHariIni(s: SolatQada, kini: Int, rekod: RekodQada, sibuk: Boole
 private fun BahagianBaki(
     rekod: RekodQada, jumlah: Int, selesaiHariIni: Boolean, sibuk: Boolean,
     ubahBaki: Boolean, onUbahBaki: (Boolean) -> Unit, onUbahKira: (SolatQada, Int) -> Unit,
+    onTambahKira: (SolatQada, Int) -> Unit, ketikMedan: KetikMedan,
 ) {
     val skema = MaterialTheme.colorScheme
     val fokus = LocalFocusManager.current
@@ -215,6 +253,23 @@ private fun BahagianBaki(
         ditaip = null
         val nilai = teks.trim().toIntOrNull() ?: 0
         if (nilai != rekod.kira[s]) onUbahKira(s, max(0, nilai))
+    }
+
+    /**
+     * -/+ baki, juga menutup papan kekunci. Baris yang sedang ditaip: nombor ditaip ±1 dalam satu
+     * tulisan. Baris lain: nombor ditaip disimpan, kemudian ±1 daripada baki terkini (ViewModel
+     * menyimpan kedua-duanya walaupun ketikan dan simpanan bertindih).
+     */
+    fun tambah(s: SolatQada, delta: Int) {
+        val d = ditaip
+        if (d == s) {
+            ditaip = null
+            onUbahKira(s, max(0, (teks.trim().toIntOrNull() ?: 0) + delta))
+        } else {
+            d?.let { simpanTaip(it) }
+            onTambahKira(s, delta)
+        }
+        fokus.clearFocus()
     }
 
     Column(Modifier.fillMaxWidth()) {
@@ -250,7 +305,8 @@ private fun BahagianBaki(
                             ditaip = s
                         },
                         onSimpanTaip = { simpanTaip(s) },
-                        onUbahKira = onUbahKira,
+                        onTambah = { delta -> tambah(s, delta) },
+                        ketikMedan = ketikMedan,
                     )
                 }
             }
@@ -281,7 +337,7 @@ private fun BahagianBaki(
 private fun BarisBaki(
     s: SolatQada, n: Int, boleh: Boolean, sibuk: Boolean,
     ditaip: Boolean, teks: String, onTeks: (String) -> Unit,
-    onMulaTaip: () -> Unit, onSimpanTaip: () -> Unit, onUbahKira: (SolatQada, Int) -> Unit,
+    onMulaTaip: () -> Unit, onSimpanTaip: () -> Unit, onTambah: (Int) -> Unit, ketikMedan: KetikMedan,
 ) {
     val skema = MaterialTheme.colorScheme
     val p = LocalPalet.current
@@ -300,10 +356,10 @@ private fun BarisBaki(
                 ButangBulatQada(
                     Icons.Outlined.Remove, stringResource(R.string.qada_kurang, nama),
                     skema.onSurfaceVariant, skema.surfaceVariant, aktif = !sibuk && n > 0,
-                ) { onUbahKira(s, n - 1) }
+                ) { onTambah(-1) }
                 val labelTaip = stringResource(R.string.qada_taip, nama)
                 if (ditaip) {
-                    MedanBaki(teks, onTeks, labelTaip, p.w[i], onSimpanTaip)
+                    MedanBaki(teks, onTeks, labelTaip, p.w[i], ketikMedan, onSimpanTaip)
                 } else {
                     Box(
                         Modifier.widthIn(min = 48.dp).heightIn(min = 48.dp)
@@ -317,7 +373,7 @@ private fun BarisBaki(
                 ButangBulatQada(
                     Icons.Outlined.Add, stringResource(R.string.qada_tambah, nama),
                     p.w[i], p.lembut[i], aktif = !sibuk,
-                ) { onUbahKira(s, n + 1) }
+                ) { onTambah(1) }
             }
         } else {
             Text("$n", style = angkaPaparan(20.sp), color = warnaNombor)
@@ -325,9 +381,15 @@ private fun BarisBaki(
     }
 }
 
-/** Medan nombor untuk menaip baki; hilang fokus atau Siap pada papan kekunci menyimpan (onBlur web). */
+/**
+ * Medan nombor untuk menaip baki; hilang fokus menyimpan (onBlur web): Siap pada papan kekunci,
+ * ketik di luar medan ([ketikLuarMedan]) atau tatal skrin.
+ */
 @Composable
-private fun MedanBaki(teks: String, onTeks: (String) -> Unit, label: String, warna: androidx.compose.ui.graphics.Color, onSimpan: () -> Unit) {
+private fun MedanBaki(
+    teks: String, onTeks: (String) -> Unit, label: String, warna: androidx.compose.ui.graphics.Color,
+    ketikMedan: KetikMedan, onSimpan: () -> Unit,
+) {
     val skema = MaterialTheme.colorScheme
     val fokus = LocalFocusManager.current
     val papan = LocalSoftwareKeyboardController.current
@@ -346,6 +408,13 @@ private fun MedanBaki(teks: String, onTeks: (String) -> Unit, label: String, war
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { fokus.clearFocus() }),
         modifier = Modifier.size(56.dp, 36.dp).clip(RoundedCornerShape(12.dp)).background(skema.surfaceVariant)
+            // Sentuhan bermula di sini (laluan Initial, selepas skrin): ketikan ini bukan "di luar".
+            .pointerInput(ketikMedan) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    ketikMedan.dalam = true
+                }
+            }
             .focusRequester(peminta)
             .onFocusChanged {
                 if (it.isFocused) pernahFokus = true

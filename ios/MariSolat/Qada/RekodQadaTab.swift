@@ -1,5 +1,6 @@
 import SwiftUI
 import Teras
+import UIKit
 
 /**
  * Tab Rekod (web: `tab === 'rekod'`): kad "Qada hari ini" dengan +1 / − setiap waktu dan Batal log,
@@ -16,7 +17,10 @@ struct RekodQadaTab: View {
     @Binding var ubahBaki: Bool
     let onSatu: (SolatQada, Int) -> Void
     let onBatal: () -> Void
+    /// Tetapkan baki satu waktu (nombor ditaip).
     let onUbahKira: (SolatQada, Int) -> Void
+    /// −/+ baki satu waktu, daripada baki terkini dalam stor.
+    let onTambahKira: (SolatQada, Int) -> Void
 
     @State private var ditaip: SolatQada?
     @State private var teks = ""
@@ -32,9 +36,27 @@ struct RekodQadaTab: View {
             bahagianBaki(jumlah: jumlah, selesaiHariIni: selesaiHariIni)
         }
         .padding(.top, 16)
-        // Sentuh di luar medan menyimpan nombor yang ditaip (onBlur web).
+        // Hilang fokus menyimpan nombor yang ditaip (onBlur web): Siap, ketik di luar medan, atau tatal
+        // (QadaSkrin: scrollDismissesKeyboard).
         .onChange(of: fokus) { lama, baru in
             if let lama, lama != baru, ditaip == lama { simpanTaip(lama) }
+        }
+        // Ketik di mana-mana di luar medan menutup papan kekunci; butang yang diketik tetap bertindak.
+        // Hanya jika fokus belum berpindah pada ketikan yang sama (ketik kotak nombor lain menetapkan
+        // fokus ke kotak itu, dan ia mesti kekal).
+        .background {
+            let semasa = fokus
+            KetikLuarMedan(aktif: semasa != nil) {
+                if fokus == semasa { fokus = nil }
+            }
+        }
+        // Pad nombor tiada kekunci Return: "Siap" di atas papan kekunci menyimpan. Dilekatkan pada
+        // pandangan yang kekal, bukan pada medan yang muncul bersama fokus.
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button(T.teks("qada_siap_ubah")) { fokus = nil }
+            }
         }
     }
 
@@ -177,7 +199,7 @@ struct RekodQadaTab: View {
             if boleh {
                 HStack(spacing: 0) {
                     ButangBulatQada(simbol: "minus", label: T.teks("qada_kurang", nama),
-                                    warna: tema.onSurfaceVariant, latar: tema.surfaceVariant) { onUbahKira(s, n - 1) }
+                                    warna: tema.onSurfaceVariant, latar: tema.surfaceVariant) { tambah(s, -1) }
                         .disabled(sibuk || n == 0)
                     if ditaip == s {
                         TextField("", text: $teks)
@@ -189,13 +211,6 @@ struct RekodQadaTab: View {
                             .frame(width: 56, height: 36)
                             .background(tema.surfaceVariant, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .onSubmit { simpanTaip(s) }
-                            // Pad nombor tiada kekunci Return: "Siap" di atas papan kekunci menyimpan.
-                            .toolbar {
-                                ToolbarItemGroup(placement: .keyboard) {
-                                    Spacer()
-                                    Button(T.teks("qada_siap_ubah")) { fokus = nil }
-                                }
-                            }
                             .accessibilityLabel(T.teks("qada_taip", nama))
                     } else {
                         Button {
@@ -213,7 +228,7 @@ struct RekodQadaTab: View {
                         .accessibilityValue("\(n)")
                     }
                     ButangBulatQada(simbol: "plus", label: T.teks("qada_tambah", nama),
-                                    warna: Palet.w[i], latar: Palet.lembut[i]) { onUbahKira(s, n + 1) }
+                                    warna: Palet.w[i], latar: Palet.lembut[i]) { tambah(s, 1) }
                         .disabled(sibuk)
                 }
             } else {
@@ -232,8 +247,103 @@ struct RekodQadaTab: View {
         if nilai != rekod.kira[s] { onUbahKira(s, max(0, nilai)) }
     }
 
+    /// −/+ baki, juga menutup papan kekunci. Baris yang sedang ditaip: nombor ditaip ±1 dalam satu
+    /// tulisan. Baris lain: nombor ditaip disimpan, kemudian ±1 daripada baki terkini (stor menyimpan
+    /// kedua-duanya walaupun ketikan dan simpanan bertindih).
+    private func tambah(_ s: SolatQada, _ delta: Int) {
+        if ditaip == s {
+            ditaip = nil
+            fokus = nil
+            onUbahKira(s, max(0, (Int(teks.trimmingCharacters(in: .whitespaces)) ?? 0) + delta))
+        } else {
+            if let d = ditaip { simpanTaip(d) }
+            fokus = nil
+            onTambahKira(s, delta)
+        }
+    }
+
     private var pembahagi: some View {
         Rectangle().fill(tema.warnaPembahagi).frame(height: 1)
+    }
+}
+
+/// Pengecam ketik pada tetingkap: ketikan di luar medan teks menutup papan kekunci. Ia tidak
+/// membatalkan atau melewatkan sentuhan (`cancelsTouchesInView` palsu) dan dikenali serentak dengan
+/// semua pengecam lain, jadi butang dan tatalan di bawah jari menerima ketikan yang sama seperti biasa.
+private struct KetikLuarMedan: UIViewRepresentable {
+    let aktif: Bool
+    let onKetik: () -> Void
+
+    func makeCoordinator() -> Penyelaras { Penyelaras() }
+
+    func makeUIView(context: Context) -> PandanganLekap {
+        let v = PandanganLekap()
+        v.isUserInteractionEnabled = false
+        v.pengecam = context.coordinator.pengecam
+        return v
+    }
+
+    func updateUIView(_ v: PandanganLekap, context: Context) {
+        context.coordinator.onKetik = onKetik
+        context.coordinator.pengecam.isEnabled = aktif
+    }
+
+    static func dismantleUIView(_ v: PandanganLekap, coordinator: Penyelaras) {
+        v.pengecam = nil
+    }
+
+    /// Memasang pengecam pada tetingkap bila pandangan ini masuk ke dalamnya, dan menanggalkannya bila keluar.
+    final class PandanganLekap: UIView {
+        var pengecam: UITapGestureRecognizer? {
+            didSet {
+                if oldValue !== pengecam, let lama = oldValue { lama.view?.removeGestureRecognizer(lama) }
+                pasang()
+            }
+        }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            pasang()
+        }
+
+        private func pasang() {
+            guard let pengecam else { return }
+            if let window {
+                if pengecam.view !== window { window.addGestureRecognizer(pengecam) }
+            } else {
+                pengecam.view?.removeGestureRecognizer(pengecam)
+            }
+        }
+    }
+
+    final class Penyelaras: NSObject, UIGestureRecognizerDelegate {
+        var onKetik: () -> Void = {}
+        lazy var pengecam: UITapGestureRecognizer = {
+            let g = UITapGestureRecognizer(target: self, action: #selector(diketik))
+            g.cancelsTouchesInView = false
+            g.delaysTouchesBegan = false
+            g.delaysTouchesEnded = false
+            g.isEnabled = false
+            g.delegate = self
+            return g
+        }()
+
+        @objc private func diketik(_ g: UITapGestureRecognizer) {
+            if g.state == .ended { onKetik() }
+        }
+
+        /// Ketikan dalam medan teks (memindah kursor) tidak menutup papan kekunci.
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive t: UITouch) -> Bool {
+            var v = t.view
+            while let x = v {
+                if x is UITextField || x is UITextView { return false }
+                v = x.superview
+            }
+            return true
+        }
+
+        func gestureRecognizer(_ g: UIGestureRecognizer,
+                               shouldRecognizeSimultaneouslyWith lain: UIGestureRecognizer) -> Bool { true }
     }
 }
 
@@ -244,7 +354,7 @@ private struct PratontonRekod: View {
     var body: some View {
         ScrollView {
             RekodQadaTab(rekod: rekod, hariIni: tarikhTempatan(Date()), sibuk: false, ubahBaki: $ubah,
-                         onSatu: { _, _ in }, onBatal: {}, onUbahKira: { _, _ in })
+                         onSatu: { _, _ in }, onBatal: {}, onUbahKira: { _, _ in }, onTambahKira: { _, _ in })
                 .padding(16)
         }
         .environment(temaPratonton())

@@ -109,6 +109,8 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
     private var bulanCabaran: String? = null
     /** Naik pada setiap muat dan pada `kosongkan()` sahaja; tulisan tidak menaikkannya. */
     private var generasi = 0
+    /** Suntingan baki tiba semasa tulisan lain berjalan; disimpan bila tulisan itu selesai. */
+    private var bakiTertunda = false
 
     init {
         // Log keluar atau akaun lain: buang keadaan uid lama serta-merta (UI memanggil `muat` untuk uid baharu).
@@ -188,6 +190,7 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
         generasi += 1
         bulanCabaran = null
         sebelumCabaran = SebelumCabaran.TidakDiketahui
+        bakiTertunda = false
         _keadaan.value = KeadaanQada()
     }
 
@@ -221,18 +224,14 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
             sebelumCabaran = sebelumCabaranUntukLog(bulanCabaran, kunciBulanIni(LocalDate.now()), k.cabaranSaya)
         }
         _keadaan.update { it.copy(rekod = hasil.rekod, menyimpan = true) }
-        viewModelScope.launch {
-            try {
-                val disimpan = simpan(hasil.rekod, u)
-                if (uid != u) return@launch
-                // Web tetap mengemas kini cabaran walaupun simpanan baki gagal.
-                if (hasil.patutKemaskiniCabaran) {
-                    kemaskiniCabaranSelepasLog(u, hasil.deltaCabaran, hasil.rekod, hariIni)
-                    if (uid != u) return@launch
-                    if (hasil.dikurang > 0 && disimpan) _pesan.tryEmit(PesanQada.Dikurang(hasil.dikurang))
-                }
-            } finally {
-                if (uid == u) _keadaan.update { it.copy(menyimpan = false) }
+        menulis(u) {
+            val disimpan = simpan(hasil.rekod, u)
+            if (uid != u) return@menulis
+            // Web tetap mengemas kini cabaran walaupun simpanan baki gagal.
+            if (hasil.patutKemaskiniCabaran) {
+                kemaskiniCabaranSelepasLog(u, hasil.deltaCabaran, hasil.rekod, hariIni)
+                if (uid != u) return@menulis
+                if (hasil.dikurang > 0 && disimpan) _pesan.tryEmit(PesanQada.Dikurang(hasil.dikurang))
             }
         }
     }
@@ -269,36 +268,57 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
         val u = uid ?: return
         val baru = batalLog(k.rekod)
         _keadaan.update { it.copy(rekod = baru, menyimpan = true) }
-        viewModelScope.launch {
+        menulis(u) {
+            simpan(baru, u)
+            if (uid != u) return@menulis
+            val lama = (sebelumCabaran as? SebelumCabaran.Diketahui ?: return@menulis).peserta
+            val bulan = kunciBulanIni(LocalDate.now())
+            val rujuk = rujukPeserta(u, bulan)
             try {
-                simpan(baru, u)
-                if (uid != u) return@launch
-                val lama = (sebelumCabaran as? SebelumCabaran.Diketahui ?: return@launch).peserta
-                val bulan = kunciBulanIni(LocalDate.now())
-                val rujuk = rujukPeserta(u, bulan)
-                try {
-                    if (lama != null) rujuk.set(lama.peta()).await() else rujuk.delete().await()
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.w(TAG, "pulih cabaran gagal", e)
-                    if (uid == u) _pesan.tryEmit(PesanQada.GagalSimpan)
-                    return@launch
-                }
-                if (uid != u) return@launch
-                _keadaan.update { it.copy(cabaranSaya = lama) }
-                bulanCabaran = bulan
-                sebelumCabaran = SebelumCabaran.TidakDiketahui
-            } finally {
-                if (uid == u) _keadaan.update { it.copy(menyimpan = false) }
+                if (lama != null) rujuk.set(lama.peta()).await() else rujuk.delete().await()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "pulih cabaran gagal", e)
+                if (uid == u) _pesan.tryEmit(PesanQada.GagalSimpan)
+                return@menulis
             }
+            if (uid != u) return@menulis
+            _keadaan.update { it.copy(cabaranSaya = lama) }
+            bulanCabaran = bulan
+            sebelumCabaran = SebelumCabaran.TidakDiketahui
         }
     }
 
-    /** Suntingan terus baki satu waktu (+/- atau nombor ditaip; negatif menjadi 0). */
+    /** Suntingan terus baki satu waktu (nombor ditaip, atau -/+ pada baris yang sedang ditaip; negatif menjadi 0). */
     fun ubahKira(s: SolatQada, nilai: Int) {
-        if (!bolehTulis()) return
-        simpanPerubahan(app.marisolat.qada.ubahKira(k.rekod, s, nilai, kiniIso()))
+        suntingBaki { app.marisolat.qada.ubahKira(it, s, nilai, kiniIso()) }
+    }
+
+    /**
+     * -/+ baki satu waktu, dikira daripada baki terkini dalam ViewModel (termasuk nombor ditaip yang
+     * baru disimpan pada ketikan yang sama), bukan daripada nilai yang dilukis.
+     */
+    fun tambahKira(s: SolatQada, delta: Int) {
+        suntingBaki { app.marisolat.qada.ubahKira(it, s, it.kira[s] + delta, kiniIso()) }
+    }
+
+    /**
+     * Suntingan baki tidak diabaikan semasa simpanan lain berjalan: satu ketikan di luar medan boleh
+     * menyimpan nombor ditaip dan menekan butang serentak. Ia digunakan pada rekod tempatan serta-merta
+     * dan disimpan oleh [menulis] sebaik tulisan semasa selesai.
+     */
+    private fun suntingBaki(ubah: (RekodQada) -> RekodQada) {
+        val u = uid ?: return
+        if (!k.rekodDimuat || k.memuat) return
+        val baru = ubah(k.rekod)
+        if (k.menyimpan) {
+            _keadaan.update { it.copy(rekod = baru) }
+            bakiTertunda = true
+            return
+        }
+        _keadaan.update { it.copy(rekod = baru, menyimpan = true) }
+        menulis(u) { simpan(baru, u) }
     }
 
     /** Kadar harian -/+ (minimum 1). */
@@ -310,9 +330,22 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
     private fun simpanPerubahan(baru: RekodQada) {
         val u = uid ?: return
         _keadaan.update { it.copy(rekod = baru, menyimpan = true) }
+        menulis(u) { simpan(baru, u) }
+    }
+
+    /**
+     * Satu tulisan di bawah `menyimpan` (pemanggil sudah menetapkannya). Suntingan baki yang tiba
+     * semasa itu disimpan sebelum `menyimpan` dilepaskan, supaya muat semula tidak boleh menyelit
+     * dan menimpanya.
+     */
+    private fun menulis(u: String, kerja: suspend () -> Unit) {
         viewModelScope.launch {
             try {
-                simpan(baru, u)
+                kerja()
+                while (uid == u && bakiTertunda) {
+                    bakiTertunda = false
+                    simpan(k.rekod, u)
+                }
             } finally {
                 if (uid == u) _keadaan.update { it.copy(menyimpan = false) }
             }
