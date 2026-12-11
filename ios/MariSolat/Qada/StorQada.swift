@@ -8,7 +8,12 @@ import Teras
  * Satu-satunya tempat Qada Solat bercakap dengan Firestore. Port I/O `app/qada-solat/page.tsx`
  * (kesan muat `onAuthStateChanged`, `saveQada`, `updateChallengeOnLog`, `confirmLog`, `undoToday`,
  * `loadLeaderboard`), dengan dokumen dan medan yang sama supaya web dan aplikasi kekal serasi.
- * Logik tulen ada dalam Teras (`Qada.swift`).
+ * Logik tulen ada dalam Teras (`Qada.swift`, `SegerakQada.swift`).
+ *
+ * Segerak langsung: selagi skrin Qada dipaparkan, pendengar snapshot pada `qada/counts` dan dokumen
+ * peserta bulan ini membawa perubahan dari peranti lain (web, telefon lain) dalam satu dua saat.
+ * Snapshot digunakan seperti muat; ia dipegang semasa simpanan atau menaip baki, dan gema tulisan
+ * sendiri diabaikan. Tulisan kekal tulisan penuh daripada keadaan terkini yang digunakan.
  *
  * Keadaan dipegang untuk satu uid sahaja: bila uid bertukar, semua dikosongkan, dan hasil
  * permintaan yang masih berjalan untuk uid lama dibuang.
@@ -49,11 +54,38 @@ final class StorQada {
     /// Bulan yang dokumen pesertanya berjaya dibaca ke `cabaranSaya` (jadi nil bermaksud "tiada");
     /// nil jika belum diketahui.
     @ObservationIgnored private var bulanCabaran: String?
-    /// Naik pada setiap muat dan pada `kosongkan()` sahaja: hasil muat yang lebih lama dibuang.
-    /// Tulisan tidak menaikkannya (tulisan tidak boleh bermula semasa muat).
+    /// Naik pada setiap muat, pasang pendengar, `henti()` dan `kosongkan()`: hasil muat, snapshot dan
+    /// pemasa yang lebih lama dibuang. Tulisan tidak menaikkannya (tulisan tidak boleh bermula semasa muat).
     @ObservationIgnored private var generasi = 0
     @ObservationIgnored private weak var profil: ProfilAkaun?
     @ObservationIgnored private let db = Firestore.firestore()
+
+    // Segerak langsung: pendengar snapshot pada `qada/counts` dan dokumen peserta bulan ini, hidup
+    // selagi skrin Qada dipaparkan (keputusan tulen dalam Teras `SegerakQada.swift`).
+    /// Snapshot dokumen: `mentah` nil = tiada dokumen (menurut pelayan).
+    private struct SnapRekod { let mentah: RekodQada?; let dariCache: Bool }
+    private struct SnapPeserta { let peserta: PesertaCabaran?; let bulan: String }
+    @ObservationIgnored private var dengarRekod: ListenerRegistration?
+    @ObservationIgnored private var dengarPeserta: ListenerRegistration?
+    @ObservationIgnored private var tugasTamat: Task<Void, Never>?
+    @ObservationIgnored private var tugasHari: Task<Void, Never>?
+    /// Pelayan sudah menjawab (atau masa menunggu tamat) sejak pendengar dipasang.
+    @ObservationIgnored private var rekodSegerak = false
+    @ObservationIgnored private var pesertaSegerak = false
+    /// Cache yang tiba sebelum pelayan menjawab, digunakan jika pelayan tidak menjawab.
+    @ObservationIgnored private var sandaranRekod: SnapRekod?
+    @ObservationIgnored private var sandaranPeserta: SnapPeserta?
+    /// Snapshot yang tiba semasa simpanan atau menaip; yang terkini digunakan selepas itu.
+    @ObservationIgnored private var rekodTertunda: SnapRekod?
+    @ObservationIgnored private var pesertaTertunda: SnapPeserta?
+    /// Dokumen mentah yang streaknya sudah ditulis semula sebagai 0 (sekali sahaja setiap perubahan).
+    @ObservationIgnored private var tulisSemulaUntuk: RekodQada?
+    /// Tarikh tempatan ketika pendengar dipasang; hari baharu memasangnya semula.
+    @ObservationIgnored private var hariPasang = ""
+    /// Baki sedang ditaip (medan berfokus atau belum disimpan): snapshot rekod dipegang.
+    @ObservationIgnored private var menaip = false
+    /// `muat` diminta semasa simpanan; dijalankan bila simpanan selesai.
+    @ObservationIgnored private var muatTertunda = false
 
     init(profil: ProfilAkaun? = nil) {
         self.profil = profil
@@ -61,60 +93,228 @@ final class StorQada {
 
     // MARK: - Muat
 
-    /// Muat semula untuk [uid] (setiap kali tab Qada muncul, bila apl kembali aktif dan bila uid bertukar).
+    /// Mula dengar [uid] (bila skrin Qada muncul, bila apl kembali aktif, Cuba lagi, dan bila uid
+    /// bertukar). Pendengar sedia ada dipasang semula: kawalan dimatikan (`memuat`) sehingga pelayan
+    /// menjawab, supaya data cache yang lapuk tidak ditulis semula. Data yang sudah dimuat kekal dipaparkan.
     func muat(uid u: String) async {
         if uid != u {
             kosongkan()
             uid = u
         }
-        // Simpanan sedang berjalan: keadaan tempatan lebih baharu daripada yang akan dibaca.
-        // (Sebaliknya, tulisan diabaikan semasa `memuat`, jadi kedua-duanya tidak pernah bertindih.)
-        guard !menyimpan else { return }
+        // Simpanan sedang berjalan: dipasang bila ia selesai (lihat `menulis`).
+        guard !menyimpan else { muatTertunda = true; return }
         generasi += 1
         let gen = generasi
         memuat = true
-        defer { if generasi == gen, uid == u { memuat = false } }
-
         do {
             let alias = try await pastikanSamaran(uid: u)
             guard masih(u, gen) else { return }
             samaran = alias
             profil?.samaranDiketahui(alias, uid: u)
-
-            let snap = try await rujukRekod(u).getDocument()
-            guard masih(u, gen) else { return }
-            let hariIni = tarikhTempatan(Date())
-            if snap.exists, let data = snap.data() {
-                let h = muatRekod(RekodQada(peta: data), hariIni: hariIni)
-                rekod = h.rekod
-                if h.tulisSemula {
-                    try await rujukRekod(u).setData(h.rekod.peta())
-                    guard masih(u, gen) else { return }
-                }
-            } else {
-                // Tiada dokumen: nilai lalai, tiada tulisan (seperti web).
-                rekod = .baharu
-            }
-            rekodDimuat = true
-            // Log hari ini sudah tiada (hari baharu, atau dibatalkan di web): keadaan pra-log lapuk.
-            if rekod.logTerakhir != hariIni { sebelumCabaran = .tidakDiketahui }
-
-            let bulan = kunciBulanTempatan(Date())
-            let p = try await rujukPeserta(u, bulan: bulan).getDocument()
-            guard masih(u, gen) else { return }
-            cabaranSaya = p.exists ? p.data().map(PesertaCabaran.init(peta:)) : nil
-            bulanCabaran = bulan
+            pasang(uid: u)
         } catch {
             guard masih(u, gen) else { return }
             print("StorQada: muat gagal: \(error)")
-            // Muat semula gagal: rekod dalam ingatan mungkin lapuk, jadi tiada tulisan sehingga muat berjaya.
-            rekodDimuat = false
-            ralat = "qada_gagal_muat"
+            gagalMuat()
+        }
+    }
+
+    /// Pasang pendengar `qada/counts` dan peserta bulan ini untuk [u] (yang lama ditanggalkan).
+    private func pasang(uid u: String) {
+        tanggalkan()
+        generasi += 1
+        let gen = generasi
+        memuat = true
+        rekodSegerak = false
+        pesertaSegerak = false
+        let kini = Date()
+        hariPasang = tarikhTempatan(kini)
+        let bulan = kunciBulanTempatan(kini)
+        dengarRekod = rujukRekod(u).addSnapshotListener(includeMetadataChanges: true) { [weak self] snap, err in
+            MainActor.assumeIsolated { self?.terimaRekod(snap, err, uid: u, gen: gen) }
+        }
+        dengarPeserta = rujukPeserta(u, bulan: bulan).addSnapshotListener(includeMetadataChanges: true) {
+            [weak self] snap, err in
+            MainActor.assumeIsolated { self?.terimaPeserta(snap, err, bulan: bulan, uid: u, gen: gen) }
+        }
+        // Pelayan tidak menjawab (luar talian): guna cache, seperti bacaan sekali yang jatuh ke cache.
+        tugasTamat = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled else { return }
+            self?.tamatMenunggu(uid: u, gen: gen)
+        }
+        // Hari baharu semasa skrin terbuka: pasang semula untuk tarikh (dan bulan) baharu.
+        tugasHari = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                guard !Task.isCancelled, let self, self.masih(u, gen) else { return }
+                if patutPasangSemula(hariPasang: self.hariPasang, hariIni: tarikhTempatan(Date()),
+                                     menyimpan: self.menyimpan, menaip: self.menaip) {
+                    self.pasang(uid: u)
+                    return
+                }
+            }
+        }
+    }
+
+    /// Buang pendengar dan pemasa, serta snapshot yang dipegang (keadaan yang dimuat dikekalkan).
+    private func tanggalkan() {
+        dengarRekod?.remove()
+        dengarPeserta?.remove()
+        dengarRekod = nil
+        dengarPeserta = nil
+        tugasTamat?.cancel()
+        tugasHari?.cancel()
+        tugasTamat = nil
+        tugasHari = nil
+        sandaranRekod = nil
+        sandaranPeserta = nil
+        rekodTertunda = nil
+        pesertaTertunda = nil
+    }
+
+    /// Skrin Qada hilang: berhenti mendengar. Data kekal; `muat` memasang semula bila skrin kembali.
+    func henti() {
+        tanggalkan()
+        generasi += 1
+        memuat = false
+        menaip = false
+        muatTertunda = false
+    }
+
+    private func gagalMuat() {
+        tanggalkan()
+        // Rekod dalam ingatan mungkin lapuk, jadi tiada tulisan sehingga muat berjaya.
+        rekodDimuat = false
+        memuat = false
+        ralat = "qada_gagal_muat"
+    }
+
+    private func terimaRekod(_ snap: DocumentSnapshot?, _ err: Error?, uid u: String, gen: Int) {
+        guard masih(u, gen) else { return }
+        guard let snap else {
+            print("StorQada: dengar rekod gagal: \(String(describing: err))")
+            gagalMuat()
+            return
+        }
+        let s = SnapRekod(mentah: snap.exists ? snap.data().map(RekodQada.init(peta:)) : nil,
+                          dariCache: snap.metadata.isFromCache)
+        switch tindakanSnapshot(wujud: snap.exists, tulisanTempatan: snap.metadata.hasPendingWrites,
+                                dariCache: s.dariCache, cacheDiterima: rekodSegerak,
+                                menyimpan: menyimpan, menaip: menaip) {
+        case .abai: break
+        case .sandaran: sandaranRekod = s
+        case .tahan: rekodTertunda = s
+        case .guna: terapkanRekod(s)
+        }
+        if !s.dariCache, !rekodSegerak {
+            rekodSegerak = true
+            sandaranRekod = nil
+            semakSiap()
+        }
+    }
+
+    private func terimaPeserta(_ snap: DocumentSnapshot?, _ err: Error?, bulan: String, uid u: String, gen: Int) {
+        guard masih(u, gen) else { return }
+        guard let snap else {
+            print("StorQada: dengar peserta gagal: \(String(describing: err))")
+            gagalMuat()
+            return
+        }
+        let s = SnapPeserta(peserta: snap.exists ? snap.data().map(PesertaCabaran.init(peta:)) : nil, bulan: bulan)
+        let dariCache = snap.metadata.isFromCache
+        switch tindakanSnapshot(wujud: snap.exists, tulisanTempatan: snap.metadata.hasPendingWrites,
+                                dariCache: dariCache, cacheDiterima: pesertaSegerak,
+                                menyimpan: menyimpan, menaip: false) {
+        case .abai: break
+        case .sandaran: sandaranPeserta = s
+        case .tahan: pesertaTertunda = s
+        case .guna: terapkanPeserta(s)
+        }
+        if !dariCache, !pesertaSegerak {
+            pesertaSegerak = true
+            sandaranPeserta = nil
+            semakSiap()
+        }
+    }
+
+    private func tamatMenunggu(uid u: String, gen: Int) {
+        guard masih(u, gen) else { return }
+        if !rekodSegerak {
+            rekodSegerak = true
+            switch tamatSegerak(adaSandaran: sandaranRekod != nil, rekodDimuat: rekodDimuat) {
+            case .gunaSandaran:
+                if let s = sandaranRekod { if menyimpan || menaip { rekodTertunda = s } else { terapkanRekod(s) } }
+            case .gagal:
+                // Pendengar terus menunggu: bila pelayan menjawab, data dipaparkan tanpa Cuba lagi.
+                print("StorQada: pelayan tidak menjawab")
+                rekodDimuat = false
+                ralat = "qada_gagal_muat"
+            case .kekal: break
+            }
+            sandaranRekod = nil
+        }
+        if !pesertaSegerak {
+            pesertaSegerak = true
+            if let p = sandaranPeserta { if menyimpan { pesertaTertunda = p } else { terapkanPeserta(p) } }
+            sandaranPeserta = nil
+        }
+        semakSiap()
+    }
+
+    /// Kedua-dua dokumen sudah dijawab pelayan (atau masa tamat): kawalan dihidupkan semula.
+    private func semakSiap() {
+        guard rekodSegerak, pesertaSegerak else { return }
+        tugasTamat?.cancel()
+        tugasTamat = nil
+        memuat = false
+    }
+
+    /// Gunakan snapshot rekod: sama seperti muat (`muatRekod` dengan tarikh tempatan semasa).
+    /// Tiada dokumen: rekod baharu, tiada tulisan (seperti web).
+    private func terapkanRekod(_ s: SnapRekod, bolehTulisSemula: Bool = true) {
+        let hariIni = tarikhTempatan(Date())
+        let h = s.mentah.map { muatRekod($0, hariIni: hariIni) } ?? (rekod: .baharu, tulisSemula: false)
+        // Log hari ini sudah tiada, atau diubah di peranti lain: keadaan pra-log lapuk.
+        if lupakanSebelumCabaran(lama: rekod, baru: h.rekod, hariIni: hariIni) { sebelumCabaran = .tidakDiketahui }
+        rekod = h.rekod
+        rekodDimuat = true
+        if bolehTulisSemula, let m = s.mentah, let u = uid, !menyimpan,
+           patutTulisSemula(tulisSemula: h.tulisSemula, dariCache: s.dariCache, mentah: m, terakhir: tulisSemulaUntuk) {
+            tulisSemulaUntuk = m
+            // Ditanda sekarang, supaya tiada tulisan lain bermula sebelum Task berjalan.
+            menyimpan = true
+            Task { await menulis(uid: u) { _ = await simpan(rekod, uid: u) } }
+        }
+    }
+
+    private func terapkanPeserta(_ s: SnapPeserta) {
+        cabaranSaya = s.peserta
+        bulanCabaran = s.bulan
+    }
+
+    /// Baki mula atau berhenti ditaip (RekodQadaTab). Snapshot yang dipegang digunakan bila berhenti.
+    func aturMenaip(_ v: Bool) {
+        menaip = v
+        if !v { lepasTertunda() }
+    }
+
+    /// Gunakan snapshot yang dipegang, jika tiada simpanan atau taipan lagi.
+    private func lepasTertunda() {
+        guard !menyimpan else { return }
+        if !menaip, let s = rekodTertunda {
+            rekodTertunda = nil
+            terapkanRekod(s)
+        }
+        if let p = pesertaTertunda {
+            pesertaTertunda = nil
+            terapkanPeserta(p)
         }
     }
 
     /// Log keluar atau pengguna lain: buang semua keadaan milik uid lama.
     func kosongkan() {
+        tanggalkan()
         uid = nil
         generasi += 1
         rekod = .baharu
@@ -129,6 +329,9 @@ final class StorQada {
         memuatBersama = false
         menyimpan = false
         bakiTertunda = false
+        tulisSemulaUntuk = nil
+        menaip = false
+        muatTertunda = false
         ralat = nil
         berjaya = nil
     }
@@ -153,6 +356,7 @@ final class StorQada {
     /// Satu ketikan +1 / -1 (`qadaSatu` → `confirmLog` web).
     func qadaSatu(_ s: SolatQada, delta: Int) async {
         guard let u = uid, rekodDimuat, !memuat, !menyimpan else { return }
+        gunaTertunda()
         let hariIni = tarikhTempatan(Date())
         guard let input = inputSatu(rekod, solat: s, delta: delta, hariIni: hariIni) else { return }
         await menulis(uid: u) {
@@ -188,6 +392,8 @@ final class StorQada {
             let ada = snap.exists ? snap.data().map(PesertaCabaran.init(peta:)) : nil
             let baru = kemaskiniCabaran(ada, uid: u, alias: alias, delta: delta, kiraBaru: r.kira,
                                         jumlahAwal: r.jumlahAwal, hariIni: hariIni, bulan: bulan)
+            // Tulisan ini menggantikan snapshot peserta yang dipegang sebelum ini.
+            pesertaTertunda = nil
             try await rujuk.setData(baru.peta())
             guard uid == u else { return }
             cabaranSaya = baru
@@ -200,8 +406,9 @@ final class StorQada {
     /// Batal log hari ini (`undoToday` web). Tiada apa-apa jika log terakhir bukan hari ini (tarikh
     /// diambil ketika ketikan): selepas tengah malam, dokumen peserta bulan ini mungkin bukan bulan log.
     func batal() async {
-        guard let u = uid, rekodDimuat, !memuat, !menyimpan,
-              bolehBatal(rekod, hariIni: tarikhTempatan(Date())) else { return }
+        guard let u = uid, rekodDimuat, !memuat, !menyimpan else { return }
+        gunaTertunda()
+        guard bolehBatal(rekod, hariIni: tarikhTempatan(Date())) else { return }
         await menulis(uid: u) {
             let baru = batalLog(rekod)
             rekod = baru
@@ -210,6 +417,7 @@ final class StorQada {
             guard case .diketahui(let lama) = sebelumCabaran else { return }
             let bulan = kunciBulanTempatan(Date())
             let rujuk = rujukPeserta(u, bulan: bulan)
+            pesertaTertunda = nil
             do {
                 if let lama { try await rujuk.setData(lama.peta()) } else { try await rujuk.delete() }
             } catch {
@@ -240,6 +448,7 @@ final class StorQada {
     /// dan disimpan oleh `menulis` sebaik tulisan semasa selesai.
     private func suntingBaki(_ ubah: (RekodQada) -> RekodQada) async {
         guard let u = uid, rekodDimuat, !memuat else { return }
+        gunaTertunda()
         rekod = ubah(rekod)
         if menyimpan {
             bakiTertunda = true
@@ -251,6 +460,7 @@ final class StorQada {
     /// Kadar harian −/+ (minimum 1).
     func ubahKadar(_ delta: Int) async {
         guard let u = uid, rekodDimuat, !memuat, !menyimpan else { return }
+        gunaTertunda()
         let baru = kadarDiubah(rekod, delta: delta)
         await menulis(uid: u) {
             rekod = baru
@@ -258,20 +468,38 @@ final class StorQada {
         }
     }
 
+    /// Snapshot rekod yang dipegang semasa menaip digunakan dahulu, supaya tulisan tempatan dibina di
+    /// atas perubahan peranti lain dan tidak menimpanya. Streak tidak ditulis semula di sini: tulisan
+    /// yang menyusul membawa rekod yang sudah dikira semula.
+    private func gunaTertunda() {
+        guard !menyimpan, let s = rekodTertunda else { return }
+        rekodTertunda = nil
+        terapkanRekod(s, bolehTulisSemula: false)
+    }
+
     /// Satu tulisan di bawah `menyimpan`. Suntingan baki yang tiba semasa itu disimpan sebelum
-    /// `menyimpan` dilepaskan, supaya muat semula tidak boleh menyelit dan menimpanya.
+    /// `menyimpan` dilepaskan, supaya muat semula tidak boleh menyelit dan menimpanya. Selepas itu
+    /// snapshot yang dipegang semasa simpanan digunakan, dan `muat` yang diminta semasa itu dijalankan.
     private func menulis(uid u: String, _ kerja: () async -> Void) async {
         menyimpan = true
-        defer { if uid == u { menyimpan = false } }
         await kerja()
         while uid == u, bakiTertunda {
             bakiTertunda = false
             _ = await simpan(rekod, uid: u)
         }
+        guard uid == u else { return }
+        menyimpan = false
+        lepasTertunda()
+        if muatTertunda {
+            muatTertunda = false
+            Task { await muat(uid: u) }
+        }
     }
 
     /// `saveQada` web: tulis penuh tanpa gabung. Gagal → toast; keadaan tempatan dikekalkan (seperti web).
     private func simpan(_ r: RekodQada, uid u: String) async -> Bool {
+        // Tulisan penuh ini menggantikan snapshot rekod yang dipegang sebelum ini.
+        if uid == u { rekodTertunda = nil }
         do {
             try await rujukRekod(u).setData(r.peta())
             if uid == u { profil?.muatBaki() }

@@ -174,3 +174,130 @@ export function lastDayOfMonth(mk: string, bahasa: Bahasa = 'ms'): string {
   const d = new Date(year, month, 0);
   return `${d.getDate()} ${BULAN[bahasa][d.getMonth()]} ${d.getFullYear()}`;
 }
+
+// ─── Segerak langsung ─────────────────────────────────────────────────────────
+// Keputusan tulen untuk pendengar `onSnapshot` pada `users/{uid}/qada/counts` dan
+// `challenge/{bulan}/participants/{uid}`. Sama dengan SegerakQada.swift (Teras iOS)
+// dan SegerakQada.kt (Android).
+
+/**
+ * Apa yang dibuat dengan satu snapshot dokumen yang tiba:
+ * - `abai`: gema tulisan sendiri, atau "tiada dokumen" daripada cache sahaja;
+ * - `sandaran`: daripada cache sebelum pelayan menjawab (mungkin lapuk), disimpan
+ *   jika pelayan tidak menjawab;
+ * - `tahan`: simpanan sedang berjalan, atau baki sedang ditaip; yang terkini
+ *   digunakan selepas itu;
+ * - `guna`: gunakan sekarang (seperti muat).
+ */
+export type TindakanSnapshot = 'abai' | 'sandaran' | 'tahan' | 'guna';
+
+export function tindakanSnapshot(o: {
+  wujud: boolean; tulisanTempatan: boolean; dariCache: boolean; cacheDiterima: boolean;
+  menyimpan: boolean; menaip: boolean;
+}): TindakanSnapshot {
+  if (o.tulisanTempatan) return 'abai';
+  if (o.dariCache && !o.wujud) return 'abai';
+  if (o.dariCache && !o.cacheDiterima) return 'sandaran';
+  if (o.menyimpan || o.menaip) return 'tahan';
+  return 'guna';
+}
+
+/**
+ * Streak mati ditulis semula sebagai 0 hanya daripada data pelayan (cache lapuk
+ * akan menimpa log peranti lain), dan sekali sahaja bagi setiap dokumen mentah.
+ */
+export function patutTulisSemula(tulisSemula: boolean, dariCache: boolean, mentah: string, terakhir: string | null): boolean {
+  return tulisSemula && !dariCache && mentah !== terakhir;
+}
+
+/**
+ * Keadaan peserta sebelum log (untuk Batal) dilupakan bila log hari ini sudah
+ * tiada, atau bila snapshot menunjukkan log hari ini diubah di peranti lain.
+ */
+export function lupakanSebelumCabaran(
+  lama: { lastLogDate: string; todayLog: QadaCounts },
+  baru: { lastLogDate: string; todayLog: QadaCounts },
+  today: string,
+): boolean {
+  return baru.lastLogDate !== today
+    || baru.lastLogDate !== lama.lastLogDate
+    || PRAYERS.some(p => baru.todayLog[p] !== lama.todayLog[p]);
+}
+
+/** Pelayan tidak menjawab dalam masa menunggu (biasanya luar talian). */
+export function tamatSegerak(adaSandaran: boolean, rekodDimuat: boolean): 'gunaSandaran' | 'gagal' | 'kekal' {
+  if (adaSandaran) return 'gunaSandaran';
+  return rekodDimuat ? 'kekal' : 'gagal';
+}
+
+/** Hari baharu semasa halaman terbuka: pasang semula pendengar (tidak semasa simpanan atau menaip). */
+export function patutPasangSemula(hariPasang: string, hariIni: string, menyimpan: boolean, menaip: boolean): boolean {
+  return hariPasang !== hariIni && !menyimpan && !menaip;
+}
+
+export type RekodQadaWeb = {
+  counts: QadaCounts;
+  dailyRate: number;
+  initialTotal: number;
+  streak: number;
+  lastLogDate: string;
+  lastUpdatedPrayer: string | null;
+  lastUpdatedAt: string;
+  todayLog: QadaCounts;
+  preLogCounts: QadaCounts | null;
+};
+
+/**
+ * Blok muat: dokumen `qada/counts` mentah kepada keadaan halaman untuk [today].
+ * Streak mati jika terputus (bulan lain atau jarak > 2 hari); log hari ini dibuang
+ * jika bukan hari ini. `tulisSemula` bila streak perlu ditulis semula sebagai 0.
+ * Tiada dokumen (`null`): nilai lalai, tiada tulisan.
+ */
+export function muatRekodWeb(data: Record<string, unknown> | null, today: string): { rekod: RekodQadaWeb; tulisSemula: boolean } {
+  if (!data) {
+    return {
+      rekod: {
+        counts: DEFAULT, dailyRate: 1, initialTotal: 0, streak: 0, lastLogDate: '',
+        lastUpdatedPrayer: null, lastUpdatedAt: '', todayLog: DEFAULT, preLogCounts: null,
+      },
+      tulisSemula: false,
+    };
+  }
+  const storedLastLog = typeof data.lastLogDate === 'string' ? data.lastLogDate : '';
+  const storedStreak = typeof data.streak === 'number' ? data.streak : 0;
+  const diff = daysBetween(storedLastLog, today);
+  const sameMonth = storedLastLog.startsWith(today.slice(0, 7));
+  const streakAlive = sameMonth && diff <= 2;
+  const hariIni = storedLastLog === today && !!data.todayLog && typeof data.todayLog === 'object';
+  return {
+    rekod: {
+      counts: { ...DEFAULT, ...(data as QadaCounts) },
+      dailyRate: typeof data.dailyRate === 'number' ? data.dailyRate : 1,
+      initialTotal: typeof data.initialTotal === 'number' ? data.initialTotal : 0,
+      streak: streakAlive ? storedStreak : 0,
+      lastLogDate: storedLastLog,
+      lastUpdatedPrayer: typeof data.lastUpdatedPrayer === 'string' ? data.lastUpdatedPrayer : null,
+      lastUpdatedAt: typeof data.lastUpdatedAt === 'string' ? data.lastUpdatedAt : '',
+      todayLog: hariIni ? { ...DEFAULT, ...(data.todayLog as QadaCounts) } : DEFAULT,
+      preLogCounts: hariIni && data.preLogCounts && typeof data.preLogCounts === 'object'
+        ? { ...DEFAULT, ...(data.preLogCounts as QadaCounts) }
+        : null,
+    },
+    tulisSemula: !streakAlive && storedStreak > 0,
+  };
+}
+
+/** Dokumen peserta mentah kepada `Participant` (lapan medan kontrak sahaja). */
+export function pesertaDariData(uid: string, d: Record<string, unknown>): Participant {
+  const n = (v: unknown) => (typeof v === 'number' ? v : 0);
+  return {
+    uid,
+    alias: typeof d.alias === 'string' ? d.alias : '',
+    streak: n(d.streak),
+    longestStreak: n(d.longestStreak),
+    activeDays: n(d.activeDays),
+    totalQada: n(d.totalQada),
+    lastLogDate: typeof d.lastLogDate === 'string' ? d.lastLogDate : '',
+    qadaDone: d.qadaDone === true,
+  };
+}

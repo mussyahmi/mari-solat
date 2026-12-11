@@ -35,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -256,8 +257,9 @@ fun QadaSkrin(bahasa: String, onSamaran: () -> Unit) {
     var sedangMasuk by remember { mutableStateOf(false) }
     var ralatMasuk by remember { mutableStateOf(false) }
 
-    // Setiap kali tab muncul dan bila uid bertukar: baca semula (log di web hari ini kelihatan).
-    // `muat` menetapkan `memuat` serta-merta, jadi rangka kekal sehingga ia selesai.
+    // Setiap kali tab muncul dan bila uid bertukar: dengar dokumen Qada secara langsung, supaya
+    // perubahan di web atau telefon lain kelihatan dalam satu dua saat. `muat` menetapkan `memuat`
+    // serta-merta, jadi rangka kekal sehingga pelayan menjawab.
     LaunchedEffect(uid) {
         dimuatUntuk = null
         if (uid != null) {
@@ -265,11 +267,13 @@ fun QadaSkrin(bahasa: String, onSamaran: () -> Unit) {
             dimuatUntuk = uid
         }
     }
+    // Tab lain dipilih: berhenti mendengar (dipasang semula bila tab ini muncul), seperti onDisappear iOS.
+    DisposableEffect(vm) { onDispose { vm.henti() } }
 
-    // Apl kembali aktif dengan tab ini terbuka: baca semula juga, supaya log di web atau telefon lain
-    // semasa apl digantung tidak ditimpa oleh rekod lapuk (seperti scenePhase iOS). Resume pertama
-    // datang bersama komposisi dan sudah dimuat di atas, jadi dilangkau. `muat` menyimpan data yang
-    // dimuat (tiada rangka) dan tidak berjalan semasa simpanan.
+    // Apl kembali aktif dengan tab ini terbuka: pasang semula pendengar (seperti scenePhase iOS).
+    // Kawalan dimatikan sehingga pelayan menjawab, supaya rekod lapuk dari sebelum apl digantung tidak
+    // ditimpa ke atas log di web atau telefon lain. Resume pertama datang bersama komposisi dan sudah
+    // dipasang di atas, jadi dilangkau. Data yang dimuat kekal dipaparkan (tiada rangka).
     val uidKini by rememberUpdatedState(uid)
     var resumePertama by remember { mutableStateOf(true) }
     LifecycleResumeEffect(Unit) {
@@ -353,6 +357,7 @@ fun QadaSkrin(bahasa: String, onSamaran: () -> Unit) {
                         onBatal = vm::batal,
                         onUbahKira = vm::ubahKira,
                         onTambahKira = vm::tambahKira,
+                        onMenaip = vm::aturMenaip,
                         ketikMedan = ketikMedan,
                         modifier = Modifier.padding(top = 8.dp),
                     )

@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { spring } from '@/lib/motion';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import {
-  doc, getDoc, setDoc, collection, getDocs, deleteDoc,
+  doc, getDoc, setDoc, collection, getDocs, deleteDoc, onSnapshot,
 } from 'firebase/firestore';
 import { auth, db } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -25,8 +25,10 @@ import {
   PRAYERS, DEFAULT, CHALLENGE_START,
   generateAlias, todayStr, monthKey, daysBetween,
   formatMalayDateTime, estimateCompletion,
+  tindakanSnapshot, patutTulisSemula, lupakanSebelumCabaran, tamatSegerak, patutPasangSemula,
+  muatRekodWeb, pesertaDariData,
   type Prayer, type QadaCounts, type Tab,
-  type Participant,
+  type Participant, type RekodQadaWeb,
 } from '@/lib/qada';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { BULAN, teksSemasa } from '@/lib/bahasa';
@@ -222,6 +224,11 @@ const btnSekunder = 'rounded-full bg-muted px-6 py-2.5 text-sm font-medium trans
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
+/** Snapshot `qada/counts`: `data` null = tiada dokumen (menurut pelayan). */
+type SnapRekod = { data: Record<string, unknown> | null; dariCache: boolean };
+/** Snapshot dokumen peserta bulan ini: `peserta` null = belum menyertai. */
+type SnapPeserta = { peserta: Participant | null };
+
 export default function QadaSolatPage() {
   const [user, setUser] = useState<User | null>(null);
   const [alias, setAlias] = useState('');
@@ -271,12 +278,74 @@ export default function QadaSolatPage() {
     setInAppBrowser(isInAppBrowser());
   }, []);
 
-  // ─── Auth + initial data load ──────────────────────────────────────────────
+  // ─── Segerak langsung ──────────────────────────────────────────────────────
+  // Selagi halaman terbuka dan pengguna log masuk, pendengar onSnapshot pada
+  // `qada/counts` dan dokumen peserta bulan ini membawa perubahan dari peranti lain
+  // (aplikasi, tab lain) dalam satu dua saat. Snapshot digunakan seperti muat; ia
+  // dipegang semasa simpanan atau menaip baki, dan gema tulisan sendiri diabaikan.
+  // Sama dengan StorQada (iOS) dan QadaViewModel (Android).
+
+  /** uid yang samarannya sudah sedia: pendengar dipasang untuknya. */
+  const [uidSedia, setUidSedia] = useState<string | null>(null);
+  /** Tarikh ketika pendengar dipasang; hari baharu memasangnya semula. */
+  const [hariKini, setHariKini] = useState(todayStr);
+  /** Bilangan tulisan yang sedang berjalan. */
+  const menulisRef = useRef(0);
+  /** Baki sedang ditaip: snapshot rekod dipegang. */
+  const menaipRef = useRef(false);
+  const rekodTertundaRef = useRef<SnapRekod | null>(null);
+  const pesertaTertundaRef = useRef<SnapPeserta | null>(null);
+  const terapkanRekodRef = useRef<(s: SnapRekod, bolehTulisSemula?: boolean) => RekodQadaWeb | null>(() => null);
+  const terapkanPesertaRef = useRef<(s: SnapPeserta) => void>(() => {});
+  /** Dokumen mentah yang streaknya sudah ditulis semula sebagai 0 (sekali sahaja). */
+  const tulisSemulaUntukRef = useRef<string | null>(null);
+  /** Log hari ini yang terakhir digunakan, untuk mengesan perubahan dari peranti lain. */
+  const logKiniRef = useRef<{ lastLogDate: string; todayLog: QadaCounts }>({ lastLogDate: '', todayLog: DEFAULT });
+  /** `qada/counts` sudah dimuat untuk pengguna ini. */
+  const dimuatRef = useRef(false);
+
+  /** Gunakan snapshot yang dipegang, jika tiada simpanan atau taipan lagi. */
+  const lepasTertunda = useCallback(() => {
+    if (menulisRef.current > 0) return;
+    const r = rekodTertundaRef.current;
+    if (!menaipRef.current && r) {
+      rekodTertundaRef.current = null;
+      terapkanRekodRef.current(r);
+    }
+    const p = pesertaTertundaRef.current;
+    if (p) {
+      pesertaTertundaRef.current = null;
+      terapkanPesertaRef.current(p);
+    }
+  }, []);
+
+  /** Satu tulisan; snapshot yang tiba semasa itu dipegang dan digunakan selepasnya. */
+  const menulis = useCallback(async <T,>(kerja: () => Promise<T>): Promise<T> => {
+    menulisRef.current += 1;
+    try {
+      return await kerja();
+    } finally {
+      menulisRef.current -= 1;
+      if (menulisRef.current === 0) lepasTertunda();
+    }
+  }, [lepasTertunda]);
+
+  useEffect(() => {
+    menaipRef.current = editingPrayer !== null;
+    if (editingPrayer === null) lepasTertunda();
+  }, [editingPrayer, lepasTertunda]);
+
+  useEffect(() => {
+    logKiniRef.current = { lastLogDate, todayLog };
+  }, [lastLogDate, todayLog]);
+
+  // ─── Auth ─────────────────────────────────────────────────────────────────
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
       setUser(u);
       if (u) {
+        setLoading(true);
         try {
           const userDocRef = doc(db, 'users', u.uid);
           const userDoc = await getDoc(userDocRef);
@@ -295,54 +364,18 @@ export default function QadaSolatPage() {
           }
           setAlias(loadedAlias);
           tukarAlias(loadedAlias);
-
-          const snap = await getDoc(doc(db, 'users', u.uid, 'qada', 'counts'));
-          if (snap.exists()) {
-            const data = snap.data();
-            setCounts({ ...DEFAULT, ...(data as QadaCounts) });
-            if (typeof data.dailyRate === 'number') setDailyRate(data.dailyRate);
-            if (typeof data.initialTotal === 'number') setInitialTotal(data.initialTotal);
-            if (typeof data.lastUpdatedPrayer === 'string') setLastUpdatedPrayer(data.lastUpdatedPrayer);
-            if (typeof data.lastUpdatedAt === 'string') setLastUpdatedAt(data.lastUpdatedAt);
-            const storedLastLog = typeof data.lastLogDate === 'string' ? data.lastLogDate : '';
-            const storedStreak = typeof data.streak === 'number' ? data.streak : 0;
-            const today = todayStr();
-            const diff = daysBetween(storedLastLog, today);
-            const sameMonth = storedLastLog.startsWith(monthKey());
-            const streakAlive = sameMonth && diff <= 2;
-            const effectiveStreak = streakAlive ? storedStreak : 0;
-            setStreak(effectiveStreak);
-            setLastLogDate(storedLastLog);
-            if (storedLastLog === todayStr() && data.todayLog && typeof data.todayLog === 'object') {
-              setTodayLog({ ...DEFAULT, ...(data.todayLog as QadaCounts) });
-              if (data.preLogCounts && typeof data.preLogCounts === 'object') {
-                setPreLogCounts({ ...DEFAULT, ...(data.preLogCounts as QadaCounts) });
-              }
-            }
-            if (!streakAlive && storedStreak > 0) {
-              await setDoc(doc(db, 'users', u.uid, 'qada', 'counts'), {
-                ...{ ...DEFAULT, ...(data as QadaCounts) },
-                dailyRate: data.dailyRate ?? 1,
-                initialTotal: data.initialTotal ?? 0,
-                streak: 0,
-                lastLogDate: storedLastLog,
-                lastUpdatedPrayer: data.lastUpdatedPrayer ?? null,
-                lastUpdatedAt: data.lastUpdatedAt ?? '',
-              });
-            }
-          }
-
-          const mk = monthKey();
-          const partSnap = await getDoc(doc(db, 'challenge', mk, 'participants', u.uid));
-          if (partSnap.exists()) {
-            setMyChallenge({ uid: u.uid, ...partSnap.data() } as Participant);
-          }
-
+          // Rekod dan cabaran dimuat oleh pendengar di bawah (rangka kekal sehingga itu).
+          setHariKini(todayStr());
+          setUidSedia(u.uid);
         } catch (err) {
+          // Tiada kawalan dipaparkan (rangka): baki sebenar tidak pernah ditimpa dengan sifar.
           toast.error(teksSemasa(TEKS).gagalMuat);
           console.error(err);
         }
       } else {
+        setUidSedia(null);
+        dimuatRef.current = false;
+        tulisSemulaUntukRef.current = null;
         setCounts(DEFAULT);
         setDailyRate(1);
         setInitialTotal(0);
@@ -350,13 +383,164 @@ export default function QadaSolatPage() {
         setLastLogDate('');
         setLastUpdatedPrayer(null);
         setLastUpdatedAt('');
+        setTodayLog(DEFAULT);
+        setPreLogCounts(null);
+        setPreChallenge(undefined);
         setAlias('');
         setMyChallenge(null);
+        setLoading(false);
       }
-      setLoading(false);
     });
     return unsub;
   }, [tukarAlias]); // setState yang stabil; kesan ini tetap berjalan sekali
+
+  // ─── Pendengar rekod dan peserta ────────────────────────────────────────────
+
+  useEffect(() => {
+    if (!uidSedia) return;
+    const uid = uidSedia;
+    const hariPasang = hariKini;
+    const mk = monthKey();
+    const refRekod = doc(db, 'users', uid, 'qada', 'counts');
+    /** Pelayan sudah menjawab (atau masa menunggu tamat) sejak pendengar dipasang. */
+    let rekodSegerak = false;
+    let pesertaSegerak = false;
+    /** Cache sebelum pelayan menjawab, digunakan jika pelayan tidak menjawab. */
+    let sandaranRekod: SnapRekod | null = null;
+    let sandaranPeserta: SnapPeserta | null = null;
+
+    const semak = () => {
+      if (rekodSegerak && pesertaSegerak && dimuatRef.current) setLoading(false);
+    };
+
+    /** Seperti muat: streak mati ditetapkan semula, log hari ini dibuang jika bukan hari ini. */
+    const terapkanRekod = (s: SnapRekod, bolehTulisSemula = true): RekodQadaWeb => {
+      const today = todayStr();
+      const { rekod: r, tulisSemula } = muatRekodWeb(s.data, today);
+      // Log hari ini sudah tiada, atau diubah di peranti lain: keadaan pra-log lapuk.
+      if (lupakanSebelumCabaran(logKiniRef.current, r, today)) setPreChallenge(undefined);
+      logKiniRef.current = { lastLogDate: r.lastLogDate, todayLog: r.todayLog };
+      setCounts(r.counts);
+      setDailyRate(r.dailyRate);
+      setInitialTotal(r.initialTotal);
+      setStreak(r.streak);
+      setLastLogDate(r.lastLogDate);
+      setLastUpdatedPrayer(r.lastUpdatedPrayer);
+      setLastUpdatedAt(r.lastUpdatedAt);
+      setTodayLog(r.todayLog);
+      setPreLogCounts(r.preLogCounts);
+      dimuatRef.current = true;
+      const data = s.data;
+      if (bolehTulisSemula && data && menulisRef.current === 0) {
+        const kunci = JSON.stringify(data);
+        if (patutTulisSemula(tulisSemula, s.dariCache, kunci, tulisSemulaUntukRef.current)) {
+          tulisSemulaUntukRef.current = kunci;
+          void menulis(async () => {
+            rekodTertundaRef.current = null;
+            try {
+              await setDoc(refRekod, {
+                ...{ ...DEFAULT, ...(data as QadaCounts) },
+                dailyRate: data.dailyRate ?? 1,
+                initialTotal: data.initialTotal ?? 0,
+                streak: 0,
+                lastLogDate: r.lastLogDate,
+                lastUpdatedPrayer: data.lastUpdatedPrayer ?? null,
+                lastUpdatedAt: data.lastUpdatedAt ?? '',
+              });
+            } catch (err) {
+              toast.error(teksSemasa(TEKS).gagalSimpan);
+              console.error(err);
+            }
+          });
+        }
+      }
+      return r;
+    };
+    const terapkanPeserta = (s: SnapPeserta) => setMyChallenge(s.peserta);
+    terapkanRekodRef.current = terapkanRekod;
+    terapkanPesertaRef.current = terapkanPeserta;
+
+    const gagal = (err: unknown) => {
+      // Rangka kekal jika belum dimuat (tiada kawalan, tiada tulisan di atas baki sebenar).
+      toast.error(teksSemasa(TEKS).gagalMuat);
+      console.error(err);
+    };
+
+    const unsubRekod = onSnapshot(refRekod, { includeMetadataChanges: true }, snap => {
+      const s: SnapRekod = { data: snap.exists() ? snap.data() : null, dariCache: snap.metadata.fromCache };
+      switch (tindakanSnapshot({
+        wujud: snap.exists(), tulisanTempatan: snap.metadata.hasPendingWrites, dariCache: s.dariCache,
+        cacheDiterima: rekodSegerak, menyimpan: menulisRef.current > 0, menaip: menaipRef.current,
+      })) {
+        case 'sandaran': sandaranRekod = s; break;
+        case 'tahan': rekodTertundaRef.current = s; break;
+        case 'guna': terapkanRekod(s); break;
+      }
+      if (!s.dariCache && !rekodSegerak) {
+        rekodSegerak = true;
+        sandaranRekod = null;
+      }
+      semak();
+    }, gagal);
+
+    const unsubPeserta = onSnapshot(doc(db, 'challenge', mk, 'participants', uid), { includeMetadataChanges: true }, snap => {
+      const s: SnapPeserta = { peserta: snap.exists() ? pesertaDariData(uid, snap.data()) : null };
+      const dariCache = snap.metadata.fromCache;
+      switch (tindakanSnapshot({
+        wujud: snap.exists(), tulisanTempatan: snap.metadata.hasPendingWrites, dariCache,
+        cacheDiterima: pesertaSegerak, menyimpan: menulisRef.current > 0, menaip: false,
+      })) {
+        case 'sandaran': sandaranPeserta = s; break;
+        case 'tahan': pesertaTertundaRef.current = s; break;
+        case 'guna': terapkanPeserta(s); break;
+      }
+      if (!dariCache && !pesertaSegerak) {
+        pesertaSegerak = true;
+        sandaranPeserta = null;
+      }
+      semak();
+    }, gagal);
+
+    // Pelayan tidak menjawab (luar talian): guna cache, seperti bacaan sekali yang jatuh ke cache.
+    const tamat = setTimeout(() => {
+      if (!rekodSegerak) {
+        rekodSegerak = true;
+        const hasil = tamatSegerak(sandaranRekod !== null, dimuatRef.current);
+        if (hasil === 'gunaSandaran' && sandaranRekod) {
+          if (menulisRef.current > 0 || menaipRef.current) rekodTertundaRef.current = sandaranRekod;
+          else terapkanRekod(sandaranRekod);
+        } else if (hasil === 'gagal') {
+          // Pendengar terus menunggu: bila pelayan menjawab, data dipaparkan.
+          toast.error(teksSemasa(TEKS).gagalMuat);
+        }
+        sandaranRekod = null;
+      }
+      if (!pesertaSegerak) {
+        pesertaSegerak = true;
+        if (sandaranPeserta) {
+          if (menulisRef.current > 0) pesertaTertundaRef.current = sandaranPeserta;
+          else terapkanPeserta(sandaranPeserta);
+        }
+        sandaranPeserta = null;
+      }
+      semak();
+    }, 5000);
+
+    // Hari baharu semasa halaman terbuka: pasang semula untuk tarikh (dan bulan) baharu.
+    const detik = setInterval(() => {
+      const hariIni = todayStr();
+      if (patutPasangSemula(hariPasang, hariIni, menulisRef.current > 0, menaipRef.current)) setHariKini(hariIni);
+    }, 60_000);
+
+    return () => {
+      unsubRekod();
+      unsubPeserta();
+      clearTimeout(tamat);
+      clearInterval(detik);
+      rekodTertundaRef.current = null;
+      pesertaTertundaRef.current = null;
+    };
+  }, [uidSedia, hariKini, menulis]);
 
   // ─── Leaderboard load ─────────────────────────────────────────────────────
 
@@ -391,21 +575,26 @@ export default function QadaSolatPage() {
     nextPreLogCounts?: QadaCounts | null,
   ) => {
     if (!user) return;
-    try {
-      await setDoc(doc(db, 'users', user.uid, 'qada', 'counts'), {
-        ...nextCounts,
-        dailyRate: nextRate,
-        initialTotal: nextInitial,
-        streak: nextStreak,
-        lastLogDate: nextLastLog,
-        lastUpdatedPrayer: updatedPrayer ?? lastUpdatedPrayer,
-        lastUpdatedAt: updatedAt ?? lastUpdatedAt,
-        todayLog: nextTodayLog ?? todayLog,
-        preLogCounts: nextPreLogCounts !== undefined ? nextPreLogCounts : preLogCounts,
-      });
-    } catch {
-      toast.error(t.gagalSimpan);
-    }
+    const uid = user.uid;
+    await menulis(async () => {
+      // Tulisan penuh ini menggantikan snapshot rekod yang dipegang sebelum ini.
+      rekodTertundaRef.current = null;
+      try {
+        await setDoc(doc(db, 'users', uid, 'qada', 'counts'), {
+          ...nextCounts,
+          dailyRate: nextRate,
+          initialTotal: nextInitial,
+          streak: nextStreak,
+          lastLogDate: nextLastLog,
+          lastUpdatedPrayer: updatedPrayer ?? lastUpdatedPrayer,
+          lastUpdatedAt: updatedAt ?? lastUpdatedAt,
+          todayLog: nextTodayLog ?? todayLog,
+          preLogCounts: nextPreLogCounts !== undefined ? nextPreLogCounts : preLogCounts,
+        });
+      } catch {
+        toast.error(t.gagalSimpan);
+      }
+    });
   };
 
   const updateChallengeOnLog = async (totalQadaLogged: number, nextCounts: QadaCounts, nextInitial: number) => {
@@ -450,6 +639,8 @@ export default function QadaSolatPage() {
         qadaDone,
       };
 
+      // Tulisan ini menggantikan snapshot peserta yang dipegang sebelum ini.
+      pesertaTertundaRef.current = null;
       await setDoc(partRef, updated);
       setMyChallenge(updated);
     } catch (err) {
@@ -459,24 +650,41 @@ export default function QadaSolatPage() {
 
   // ─── Rekod actions ────────────────────────────────────────────────────────
 
+  /**
+   * Asas suntingan baki. Snapshot rekod yang dipegang semasa menaip digunakan dahulu,
+   * supaya suntingan dibina di atas perubahan peranti lain dan tidak menimpanya
+   * (seperti aplikasi).
+   */
+  const asasSuntingan = (): RekodQadaWeb => {
+    const r = rekodTertundaRef.current;
+    if (r && menulisRef.current === 0) {
+      rekodTertundaRef.current = null;
+      const h = terapkanRekodRef.current(r, false);
+      if (h) return h;
+    }
+    return { counts, dailyRate, initialTotal, streak, lastLogDate, lastUpdatedPrayer, lastUpdatedAt, todayLog, preLogCounts };
+  };
+
   const updateCount = async (prayer: Prayer, delta: number) => {
-    const next = { ...counts, [prayer]: Math.max(0, counts[prayer] + delta) };
+    const a = asasSuntingan();
+    const next = { ...a.counts, [prayer]: Math.max(0, a.counts[prayer] + delta) };
     const now = new Date().toISOString();
     setCounts(next);
     setLastUpdatedPrayer(prayer);
     setLastUpdatedAt(now);
-    await saveQada(next, dailyRate, initialTotal, streak, lastLogDate, prayer, now);
+    await saveQada(next, a.dailyRate, a.initialTotal, a.streak, a.lastLogDate, prayer, now, a.todayLog, a.preLogCounts);
   };
 
   const commitPrayerEdit = async (prayer: Prayer) => {
     const val = Math.max(0, parseInt(editValue) || 0);
-    const next = { ...counts, [prayer]: val };
+    const a = asasSuntingan();
+    const next = { ...a.counts, [prayer]: val };
     const now = new Date().toISOString();
     setCounts(next);
     setEditingPrayer(null);
     setLastUpdatedPrayer(prayer);
     setLastUpdatedAt(now);
-    await saveQada(next, dailyRate, initialTotal, streak, lastLogDate, prayer, now);
+    await saveQada(next, a.dailyRate, a.initialTotal, a.streak, a.lastLogDate, prayer, now, a.todayLog, a.preLogCounts);
   };
 
   const updateRate = async (delta: number) => {
@@ -492,47 +700,49 @@ export default function QadaSolatPage() {
   const confirmLog = async (logInputs: QadaCounts) => {
     if (saving) return;
     setSaving(true);
-    const alreadyLoggedToday = lastLogDate === today;
-    const startCounts = alreadyLoggedToday
-      ? PRAYERS.reduce((acc, p) => ({ ...acc, [p]: counts[p] + todayLog[p] }), {} as QadaCounts)
-      : counts;
-    const nextCounts = { ...startCounts };
-    let totalSubtracted = 0;
-    for (const prayer of PRAYERS) {
-      const sub = Math.min(logInputs[prayer], startCounts[prayer]);
-      nextCounts[prayer] = startCounts[prayer] - sub;
-      totalSubtracted += sub;
-    }
-    const newTodayLog = { ...logInputs } as QadaCounts;
-    const prevTodayTotal = PRAYERS.reduce((s, p) => s + todayLog[p], 0);
-    const challengeDelta = alreadyLoggedToday ? totalSubtracted - prevTodayTotal : totalSubtracted;
-    const shouldLog = !alreadyLoggedToday && (totalSubtracted > 0 || total === 0);
-    const diff = lastLogDate ? daysBetween(lastLogDate, today) : 999;
-    const sameMonth = lastLogDate.startsWith(monthKey());
-    const newStreak = shouldLog
-      ? (sameMonth && diff <= 2 ? streak + 1 : 1)
-      : streak;
-    const nextLastLog = shouldLog ? today : lastLogDate;
-    if (!alreadyLoggedToday) {
-      setPreLogCounts(counts);
-      setPreChallenge(myChallenge);
-    }
-    const now = new Date().toISOString();
-    const loggedPrayers = PRAYERS.filter(p => logInputs[p] > 0);
-    const loggedPrayer = loggedPrayers.length > 0 ? loggedPrayers.join(', ') : null;
-    setTodayLog(newTodayLog);
-    setCounts(nextCounts);
-    setStreak(newStreak);
-    setLastLogDate(nextLastLog);
-    if (loggedPrayer) {
-      setLastUpdatedPrayer(loggedPrayer);
-      setLastUpdatedAt(now);
-    }
-    await saveQada(nextCounts, dailyRate, initialTotal, newStreak, nextLastLog, loggedPrayer ?? undefined, loggedPrayer ? now : undefined, newTodayLog, !alreadyLoggedToday ? counts : undefined);
-    if (shouldLog || alreadyLoggedToday) {
-      await updateChallengeOnLog(challengeDelta, nextCounts, initialTotal);
-      if (totalSubtracted > 0) toast.success(t.qadaDikurang(totalSubtracted));
-    }
+    await menulis(async () => {
+      const alreadyLoggedToday = lastLogDate === today;
+      const startCounts = alreadyLoggedToday
+        ? PRAYERS.reduce((acc, p) => ({ ...acc, [p]: counts[p] + todayLog[p] }), {} as QadaCounts)
+        : counts;
+      const nextCounts = { ...startCounts };
+      let totalSubtracted = 0;
+      for (const prayer of PRAYERS) {
+        const sub = Math.min(logInputs[prayer], startCounts[prayer]);
+        nextCounts[prayer] = startCounts[prayer] - sub;
+        totalSubtracted += sub;
+      }
+      const newTodayLog = { ...logInputs } as QadaCounts;
+      const prevTodayTotal = PRAYERS.reduce((s, p) => s + todayLog[p], 0);
+      const challengeDelta = alreadyLoggedToday ? totalSubtracted - prevTodayTotal : totalSubtracted;
+      const shouldLog = !alreadyLoggedToday && (totalSubtracted > 0 || total === 0);
+      const diff = lastLogDate ? daysBetween(lastLogDate, today) : 999;
+      const sameMonth = lastLogDate.startsWith(monthKey());
+      const newStreak = shouldLog
+        ? (sameMonth && diff <= 2 ? streak + 1 : 1)
+        : streak;
+      const nextLastLog = shouldLog ? today : lastLogDate;
+      if (!alreadyLoggedToday) {
+        setPreLogCounts(counts);
+        setPreChallenge(myChallenge);
+      }
+      const now = new Date().toISOString();
+      const loggedPrayers = PRAYERS.filter(p => logInputs[p] > 0);
+      const loggedPrayer = loggedPrayers.length > 0 ? loggedPrayers.join(', ') : null;
+      setTodayLog(newTodayLog);
+      setCounts(nextCounts);
+      setStreak(newStreak);
+      setLastLogDate(nextLastLog);
+      if (loggedPrayer) {
+        setLastUpdatedPrayer(loggedPrayer);
+        setLastUpdatedAt(now);
+      }
+      await saveQada(nextCounts, dailyRate, initialTotal, newStreak, nextLastLog, loggedPrayer ?? undefined, loggedPrayer ? now : undefined, newTodayLog, !alreadyLoggedToday ? counts : undefined);
+      if (shouldLog || alreadyLoggedToday) {
+        await updateChallengeOnLog(challengeDelta, nextCounts, initialTotal);
+        if (totalSubtracted > 0) toast.success(t.qadaDikurang(totalSubtracted));
+      }
+    });
     setSaving(false);
   };
 
@@ -551,24 +761,28 @@ export default function QadaSolatPage() {
 
   const undoToday = async () => {
     if (!user) return;
-    const newStreak = Math.max(0, streak - 1);
-    const restored = preLogCounts ?? counts;
-    setCounts(restored);
-    setStreak(newStreak);
-    setLastLogDate('');
-    setPreLogCounts(null);
-    await saveQada(restored, dailyRate, initialTotal, newStreak, '', undefined, undefined, undefined, null);
-    if (preChallenge !== undefined) {
-      const mk = monthKey();
-      const partRef = doc(db, 'challenge', mk, 'participants', user.uid);
-      if (preChallenge === null) {
-        await deleteDoc(partRef);
-      } else {
-        await setDoc(partRef, preChallenge);
+    await menulis(async () => {
+      const newStreak = Math.max(0, streak - 1);
+      const restored = preLogCounts ?? counts;
+      setCounts(restored);
+      setStreak(newStreak);
+      setLastLogDate('');
+      setPreLogCounts(null);
+      await saveQada(restored, dailyRate, initialTotal, newStreak, '', undefined, undefined, undefined, null);
+      if (preChallenge !== undefined) {
+        const mk = monthKey();
+        const partRef = doc(db, 'challenge', mk, 'participants', user.uid);
+        // Tulisan ini menggantikan snapshot peserta yang dipegang sebelum ini.
+        pesertaTertundaRef.current = null;
+        if (preChallenge === null) {
+          await deleteDoc(partRef);
+        } else {
+          await setDoc(partRef, preChallenge);
+        }
+        setMyChallenge(preChallenge);
+        setPreChallenge(undefined);
       }
-      setMyChallenge(preChallenge);
-      setPreChallenge(undefined);
-    }
+    });
   };
 
   // ─── Derived values ───────────────────────────────────────────────────────

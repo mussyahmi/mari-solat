@@ -21,6 +21,8 @@ struct RekodQadaTab: View {
     let onUbahKira: (SolatQada, Int) -> Void
     /// −/+ baki satu waktu, daripada baki terkini dalam stor.
     let onTambahKira: (SolatQada, Int) -> Void
+    /// Baki sedang ditaip (medan dibuka, belum disimpan): snapshot dari peranti lain dipegang.
+    var onMenaip: (Bool) -> Void = { _ in }
 
     @State private var ditaip: SolatQada?
     @State private var teks = ""
@@ -41,6 +43,8 @@ struct RekodQadaTab: View {
         .onChange(of: fokus) { lama, baru in
             if let lama, lama != baru, ditaip == lama { simpanTaip(lama) }
         }
+        .onChange(of: ditaip != nil, initial: true) { _, v in onMenaip(v) }
+        .onDisappear { onMenaip(false) }
         // Ketik di mana-mana di luar medan menutup papan kekunci; butang yang diketik tetap bertindak.
         // Hanya jika fokus belum berpindah pada ketikan yang sama (ketik kotak nombor lain menetapkan
         // fokus ke kotak itu, dan ia mesti kekal).

@@ -141,15 +141,18 @@ struct QadaSkrin: View {
                     .accessibilityAddTraits(.updatesFrequently)
             }
         }
-        // Setiap kali tab muncul dan bila uid bertukar: baca semula (log di web hari ini kelihatan).
+        // Setiap kali tab muncul dan bila uid bertukar: dengar dokumen Qada secara langsung, supaya
+        // perubahan di web atau telefon lain kelihatan dalam satu dua saat.
         .task(id: uid) {
             guard let uid else { return }
             await qada.muat(uid: uid)
             if akaun.pengguna?.uid == uid { dimuatUntuk = uid }
         }
-        // Apl kembali aktif dengan tab ini terbuka: baca semula juga, supaya log di web atau telefon lain
-        // semasa apl digantung tidak ditimpa oleh rekod lapuk. `muat` menyimpan data yang dimuat
-        // (tiada rangka) dan tidak berjalan semasa simpanan, sama seperti muat bila tab muncul.
+        // Tab lain dipilih: berhenti mendengar (dipasang semula bila tab ini muncul).
+        .onDisappear { qada.henti() }
+        // Apl kembali aktif dengan tab ini terbuka: pasang semula pendengar. Kawalan dimatikan sehingga
+        // pelayan menjawab, supaya rekod lapuk dari sebelum apl digantung tidak ditimpa ke atas log di
+        // web atau telefon lain. Data yang dimuat kekal dipaparkan (tiada rangka).
         .onChange(of: fasaApl) { _, f in
             guard f == .active, let uid else { return }
             Task { await qada.muat(uid: uid) }
@@ -194,7 +197,8 @@ struct QadaSkrin: View {
                     onSatu: { s, d in Task { await qada.qadaSatu(s, delta: d) } },
                     onBatal: { Task { await qada.batal() } },
                     onUbahKira: { s, n in Task { await qada.ubahKira(s, nilai: n) } },
-                    onTambahKira: { s, d in Task { await qada.tambahKira(s, delta: d) } }
+                    onTambahKira: { s, d in Task { await qada.tambahKira(s, delta: d) } },
+                    onMenaip: { qada.aturMenaip($0) }
                 )
             }
             .padding(.top, 8)

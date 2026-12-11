@@ -26,10 +26,12 @@ import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -89,6 +91,8 @@ internal fun RekodQadaTab(
     onUbahKira: (SolatQada, Int) -> Unit,
     /** -/+ baki satu waktu, daripada baki terkini dalam ViewModel. */
     onTambahKira: (SolatQada, Int) -> Unit,
+    /** Baki sedang ditaip (medan dibuka, belum disimpan): snapshot dari peranti lain dipegang. */
+    onMenaip: (Boolean) -> Unit = {},
     /** Dikongsi dengan [ketikLuarMedan] pada skrin, supaya ketikan dalam medan tidak menutupnya. */
     ketikMedan: KetikMedan,
     modifier: Modifier = Modifier,
@@ -97,7 +101,7 @@ internal fun RekodQadaTab(
     val selesaiHariIni = bolehBatal(rekod, hariIni)
     Column(modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(32.dp)) {
         if (jumlah > 0 || selesaiHariIni) KadHariIni(rekod, selesaiHariIni, sibuk, onSatu, onBatal)
-        BahagianBaki(rekod, jumlah, selesaiHariIni, sibuk, ubahBaki, onUbahBaki, onUbahKira, onTambahKira, ketikMedan)
+        BahagianBaki(rekod, jumlah, selesaiHariIni, sibuk, ubahBaki, onUbahBaki, onUbahKira, onTambahKira, onMenaip, ketikMedan)
     }
 }
 
@@ -237,7 +241,7 @@ private fun BarisHariIni(s: SolatQada, kini: Int, rekod: RekodQada, sibuk: Boole
 private fun BahagianBaki(
     rekod: RekodQada, jumlah: Int, selesaiHariIni: Boolean, sibuk: Boolean,
     ubahBaki: Boolean, onUbahBaki: (Boolean) -> Unit, onUbahKira: (SolatQada, Int) -> Unit,
-    onTambahKira: (SolatQada, Int) -> Unit, ketikMedan: KetikMedan,
+    onTambahKira: (SolatQada, Int) -> Unit, onMenaip: (Boolean) -> Unit, ketikMedan: KetikMedan,
 ) {
     val skema = MaterialTheme.colorScheme
     val fokus = LocalFocusManager.current
@@ -246,6 +250,13 @@ private fun BahagianBaki(
     // Medan yang sedang ditaip dan teksnya (satu sahaja pada satu masa).
     var ditaip by remember { mutableStateOf<SolatQada?>(null) }
     var teks by remember { mutableStateOf("") }
+    // Beritahu ViewModel bila baki mula atau berhenti ditaip, juga bila bahagian ini hilang.
+    val menaip = ditaip != null
+    val onMenaipKini by rememberUpdatedState(onMenaip)
+    DisposableEffect(menaip) {
+        onMenaipKini(menaip)
+        onDispose { if (menaip) onMenaipKini(false) }
+    }
 
     /** `commitPrayerEdit` web: kosong / bukan nombor menjadi 0 (Qada.kt mengehadkan negatif ke 0). */
     fun simpanTaip(s: SolatQada) {
