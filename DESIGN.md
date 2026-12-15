@@ -75,10 +75,10 @@ A new screen states its question before it is designed.
 - Three clients: web (Next.js), Android (Compose) and iOS (SwiftUI). **They must look and behave the same.**
 - **iOS is the reference.** If mobile and web differ, the web follows mobile. If Android and iOS differ, both follow iOS.
 - Make every UI change on all three at the same time, in the same piece of work.
+- **Navigation: the apps follow the website.** Phone tab bar Hari ini · Ibadah · Qada · Kiblat · Lagi on all three; Lagi lists the `lib/nav.ts` groups in order, then Cari masjid, Beri maklum balas, version. (Owner decision, 15 Dec 2026; exception to iOS-as-reference.)
 - Allowed differences, and only these:
   - Native controls where the platform has its own (date pickers, switches, share sheet).
   - Glass rendering (see section 7).
-  - The web keeps 5 tabs; the apps have 4.
 
 ---
 
