@@ -16,6 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -260,5 +264,22 @@ fun ButangPil(
             fontWeight = FontWeight.Medium,
             color = if (utama) skema.onPrimary else skema.onSurface,
         )
+    }
+}
+
+/**
+ * Pautan kembali di atas halaman yang ditolak di atas tab (Peringatan, Tetapan), seperti butang
+ * belakang bar navigasi iOS: anak panah dan nama tab asal. Belakang sistem turut berfungsi.
+ */
+@Composable
+fun PautanKembali(label: String, keterangan: String, onKembali: () -> Unit) {
+    Row(
+        Modifier.padding(bottom = 12.dp).ketikLuas(menegak = 12.dp, mendatar = 4.dp, onClick = onKembali)
+            .semantics(mergeDescendants = true) { contentDescription = keterangan },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
     }
 }

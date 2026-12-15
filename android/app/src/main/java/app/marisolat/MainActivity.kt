@@ -2,6 +2,7 @@ package app.marisolat
 
 import android.graphics.Color
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -20,6 +21,9 @@ class MainActivity : AppCompatActivity() {
             statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
         )
+        // Skrin kekal menyala semasa aplikasi di latar depan, seperti web yang dipasang
+        // (components/WakeLock.tsx). Bendera tetingkap: tamat sendiri bila dikunci atau ditinggalkan.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContent { Kerangka() }
     }
 

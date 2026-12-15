@@ -34,13 +34,13 @@ import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
@@ -103,6 +103,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import kotlinx.coroutines.CancellationException
 import app.marisolat.hariini.HariIniSkrin
 import app.marisolat.kiblat.KiblatSkrin
+import app.marisolat.lagi.LagiSkrin
 import app.marisolat.qada.QadaSkrin
 import app.marisolat.peringatan.PeringatanSkrin
 import app.marisolat.solat.Fasa
@@ -129,19 +130,30 @@ import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.withContext
 
 /**
- * Lima tab, seperti SF Symbols di bar tab iOS (jam, daun, kalendar bertanda untuk Qada, kompas,
- * gear): ikon garis bila tidak dipilih, ikon penuh bila dipilih.
+ * Lima tab, seperti bar telefon web dan SF Symbols di bar tab iOS (jam, daun, kalendar bertanda
+ * untuk Qada, kompas, grid 2x2 untuk Lagi seperti web): ikon garis bila tidak dipilih, ikon penuh bila dipilih.
  */
 private enum class Tab(val laluan: String, val label: Int, val ikon: ImageVector, val ikonPilih: ImageVector) {
     HARI_INI("hari-ini", R.string.tab_hari_ini, Icons.Outlined.Schedule, Icons.Filled.Schedule),
     JEJAK("jejak", R.string.tab_jejak, Icons.Outlined.Eco, Icons.Filled.Eco),
     QADA("qada", R.string.tab_qada, Icons.Outlined.EventAvailable, Icons.Filled.EventAvailable),
     KIBLAT("kiblat", R.string.tab_kiblat, Icons.Outlined.Explore, Icons.Filled.Explore),
-    TETAPAN("tetapan", R.string.tab_tetapan, Icons.Outlined.Settings, Icons.Filled.Settings),
+    LAGI("lagi", R.string.tab_lagi, Icons.Outlined.GridView, Icons.Filled.GridView),
 }
 
 /** Laluan halaman Peringatan: bukan tab, dibuka dari Hari ini. */
 private const val LALUAN_PERINGATAN = "peringatan"
+
+/** Halaman yang ditolak di atas tab Lagi (bar kekal pada Lagi). */
+private const val LALUAN_TETAPAN = "lagi/tetapan"
+private const val LALUAN_PERINGATAN_LAGI = "lagi/peringatan"
+
+/** Tab yang memiliki [laluan], termasuk halaman yang ditolak di atasnya. */
+private fun tabUntuk(laluan: String?): Tab? = when {
+    laluan == LALUAN_PERINGATAN -> Tab.HARI_INI
+    laluan?.startsWith("lagi/") == true -> Tab.LAGI
+    else -> Tab.entries.firstOrNull { it.laluan == laluan }
+}
 
 @Composable
 fun Kerangka() {
@@ -218,13 +230,19 @@ fun Kerangka() {
             }
         }
         val skop = rememberCoroutineScope()
+        val snack = remember { SnackbarHostState() }
+        // "tukar" di kad langit Hari ini: Tetapan di dalam tab Lagi (senarai Lagi di bawahnya).
+        val bukaTetapan = {
+            ke(Tab.LAGI)
+            nav.popBackStack(Tab.LAGI.laluan, inclusive = false)
+            nav.navigate(LALUAN_TETAPAN) { launchSingleTop = true }
+        }
         val pengguna by bekas.akaun.pengguna.collectAsState()
         var lembaranAkaun by remember { mutableStateOf(false) }
         var pilihSamaran by remember { mutableStateOf(false) }
         val gagalMasuk = stringResource(R.string.tetapan_log_masuk_gagal)
         val basuh = warnaBasuh(fasa, LocalRona.current, LocalGelap.current)
         val latarKaca = rememberLatarKaca()
-        val snack = remember { SnackbarHostState() }
         val laluanSemasa = sekarang?.destination?.route
         val keadaanKepala = remember { KeadaanKepala() }
         val ketumpatan = LocalDensity.current
@@ -279,7 +297,7 @@ fun Kerangka() {
                             }
                             skrin(Tab.HARI_INI) {
                                 HariIniSkrin(
-                                    t.bahasa, onBukaJejak = { ke(Tab.JEJAK) }, onBukaTetapan = { ke(Tab.TETAPAN) },
+                                    t.bahasa, onBukaJejak = { ke(Tab.JEJAK) }, onBukaTetapan = bukaTetapan,
                                     onBukaPeringatan = { nav.navigate(LALUAN_PERINGATAN) { launchSingleTop = true } },
                                 )
                             }
@@ -292,7 +310,35 @@ fun Kerangka() {
                             skrin(Tab.JEJAK) { JejakSkrin(t.bahasa) }
                             skrin(Tab.QADA) { QadaSkrin(t.bahasa, onSamaran = { pilihSamaran = true }) }
                             skrin(Tab.KIBLAT) { KiblatSkrin(t.bahasa) }
-                            skrin(Tab.TETAPAN) { TetapanSkrin(t) }
+                            skrin(Tab.LAGI) {
+                                LagiSkrin(
+                                    onTetapan = { nav.navigate(LALUAN_TETAPAN) { launchSingleTop = true } },
+                                    onPeringatan = { nav.navigate(LALUAN_PERINGATAN_LAGI) { launchSingleTop = true } },
+                                )
+                            }
+                            // Tetapan dan Peringatan dari Lagi, di atas tab itu (bar kekal pada Lagi).
+                            composable(LALUAN_TETAPAN) {
+                                CompositionLocalProvider(LocalLaluanSkrin provides LALUAN_TETAPAN) {
+                                    TetapanSkrin(
+                                        t,
+                                        onKembali = { nav.popBackStack() },
+                                        // Seperti web: selepas zon dipilih atau dikesan, ke Hari ini dengan pengesahan.
+                                        onZonBaru = { teks ->
+                                            nav.popBackStack(Tab.LAGI.laluan, inclusive = false)
+                                            ke(Tab.HARI_INI)
+                                            skop.launch { snack.showSnackbar(teks) }
+                                        },
+                                    )
+                                }
+                            }
+                            composable(LALUAN_PERINGATAN_LAGI) {
+                                CompositionLocalProvider(LocalLaluanSkrin provides LALUAN_PERINGATAN_LAGI) {
+                                    PeringatanSkrin(
+                                        t.bahasa, onKembali = { nav.popBackStack() },
+                                        labelKembali = R.string.tab_lagi, keteranganKembali = R.string.kembali_lagi,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -329,7 +375,7 @@ fun Kerangka() {
 
             BarKaca(
                 item = Tab.entries.map { ItemBar(it.ikon, it.ikonPilih, stringResource(it.label)) },
-                aktif = if (laluanSemasa == LALUAN_PERINGATAN) Tab.HARI_INI.ordinal else Tab.entries.indexOfFirst { it.laluan == laluanSemasa },
+                aktif = tabUntuk(laluanSemasa)?.ordinal ?: -1,
                 // Ketik semula tab Hari ini (termasuk semasa Peringatan terbuka): tutup Peringatan dan
                 // tatal Hari ini ke atas, seperti iPhone. Tab lain: tukar tab seperti biasa.
                 onPilih = {
@@ -355,6 +401,11 @@ fun Kerangka() {
                     } else if (dipilih == Tab.QADA && laluanSemasa == Tab.QADA.laluan) {
                         // Ketik semula tab Qada: tatal ke atas (seperti iOS).
                         skop.launch { keadaanKepala.keAtas(Tab.QADA.laluan) }
+                    } else if (dipilih == Tab.LAGI && tabUntuk(laluanSemasa) == Tab.LAGI) {
+                        // Ketik semula tab Lagi: tutup Tetapan atau Peringatan (kembali ke senarai),
+                        // atau tatal senarai ke atas, seperti iPhone.
+                        if (laluanSemasa == Tab.LAGI.laluan) skop.launch { keadaanKepala.keAtas(Tab.LAGI.laluan) }
+                        else nav.popBackStack(Tab.LAGI.laluan, inclusive = false)
                     } else ke(dipilih)
                 },
                 latar = latarKaca,

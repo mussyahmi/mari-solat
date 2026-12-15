@@ -16,7 +16,10 @@ import app.marisolat.solat.Zon
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -53,6 +56,9 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
     private val _padam = MutableStateFlow(PadamKeadaan.SEDIA)
     val padam: StateFlow<PadamKeadaan> = _padam.asStateFlow()
     private var uidPadam: String? = null
+    /** Zon baharu disimpan dari skrin ini: (dipilih sendiri?, daerah). Skrin kembali ke Hari ini. */
+    private val _zonBaru = MutableSharedFlow<Pair<Boolean, String>>(extraBufferCapacity = 1)
+    val zonBaru: SharedFlow<Pair<Boolean, String>> = _zonBaru.asSharedFlow()
     private val _logMasukGagal = MutableStateFlow(false)
     val logMasukGagal: StateFlow<Boolean> = _logMasukGagal.asStateFlow()
 
@@ -111,6 +117,7 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
         _kesanGagal.value = false
         viewModelScope.launch(Dispatchers.IO) {
             c.tetapan.ubah { pilihManual(it, z) }
+            _zonBaru.tryEmit(true to z.daerah)
             c.storWaktu.segarkan(z.jakimCode, LocalDate.now(MYT))
             c.penjadual.jadualSemula()
         }
@@ -128,7 +135,8 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
                     _kesanGagal.value = true
                 } else {
                     c.tetapan.ubah { kesanSemula(it, z) ?: it }
-                    c.storWaktu.segarkan(z!!.jakimCode, LocalDate.now(MYT))
+                    _zonBaru.tryEmit(false to z!!.daerah)
+                    c.storWaktu.segarkan(z.jakimCode, LocalDate.now(MYT))
                     c.penjadual.jadualSemula()
                 }
             } finally {

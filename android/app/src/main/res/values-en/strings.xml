@@ -144,7 +144,7 @@
     <string name="tetapan_log_keluar">Sign out</string>
     <string name="tetapan_padam">Delete account</string>
     <string name="tetapan_padam_tajuk">Delete account?</string>
-    <string name="tetapan_padam_isi">This deletes your account and all Ibadah Tracker records, including on the MariSolat website. This can\'t be undone.</string>
+    <string name="tetapan_padam_isi">This deletes your account and all Ibadah Tracker and Qada records and your nickname, including on the MariSolat website and in the iPhone app. This can\'t be undone.</string>
     <string name="tetapan_padam_sahkan">Delete</string>
     <string name="tetapan_batal">Cancel</string>
     <string name="tetapan_memadam">Deleting account…</string>
@@ -361,4 +361,28 @@
         <item>Jan</item><item>Feb</item><item>Mar</item><item>Apr</item><item>May</item><item>Jun</item>
         <item>Jul</item><item>Aug</item><item>Sep</item><item>Oct</item><item>Nov</item><item>Dec</item>
     </string-array>
+    <string name="tab_lagi">More</string>
+    <string name="lagi_kump_waktu">Times</string>
+    <string name="lagi_kump_amalan">Practices</string>
+    <string name="lagi_kump_ilmu">Prayer Knowledge</string>
+    <string name="lagi_kump_lain">Other</string>
+    <string name="lagi_kategori">Time Categories</string>
+    <string name="lagi_sepertiga">Last Third of the Night</string>
+    <string name="lagi_peringatan">Reminders</string>
+    <string name="lagi_tasbih">Tasbih</string>
+    <string name="lagi_istighfar">Istighfar Breathing</string>
+    <string name="lagi_rukun">Pillars of Prayer</string>
+    <string name="lagi_syarat_wajib">Obligation Conditions</string>
+    <string name="lagi_syarat_sah">Validity Conditions</string>
+    <string name="lagi_pembatal">Prayer Invalidators</string>
+    <string name="lagi_tetapan">Settings</string>
+    <string name="lagi_apa_baru">What\'s new</string>
+    <string name="lagi_buka_laman">Opens on the website</string>
+    <string name="lagi_cari_masjid">Find nearby mosques</string>
+    <string name="lagi_masjid_gagal">Your location couldn\'t be read. Couldn\'t search for nearby mosques.</string>
+    <string name="lagi_maklum_balas">Send feedback</string>
+    <string name="lagi_versi">v%1$s · What\'s new</string>
+    <string name="kembali_lagi">Back to More</string>
+    <string name="zon_ditetapkan">Zone set to %1$s.</string>
+    <string name="zon_dikesan">Zone detected: %1$s.</string>
 </resources>

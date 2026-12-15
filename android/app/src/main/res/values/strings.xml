@@ -149,7 +149,7 @@
     <string name="tetapan_log_keluar">Log keluar</string>
     <string name="tetapan_padam">Padam akaun</string>
     <string name="tetapan_padam_tajuk">Padam akaun?</string>
-    <string name="tetapan_padam_isi">Ini akan memadam akaun anda dan semua rekod Jejak Ibadah, termasuk di laman web MariSolat. Tindakan ini tidak boleh dibatalkan.</string>
+    <string name="tetapan_padam_isi">Ini akan memadam akaun anda dan semua rekod Jejak Ibadah dan Qada serta nama samaran anda, termasuk di laman web MariSolat dan aplikasi iPhone. Tindakan ini tidak boleh dibatalkan.</string>
     <string name="tetapan_padam_sahkan">Padam</string>
     <string name="tetapan_batal">Batal</string>
     <string name="tetapan_memadam">Memadam akaun…</string>
@@ -366,4 +366,29 @@
         <item>Jan</item><item>Feb</item><item>Mac</item><item>Apr</item><item>Mei</item><item>Jun</item>
         <item>Jul</item><item>Ogs</item><item>Sep</item><item>Okt</item><item>Nov</item><item>Dis</item>
     </string-array>
+    <!-- Tab Lagi: kumpulan, susunan dan label sama seperti lib/nav.ts web. -->
+    <string name="tab_lagi">Lagi</string>
+    <string name="lagi_kump_waktu">Waktu</string>
+    <string name="lagi_kump_amalan">Amalan</string>
+    <string name="lagi_kump_ilmu">Ilmu Solat</string>
+    <string name="lagi_kump_lain">Lain-lain</string>
+    <string name="lagi_kategori">Kategori Waktu</string>
+    <string name="lagi_sepertiga">Satu Pertiga Malam</string>
+    <string name="lagi_peringatan">Peringatan</string>
+    <string name="lagi_tasbih">Tasbih</string>
+    <string name="lagi_istighfar">Nafas Istighfar</string>
+    <string name="lagi_rukun">Rukun Solat</string>
+    <string name="lagi_syarat_wajib">Syarat Wajib Solat</string>
+    <string name="lagi_syarat_sah">Syarat Sah Solat</string>
+    <string name="lagi_pembatal">Pembatal Solat</string>
+    <string name="lagi_tetapan">Tetapan</string>
+    <string name="lagi_apa_baru">Apa yang baru</string>
+    <string name="lagi_buka_laman">Dibuka di laman web</string>
+    <string name="lagi_cari_masjid">Cari masjid berdekatan</string>
+    <string name="lagi_masjid_gagal">Lokasi anda tidak dapat dibaca. Masjid berdekatan tidak dapat dicari.</string>
+    <string name="lagi_maklum_balas">Beri maklum balas</string>
+    <string name="lagi_versi">v%1$s · Apa yang baru</string>
+    <string name="kembali_lagi">Kembali ke Lagi</string>
+    <string name="zon_ditetapkan">Zon ditetapkan ke %1$s.</string>
+    <string name="zon_dikesan">Zon dikesan: %1$s.</string>
 </resources>

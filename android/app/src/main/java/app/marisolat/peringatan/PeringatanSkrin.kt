@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import app.marisolat.MariSolatApp
 import app.marisolat.R
 import app.marisolat.ui.Kad
+import app.marisolat.ui.PautanKembali
 import app.marisolat.ui.TajukBahagian
 import app.marisolat.ui.TajukHalaman
 import app.marisolat.ui.bayangKad
@@ -138,7 +139,12 @@ private fun dariKod(k: String): Tapis = when (k) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun PeringatanSkrin(bahasa: String, onKembali: () -> Unit) {
+fun PeringatanSkrin(
+    bahasa: String,
+    onKembali: () -> Unit,
+    labelKembali: Int = R.string.tab_hari_ini,
+    keteranganKembali: Int = R.string.peringatan_kembali,
+) {
     val bekas = (LocalContext.current.applicationContext as MariSolatApp).container
     val stor = bekas.peringatan
     val simpanan by stor.simpanan.collectAsState(initial = emptyList())
@@ -163,20 +169,8 @@ fun PeringatanSkrin(bahasa: String, onKembali: () -> Unit) {
         Modifier.fillMaxSize().verticalScroll(skrol)
             .padding(start = 16.dp, end = 16.dp, top = ruangAtas(), bottom = ruangBawah()),
     ) {
-        // Kembali ke Hari ini (butang belakang bar navigasi iOS); belakang sistem turut berfungsi.
-        val labelKembali = stringResource(R.string.peringatan_kembali)
-        Row(
-            Modifier.padding(bottom = 12.dp).ketikLuas(menegak = 12.dp, mendatar = 4.dp, onClick = onKembali)
-                .semantics(mergeDescendants = true) { contentDescription = labelKembali },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-            Text(
-                stringResource(R.string.tab_hari_ini), style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
-            )
-        }
+        // Kembali ke tab asal (Hari ini atau Lagi), seperti butang belakang bar navigasi iOS.
+        PautanKembali(stringResource(labelKembali), stringResource(keteranganKembali), onKembali)
 
         TajukHalaman(stringResource(R.string.peringatan_tajuk), stringResource(R.string.peringatan_lede))
 

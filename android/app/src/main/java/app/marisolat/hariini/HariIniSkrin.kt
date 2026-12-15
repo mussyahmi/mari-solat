@@ -189,6 +189,9 @@ private val PAUTAN = listOf(
     Triple("rukun-solat", R.string.laman_rukun, Icons.AutoMirrored.Outlined.MenuBook),
 )
 
+/** Lokasi diminta secara automatik sekali sahaja bagi setiap proses (buka pertama tanpa zon). */
+private var mintaLokasiPertama = false
+
 private fun bukaLaman(k: Context, laluan: String) {
     bukaPautan(k, "https://marisolat.web.app/$laluan")
 }
@@ -236,6 +239,14 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
 
     val t = tetapan ?: return
     val zon = t.zon
+    // Buka pertama tanpa zon: minta lokasi sekali dan kesan zon, seperti web (app/page.tsx). Jika
+    // izin sudah ada, disambung() sudah mengesan zon; hanya izin yang perlu diminta di sini.
+    LaunchedEffect(zon == null) {
+        if (zon == null && !mintaLokasiPertama) {
+            mintaLokasiPertama = true
+            if (!app.marisolat.lokasi.adaIzinLokasi(konteks)) minta.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+    }
     // Paling banyak satu kad yang meminta sesuatu (DESIGN.md §11): prompt zon, kemudian notis
     // privasi, kemudian log masuk. Yang pertama berkenaan sahaja dipaparkan.
     val privasi = zon != null && tunjukPrivasi
@@ -273,7 +284,8 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
                 padatMenegak = 6.dp,
             ) { offset = it }
             if (m?.hari == null) {
-                if (m != null) GagalMuat(onCubaLagi = { vm.disambung(konteks) }) else RangkaMuat()
+                if (m != null) GagalMuat(onCubaLagi = { vm.disambung(konteks) })
+                else RangkaMuat(status = if (offset != 0) null else if (uid != null) true else if (!privasi) false else null)
             } else {
                 val hari = m.hari
                 val sterus = if (offset == 0) seterusnya(hari, m.esok, kini) else null
@@ -353,9 +365,12 @@ private fun NotisPrivasi(onBaca: () -> Unit, onTutup: () -> Unit) {
     }
 }
 
-/** Rangka semasa memuat: mencerminkan susun atur sebenar (RangkaMuat web). */
+/**
+ * Rangka semasa memuat: mencerminkan susun atur sebenar (RangkaMuat web). [status]: rangka
+ * Status hari ini (true = kad tiga baris bila log masuk, false = kad log masuk, null = tiada).
+ */
 @Composable
-private fun RangkaMuat() {
+private fun RangkaMuat(status: Boolean?) {
     val rangka = MaterialTheme.colorScheme.surfaceVariant
     // Kad langit (tinggi sebenar ~265-297dp bergantung pada cip), kemudian cip tarikh.
     Box(Modifier.fillMaxWidth().height(280.dp).clip(RoundedCornerShape(28.dp)).background(rangka.copy(alpha = 0.6f)))
@@ -376,6 +391,47 @@ private fun RangkaMuat() {
                         Box(Modifier.size(64.dp, 16.dp).clip(CircleShape).background(rangka))
                     }
                 }
+            }
+        }
+    }
+    if (status != null) RangkaStatus(status, rangka)
+}
+
+/** Rangka Status hari ini (web: app/page.tsx, bahagian "Status hari ini" dalam rangka). */
+@Composable
+private fun RangkaStatus(logMasuk: Boolean, rangka: Color) {
+    val garis = @Composable { lebar: androidx.compose.ui.unit.Dp ->
+        Box(Modifier.size(lebar, 14.dp).clip(CircleShape).background(rangka))
+    }
+    Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(rangka))
+            Box(Modifier.size(128.dp, 20.dp).clip(CircleShape).background(rangka))
+        }
+        if (logMasuk) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Kad(Modifier.fillMaxWidth()) {
+                    // Solat: label, x/5 dan lima lencana.
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(48.dp); garis(28.dp) }
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        repeat(5) { Box(Modifier.weight(1f).height(22.dp).clip(CircleShape).background(rangka)) }
+                    }
+                    Box(Modifier.fillMaxWidth().padding(vertical = 14.dp).height(1.dp).background(app.marisolat.ui.warnaPembahagi()))
+                    // Zikir: label, x/5 dan lima bar.
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(128.dp); garis(28.dp) }
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        repeat(5) { Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(rangka)) }
+                    }
+                    Box(Modifier.fillMaxWidth().padding(vertical = 14.dp).height(1.dp).background(app.marisolat.ui.warnaPembahagi()))
+                    // Al-Quran: label dan bacaan.
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(64.dp); garis(80.dp) }
+                }
+                garis(176.dp)
+            }
+        } else {
+            Kad(Modifier.fillMaxWidth()) {
+                Box(Modifier.widthIn(max = 288.dp).fillMaxWidth().height(14.dp).clip(CircleShape).background(rangka))
+                Box(Modifier.padding(top = 12.dp).size(96.dp, 14.dp).clip(CircleShape).background(rangka))
             }
         }
     }
