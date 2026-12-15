@@ -30,7 +30,7 @@ const ms = {
   zonBerbeza: 'Zon berbeza',
   direkodSejak: 'Direkod sejak',
   terakhirDilihat: 'Terakhir dilihat',
-  notaBaharu: (had: number) => `Baharu: datang sehari sahaja. Berulang: datang lebih dari sehari. Dikira daripada ${had} lawatan terkini.`,
+  notaBaharu: (had: number) => `Lawatan dikira sekali sehari bagi setiap peranti. Baharu: datang sehari sahaja. Berulang: datang lebih dari sehari. Dikira daripada ${had} rekod terkini.`,
   tempoh: [['Semua masa', null], ['30 hari', 30], ['7 hari', 7]] as [string, number | null][],
   semua: 'Semua',
   sumber: { web: 'Web', ios: 'Apl iOS', android: 'Apl Android' } as Record<Sumber, string>,
@@ -72,7 +72,7 @@ const en: typeof ms = {
   zonBerbeza: 'Zones',
   direkodSejak: 'Recorded since',
   terakhirDilihat: 'Last seen',
-  notaBaharu: (had: number) => `New: came on one day only. Returning: came on more than one day. Counted from the latest ${had} visits.`,
+  notaBaharu: (had: number) => `Visits count once per device per day. New: came on one day only. Returning: came on more than one day. Counted from the latest ${had} records.`,
   tempoh: [['All time', null], ['30 days', 30], ['7 days', 7]],
   semua: 'All',
   sumber: { web: 'Web', ios: 'iOS app', android: 'Android app' },
@@ -194,20 +194,28 @@ export default function PantauPage() {
   const barisSumber = barisMasa.filter(r => !sumber || r.sumber === sumber);
   const barisTapis = barisSumber.filter(r => !plat || platform(r.ua ?? '') === plat);
 
-  const kiraSumber: Record<string, number> = {};
-  for (const r of barisMasa) kiraSumber[r.sumber] = (kiraSumber[r.sumber] ?? 0) + 1;
+  // "Lawatan" di seluruh halaman ialah hari berbeza bagi setiap peranti, bukan
+  // baris. Baris bukan satu sehari: web menulis baris kedua apabila koordinat
+  // tiba selepas baris hari itu, dan penulisan luar talian yang beratur boleh
+  // dihantar semula. Hari mengikut tarikh tempatan pelayar yang membaca.
+  const hariLawatan = (r: Visit) => new Date(r.timestamp).toDateString();
+  const kunciLawatan = (r: Visit) => `${r.uuid}|${hariLawatan(r)}`;
+  const kiraLawatan = (baris: Visit[]) => new Set(baris.map(kunciLawatan)).size;
+  const kiraIkut = (baris: Visit[], kumpulan: (r: Visit) => string) => {
+    const set: Record<string, Set<string>> = {};
+    for (const r of baris) (set[kumpulan(r)] ??= new Set()).add(kunciLawatan(r));
+    return Object.fromEntries(Object.entries(set).map(([k, v]) => [k, v.size])) as Record<string, number>;
+  };
+
+  const kiraSumber = kiraIkut(barisMasa, r => r.sumber);
   const tabSumber: [Sumber | null, string, number][] = [
-    [null, t.semua, barisMasa.length],
+    [null, t.semua, kiraLawatan(barisMasa)],
     ...SEMUA_SUMBER.map(n => [n, t.sumber[n], kiraSumber[n] ?? 0] as [Sumber, string, number]),
   ];
 
-  const kiraPlatform: Record<string, number> = {};
-  for (const r of barisSumber) {
-    const nama = platform(r.ua ?? '');
-    kiraPlatform[nama] = (kiraPlatform[nama] ?? 0) + 1;
-  }
+  const kiraPlatform = kiraIkut(barisSumber, r => platform(r.ua ?? ''));
   const tabPlatform: [string | null, string, number][] = [
-    [null, t.semua, barisSumber.length],
+    [null, t.semua, kiraLawatan(barisSumber)],
     ...(['iOS', 'Android', 'Desktop', 'Lain'] as const)
       .filter(n => kiraPlatform[n])
       .map(n => [n, t.plat[n], kiraPlatform[n]] as [string, string, number]),
@@ -215,21 +223,23 @@ export default function PantauPage() {
 
   // Baharu atau berulang dinilai pada keseluruhan sejarah yang dimuatkan,
   // bukan tempoh yang dipilih: "7 hari" tidak menjadikan pengguna lama baharu.
-  // Satu baris sehari bagi setiap peranti, jadi bilangan baris ialah bilangan
-  // hari mereka datang.
-  const hariPeranti = new Map<string, number>();
-  for (const r of rows) hariPeranti.set(r.uuid, (hariPeranti.get(r.uuid) ?? 0) + 1);
+  // Dikira sebagai tarikh tempatan berbeza, bukan bilangan baris (lihat
+  // kunciLawatan di atas): baharu = satu hari sahaja, berulang = lebih.
+  const hariPeranti = new Map<string, Set<string>>();
+  for (const r of rows) {
+    const s = hariPeranti.get(r.uuid) ?? new Set<string>();
+    s.add(hariLawatan(r));
+    hariPeranti.set(r.uuid, s);
+  }
   const hariIni = new Date().toDateString();
   const ringkasan = (baris: Visit[]) => {
     const unik = new Set(baris.map(r => r.uuid));
     let berulang = 0;
-    for (const u of unik) if ((hariPeranti.get(u) ?? 0) > 1) berulang++;
+    for (const u of unik) if ((hariPeranti.get(u)?.size ?? 0) > 1) berulang++;
     return {
       peranti: unik.size,
-      lawatan: baris.length,
-      hariIni: new Set(
-        baris.filter(r => new Date(r.timestamp).toDateString() === hariIni).map(r => r.uuid)
-      ).size,
+      lawatan: kiraLawatan(baris),
+      hariIni: new Set(baris.filter(r => hariLawatan(r) === hariIni).map(r => r.uuid)).size,
       baharu: unik.size - berulang,
       berulang,
     };
@@ -248,24 +258,29 @@ export default function PantauPage() {
   // storan — tetapi hanya wujud untuk pengguna yang log masuk, jadi ia
   // sentiasa lebih rendah daripada bilangan peranti.
   const akaunUnik = new Set(barisTapis.filter(r => r.uid).map(r => r.uid)).size;
-  const zoneCount: Record<string, number> = {};
-  for (const r of barisTapis) zoneCount[r.zone] = (zoneCount[r.zone] ?? 0) + 1;
+  // Tajuknya "Peranti mengikut zon", jadi kira peranti berbeza, bukan baris.
+  const perantiZon: Record<string, Set<string>> = {};
+  for (const r of barisTapis) (perantiZon[r.zone] ??= new Set()).add(r.uuid);
+  const zoneCount = Object.fromEntries(
+    Object.entries(perantiZon).map(([z, u]) => [z, u.size])
+  ) as Record<string, number>;
   const topZones = Object.entries(zoneCount).sort((a, b) => b[1] - a[1]).slice(0, 10);
   const jumlahZon = Object.keys(zoneCount).length;
 
   const terkini = [...barisTapis].sort(
     (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
   );
-  // Satu baris bagi setiap peranti, diterbitkan daripada log. Log hanya
-  // menulis sekali sehari bagi setiap peranti, jadi "terakhir" ialah lawatan
-  // pertama pada hari terakhir mereka datang — bukan bukaan terakhir sebenar.
-  const ikutPeranti = new Map<string, { akhir: Visit; kali: number }>();
+  // Satu baris bagi setiap peranti, diterbitkan daripada log. Log menulis
+  // lebih kurang sekali sehari bagi setiap peranti, jadi "terakhir" ialah
+  // baris terkini pada hari terakhir mereka datang, bukan bukaan terakhir
+  // sebenar. "kali" ialah hari berbeza dalam penapis, bukan bilangan baris.
+  const ikutPeranti = new Map<string, { akhir: Visit; hari: Set<string> }>();
   for (const r of terkini) {
     const p = ikutPeranti.get(r.uuid);
-    if (p) p.kali++;
-    else ikutPeranti.set(r.uuid, { akhir: r, kali: 1 });
+    if (p) p.hari.add(hariLawatan(r));
+    else ikutPeranti.set(r.uuid, { akhir: r, hari: new Set([hariLawatan(r)]) });
   }
-  const peranti = [...ikutPeranti.values()];
+  const peranti = [...ikutPeranti.values()].map(({ akhir, hari }) => ({ akhir, kali: hari.size }));
   const HAD_PERANTI = 50;
   const perantiDipapar = peranti.slice(0, HAD_PERANTI);
   const masaPendek = (iso: string) =>
@@ -320,15 +335,13 @@ export default function PantauPage() {
             </p>
           </div>
 
-          {/* "Jumlah lawatan" pernah berada di sini, tetapi ia mustahil berbeza
-              daripada bilangan pengguna unik: setiap penulisan menimpa satu
-              dokumen bagi setiap UUID, jadi koleksi ini ialah jadual "kali
-              terakhir dilihat", bukan log lawatan. Ia digantikan dengan julat
-              tarikh yang benar-benar boleh dijawab oleh data ini. */}
+          {/* Konteks untuk nombor hero. "Lawatan" ialah hari berbeza bagi
+              setiap peranti (bukan baris); Hari ini, Baharu dan Berulang
+              ialah peranti. Semuanya mengikut penapis di bawah. */}
           <dl className="mt-10 divide-y divide-border/50 border-t border-border/60 lg:flex lg:flex-wrap lg:gap-x-12 lg:divide-y-0 lg:pt-5">
             <div className="flex items-baseline justify-between py-3.5 lg:block lg:py-0">
               <dt className="text-sm text-muted-foreground">{t.lawatan}</dt>
-              <dd className="angka-paparan text-2xl lg:mt-1">{barisTapis.length}</dd>
+              <dd className="angka-paparan text-2xl lg:mt-1">{semasa.lawatan}</dd>
             </div>
             <div className="flex items-baseline justify-between py-3.5 lg:block lg:py-0">
               <dt className="text-sm text-muted-foreground">{t.hariIni}</dt>
