@@ -400,6 +400,8 @@
 "lagi_masjid_gagal" = "Lokasi anda tidak dapat dibaca. Masjid berdekatan tidak dapat dicari.";
 "lagi_maklum_balas" = "Beri maklum balas";
 "lagi_buka_laman" = "Dibuka di laman web";
+"lagi_buka_peta" = "Dibuka di Google Maps";
+"lagi_buka_pelayar" = "Dibuka di pelayar";
 "lagi_versi" = "v%1$@ · Apa yang baru";
 "zon_ditetapkan" = "Zon ditetapkan ke %1$@.";
 "zon_dikesan" = "Zon dikesan: %1$@.";

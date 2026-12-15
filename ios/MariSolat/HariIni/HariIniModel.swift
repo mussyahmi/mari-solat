@@ -39,6 +39,8 @@ final class HariIniModel {
     @ObservationIgnored private var logStatus: [Int: [String: LogHari]] = [:]
     /// Lokasi sudah diminta sendiri sekali (buka pertama tanpa zon).
     @ObservationIgnored private var sudahMinta = false
+    /// Kesan senyap seterusnya dilangkau: kembali dari amaran izin, `kesanLokasi` sudah mengesan.
+    @ObservationIgnored private var langkauKesanSenyap = false
 
     init() {
         // Pemasangan baharu (tiada nilai disimpan) bermula pada dasar semasa, jadi tiada notis.
@@ -75,6 +77,7 @@ final class HariIniModel {
         // tanpa menunggu ketikan "Kesan lokasi saya". Selepas itu izin sudah ditentukan.
         if !sudahMinta, bekas.tetapan.baca().zon == nil, lokasi.status == .notDetermined {
             sudahMinta = true
+            langkauKesanSenyap = true
             kesanLokasi()
         }
         bersiri { [self] in
@@ -86,7 +89,9 @@ final class HariIniModel {
                 if await bil(z) != sebelum { jadual = true }
             }
             versi += 1
-            if !t.zonManual && lokasi.adaIzin {
+            if !t.zonManual && lokasi.adaIzin && langkauKesanSenyap {
+                langkauKesanSenyap = false
+            } else if !t.zonManual && lokasi.adaIzin {
                 mengesan = true
                 let dikesan = await lokasi.zonDikesan(api: api)
                 if await terapDikesan(dikesan) { jadual = true }
@@ -100,8 +105,8 @@ final class HariIniModel {
     /// Butang "Kesan lokasi saya": minta izin jika belum ditentukan, kemudian kesan.
     func kesanLokasi() {
         Task { [self] in
-            if lokasi.ditolak { ralatLokasi = .ditolak; return }
-            guard await lokasi.mintaIzin() else { ralatLokasi = .ditolak; return }
+            if lokasi.ditolak { langkauKesanSenyap = false; ralatLokasi = .ditolak; return }
+            guard await lokasi.mintaIzin() else { langkauKesanSenyap = false; ralatLokasi = .ditolak; return }
             kesan()
         }
     }

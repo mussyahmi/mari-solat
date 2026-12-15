@@ -400,6 +400,8 @@
 "lagi_masjid_gagal" = "Your location couldn't be read. Couldn't search for nearby mosques.";
 "lagi_maklum_balas" = "Send feedback";
 "lagi_buka_laman" = "Opens on the website";
+"lagi_buka_peta" = "Opens in Google Maps";
+"lagi_buka_pelayar" = "Opens in the browser";
 "lagi_versi" = "v%1$@ · What's new";
 "zon_ditetapkan" = "Zone set to %1$@.";
 "zon_dikesan" = "Zone detected: %1$@.";

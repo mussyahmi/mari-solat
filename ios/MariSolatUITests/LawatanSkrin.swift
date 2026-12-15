@@ -56,6 +56,8 @@ final class LawatanSkrin: XCTestCase {
         app.swipeUp(velocity: .slow)
         tangkap("\(p)-kiblat-2", app)
 
+        // Dua kali: tetapkanMod meninggalkan Tetapan terbuka dalam Lagi; ketik semula kembali ke senarai.
+        tab(["Lagi", "More"], app)
         tab(["Lagi", "More"], app)
         tatalKeAtas(app)
         tangkap("\(p)-lagi-1", app)
@@ -122,7 +124,7 @@ final class LawatanSkrin: XCTestCase {
         if let b = cari(app.buttons, ["Tetapan", "Settings"], app) { b.tap(); sleep(1) } else { XCTFail("Tetapan tiada dalam Lagi") }
     }
 
-        private func tab(_ nama: [String], _ app: XCUIApplication) {
+    private func tab(_ nama: [String], _ app: XCUIApplication) {
         for n in nama {
             let b = app.tabBars.buttons[n].firstMatch
             if b.waitForExistence(timeout: 2) { b.tap(); sleep(2); return }

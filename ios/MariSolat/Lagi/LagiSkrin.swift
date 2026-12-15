@@ -161,7 +161,8 @@ struct LagiSkrin: View {
     @ViewBuilder private func baris(_ item: ItemLagi) -> some View {
         switch item.tujuan {
         case .web(let laluan):
-            BarisLagi(ikon: item.ikon, i: item.i, tajuk: T.teks(item.kunci), web: true) { bukaPautan(laluan: laluan) }
+            BarisLagi(ikon: item.ikon, i: item.i, tajuk: T.teks(item.kunci), web: true,
+                      petunjuk: T.teks("lagi_buka_laman")) { bukaPautan(laluan: laluan) }
         case .asli(let h):
             BarisLagi(ikon: item.ikon, i: item.i, tajuk: T.teks(item.kunci), web: false) { halaman = h }
         }
@@ -172,11 +173,13 @@ struct LagiSkrin: View {
         VStack(alignment: .leading, spacing: 8) {
             Kad(padding: 8) {
                 BarisLagi(ikon: "mappin.and.ellipse", i: 1, tajuk: T.teks("lagi_cari_masjid"), web: true,
+                          petunjuk: T.teks("lagi_buka_peta"),
                           sibuk: masjid.mencari) {
                     Task { if await !masjid.cari() { tost = Tost(T.teks("lagi_masjid_gagal")) } }
                 }
                 .disabled(masjid.mencari)
-                BarisLagi(ikon: "message", i: 5, tajuk: T.teks("lagi_maklum_balas"), web: true) {
+                BarisLagi(ikon: "message", i: 5, tajuk: T.teks("lagi_maklum_balas"), web: true,
+                          petunjuk: T.teks("lagi_buka_pelayar")) {
                     if let url = URL(string: "https://insigh.to/b/marisolat") { bukaPautan(url) }
                 }
             }
@@ -202,6 +205,8 @@ private struct BarisLagi: View {
     let i: Int
     let tajuk: String
     let web: Bool
+    /// Petunjuk VoiceOver: ke mana pautan luar dibuka (laman web, Google Maps, pelayar).
+    var petunjuk: String?
     var sibuk = false
     let aksi: () -> Void
 
@@ -229,6 +234,6 @@ private struct BarisLagi: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(web ? .isLink : [])
-        .accessibilityHint(web ? T.teks("lagi_buka_laman") : "")
+        .accessibilityHint(petunjuk ?? "")
     }
 }
