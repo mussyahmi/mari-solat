@@ -53,13 +53,23 @@ enum class TamatSegerak {
     GUNA_SANDARAN,
     /** Belum pernah dimuat dan tiada cache: muat gagal ("Cuba lagi"); pendengar terus menunggu. */
     GAGAL,
-    /** Data yang sudah dimuat dikekalkan. */
-    KEKAL,
+    /**
+     * Data yang sudah dimuat kekal dipaparkan, tetapi kawalan kekal dimatikan sehingga pelayan
+     * menjawab: dokumen tiada ketika terakhir dilihat, jadi tiada cache untuk disahkan.
+     */
+    TUNGGU,
 }
+
+/**
+ * Masa menunggu pelayan selepas pendengar dipasang, sebelum cache digunakan. Sama dengan masa
+ * SDK Firestore memutuskan ia luar talian (kira-kira 10 saat), supaya sambungan yang perlahan
+ * tidak menjadikan cache lapuk boleh ditulis lebih awal daripada bacaan sekali yang lama.
+ */
+const val MS_TUNGGU_PELAYAN = 10_000L
 
 fun tamatSegerak(adaSandaran: Boolean, rekodDimuat: Boolean): TamatSegerak = when {
     adaSandaran -> TamatSegerak.GUNA_SANDARAN
-    rekodDimuat -> TamatSegerak.KEKAL
+    rekodDimuat -> TamatSegerak.TUNGGU
     else -> TamatSegerak.GAGAL
 }
 

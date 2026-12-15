@@ -139,7 +139,7 @@ final class StorQada {
         }
         // Pelayan tidak menjawab (luar talian): guna cache, seperti bacaan sekali yang jatuh ke cache.
         tugasTamat = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(5))
+            try? await Task.sleep(for: .seconds(saatTungguPelayan))
             guard !Task.isCancelled else { return }
             self?.tamatMenunggu(uid: u, gen: gen)
         }
@@ -184,6 +184,8 @@ final class StorQada {
 
     private func gagalMuat() {
         tanggalkan()
+        // Panggilan balik pendengar lain yang sudah beratur dibuang: satu toast sahaja.
+        generasi += 1
         // Rekod dalam ingatan mungkin lapuk, jadi tiada tulisan sehingga muat berjaya.
         rekodDimuat = false
         memuat = false
@@ -241,16 +243,19 @@ final class StorQada {
     private func tamatMenunggu(uid u: String, gen: Int) {
         guard masih(u, gen) else { return }
         if !rekodSegerak {
-            rekodSegerak = true
             switch tamatSegerak(adaSandaran: sandaranRekod != nil, rekodDimuat: rekodDimuat) {
             case .gunaSandaran:
+                rekodSegerak = true
                 if let s = sandaranRekod { if menyimpan || menaip { rekodTertunda = s } else { terapkanRekod(s) } }
             case .gagal:
                 // Pendengar terus menunggu: bila pelayan menjawab, data dipaparkan tanpa Cuba lagi.
                 print("StorQada: pelayan tidak menjawab")
+                rekodSegerak = true
                 rekodDimuat = false
                 ralat = "qada_gagal_muat"
-            case .kekal: break
+            case .tunggu:
+                // Tiada cache untuk disahkan: kawalan kekal dimatikan (`memuat`) sehingga pelayan menjawab.
+                break
             }
             sandaranRekod = nil
         }
@@ -282,9 +287,13 @@ final class StorQada {
         if bolehTulisSemula, let m = s.mentah, let u = uid, !menyimpan,
            patutTulisSemula(tulisSemula: h.tulisSemula, dariCache: s.dariCache, mentah: m, terakhir: tulisSemulaUntuk) {
             tulisSemulaUntuk = m
-            // Ditanda sekarang, supaya tiada tulisan lain bermula sebelum Task berjalan.
+            // Ditanda sekarang, supaya tiada tulisan lain bermula sebelum Task berjalan. Jika uid
+            // bertukar sebelum itu, `menulis` tidak berbuat apa-apa (`kosongkan` sudah melepaskan
+            // `menyimpan`). Jika pendengar ditanggalkan (`henti`) atau dipasang semula, tulisan balik
+            // dilangkau tetapi `menulis` tetap melepaskan `menyimpan` dan suntingan yang beratur.
             menyimpan = true
-            Task { await menulis(uid: u) { _ = await simpan(rekod, uid: u) } }
+            let gen = generasi
+            Task { await menulis(uid: u) { if generasi == gen { _ = await simpan(rekod, uid: u) } } }
         }
     }
 
@@ -481,6 +490,9 @@ final class StorQada {
     /// `menyimpan` dilepaskan, supaya muat semula tidak boleh menyelit dan menimpanya. Selepas itu
     /// snapshot yang dipegang semasa simpanan digunakan, dan `muat` yang diminta semasa itu dijalankan.
     private func menulis(uid u: String, _ kerja: () async -> Void) async {
+        // Uid bertukar sebelum tulisan bermula (tulisan balik streak yang dijadualkan): `kosongkan`
+        // sudah melepaskan `menyimpan`, dan tulisan untuk uid lama tidak dibuat.
+        guard uid == u else { return }
         menyimpan = true
         await kerja()
         while uid == u, bakiTertunda {
@@ -492,7 +504,13 @@ final class StorQada {
         lepasTertunda()
         if muatTertunda {
             muatTertunda = false
-            Task { await muat(uid: u) }
+            // `henti` atau `kosongkan` sebelum Task berjalan menaikkan generasi: skrin sudah tiada,
+            // jadi pendengar tidak dipasang semula.
+            let gen = generasi
+            Task {
+                guard uid == u, generasi == gen else { return }
+                await muat(uid: u)
+            }
         }
     }
 

@@ -74,7 +74,11 @@ final class SegerakQadaTest: XCTestCase {
         XCTAssertEqual(tamatSegerak(adaSandaran: true, rekodDimuat: false), .gunaSandaran)
         XCTAssertEqual(tamatSegerak(adaSandaran: true, rekodDimuat: true), .gunaSandaran)
         XCTAssertEqual(tamatSegerak(adaSandaran: false, rekodDimuat: false), .gagal)
-        XCTAssertEqual(tamatSegerak(adaSandaran: false, rekodDimuat: true), .kekal)
+        XCTAssertEqual(tamatSegerak(adaSandaran: false, rekodDimuat: true), .tunggu)
+    }
+
+    func testSaatTungguPelayan() {
+        XCTAssertEqual(saatTungguPelayan, 10)
     }
 
     func testPatutPasangSemula() {

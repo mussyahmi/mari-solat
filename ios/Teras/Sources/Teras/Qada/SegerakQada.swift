@@ -50,13 +50,19 @@ public enum TamatSegerak: Equatable, Sendable {
     case gunaSandaran
     /// Belum pernah dimuat dan tiada cache: muat gagal ("Cuba lagi"); pendengar terus menunggu.
     case gagal
-    /// Data yang sudah dimuat dikekalkan.
-    case kekal
+    /// Data yang sudah dimuat kekal dipaparkan, tetapi kawalan kekal dimatikan sehingga pelayan
+    /// menjawab: dokumen tiada ketika terakhir dilihat, jadi tiada cache untuk disahkan.
+    case tunggu
 }
+
+/// Masa menunggu pelayan selepas pendengar dipasang, sebelum cache digunakan. Sama dengan masa
+/// SDK Firestore memutuskan ia luar talian (kira-kira 10 saat), supaya sambungan yang perlahan
+/// tidak menjadikan cache lapuk boleh ditulis lebih awal daripada bacaan sekali yang lama.
+public let saatTungguPelayan = 10
 
 public func tamatSegerak(adaSandaran: Bool, rekodDimuat: Bool) -> TamatSegerak {
     if adaSandaran { return .gunaSandaran }
-    return rekodDimuat ? .kekal : .gagal
+    return rekodDimuat ? .tunggu : .gagal
 }
 
 /// Hari baharu (atau bulan baharu) semasa skrin terbuka: pasang semula pendengar, supaya streak,

@@ -12,6 +12,18 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Firebase Hosting cache (built copies of the site).
+    ".firebase/**",
+    // Native apps: build output (Xcode derived data, Gradle) is not website code.
+    "ios/**/build/**",
+    "ios/build-peranti/**",
+    "ios/**/.build/**",
+    "ios/**/DerivedData/**",
+    "android/**/build/**",
+    "android/.gradle/**",
+    "android/**/.gradle/**",
+    "android/**/.cxx/**",
+    "android/**/.kotlin/**",
   ]),
 ]);
 

@@ -224,10 +224,33 @@ export function lupakanSebelumCabaran(
     || PRAYERS.some(p => baru.todayLog[p] !== lama.todayLog[p]);
 }
 
-/** Pelayan tidak menjawab dalam masa menunggu (biasanya luar talian). */
-export function tamatSegerak(adaSandaran: boolean, rekodDimuat: boolean): 'gunaSandaran' | 'gagal' | 'kekal' {
+/**
+ * Masa menunggu pelayan selepas pendengar dipasang, sebelum cache digunakan. Sama
+ * dengan masa SDK Firestore memutuskan ia luar talian (kira-kira 10 saat).
+ */
+export const MS_TUNGGU_PELAYAN = 10_000;
+
+/**
+ * Pelayan tidak menjawab dalam masa menunggu (biasanya luar talian):
+ * - `gunaSandaran`: guna dokumen daripada cache;
+ * - `gagal`: belum pernah dimuat dan tiada cache ("Cuba lagi"); pendengar terus menunggu;
+ * - `tunggu`: data yang dimuat kekal dipaparkan, tetapi kawalan kekal dimatikan
+ *   sehingga pelayan menjawab (dokumen tiada ketika terakhir dilihat).
+ */
+export function tamatSegerak(adaSandaran: boolean, rekodDimuat: boolean): 'gunaSandaran' | 'gagal' | 'tunggu' {
   if (adaSandaran) return 'gunaSandaran';
-  return rekodDimuat ? 'kekal' : 'gagal';
+  return rekodDimuat ? 'tunggu' : 'gagal';
+}
+
+/**
+ * Keadaan peserta sebelum log pertama hari ini (untuk Batal): diketahui hanya jika
+ * dokumen peserta bulan ini sudah dibaca; jika tidak (`undefined`), Batal tidak
+ * menyentuhnya. Sama dengan `sebelumCabaranUntukLog` aplikasi.
+ */
+export function sebelumCabaranUntukLog(
+  bulanCabaran: string | null, bulanKini: string, cabaranSaya: Participant | null,
+): Participant | null | undefined {
+  return bulanCabaran === bulanKini ? cabaranSaya : undefined;
 }
 
 /** Hari baharu semasa halaman terbuka: pasang semula pendengar (tidak semasa simpanan atau menaip). */

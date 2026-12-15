@@ -71,7 +71,11 @@ class SegerakQadaTest {
         assertEquals(TamatSegerak.GUNA_SANDARAN, tamatSegerak(adaSandaran = true, rekodDimuat = false))
         assertEquals(TamatSegerak.GUNA_SANDARAN, tamatSegerak(adaSandaran = true, rekodDimuat = true))
         assertEquals(TamatSegerak.GAGAL, tamatSegerak(adaSandaran = false, rekodDimuat = false))
-        assertEquals(TamatSegerak.KEKAL, tamatSegerak(adaSandaran = false, rekodDimuat = true))
+        assertEquals(TamatSegerak.TUNGGU, tamatSegerak(adaSandaran = false, rekodDimuat = true))
+    }
+
+    @Test fun msTungguPelayanTest() {
+        assertEquals(10_000L, MS_TUNGGU_PELAYAN)
     }
 
     @Test fun patutPasangSemulaTest() {

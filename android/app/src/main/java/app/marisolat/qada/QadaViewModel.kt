@@ -223,7 +223,7 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
         }
         // Pelayan tidak menjawab (luar talian): guna cache, seperti bacaan sekali yang jatuh ke cache.
         tugasTamat = viewModelScope.launch {
-            delay(5_000)
+            delay(MS_TUNGGU_PELAYAN)
             tamatMenunggu(u, gen)
         }
         // Hari baharu semasa skrin terbuka: pasang semula untuk tarikh (dan bulan) baharu.
@@ -266,6 +266,8 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
 
     private fun gagalMuat() {
         tanggalkan()
+        // Panggilan balik pendengar lain yang sudah beratur dibuang: satu tost sahaja.
+        generasi += 1
         // Rekod dalam ingatan mungkin lapuk, jadi tiada tulisan sehingga muat berjaya.
         _keadaan.update { it.copy(rekodDimuat = false, memuat = false) }
         _pesan.tryEmit(PesanQada.GagalMuat)
@@ -319,19 +321,23 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
     private fun tamatMenunggu(u: String, gen: Int) {
         if (!masih(u, gen)) return
         if (!rekodSegerak) {
-            rekodSegerak = true
             val s = sandaranRekod
             when (tamatSegerak(s != null, k.rekodDimuat)) {
-                TamatSegerak.GUNA_SANDARAN -> if (s != null) {
-                    if (k.menyimpan || menaip) rekodTertunda = s else terapkanRekod(s)
+                TamatSegerak.GUNA_SANDARAN -> {
+                    rekodSegerak = true
+                    if (s != null) {
+                        if (k.menyimpan || menaip) rekodTertunda = s else terapkanRekod(s)
+                    }
                 }
                 TamatSegerak.GAGAL -> {
                     // Pendengar terus menunggu: bila pelayan menjawab, data dipaparkan tanpa Cuba lagi.
                     Log.w(TAG, "pelayan tidak menjawab")
+                    rekodSegerak = true
                     _keadaan.update { it.copy(rekodDimuat = false) }
                     _pesan.tryEmit(PesanQada.GagalMuat)
                 }
-                TamatSegerak.KEKAL -> Unit
+                // Tiada cache untuk disahkan: kawalan kekal dimatikan (`memuat`) sehingga pelayan menjawab.
+                TamatSegerak.TUNGGU -> Unit
             }
             sandaranRekod = null
         }

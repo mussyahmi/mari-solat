@@ -35,7 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -267,18 +266,18 @@ fun QadaSkrin(bahasa: String, onSamaran: () -> Unit) {
             dimuatUntuk = uid
         }
     }
-    // Tab lain dipilih: berhenti mendengar (dipasang semula bila tab ini muncul), seperti onDisappear iOS.
-    DisposableEffect(vm) { onDispose { vm.henti() } }
-
     // Apl kembali aktif dengan tab ini terbuka: pasang semula pendengar (seperti scenePhase iOS).
     // Kawalan dimatikan sehingga pelayan menjawab, supaya rekod lapuk dari sebelum apl digantung tidak
     // ditimpa ke atas log di web atau telefon lain. Resume pertama datang bersama komposisi dan sudah
-    // dipasang di atas, jadi dilangkau. Data yang dimuat kekal dipaparkan (tiada rangka).
+    // dipasang di atas, jadi dilangkau: satu pasang sahaja setiap resume. Data yang dimuat kekal
+    // dipaparkan (tiada rangka).
+    // Apl tidak kelihatan, atau tab lain dipilih: berhenti mendengar (pendengar, pemasa dan semakan
+    // hari 60 saat), seperti onDisappear dan apl digantung pada iOS. Resume memasangnya semula.
     val uidKini by rememberUpdatedState(uid)
     var resumePertama by remember { mutableStateOf(true) }
     LifecycleResumeEffect(Unit) {
         if (resumePertama) resumePertama = false else uidKini?.let(vm::muat)
-        onPauseOrDispose { }
+        onPauseOrDispose { vm.henti() }
     }
 
     // Dikira semula setiap minit: selepas tengah malam kad "hari ini" dan Batal tidak lagi memaparkan

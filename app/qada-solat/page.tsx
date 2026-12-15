@@ -26,7 +26,7 @@ import {
   generateAlias, todayStr, monthKey, daysBetween,
   formatMalayDateTime, estimateCompletion,
   tindakanSnapshot, patutTulisSemula, lupakanSebelumCabaran, tamatSegerak, patutPasangSemula,
-  muatRekodWeb, pesertaDariData,
+  muatRekodWeb, pesertaDariData, sebelumCabaranUntukLog, MS_TUNGGU_PELAYAN,
   type Prayer, type QadaCounts, type Tab,
   type Participant, type RekodQadaWeb,
 } from '@/lib/qada';
@@ -34,7 +34,8 @@ import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { BULAN, teksSemasa } from '@/lib/bahasa';
 
 const ms = {
-  gagalMuat: 'Data qada anda tidak dapat dimuatkan. Rekod anda tidak diubah. Semak sambungan dan muat semula halaman.',
+  gagalMuat: 'Data qada anda tidak dapat dimuatkan. Rekod anda tidak diubah. Semak sambungan dan cuba lagi sebentar.',
+  cubaLagi: 'Cuba lagi',
   gagalMuatLb: 'Jumlah bersama tidak dapat dimuatkan. Kemajuan anda tidak terjejas. Cuba lagi sebentar.',
   gagalSimpan: 'Perubahan tidak disimpan ke akaun anda. Semak sambungan, kemudian muat semula halaman untuk melihat kiraan yang tersimpan.',
   qadaDikurang: (n: number) => `${n} qada dikurangkan`,
@@ -112,7 +113,8 @@ const ms = {
   logKeluar: 'Log keluar',
 };
 const en: typeof ms = {
-  gagalMuat: "Your qada data couldn't be loaded. Your records weren't changed. Check your connection and reload the page.",
+  gagalMuat: "Your qada data couldn't be loaded. Your records weren't changed. Check your connection and try again in a moment.",
+  cubaLagi: 'Try again',
   gagalMuatLb: "Group totals couldn't be loaded. Your own progress isn't affected. Try again in a moment.",
   gagalSimpan: "Your change wasn't saved to your account. Check your connection, then reload the page to see your saved count.",
   qadaDikurang: n => `${n} qada cleared`,
@@ -248,6 +250,18 @@ export default function QadaSolatPage() {
   const [lastUpdatedPrayer, setLastUpdatedPrayer] = useState<string | null>(null);
   const [lastUpdatedAt, setLastUpdatedAt] = useState('');
   const [loading, setLoading] = useState(true);
+  /** Muat gagal: "Cuba lagi" dipaparkan, tanpa baki atau kawalan (seperti aplikasi). */
+  const [gagal, setGagal] = useState(false);
+  /**
+   * Pendengar baru dipasang semula (tengah malam, Cuba lagi) dan pelayan belum menjawab:
+   * data kekal dipaparkan tetapi kawalan dimatikan (`memuat` aplikasi).
+   */
+  const [memuat, setMemuat] = useState(false);
+  const memuatRef = useRef(false);
+  const aturMemuat = useCallback((v: boolean) => {
+    memuatRef.current = v;
+    setMemuat(v);
+  }, []);
   const [saving, setSaving] = useState(false);
   const [editingPrayer, setEditingPrayer] = useState<Prayer | null>(null);
   const [editValue, setEditValue] = useState('');
@@ -303,6 +317,12 @@ export default function QadaSolatPage() {
   const logKiniRef = useRef<{ lastLogDate: string; todayLog: QadaCounts }>({ lastLogDate: '', todayLog: DEFAULT });
   /** `qada/counts` sudah dimuat untuk pengguna ini. */
   const dimuatRef = useRef(false);
+  /** uid yang keadaan di atas (dimuatRef, tulisSemulaUntukRef, bulanCabaranRef) miliknya. */
+  const uidDimuatRef = useRef<string | null>(null);
+  /** Bulan yang dokumen pesertanya sudah dibaca ke `myChallenge` (null = belum diketahui). */
+  const bulanCabaranRef = useRef<string | null>(null);
+  /** Dinaikkan oleh "Cuba lagi": pendengar dipasang semula. */
+  const [cuba, setCuba] = useState(0);
 
   /** Gunakan snapshot yang dipegang, jika tiada simpanan atau taipan lagi. */
   const lepasTertunda = useCallback(() => {
@@ -341,40 +361,55 @@ export default function QadaSolatPage() {
 
   // ─── Auth ─────────────────────────────────────────────────────────────────
 
+  /** Pastikan samaran [u] (cipta jika tiada), kemudian pasang pendengar untuknya. */
+  const sediakan = useCallback(async (u: User) => {
+    setGagal(false);
+    setLoading(true);
+    // Pengguna lain: pendengar uid lama ditanggalkan serta-merta.
+    setUidSedia(prev => (prev === u.uid ? prev : null));
+    try {
+      const userDocRef = doc(db, 'users', u.uid);
+      const userDoc = await getDoc(userDocRef);
+      let loadedAlias = '';
+      if (userDoc.exists() && userDoc.data().alias) {
+        loadedAlias = userDoc.data().alias;
+      } else {
+        for (let i = 0; i < 20; i++) {
+          const candidate = generateAlias();
+          const taken = await getDoc(doc(db, 'aliases', candidate));
+          if (!taken.exists()) { loadedAlias = candidate; break; }
+        }
+        if (!loadedAlias) loadedAlias = generateAlias();
+        await setDoc(userDocRef, { alias: loadedAlias }, { merge: true });
+        await setDoc(doc(db, 'aliases', loadedAlias), { uid: u.uid });
+      }
+      if (auth.currentUser?.uid !== u.uid) return;
+      setAlias(loadedAlias);
+      tukarAlias(loadedAlias);
+      // Rekod dan cabaran dimuat oleh pendengar di bawah (rangka kekal sehingga itu).
+      setHariKini(todayStr());
+      setUidSedia(u.uid);
+    } catch (err) {
+      if (auth.currentUser?.uid !== u.uid) return;
+      // "Cuba lagi" tanpa kawalan: baki sebenar tidak pernah ditimpa dengan sifar.
+      toast.error(teksSemasa(TEKS).gagalMuat);
+      console.error(err);
+      setGagal(true);
+    }
+  }, [tukarAlias]);
+
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
       setUser(u);
       if (u) {
-        setLoading(true);
-        try {
-          const userDocRef = doc(db, 'users', u.uid);
-          const userDoc = await getDoc(userDocRef);
-          let loadedAlias = '';
-          if (userDoc.exists() && userDoc.data().alias) {
-            loadedAlias = userDoc.data().alias;
-          } else {
-            for (let i = 0; i < 20; i++) {
-              const candidate = generateAlias();
-              const taken = await getDoc(doc(db, 'aliases', candidate));
-              if (!taken.exists()) { loadedAlias = candidate; break; }
-            }
-            if (!loadedAlias) loadedAlias = generateAlias();
-            await setDoc(userDocRef, { alias: loadedAlias }, { merge: true });
-            await setDoc(doc(db, 'aliases', loadedAlias), { uid: u.uid });
-          }
-          setAlias(loadedAlias);
-          tukarAlias(loadedAlias);
-          // Rekod dan cabaran dimuat oleh pendengar di bawah (rangka kekal sehingga itu).
-          setHariKini(todayStr());
-          setUidSedia(u.uid);
-        } catch (err) {
-          // Tiada kawalan dipaparkan (rangka): baki sebenar tidak pernah ditimpa dengan sifar.
-          toast.error(teksSemasa(TEKS).gagalMuat);
-          console.error(err);
-        }
+        await sediakan(u);
       } else {
         setUidSedia(null);
+        setGagal(false);
+        aturMemuat(false);
         dimuatRef.current = false;
+        uidDimuatRef.current = null;
+        bulanCabaranRef.current = null;
         tulisSemulaUntukRef.current = null;
         setCounts(DEFAULT);
         setDailyRate(1);
@@ -392,7 +427,21 @@ export default function QadaSolatPage() {
       }
     });
     return unsub;
-  }, [tukarAlias]); // setState yang stabil; kesan ini tetap berjalan sekali
+  }, [sediakan, aturMemuat]); // kedua-duanya stabil; kesan ini tetap berjalan sekali
+
+  /** "Cuba lagi": ulang langkah yang gagal (samaran, atau pasang pendengar). */
+  const cubaLagi = () => {
+    const u = auth.currentUser;
+    if (!u) return;
+    if (uidSedia !== u.uid) {
+      void sediakan(u);
+      return;
+    }
+    setGagal(false);
+    setLoading(true);
+    aturMemuat(true);
+    setCuba(c => c + 1);
+  };
 
   // ─── Pendengar rekod dan peserta ────────────────────────────────────────────
 
@@ -401,6 +450,13 @@ export default function QadaSolatPage() {
     const uid = uidSedia;
     const hariPasang = hariKini;
     const mk = monthKey();
+    // uid bertukar (walaupun tanpa log keluar di antaranya): keadaan uid lama tidak dibawa.
+    if (uidDimuatRef.current !== uid) {
+      uidDimuatRef.current = uid;
+      dimuatRef.current = false;
+      tulisSemulaUntukRef.current = null;
+      bulanCabaranRef.current = null;
+    }
     const refRekod = doc(db, 'users', uid, 'qada', 'counts');
     /** Pelayan sudah menjawab (atau masa menunggu tamat) sejak pendengar dipasang. */
     let rekodSegerak = false;
@@ -409,8 +465,11 @@ export default function QadaSolatPage() {
     let sandaranRekod: SnapRekod | null = null;
     let sandaranPeserta: SnapPeserta | null = null;
 
+    /** Kedua-dua dokumen sudah dijawab pelayan (atau masa tamat): kawalan dihidupkan semula. */
     const semak = () => {
-      if (rekodSegerak && pesertaSegerak && dimuatRef.current) setLoading(false);
+      if (!rekodSegerak || !pesertaSegerak) return;
+      aturMemuat(false);
+      if (dimuatRef.current) setLoading(false);
     };
 
     /** Seperti muat: streak mati ditetapkan semula, log hari ini dibuang jika bukan hari ini. */
@@ -430,6 +489,7 @@ export default function QadaSolatPage() {
       setTodayLog(r.todayLog);
       setPreLogCounts(r.preLogCounts);
       dimuatRef.current = true;
+      setGagal(false);
       const data = s.data;
       if (bolehTulisSemula && data && menulisRef.current === 0) {
         const kunci = JSON.stringify(data);
@@ -456,17 +516,37 @@ export default function QadaSolatPage() {
       }
       return r;
     };
-    const terapkanPeserta = (s: SnapPeserta) => setMyChallenge(s.peserta);
+    const terapkanPeserta = (s: SnapPeserta) => {
+      setMyChallenge(s.peserta);
+      bulanCabaranRef.current = mk;
+    };
     terapkanRekodRef.current = terapkanRekod;
     terapkanPesertaRef.current = terapkanPeserta;
 
-    const gagal = (err: unknown) => {
-      // Rangka kekal jika belum dimuat (tiada kawalan, tiada tulisan di atas baki sebenar).
-      toast.error(teksSemasa(TEKS).gagalMuat);
+    /**
+     * Pendengar gagal (pendengar Firestore tamat selepas ralat): tanggalkan kedua-duanya
+     * dan tunjukkan "Cuba lagi", tanpa baki atau kawalan, kerana rekod dalam ingatan
+     * mungkin lapuk. Satu toast sahaja walaupun kedua-dua pendengar gagal.
+     */
+    let berhenti = false;
+    const gagalDengar = (err: unknown) => {
       console.error(err);
+      if (berhenti) return;
+      berhenti = true;
+      unsubRekod();
+      unsubPeserta();
+      clearTimeout(tamat);
+      clearInterval(detik);
+      rekodTertundaRef.current = null;
+      pesertaTertundaRef.current = null;
+      dimuatRef.current = false;
+      aturMemuat(false);
+      setGagal(true);
+      toast.error(teksSemasa(TEKS).gagalMuat);
     };
 
     const unsubRekod = onSnapshot(refRekod, { includeMetadataChanges: true }, snap => {
+      if (berhenti) return;
       const s: SnapRekod = { data: snap.exists() ? snap.data() : null, dariCache: snap.metadata.fromCache };
       switch (tindakanSnapshot({
         wujud: snap.exists(), tulisanTempatan: snap.metadata.hasPendingWrites, dariCache: s.dariCache,
@@ -481,9 +561,10 @@ export default function QadaSolatPage() {
         sandaranRekod = null;
       }
       semak();
-    }, gagal);
+    }, gagalDengar);
 
     const unsubPeserta = onSnapshot(doc(db, 'challenge', mk, 'participants', uid), { includeMetadataChanges: true }, snap => {
+      if (berhenti) return;
       const s: SnapPeserta = { peserta: snap.exists() ? pesertaDariData(uid, snap.data()) : null };
       const dariCache = snap.metadata.fromCache;
       switch (tindakanSnapshot({
@@ -499,20 +580,26 @@ export default function QadaSolatPage() {
         sandaranPeserta = null;
       }
       semak();
-    }, gagal);
+    }, gagalDengar);
 
     // Pelayan tidak menjawab (luar talian): guna cache, seperti bacaan sekali yang jatuh ke cache.
     const tamat = setTimeout(() => {
+      if (berhenti) return;
       if (!rekodSegerak) {
-        rekodSegerak = true;
         const hasil = tamatSegerak(sandaranRekod !== null, dimuatRef.current);
-        if (hasil === 'gunaSandaran' && sandaranRekod) {
-          if (menulisRef.current > 0 || menaipRef.current) rekodTertundaRef.current = sandaranRekod;
-          else terapkanRekod(sandaranRekod);
+        if (hasil === 'gunaSandaran') {
+          rekodSegerak = true;
+          if (sandaranRekod) {
+            if (menulisRef.current > 0 || menaipRef.current) rekodTertundaRef.current = sandaranRekod;
+            else terapkanRekod(sandaranRekod);
+          }
         } else if (hasil === 'gagal') {
-          // Pendengar terus menunggu: bila pelayan menjawab, data dipaparkan.
+          // "Cuba lagi"; pendengar terus menunggu: bila pelayan menjawab, data dipaparkan.
+          rekodSegerak = true;
+          setGagal(true);
           toast.error(teksSemasa(TEKS).gagalMuat);
         }
+        // 'tunggu': tiada cache untuk disahkan, kawalan kekal dimatikan sehingga pelayan menjawab.
         sandaranRekod = null;
       }
       if (!pesertaSegerak) {
@@ -524,12 +611,16 @@ export default function QadaSolatPage() {
         sandaranPeserta = null;
       }
       semak();
-    }, 5000);
+    }, MS_TUNGGU_PELAYAN);
 
     // Hari baharu semasa halaman terbuka: pasang semula untuk tarikh (dan bulan) baharu.
     const detik = setInterval(() => {
       const hariIni = todayStr();
-      if (patutPasangSemula(hariPasang, hariIni, menulisRef.current > 0, menaipRef.current)) setHariKini(hariIni);
+      if (patutPasangSemula(hariPasang, hariIni, menulisRef.current > 0, menaipRef.current)) {
+        // Kawalan dimatikan sehingga pelayan menjawab untuk tarikh baharu (seperti aplikasi).
+        aturMemuat(true);
+        setHariKini(hariIni);
+      }
     }, 60_000);
 
     return () => {
@@ -540,7 +631,7 @@ export default function QadaSolatPage() {
       rekodTertundaRef.current = null;
       pesertaTertundaRef.current = null;
     };
-  }, [uidSedia, hariKini, menulis]);
+  }, [uidSedia, hariKini, cuba, menulis, aturMemuat]);
 
   // ─── Leaderboard load ─────────────────────────────────────────────────────
 
@@ -643,6 +734,7 @@ export default function QadaSolatPage() {
       pesertaTertundaRef.current = null;
       await setDoc(partRef, updated);
       setMyChallenge(updated);
+      bulanCabaranRef.current = mk;
     } catch (err) {
       console.error('Challenge update error:', err);
     }
@@ -666,6 +758,7 @@ export default function QadaSolatPage() {
   };
 
   const updateCount = async (prayer: Prayer, delta: number) => {
+    if (memuatRef.current) return;
     const a = asasSuntingan();
     const next = { ...a.counts, [prayer]: Math.max(0, a.counts[prayer] + delta) };
     const now = new Date().toISOString();
@@ -676,6 +769,8 @@ export default function QadaSolatPage() {
   };
 
   const commitPrayerEdit = async (prayer: Prayer) => {
+    // Pelayan belum menjawab selepas pasang semula: tiada tulisan (seperti aplikasi).
+    if (memuatRef.current) { setEditingPrayer(null); return; }
     const val = Math.max(0, parseInt(editValue) || 0);
     const a = asasSuntingan();
     const next = { ...a.counts, [prayer]: val };
@@ -688,6 +783,7 @@ export default function QadaSolatPage() {
   };
 
   const updateRate = async (delta: number) => {
+    if (memuatRef.current) return;
     const next = Math.max(1, dailyRate + delta);
     setDailyRate(next);
     await saveQada(counts, next, initialTotal, streak, lastLogDate);
@@ -698,7 +794,7 @@ export default function QadaSolatPage() {
   const doneToday = lastLogDate === today;
 
   const confirmLog = async (logInputs: QadaCounts) => {
-    if (saving) return;
+    if (saving || memuatRef.current) return;
     setSaving(true);
     await menulis(async () => {
       const alreadyLoggedToday = lastLogDate === today;
@@ -724,7 +820,9 @@ export default function QadaSolatPage() {
       const nextLastLog = shouldLog ? today : lastLogDate;
       if (!alreadyLoggedToday) {
         setPreLogCounts(counts);
-        setPreChallenge(myChallenge);
+        // Hanya jika dokumen peserta bulan ini sudah dibaca: selepas pertukaran bulan,
+        // `myChallenge` mungkin masih dokumen bulan lepas (seperti aplikasi).
+        setPreChallenge(sebelumCabaranUntukLog(bulanCabaranRef.current, monthKey(), myChallenge));
       }
       const now = new Date().toISOString();
       const loggedPrayers = PRAYERS.filter(p => logInputs[p] > 0);
@@ -760,7 +858,7 @@ export default function QadaSolatPage() {
   };
 
   const undoToday = async () => {
-    if (!user) return;
+    if (!user || memuatRef.current) return;
     await menulis(async () => {
       const newStreak = Math.max(0, streak - 1);
       const restored = preLogCounts ?? counts;
@@ -780,6 +878,7 @@ export default function QadaSolatPage() {
           await setDoc(partRef, preChallenge);
         }
         setMyChallenge(preChallenge);
+        bulanCabaranRef.current = mk;
         setPreChallenge(undefined);
       }
     });
@@ -832,7 +931,9 @@ export default function QadaSolatPage() {
     <motion.main
       className="mx-auto w-full max-w-7xl px-5 pb-16 pt-4 lg:px-10"
     >
-      {loading ? (
+      {gagal && user ? (
+        <GagalMuat onCubaLagi={cubaLagi} />
+      ) : loading ? (
         <RangkaMuat />
       ) : !user ? (
         /* ── Belum log masuk ──────────────────────────────────────────────── */
@@ -902,9 +1003,9 @@ export default function QadaSolatPage() {
                     <CalendarCheck className="size-3 text-w6" />{t.kadarHarian}
                   </dt>
                   <dd className="mt-1.5 flex items-center justify-center gap-1.5">
-                    <button onClick={() => updateRate(-1)} disabled={dailyRate <= 1} aria-label={t.kurangKadar} className={cn(btnBulat, 'size-6 text-sm bg-muted text-w6')}>−</button>
+                    <button onClick={() => updateRate(-1)} disabled={memuat || dailyRate <= 1} aria-label={t.kurangKadar} className={cn(btnBulat, 'size-6 text-sm bg-muted text-w6')}>−</button>
                     <span className="angka-paparan min-w-5 text-xl leading-none text-w6">{dailyRate}</span>
-                    <button onClick={() => updateRate(1)} aria-label={t.tambahKadar} className={cn(btnBulat, 'size-6 text-sm bg-muted text-w6')}>+</button>
+                    <button onClick={() => updateRate(1)} disabled={memuat} aria-label={t.tambahKadar} className={cn(btnBulat, 'size-6 text-sm bg-muted text-w6')}>+</button>
                   </dd>
                 </div>
                 <div className="px-2">
@@ -995,7 +1096,7 @@ export default function QadaSolatPage() {
                                   <button
                                     type="button"
                                     onClick={() => qadaSatu(prayer, -1)}
-                                    disabled={saving}
+                                    disabled={saving || memuat}
                                     aria-label={t.kurangSatu(prayer)}
                                     className={cn(btnBulat, 'bg-muted text-muted-foreground hover:text-foreground')}
                                   >−</button>
@@ -1005,7 +1106,7 @@ export default function QadaSolatPage() {
                               <button
                                 type="button"
                                 onClick={() => qadaSatu(prayer, 1)}
-                                disabled={saving || counts[prayer] === 0}
+                                disabled={saving || memuat || counts[prayer] === 0}
                                 aria-label={t.satuSelesai(prayer)}
                                 className={cn('rounded-full px-4 py-2 text-sm font-semibold transition-opacity disabled:opacity-40 pointer-coarse:min-h-11', w.lembut, w.teks)}
                               >+1</button>
@@ -1015,7 +1116,7 @@ export default function QadaSolatPage() {
                       </div>
 
                       {doneToday && preLogCounts !== null && (
-                        <button type="button" onClick={undoToday} className="mt-3 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline pointer-coarse:min-h-11">
+                        <button type="button" onClick={undoToday} disabled={memuat} className="mt-3 text-sm disabled:opacity-40 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline pointer-coarse:min-h-11">
                           {t.batalLog}
                         </button>
                       )}
@@ -1047,7 +1148,7 @@ export default function QadaSolatPage() {
                             <div className="flex items-center gap-2">
                               <button
                                 onClick={() => updateCount(prayer, -1)}
-                                disabled={counts[prayer] === 0}
+                                disabled={memuat || counts[prayer] === 0}
                                 aria-label={t.kurang(prayer)}
                                 className={cn(btnBulat, 'bg-muted text-muted-foreground hover:text-foreground')}
                               >−</button>
@@ -1067,11 +1168,13 @@ export default function QadaSolatPage() {
                               ) : (
                                 <button
                                   onClick={() => { setEditingPrayer(prayer); setEditValue(String(counts[prayer])); }}
+                                  disabled={memuat}
                                   className={cn('angka-paparan min-w-12 rounded-xl py-1 text-center text-xl transition-colors hover:bg-muted', counts[prayer] === 0 ? 'text-muted-foreground' : w.teks)}
                                 >{counts[prayer]}</button>
                               )}
                               <button
                                 onClick={() => updateCount(prayer, 1)}
+                                disabled={memuat}
                                 aria-label={t.tambah(prayer)}
                                 className={cn(btnBulat, w.lembut, w.teks, 'hover:opacity-80')}
                               >+</button>
@@ -1261,6 +1364,18 @@ function GoogleIcon() {
  * dipakai sebagai pengukur yang tidak kelihatan supaya lebarnya tepat dalam
  * kedua-dua bahasa.
  */
+/** Muat gagal: tajuk, sebab dan Cuba lagi, tanpa baki atau kawalan (seperti aplikasi). */
+function GagalMuat({ onCubaLagi }: { onCubaLagi: () => void }) {
+  const t = useTeks(TEKS);
+  return (
+    <div className="max-w-xl space-y-4">
+      <h1 className="paparan text-4xl lg:text-5xl">{t.tajuk}</h1>
+      <p className="text-muted-foreground">{t.gagalMuat}</p>
+      <button type="button" onClick={onCubaLagi} className={btnSekunder}>{t.cubaLagi}</button>
+    </div>
+  );
+}
+
 function RangkaMuat() {
   const t = useTeks(TEKS);
   // Batang teks di atas latar bg-accent memerlukan warna lain supaya kelihatan.
