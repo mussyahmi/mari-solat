@@ -6,7 +6,11 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import app.marisolat.lawatan.RekodLawatan
 import app.marisolat.ui.Kerangka
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -18,5 +22,14 @@ class MainActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         setContent { Kerangka() }
+    }
+
+    /** Rekod lawatan harian apabila aplikasi ke latar depan (sekali sehari, senyap). */
+    override fun onStart() {
+        super.onStart()
+        val c = (application as MariSolatApp).container
+        lifecycleScope.launch {
+            RekodLawatan(c.ds) { c.tetapan.aliran.first().zon }.rekod(BuildConfig.VERSION_NAME)
+        }
     }
 }
