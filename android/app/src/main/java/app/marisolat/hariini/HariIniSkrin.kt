@@ -191,6 +191,7 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
 
     val tetapan by vm.tetapan.collectAsState(initial = null)
     val versi by vm.versi.collectAsState()
+    val disegarkan by vm.disegarkan.collectAsState()
     val mengesan by vm.mengesan.collectAsState()
     val ralat by vm.ralatLokasi.collectAsState()
     val pengguna by vm.akaun.pengguna.collectAsState()
@@ -255,7 +256,7 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
             // Muatan disimpan bersama kuncinya: selepas hari ditukar, rangka dipaparkan sehingga
             // data hari baharu tiba, bukan data hari lama di bawah pil baharu.
             val kunci = "$zon|$tarikh"
-            val muatan by produceState<Pair<String, Muatan>?>(null, zon, tarikh, versi) {
+            val muatan by produceState<Pair<String, Muatan>?>(null, zon, tarikh, versi, disegarkan) {
                 vm.muatan(zon, tarikh).collect { value = kunci to it }
             }
             val m = muatan?.takeIf { it.first == kunci }?.second

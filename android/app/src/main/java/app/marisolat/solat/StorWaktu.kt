@@ -1,6 +1,10 @@
 package app.marisolat.solat
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
@@ -20,13 +24,21 @@ class StorWaktu(
     /** Satu penulis pada satu masa: segarkan serentak (skrin, pekerja, penerima) tidak berlaga. */
     private val kunci = Mutex()
 
+    private val _disegarkan = MutableStateFlow(0)
+
+    /**
+     * Bertambah selepas setiap [segarkan]: skrin yang memaparkan waktu membaca cakera semula,
+     * cth. Hari ini selepas zon ditukar di Tetapan dan waktunya tiba di latar belakang.
+     */
+    val disegarkan: StateFlow<Int> = _disegarkan.asStateFlow()
+
     suspend fun segarkan(zon: String, hariIni: LocalDate) = kunci.withLock {
         dir.mkdirs()
         val ini = YearMonth.from(hariIni)
         val zonBerubah = runCatching { failZon.readText() }.getOrNull() != zon
         val iniBerjaya = muat(zon, ini, paksa = zonBerubah)
         if (iniBerjaya) tulis(failZon, zon)
-        muat(zon, ini.plusMonths(1), paksa = false)
+        muat(zon, ini.plusMonths(1), paksa = false).also { _disegarkan.update { it + 1 } }
     }
 
     /**

@@ -38,10 +38,10 @@ fun zonLatar(t: Tetapan, izinLatar: Boolean, dikesan: Zon?): Tetapan? =
 fun suisIkutLokasi(t: Tetapan, izinLatar: Boolean): Boolean = t.ikutLokasi && izinLatar
 
 /**
- * Zon baharu dari Tetapan: [simpan], [segarkan] waktu (kegagalan rangkaian tidak menghalang),
- * [jadualSemula] azan, dan barulah [maklum]. Dijalankan dalam [skop] aplikasi, bukan skop skrin:
- * [maklum] menutup Tetapan, dan kerja yang masih berjalan dalam skop skrin itu akan dibatalkan,
- * meninggalkan azan pada zon lama.
+ * Zon baharu dari Tetapan: [simpan], terus [maklum] (Tetapan ditutup dan Hari ini dipapar serta-merta,
+ * seperti web), kemudian [segarkan] waktu dan [jadualSemula] azan di latar belakang. Dijalankan dalam
+ * [skop] aplikasi, bukan skop skrin: menutup Tetapan membatalkan skop skrin, dan kerja itu akan
+ * meninggalkan azan pada zon lama. Kegagalan rangkaian tidak menghalang jadual semula.
  */
 fun selesaikanZon(
     skop: CoroutineScope,
@@ -51,6 +51,7 @@ fun selesaikanZon(
     maklum: () -> Unit,
 ): Job = skop.launch {
     simpan()
+    maklum()
     try {
         segarkan()
     } catch (e: CancellationException) {
@@ -59,5 +60,4 @@ fun selesaikanZon(
         // Luar talian: waktu dimuat kemudian (Hari ini, KerjaHarian); azan tetap dijadual semula.
     }
     jadualSemula()
-    maklum()
 }

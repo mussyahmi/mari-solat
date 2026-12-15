@@ -116,9 +116,9 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
     fun jadualSemula() { viewModelScope.launch(Dispatchers.IO) { c.penjadual.jadualSemula() } }
 
     /**
-     * Simpan [z], segarkan waktunya dan jadual semula azan dalam skop aplikasi, kemudian maklumkan
-     * skrin. Skrin menutup Tetapan bila dimaklumkan, yang membatalkan viewModelScope; kerja ini
-     * mesti sudah selesai sebelum itu (lihat [selesaikanZon]).
+     * Simpan [z] dan maklumkan skrin serta-merta (Tetapan ditutup), kemudian segarkan waktunya dan
+     * jadual semula azan dalam skop aplikasi, yang tidak dibatalkan bila viewModelScope dibatalkan
+     * (lihat [selesaikanZon]).
      */
     private fun simpanZon(z: Zon, manual: Boolean, simpan: (Tetapan) -> Tetapan): Job =
         selesaikanZon(
@@ -145,8 +145,7 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
                 if (kesanSemula(c.tetapan.aliran.first(), z) == null) {
                     _kesanGagal.value = true
                 } else {
-                    // "Mengesan…" kekal sehingga waktu dan azan zon baharu siap.
-                    simpanZon(z!!, manual = false) { kesanSemula(it, z) ?: it }.join()
+                    simpanZon(z!!, manual = false) { kesanSemula(it, z) ?: it }
                 }
             } finally {
                 _mengesan.value = false

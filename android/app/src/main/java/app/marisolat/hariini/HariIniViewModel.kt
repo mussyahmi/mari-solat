@@ -109,6 +109,9 @@ class HariIniViewModel(private val c: AppContainer) : ViewModel() {
 
     private val kunci = Mutex()
 
+    /** Waktu di cakera disegarkan oleh sesiapa (cth. Tetapan di latar belakang): baca semula. */
+    val disegarkan get() = c.storWaktu.disegarkan
+
     val api get() = c.api
     val akaun get() = c.akaun
 

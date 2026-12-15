@@ -129,4 +129,14 @@ class StorWaktuTest {
         assertTrue(stor.pastikan("SGR01", LocalDate.of(2026, 11, 30)))
         assertEquals(listOf(11), panggilan)
     }
+
+    /** Hari ini membaca semula bila waktu zon baharu tiba di latar belakang (selepas Tetapan ditutup). */
+    @Test
+    fun segarkan_menaikkanDisegarkan() = runBlocking {
+        val stor = StorWaktu(tmp.root) { _, _, bulan -> if (bulan == 12) fixtur() else jan }
+        assertEquals(0, stor.disegarkan.value)
+        stor.segarkan("SGR01", LocalDate.of(2026, 12, 2))
+        assertEquals(1, stor.disegarkan.value)
+        assertTrue(stor.hari("SGR01", LocalDate.of(2026, 12, 2)) != null)
+    }
 }

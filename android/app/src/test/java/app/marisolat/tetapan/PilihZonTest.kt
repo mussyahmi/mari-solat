@@ -67,8 +67,8 @@ class PilihZonTest {
         assertNull(kesanSemula(asas.copy(zonManual = true), null))
     }
 
-    /** Tetapan ditutup bila dimaklumkan: kerja mesti siap dahulu, walaupun skop skrin dibatalkan. */
-    @Test fun selesaikanZon_siapSebelumMaklum_walaupunSkopSkrinDibatalkan() = runBlocking {
+    /** Maklum terus selepas simpan (Tetapan ditutup); segarkan dan jadual tetap siap walaupun skop skrin dibatalkan. */
+    @Test fun selesaikanZon_maklumDahulu_kerjaSiapWalaupunSkopSkrinDibatalkan() = runBlocking {
         val log = mutableListOf<String>()
         val apl = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val skrin = CoroutineScope(Job())
@@ -88,7 +88,7 @@ class PilihZonTest {
         val kerja = dimula.await()
         skrin.cancel() // seperti viewModelScope bila Tetapan ditutup, semasa segarkan masih berjalan
         kerja.join()
-        assertEquals(listOf("simpan", "segarkan", "jadual", "maklum"), log)
+        assertEquals(listOf("simpan", "maklum", "segarkan", "jadual"), log)
     }
 
     @Test fun selesaikanZon_segarkanGagal_azanTetapDijadual() = runBlocking {
@@ -100,6 +100,6 @@ class PilihZonTest {
             jadualSemula = { log += "jadual" },
             maklum = { log += "maklum" },
         ).join()
-        assertEquals(listOf("simpan", "jadual", "maklum"), log)
+        assertEquals(listOf("simpan", "maklum", "jadual"), log)
     }
 }
