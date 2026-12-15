@@ -6,7 +6,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
 import app.marisolat.lawatan.RekodLawatan
 import app.marisolat.ui.Kerangka
 import kotlinx.coroutines.flow.first
@@ -28,7 +27,7 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         val c = (application as MariSolatApp).container
-        lifecycleScope.launch {
+        c.skop.launch {
             RekodLawatan(c.ds) { c.tetapan.aliran.first().zon }.rekod(BuildConfig.VERSION_NAME)
         }
     }

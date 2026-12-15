@@ -10,7 +10,8 @@ import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.CancellationException
+import java.util.concurrent.atomic.AtomicBoolean
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -29,6 +30,13 @@ fun binaUa(versiApl: String, pengeluar: String, model: String, versiOs: String):
     return "MariSolat android $versiApl; ${peranti.trim()}; Android $versiOs".take(400)
 }
 
+/** Penjaga dalam proses: hanya satu rekod berjalan pada satu masa. */
+class PenjagaSekali {
+    private val jalan = AtomicBoolean(false)
+    fun cuba(): Boolean = jalan.compareAndSet(false, true)
+    fun lepas() = jalan.set(false)
+}
+
 /**
  * Rekod lawatan harian ke koleksi `visits` (sumber "android"). Senyap: sebarang kegagalan
  * ditelan dan percubaan seterusnya berlaku apabila aplikasi ke latar depan lagi.
@@ -39,8 +47,11 @@ class RekodLawatan(private val ds: DataStore<Preferences>, private val zon: susp
         val tarikh = stringPreferencesKey("msolat_lawatan_tarikh")
     }
 
+    private companion object { val penjaga = PenjagaSekali() }
+
     suspend fun rekod(versiApl: String) {
-        runCatching {
+        if (!penjaga.cuba()) return
+        try {
             val hariIni = kunciTarikh(LocalDate.now())
             if (!perluRekod(ds.data.first()[K.tarikh], hariIni)) return
             var uuid = ds.data.first()[K.uuid]
@@ -56,8 +67,16 @@ class RekodLawatan(private val ds: DataStore<Preferences>, private val zon: susp
                 "sumber" to "android",
             )
             FirebaseAuth.getInstance().currentUser?.uid?.let { data["uid"] = it }
-            FirebaseFirestore.getInstance().collection("visits").add(data).await()
+            // Dikira selesai sebaik sahaja tulisan diberi kepada SDK (beratur setempat, dihantar
+            // apabila ada talian), supaya latar depan luar talian tidak menimbun tulisan.
+            FirebaseFirestore.getInstance().collection("visits").add(data)
             ds.edit { it[K.tarikh] = hariIni }
-        }.onFailure { Log.w("RekodLawatan", "Lawatan tidak direkod", it) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("RekodLawatan", "Lawatan tidak direkod", e)
+        } finally {
+            penjaga.lepas()
+        }
     }
 }

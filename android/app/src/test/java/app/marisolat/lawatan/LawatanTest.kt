@@ -34,4 +34,12 @@ class LawatanTest {
     @Test fun uaDihadkan400() {
         assertEquals(400, binaUa("1", "A", "B".repeat(1000), "1").length)
     }
+
+    @Test fun penjagaHanyaBenarkanSatu() {
+        val p = PenjagaSekali()
+        assertTrue(p.cuba())
+        assertFalse(p.cuba())
+        p.lepas()
+        assertTrue(p.cuba())
+    }
 }
