@@ -21,6 +21,24 @@ export type Entri = {
 
 export const CHANGELOG: Entri[] = [
   {
+    versi: '2.5.0',
+    tarikh: '2026-12-15',
+    perubahan: {
+      ms: ['Qada Solat dikemas kini serta-merta apabila anda mengubahnya pada peranti lain'],
+      en: ['Qada Solat updates straight away when you change it on another device'],
+    },
+    baiki: {
+      ms: [
+        'Qada Solat menunjukkan butang Cuba lagi jika data gagal dimuat, bukan baki sifar',
+        'Batal dalam Qada Solat hanya untuk log hari ini',
+      ],
+      en: [
+        'Qada Solat shows a Try again button if your data fails to load, not a zero balance',
+        'Undo in Qada Solat only applies to today\'s log',
+      ],
+    },
+  },
+  {
     versi: '2.4.2',
     tarikh: '2026-12-09',
     perubahan: { ms: [], en: [] },
