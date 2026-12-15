@@ -73,7 +73,8 @@ final class TetapanModel {
     }
 
     /// "Kesan dari lokasi semasa": bendera manual dibuang hanya jika zon berjaya dikesan.
-    func kesan() {
+    /// `berjaya` dipanggil dengan zon baharu (seperti web: toast, kemudian ke Hari ini).
+    func kesan(berjaya: @escaping (Zon) -> Void = { _ in }) {
         guard !mengesan else { return }
         kesanGagal = false
         mengesan = true
@@ -84,6 +85,7 @@ final class TetapanModel {
             var t = stor.baca()
             if kesanSemula(&t, dikesan: z), let z {
                 stor.ubah { kesanSemula(&$0, dikesan: z) }
+                berjaya(z)
             } else {
                 kesanGagal = true
             }

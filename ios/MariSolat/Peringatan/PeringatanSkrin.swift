@@ -2,11 +2,13 @@ import SwiftUI
 import Teras
 
 /// Skrin Peringatan (app/peringatan/page.tsx web): cip topik, enam kad sehalaman dan penomboran.
-/// Dibuka dari Hari ini, di dalam tab yang sama; kembali dengan butang atau leret dari tepi kiri.
+/// Dibuka dari Hari ini atau Lagi, di dalam tab yang sama; kembali dengan butang atau leret dari tepi kiri.
 struct PeringatanSkrin: View {
     @Environment(Tema.self) private var tema
     @Environment(\.accessibilityReduceMotion) private var kurangGerak
     let onTutup: () -> Void
+    /// Kunci label butang kembali: skrin yang membukanya (Hari ini atau Lagi).
+    var kembali = "tab_hari_ini"
     @State private var tapis: TapisPeringatan = .semua
     @State private var halaman = 1
     private let model = ModelPeringatan.kongsi
@@ -20,7 +22,7 @@ struct PeringatanSkrin: View {
                     Button(action: onTutup) {
                         HStack(spacing: 4) {
                             Image(systemName: "chevron.left").font(.system(size: 14, weight: .semibold))
-                            Text(T.teks("tab_hari_ini")).font(Fon.jakarta(14, 600))
+                            Text(T.teks(kembali)).font(Fon.jakarta(14, 600))
                         }
                         .foregroundStyle(tema.primary)
                         .kawasanSentuh()

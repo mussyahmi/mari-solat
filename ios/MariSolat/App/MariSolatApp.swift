@@ -1,6 +1,7 @@
 import FirebaseCore
 import SwiftUI
 import Teras
+import UIKit
 import UserNotifications
 
 @main
@@ -33,6 +34,10 @@ struct MariSolatApp: App {
             case .background: bekas.pemain.henti()
             default: break
             }
+        }
+        // Skrin kekal hidup semasa aplikasi di depan (WakeLock.tsx web); sistem tetap tidur bila dikunci.
+        .onChange(of: fasa, initial: true) { _, f in
+            UIApplication.shared.isIdleTimerDisabled = f == .active
         }
     }
 }

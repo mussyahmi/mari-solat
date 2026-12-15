@@ -164,11 +164,11 @@
 "tetapan_log_keluar" = "Log keluar";
 "tetapan_padam" = "Padam akaun";
 "tetapan_padam_tajuk" = "Padam akaun?";
-"tetapan_padam_isi" = "Ini akan memadam akaun anda dan semua rekod Jejak Ibadah, termasuk di laman web MariSolat. Tindakan ini tidak boleh dibatalkan. Zon dan tetapan pada telefon ini kekal.";
+"tetapan_padam_isi" = "Ini akan memadam akaun anda dan semua rekod Jejak Ibadah dan Qada serta nama samaran anda, termasuk di laman web MariSolat dan aplikasi Android. Tindakan ini tidak boleh dibatalkan.\n\nZon dan tetapan pada peranti ini kekal.";
 "tetapan_padam_sahkan" = "Padam";
 "tetapan_batal" = "Batal";
 "tetapan_memadam" = "Memadam akaun…";
-"tetapan_padam_separuh" = "Rekod Jejak Ibadah anda telah dipadam, tetapi akaun anda belum. Pengesahan log masuk tidak selesai. Cuba lagi untuk memadam akaun.";
+"tetapan_padam_separuh" = "Rekod anda telah dipadam, tetapi akaun anda belum. Pengesahan log masuk tidak selesai. Cuba lagi untuk memadam akaun.";
 "tetapan_padam_gagal" = "Akaun tidak dapat dipadam. Semak sambungan internet anda, kemudian cuba lagi.";
 "tetapan_padam_cuba" = "Cuba padam lagi";
 "tetapan_padam_siap" = "Akaun dan semua rekod anda telah dipadam.";
@@ -385,3 +385,28 @@
 "nama_bulan_pendek.9" = "Okt";
 "nama_bulan_pendek.10" = "Nov";
 "nama_bulan_pendek.11" = "Dis";
+
+/* Tab Lagi (lib/nav.ts, laci Header.tsx web). */
+"tab_lagi" = "Lagi";
+"lagi_kump_waktu" = "Waktu";
+"lagi_kump_amalan" = "Amalan";
+"lagi_kump_ilmu" = "Ilmu Solat";
+"lagi_kump_lain" = "Lain-lain";
+"lagi_kategori" = "Kategori Waktu";
+"lagi_sepertiga" = "Satu Pertiga Malam";
+"lagi_peringatan" = "Peringatan";
+"lagi_tasbih" = "Tasbih";
+"lagi_istighfar" = "Nafas Istighfar";
+"lagi_rukun" = "Rukun Solat";
+"lagi_syarat_wajib" = "Syarat Wajib Solat";
+"lagi_syarat_sah" = "Syarat Sah Solat";
+"lagi_pembatal" = "Pembatal Solat";
+"lagi_tetapan" = "Tetapan";
+"lagi_apa_baru" = "Apa yang baru";
+"lagi_cari_masjid" = "Cari masjid berdekatan";
+"lagi_masjid_gagal" = "Lokasi anda tidak dapat dibaca. Masjid berdekatan tidak dapat dicari.";
+"lagi_maklum_balas" = "Beri maklum balas";
+"lagi_buka_laman" = "Dibuka di laman web";
+"lagi_versi" = "v%1$@ · Apa yang baru";
+"zon_ditetapkan" = "Zon ditetapkan ke %1$@.";
+"zon_dikesan" = "Zon dikesan: %1$@.";

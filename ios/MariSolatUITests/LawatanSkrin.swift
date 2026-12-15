@@ -56,7 +56,13 @@ final class LawatanSkrin: XCTestCase {
         app.swipeUp(velocity: .slow)
         tangkap("\(p)-kiblat-2", app)
 
-        tab(["Tetapan", "Settings"], app)
+        tab(["Lagi", "More"], app)
+        tatalKeAtas(app)
+        tangkap("\(p)-lagi-1", app)
+        app.swipeUp(velocity: .slow)
+        tangkap("\(p)-lagi-2", app)
+
+        bukaTetapan(app)
         tatalKeAtas(app)
         tangkap("\(p)-tetapan-1", app)
         for i in 2...3 { app.swipeUp(velocity: .slow); tangkap("\(p)-tetapan-\(i)", app) }
@@ -102,13 +108,21 @@ final class LawatanSkrin: XCTestCase {
 
     /// Tetapan → Rupa → Mod. Pilihan ialah butang pil berlabel Cerah/Gelap/Sistem.
     private func tetapkanMod(_ nama: [String], _ app: XCUIApplication) {
-        tab(["Tetapan", "Settings"], app)
+        bukaTetapan(app)
         tatalKeAtas(app)
         if let b = cari(app.buttons, nama, app) { b.tap(); sleep(2) } else { XCTFail("Pilihan mod \(nama) tiada") }
         tatalKeAtas(app)
     }
 
-    private func tab(_ nama: [String], _ app: XCUIApplication) {
+    /// Tetapan dibuka dari tab Lagi. Ketik semula Lagi dahulu supaya senarai (bukan halaman dalam) kelihatan.
+    private func bukaTetapan(_ app: XCUIApplication) {
+        tab(["Lagi", "More"], app)
+        tab(["Lagi", "More"], app)
+        tatalKeAtas(app)
+        if let b = cari(app.buttons, ["Tetapan", "Settings"], app) { b.tap(); sleep(1) } else { XCTFail("Tetapan tiada dalam Lagi") }
+    }
+
+        private func tab(_ nama: [String], _ app: XCUIApplication) {
         for n in nama {
             let b = app.tabBars.buttons[n].firstMatch
             if b.waitForExistence(timeout: 2) { b.tap(); sleep(2); return }

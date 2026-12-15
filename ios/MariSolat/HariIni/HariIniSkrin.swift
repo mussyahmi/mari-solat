@@ -198,7 +198,9 @@ struct HariIniSkrin: View {
         } else if m != nil {
             GagalMuat { model.disambung() }
         } else {
-            RangkaMuat()
+            // Status hari ini dalam rangka juga (seperti web): kad tiga baris bila log masuk,
+            // kad log masuk bila tidak (hanya jika kad itu memang akan dipaparkan).
+            RangkaMuat(status: offset != 0 ? nil : (uid != nil ? .masuk : (bolehMinta ? .logMasuk : nil)))
         }
         // Seperti web: hanya untuk hari ini, semasa memuat atau selepas data tiba (bukan bila gagal).
         if offset == 0 && !(m != nil && m?.hari == nil) {
@@ -279,6 +281,8 @@ private struct PromptZon: View {
 /// Rangka semasa memuat: mencerminkan susun atur sebenar (RangkaMuat web).
 private struct RangkaMuat: View {
     @Environment(Tema.self) private var tema
+    /// Bentuk blok Status hari ini; nil = tiada (bukan hari ini, atau kad log masuk disorok).
+    var status: RangkaStatus.Jenis?
 
     var body: some View {
         VStack(spacing: 16) {
@@ -304,9 +308,75 @@ private struct RangkaMuat: View {
                     }
                 }
             }
+            if let status { RangkaStatus(jenis: status) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T.teks("hari_memuat"))
+    }
+}
+
+/// Rangka Status hari ini: tajuk bahagian, kemudian kad tiga baris (solat, zikir, Al-Quran) dan
+/// pautan, atau kad log masuk. Ukuran sama dengan StatusHariIni / StatusMasuk.
+private struct RangkaStatus: View {
+    enum Jenis { case masuk, logMasuk }
+    @Environment(Tema.self) private var tema
+    let jenis: Jenis
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 12) {
+                Circle().fill(tema.surfaceVariant).frame(width: 40, height: 40)
+                bar(128, 20)
+            }
+            switch jenis {
+            case .masuk:
+                VStack(alignment: .leading, spacing: 12) {
+                    Kad {
+                        baris(48, 28) {
+                            HStack(spacing: 4) {
+                                ForEach(0..<5, id: \.self) { _ in
+                                    Capsule().fill(tema.surfaceVariant).frame(maxWidth: .infinity).frame(height: 22)
+                                }
+                            }
+                        }
+                        pembahagi
+                        baris(128, 28) {
+                            HStack(spacing: 6) {
+                                ForEach(0..<5, id: \.self) { _ in Capsule().fill(tema.surfaceVariant).frame(height: 6) }
+                            }
+                        }
+                        pembahagi
+                        baris(64, 80) { EmptyView() }
+                    }
+                    bar(176, 14).padding(.vertical, 2)
+                }
+            case .logMasuk:
+                Kad(jarak: 12) {
+                    Capsule().fill(tema.surfaceVariant).frame(maxWidth: 288).frame(height: 14)
+                    bar(96, 14)
+                }
+            }
+        }
+        .padding(.top, 24)
+    }
+
+    private var pembahagi: some View {
+        Rectangle().fill(tema.warnaPembahagi).frame(height: 1).padding(.vertical, 14)
+    }
+
+    private func bar(_ lebar: CGFloat, _ tinggi: CGFloat) -> some View {
+        Capsule().fill(tema.surfaceVariant).frame(width: lebar, height: tinggi)
+    }
+
+    private func baris<Isi: View>(_ kiri: CGFloat, _ kanan: CGFloat, @ViewBuilder isi: () -> Isi) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                bar(kiri, 14)
+                Spacer(minLength: 8)
+                bar(kanan, 14)
+            }
+            isi()
+        }
     }
 }
 

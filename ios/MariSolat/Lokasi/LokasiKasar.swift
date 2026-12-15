@@ -13,10 +13,11 @@ final class LokasiKasar: NSObject, CLLocationManagerDelegate {
     /// menamatkan permintaan yang lebih baharu terlalu awal.
     private var pemasa: Task<Void, Never>?
 
-    override init() {
+    /// `tepat`: ketepatan ~100 m (Cari masjid, seperti `enableHighAccuracy` web); lalai kasar.
+    init(tepat: Bool = false) {
         super.init()
         pengurus.delegate = self
-        pengurus.desiredAccuracy = kCLLocationAccuracyReduced
+        pengurus.desiredAccuracy = tepat ? kCLLocationAccuracyHundredMeters : kCLLocationAccuracyReduced
     }
 
     var status: CLAuthorizationStatus { pengurus.authorizationStatus }

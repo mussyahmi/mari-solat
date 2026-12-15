@@ -164,11 +164,11 @@
 "tetapan_log_keluar" = "Sign out";
 "tetapan_padam" = "Delete account";
 "tetapan_padam_tajuk" = "Delete account?";
-"tetapan_padam_isi" = "This deletes your account and all Ibadah Tracker records, including on the MariSolat website. This can't be undone. Your zone and settings on this phone stay.";
+"tetapan_padam_isi" = "This deletes your account and all Ibadah Tracker and Qada records and your nickname, including on the MariSolat website and the Android app. This can't be undone.\n\nYour zone and settings on this device stay.";
 "tetapan_padam_sahkan" = "Delete";
 "tetapan_batal" = "Cancel";
 "tetapan_memadam" = "Deleting account…";
-"tetapan_padam_separuh" = "Your Ibadah Tracker records were deleted, but your account was not. The sign-in confirmation was not completed. Try again to delete the account.";
+"tetapan_padam_separuh" = "Your records were deleted, but your account was not. The sign-in confirmation was not completed. Try again to delete the account.";
 "tetapan_padam_gagal" = "The account could not be deleted. Check your internet connection, then try again.";
 "tetapan_padam_cuba" = "Try deleting again";
 "tetapan_padam_siap" = "Your account and all your records have been deleted.";
@@ -385,3 +385,28 @@
 "nama_bulan_pendek.9" = "Oct";
 "nama_bulan_pendek.10" = "Nov";
 "nama_bulan_pendek.11" = "Dec";
+
+/* More tab (lib/nav.ts, Header.tsx drawer on the web). */
+"tab_lagi" = "More";
+"lagi_kump_waktu" = "Times";
+"lagi_kump_amalan" = "Practices";
+"lagi_kump_ilmu" = "Prayer Knowledge";
+"lagi_kump_lain" = "Other";
+"lagi_kategori" = "Time Categories";
+"lagi_sepertiga" = "Last Third of the Night";
+"lagi_peringatan" = "Reminders";
+"lagi_tasbih" = "Tasbih";
+"lagi_istighfar" = "Istighfar Breathing";
+"lagi_rukun" = "Pillars of Prayer";
+"lagi_syarat_wajib" = "Obligation Conditions";
+"lagi_syarat_sah" = "Validity Conditions";
+"lagi_pembatal" = "Prayer Invalidators";
+"lagi_tetapan" = "Settings";
+"lagi_apa_baru" = "What's new";
+"lagi_cari_masjid" = "Find nearby mosques";
+"lagi_masjid_gagal" = "Your location couldn't be read. Couldn't search for nearby mosques.";
+"lagi_maklum_balas" = "Send feedback";
+"lagi_buka_laman" = "Opens on the website";
+"lagi_versi" = "v%1$@ · What's new";
+"zon_ditetapkan" = "Zone set to %1$@.";
+"zon_dikesan" = "Zone detected: %1$@.";

@@ -37,6 +37,8 @@ final class HariIniModel {
     /// Satu kerja zon pada satu masa (Mutex Android).
     @ObservationIgnored private var rantai: Task<Void, Never>?
     @ObservationIgnored private var logStatus: [Int: [String: LogHari]] = [:]
+    /// Lokasi sudah diminta sendiri sekali (buka pertama tanpa zon).
+    @ObservationIgnored private var sudahMinta = false
 
     init() {
         // Pemasangan baharu (tiada nilai disimpan) bermula pada dasar semasa, jadi tiada notis.
@@ -69,6 +71,12 @@ final class HariIniModel {
      * bukan pilihan sendiri), kemudian jadualkan semula azan jika zon atau data berubah.
      */
     func disambung() {
+        // Buka pertama tanpa zon: minta lokasi sekali dan kesan zon, seperti web (mintaLokasi),
+        // tanpa menunggu ketikan "Kesan lokasi saya". Selepas itu izin sudah ditentukan.
+        if !sudahMinta, bekas.tetapan.baca().zon == nil, lokasi.status == .notDetermined {
+            sudahMinta = true
+            kesanLokasi()
+        }
         bersiri { [self] in
             let t = bekas.tetapan.baca()
             var jadual = false

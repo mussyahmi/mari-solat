@@ -6,10 +6,10 @@ import UIKit
 /// Skema URL aplikasi; widget memakai `marisolat://hari-ini`.
 let SKEMA_URL = "marisolat"
 
-/// Lima tab; ikon sepadan dengan bar bawah web (Clock3, Sprout, kalendar bertanda untuk Qada,
-/// Compass) dan gear untuk Tetapan.
+/// Lima tab, seperti bar bawah web (components/BarBawah.tsx): jam, daun, kalendar bertanda untuk
+/// Qada, kompas, dan grid empat petak untuk Lagi (ikon Lagi web dilukis meniru grid SF Symbols).
 enum TabUtama: Int, CaseIterable {
-    case hariIni, jejak, qada, kiblat, tetapan
+    case hariIni, jejak, qada, kiblat, lagi
 
     var kunciLabel: String {
         switch self {
@@ -17,7 +17,7 @@ enum TabUtama: Int, CaseIterable {
         case .jejak: return "tab_jejak"
         case .qada: return "tab_qada"
         case .kiblat: return "tab_kiblat"
-        case .tetapan: return "tab_tetapan"
+        case .lagi: return "tab_lagi"
         }
     }
 
@@ -27,7 +27,7 @@ enum TabUtama: Int, CaseIterable {
         case .jejak: return "leaf"
         case .qada: return "calendar.badge.checkmark"
         case .kiblat: return "safari"
-        case .tetapan: return "gearshape"
+        case .lagi: return "square.grid.2x2"
         }
     }
 }
@@ -46,6 +46,12 @@ struct Kerangka: View {
     @State private var hariIniSemula = 0
     /// Bertambah setiap kali tab Qada diketik semula: tatal ke atas.
     @State private var qadaSemula = 0
+    /// Bertambah setiap kali tab Lagi diketik semula: tutup halaman dalam (Tetapan, Peringatan), tatal ke atas.
+    @State private var lagiSemula = 0
+    /// Halaman asli yang terbuka di dalam tab Lagi; nil = senarai.
+    @State private var halamanLagi: HalamanLagi?
+    /// Pengesahan zon (dari Tetapan) dipaparkan di Hari ini, seperti toast web selepas ke "/".
+    @State private var tostHariIni: Tost?
     @State private var fasa: Fasa = .siang
     /// Tab yang kandungannya sudah ditatal dari bahagian paling atas (kepala menjadi kaca).
     @State private var ditatal: Set<TabUtama> = []
@@ -75,6 +81,7 @@ struct Kerangka: View {
                 KetikSemulaTab(dipilih: tab.rawValue, bilangan: TabUtama.allCases.count) { i in
                     if i == TabUtama.hariIni.rawValue { hariIniSemula += 1 }
                     if i == TabUtama.qada.rawValue { qadaSemula += 1 }
+                    if i == TabUtama.lagi.rawValue { lagiSemula += 1 }
                 }
             }
             .foregroundStyle(tema.onBackground)
@@ -107,6 +114,13 @@ struct Kerangka: View {
                     .environment(tema).environment(akaun).environment(profil)
             }
             .task(id: t.zon) { await jejakFasa(zon: t.zon) }
+            #if DEBUG
+            // Tangkapan skrin simulator: `simctl launch ... -tabAwal 4` membuka tab itu terus.
+            .onAppear {
+                let i = UserDefaults.standard.integer(forKey: "tabAwal")
+                if i > 0, let k = TabUtama(rawValue: i) { tab = k }
+            }
+            #endif
             .preferredColorScheme(t.gelap.map { $0 ? .dark : .light })
             .onChange(of: t.gelap, initial: true) { _, g in modTetingkap(g) }
             .onOpenURL { url in
@@ -173,11 +187,22 @@ struct Kerangka: View {
 
     @ViewBuilder private func kandungan(_ k: TabUtama) -> some View {
         switch k {
-        case .hariIni: HariIniSkrin(semula: hariIniSemula, onBukaJejak: { tab = .jejak }, onBukaTetapan: { tab = .tetapan })
+        case .hariIni:
+            HariIniSkrin(semula: hariIniSemula, onBukaJejak: { tab = .jejak },
+                         onBukaTetapan: { halamanLagi = .tetapan; tab = .lagi })
+                .tost($tostHariIni)
         case .jejak: JejakSkrin()
         case .qada: QadaSkrin(keAtas: qadaSemula, onSamaran: { pemilihSamaran = true })
         case .kiblat: KiblatSkrin()
-        case .tetapan: TetapanSkrin(onSamaran: { pemilihSamaran = true })
+        case .lagi:
+            LagiSkrin(halaman: $halamanLagi, semula: lagiSemula, onSamaran: { pemilihSamaran = true },
+                      onZon: { teks in
+                          // Seperti web (router.push('/') dan toast): ke Hari ini dari atas, senarai Lagi menanti.
+                          halamanLagi = nil
+                          hariIniSemula += 1
+                          tab = .hariIni
+                          tostHariIni = Tost(teks)
+                      })
         }
     }
 

@@ -1,0 +1,234 @@
+import CoreLocation
+import SwiftUI
+import Teras
+import UIKit
+
+/// Halaman asli yang dibuka di dalam tab Lagi (seperti Peringatan di dalam Hari ini).
+enum HalamanLagi { case tetapan, peringatan }
+
+private enum TujuanLagi {
+    /// Halaman web MariSolat (laluan tanpa garis condong), dibuka dalam Safari dalam aplikasi.
+    case web(String)
+    case asli(HalamanLagi)
+}
+
+private struct ItemLagi {
+    let kunci: String
+    let ikon: String
+    /// Indeks palet (0 = w1 ... 5 = w6), sama dengan IKON dalam components/NavLinks.tsx.
+    let i: Int
+    let tujuan: TujuanLagi
+}
+
+/**
+ * Kumpulan, susunan dan label `NAV_GROUPS` (lib/nav.ts), tanpa entri yang sudah menjadi tab
+ * (Waktu Solat, Arah Kiblat, Qada Solat, Jejak Ibadah). Ikon ialah padanan SF Symbols bagi ikon
+ * Lucide laci web.
+ */
+private let KUMPULAN_LAGI: [(kunci: String, item: [ItemLagi])] = [
+    ("lagi_kump_waktu", [
+        ItemLagi(kunci: "lagi_kategori", ikon: "square.3.layers.3d", i: 0, tujuan: .web("kategori-solat")),
+        ItemLagi(kunci: "lagi_sepertiga", ikon: "moon.stars", i: 5, tujuan: .web("satu-pertiga-malam")),
+    ]),
+    ("lagi_kump_amalan", [
+        ItemLagi(kunci: "lagi_peringatan", ikon: "book.closed", i: 2, tujuan: .asli(.peringatan)),
+        ItemLagi(kunci: "lagi_tasbih", ikon: "sparkles", i: 4, tujuan: .web("tasbih")),
+        ItemLagi(kunci: "lagi_istighfar", ikon: "wind", i: 5, tujuan: .web("istighfar")),
+    ]),
+    ("lagi_kump_ilmu", [
+        ItemLagi(kunci: "lagi_rukun", ikon: "book", i: 0, tujuan: .web("rukun-solat")),
+        ItemLagi(kunci: "lagi_syarat_wajib", ikon: "scroll", i: 1, tujuan: .web("syarat-wajib-solat")),
+        ItemLagi(kunci: "lagi_syarat_sah", ikon: "checkmark.shield", i: 2, tujuan: .web("syarat-sah-solat")),
+        ItemLagi(kunci: "lagi_pembatal", ikon: "nosign", i: 3, tujuan: .web("pembatal-solat")),
+    ]),
+    ("lagi_kump_lain", [
+        ItemLagi(kunci: "lagi_tetapan", ikon: "gearshape", i: 5, tujuan: .asli(.tetapan)),
+        ItemLagi(kunci: "lagi_apa_baru", ikon: "gift", i: 3, tujuan: .web("apa-baru")),
+    ]),
+]
+
+/// `https://www.google.com/maps/search/masjid/@lat,lng,15z`, seperti CariMasjid.tsx web.
+func urlCariMasjid(lat: Double, lng: Double) -> URL? {
+    URL(string: String(format: "https://www.google.com/maps/search/masjid/@%.6f,%.6f,15z", locale: Locale(identifier: "en_US_POSIX"), lat, lng))
+}
+
+/// Cari masjid berdekatan: lokasi semasa (aliran izin yang sama), kemudian Google Maps. Kedudukan
+/// disimpan supaya ketikan kedua tidak meminta lokasi lagi (seperti web).
+@MainActor @Observable
+final class CariMasjid {
+    private(set) var mencari = false
+    @ObservationIgnored private let lokasi = LokasiKasar(tepat: true)
+    @ObservationIgnored private var kedudukan: CLLocationCoordinate2D?
+
+    /// False jika lokasi tidak dapat dibaca (tiada izin, gagal atau tamat masa).
+    func cari() async -> Bool {
+        if let k = kedudukan { buka(k); return true }
+        guard !mencari else { return true }
+        mencari = true
+        defer { mencari = false }
+        guard await lokasi.mintaIzin(), let l = await lokasi.lokasi() else { return false }
+        kedudukan = l.coordinate
+        buka(l.coordinate)
+        return true
+    }
+
+    private func buka(_ k: CLLocationCoordinate2D) {
+        // Di luar aplikasi: Google Maps (jika dipasang) atau Safari.
+        if let url = urlCariMasjid(lat: k.latitude, lng: k.longitude) { UIApplication.shared.open(url) }
+    }
+}
+
+/**
+ * Tab Lagi: laci navigasi web (components/Header.tsx) sebagai satu skrin. Kumpulan lib/nav.ts,
+ * kemudian kaki laci: Cari masjid berdekatan, Beri maklum balas dan baris versi (Apa yang baru).
+ * Tetapan dan Peringatan dibuka di dalam tab ini (tanpa animasi, DESIGN.md §9); halaman lain
+ * kekal di laman web buat masa ini.
+ */
+struct LagiSkrin: View {
+    @Environment(Tema.self) private var tema
+    @Binding var halaman: HalamanLagi?
+    /// Dinaikkan oleh kerangka apabila tab Lagi diketik semula: tutup halaman dalam, tatal ke atas.
+    var semula = 0
+    let onSamaran: () -> Void
+    /// Zon dipilih atau dikesan dalam Tetapan, dengan teks pengesahan.
+    let onZon: (String) -> Void
+    @State private var keAtas = 0
+    @State private var segar = 0
+    @State private var tatalSenarai: CGFloat = 0
+    @State private var masjid = CariMasjid()
+    @State private var tost: Tost?
+    @Environment(TatalBasuh.self) private var tatalBasuh: TatalBasuh?
+
+    var body: some View {
+        ZStack {
+            senarai
+                .id(segar)
+                // Senarai kekal hidup (kedudukan tatal) semasa halaman dalam terbuka.
+                .opacity(halaman == nil ? 1 : 0)
+                .allowsHitTesting(halaman == nil)
+                .accessibilityHidden(halaman != nil)
+                .transformPreference(KepalaDitatal.self) { if halaman != nil { $0 = false } }
+            switch halaman {
+            case .tetapan:
+                TetapanSkrin(onSamaran: onSamaran, onKembali: tutup, onZon: onZon)
+            case .peringatan:
+                PeringatanSkrin(onTutup: tutup, kembali: "tab_lagi")
+            case nil:
+                EmptyView()
+            }
+        }
+        .onChange(of: halaman) { lama, baru in
+            // Basuhan latar mengikut halaman yang kelihatan; pulihkan jarak senarai bila kembali.
+            if lama == nil, baru != nil { tatalSenarai = tatalBasuh?.y ?? 0; tatalBasuh?.y = 0 }
+            if lama != nil, baru == nil { tatalBasuh?.y = tatalSenarai }
+        }
+        .onChange(of: semula) {
+            if halaman != nil {
+                // Bina semula dari atas, seperti Hari ini selepas Peringatan ditutup oleh tab.
+                tatalSenarai = 0
+                halaman = nil
+                segar += 1
+            } else {
+                keAtas += 1
+            }
+        }
+    }
+
+    private func tutup() { halaman = nil }
+
+    private var senarai: some View {
+        SkrolTab(keAtas: keAtas) {
+            TajukHalaman(tajuk: T.teks("tab_lagi"))
+                .padding(.bottom, -8)
+            ForEach(KUMPULAN_LAGI, id: \.kunci) { k in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T.teks(k.kunci).uppercased(with: Locale(identifier: T.bahasa)))
+                        .font(Fon.jakarta(12, 600))
+                        .tracking(1.2)
+                        .foregroundStyle(tema.onSurfaceVariant)
+                        .padding(.leading, 12)
+                        .accessibilityAddTraits(.isHeader)
+                    Kad(padding: 8) {
+                        ForEach(k.item, id: \.kunci) { item in baris(item) }
+                    }
+                }
+            }
+            kaki
+        }
+        .tost($tost, saat: 5)
+    }
+
+    @ViewBuilder private func baris(_ item: ItemLagi) -> some View {
+        switch item.tujuan {
+        case .web(let laluan):
+            BarisLagi(ikon: item.ikon, i: item.i, tajuk: T.teks(item.kunci), web: true) { bukaPautan(laluan: laluan) }
+        case .asli(let h):
+            BarisLagi(ikon: item.ikon, i: item.i, tajuk: T.teks(item.kunci), web: false) { halaman = h }
+        }
+    }
+
+    /// Kaki laci web: Cari masjid dan maklum balas bersama, kemudian versi.
+    private var kaki: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Kad(padding: 8) {
+                BarisLagi(ikon: "mappin.and.ellipse", i: 1, tajuk: T.teks("lagi_cari_masjid"), web: true,
+                          sibuk: masjid.mencari) {
+                    Task { if await !masjid.cari() { tost = Tost(T.teks("lagi_masjid_gagal")) } }
+                }
+                .disabled(masjid.mencari)
+                BarisLagi(ikon: "message", i: 5, tajuk: T.teks("lagi_maklum_balas"), web: true) {
+                    if let url = URL(string: "https://insigh.to/b/marisolat") { bukaPautan(url) }
+                }
+            }
+            Button { bukaPautan(laluan: "apa-baru") } label: {
+                Text(T.teks("lagi_versi", versiApl))
+                    .font(Fon.jakarta(12))
+                    .foregroundStyle(tema.onSurfaceVariant)
+                    .kawasanSentuh()
+            }
+            .buttonStyle(.plain)
+            .padding(.leading, 12)
+            .padding(.top, 4)
+            .accessibilityAddTraits(.isLink)
+        }
+        .padding(.top, 8)
+    }
+}
+
+/// Satu baris laci: cip warna, label, dan anak panah (asli) atau tanda "dibuka di laman web".
+private struct BarisLagi: View {
+    @Environment(Tema.self) private var tema
+    let ikon: String
+    let i: Int
+    let tajuk: String
+    let web: Bool
+    var sibuk = false
+    let aksi: () -> Void
+
+    var body: some View {
+        Button(action: aksi) {
+            HStack(spacing: 12) {
+                CipIkon(ikon, i: i)
+                Text(tajuk).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Group {
+                    if sibuk {
+                        ProgressView().controlSize(.small).tint(tema.primary)
+                    } else if web {
+                        Image(systemName: "arrow.up.right.square").font(.system(size: 15))
+                    } else {
+                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .medium))
+                    }
+                }
+                .foregroundStyle(tema.onSurfaceVariant)
+                .accessibilityHidden(true)
+            }
+            .padding(8)
+            .frame(minHeight: 44)
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(web ? .isLink : [])
+        .accessibilityHint(web ? T.teks("lagi_buka_laman") : "")
+    }
+}

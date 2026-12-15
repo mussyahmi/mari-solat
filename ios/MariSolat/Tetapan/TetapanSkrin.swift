@@ -12,7 +12,7 @@ private func bukaLaman(_ laluan: String) {
 private func labelWaktu(_ w: Waktu) -> String { T.teks("waktu_\(w.rawValue)") }
 
 /// Versi aplikasi (CFBundleShortVersionString).
-private var versiApl: String {
+var versiApl: String {
     Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
 }
 
@@ -30,10 +30,23 @@ struct TetapanSkrin: View {
     @Environment(ProfilAkaun.self) private var profil
     /// Buka pemilih samaran (dibentangkan oleh Kerangka, dikongsi dengan lembaran akaun).
     let onSamaran: () -> Void
+    /// Kembali ke senarai Lagi (butang di atas atau leret dari tepi kiri).
+    let onKembali: () -> Void
+    /// Zon dipilih atau dikesan: teks pengesahan web ("Zon ditetapkan ke ..."); kerangka pergi ke Hari ini.
+    let onZon: (String) -> Void
 
     var body: some View {
         let t = tema.tetapan
         SkrolTab {
+            Button(action: onKembali) {
+                HStack(spacing: 4) {
+                    Image(systemName: "chevron.left").font(.system(size: 14, weight: .semibold))
+                    Text(T.teks("tab_lagi")).font(Fon.jakarta(14, 600))
+                }
+                .foregroundStyle(tema.primary)
+                .kawasanSentuh()
+            }
+            .buttonStyle(.plain)
             TajukHalaman(tajuk: T.teks("tab_tetapan"), lede: T.teks("tetapan_lede"))
             kadZon(t)
             kadCara
@@ -47,6 +60,12 @@ struct TetapanSkrin: View {
                       huraian: T.teks("tetapan_privasi_huraian")) { bukaLaman("privasi") }
             kadAplikasiLain
         }
+        // Leret dari tepi kiri untuk kembali, seperti Peringatan.
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 20).onEnded { g in
+                if g.startLocation.x < 32 && g.translation.width > 80 && abs(g.translation.height) < 60 { onKembali() }
+            }
+        )
         .task { model.semakLokasi(); await model.semakNotif() }
         .onChange(of: fasa) { _, f in
             // Kembali dari Tetapan iOS: kebenaran notifikasi atau lokasi mungkin berubah.
@@ -54,7 +73,11 @@ struct TetapanSkrin: View {
         }
         .onChange(of: akaun.pengguna?.uid, initial: true) { _, uid in model.penggunaBerubah(uid) }
         .sheet(isPresented: $dialogZon) {
-            PilihZonSkrin(api: model.api, onPilih: { z in dialogZon = false; model.pilihZon(z) },
+            PilihZonSkrin(api: model.api, onPilih: { z in
+                dialogZon = false
+                model.pilihZon(z)
+                onZon(T.teks("zon_ditetapkan", z.daerah))
+            },
                           onTutup: { dialogZon = false })
         }
         .alert(T.teks("tetapan_padam_tajuk"), isPresented: $dialogPadam) {
@@ -104,7 +127,9 @@ struct TetapanSkrin: View {
             Alir(jarak: 12, jarakBaris: 12) {
                 ButangIkon(ikon: "pencil", label: T.teks("zon_pilih"), gaya: .utama) { dialogZon = true }
                 ButangIkon(ikon: "location", label: T.teks(model.mengesan ? "tetapan_mengesan" : "tetapan_kesan_semula"),
-                           gaya: .garis, sibuk: model.mengesan) { model.kesan() }
+                           gaya: .garis, sibuk: model.mengesan) {
+                    model.kesan { z in onZon(T.teks("zon_dikesan", z.daerah)) }
+                }
                     .disabled(model.mengesan)
             }
             .padding(.top, 24)

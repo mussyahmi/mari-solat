@@ -340,3 +340,51 @@ extension View {
         }
     }
 }
+
+// MARK: - Toast
+
+/// Satu toast (toast sonner web). `id` baharu setiap kali, jadi teks yang sama boleh dipapar semula.
+struct Tost: Equatable {
+    let id = UUID()
+    let teks: String
+    init(_ teks: String) { self.teks = teks }
+}
+
+/// Toast kaca di bawah kandungan, hilang sendiri selepas `saat` dan dibaca oleh VoiceOver.
+private struct PengubahTost: ViewModifier {
+    @Environment(Tema.self) private var tema
+    @Environment(\.accessibilityReduceMotion) private var kurangGerak
+    @Binding var tost: Tost?
+    let saat: Double
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .bottom) {
+                if let tost {
+                    Text(tost.teks)
+                        .font(Fon.jakarta(14, 500))
+                        .foregroundStyle(tema.onSurface)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 20).padding(.vertical, 12)
+                        .permukaanKaca(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 16)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .onTapGesture { self.tost = nil }
+                }
+            }
+            .animation(kurangGerak ? nil : .easeOut(duration: 0.2), value: tost)
+            .task(id: tost?.id) {
+                guard let t = tost else { return }
+                UIAccessibility.post(notification: .announcement, argument: t.teks)
+                try? await Task.sleep(for: .seconds(saat))
+                if !Task.isCancelled, tost?.id == t.id { tost = nil }
+            }
+    }
+}
+
+extension View {
+    func tost(_ tost: Binding<Tost?>, saat: Double = 3) -> some View {
+        modifier(PengubahTost(tost: tost, saat: saat))
+    }
+}
