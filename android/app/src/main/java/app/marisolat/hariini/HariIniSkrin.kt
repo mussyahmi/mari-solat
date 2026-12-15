@@ -29,19 +29,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.Air
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.NightsStay
-import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.VerifiedUser
 import app.marisolat.ui.ButangPil
 import app.marisolat.ui.ketikLuas
@@ -181,14 +176,6 @@ private fun labelWaktu(w: Waktu): Int = when (w) {
 
 private fun waktuSlot(s: String) = Waktu.valueOf(s.uppercase())
 
-private val PAUTAN = listOf(
-    Triple("istighfar", R.string.laman_istighfar, Icons.Outlined.Air),
-    Triple("tasbih", R.string.laman_tasbih, Icons.Outlined.TouchApp),
-    Triple("kategori-solat", R.string.laman_kategori, Icons.Outlined.Category),
-    Triple("satu-pertiga-malam", R.string.laman_sepertiga, Icons.Outlined.NightsStay),
-    Triple("rukun-solat", R.string.laman_rukun, Icons.AutoMirrored.Outlined.MenuBook),
-)
-
 /** Lokasi diminta secara automatik sekali sahaja bagi setiap proses (buka pertama tanpa zon). */
 private var mintaLokasiPertama = false
 
@@ -318,7 +305,6 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
                     hariIni, bahasa, onLihatSemua = onBukaPeringatan, modifier = Modifier.padding(top = 24.dp),
                 )
             }
-            LamanWeb()
         }
     }
     if (dialogZon) {
@@ -1045,26 +1031,3 @@ private fun BarisStatus(
     }
 }
 
-/** Halaman yang kekal di web (spec: Non-goals), dipautkan dari sini. */
-@Composable
-private fun LamanWeb() {
-    val konteks = LocalContext.current
-    Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        TajukBahagian(Icons.Outlined.Language, stringResource(R.string.laman_tajuk))
-        Kad(Modifier.fillMaxWidth(), padding = 8.dp) {
-            PAUTAN.forEachIndexed { i, (laluan, label, ikon) ->
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { bukaLaman(konteks, laluan) }
-                        .padding(horizontal = 8.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    // +1: Qada Solat dahulu di kedudukan 0 (kini tab sendiri); setiap pautan kekal warnanya.
-                    CipIkon(ikon, (i + 1) % 6)
-                    Text(stringResource(label), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
-                }
-            }
-        }
-    }
-}

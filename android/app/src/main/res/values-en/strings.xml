@@ -61,14 +61,7 @@
     <string name="status_quran">Quran</string>
     <string name="status_belum_dibaca">Not read yet</string>
     <string name="status_kemas_kini">Update in Ibadah Tracker</string>
-    <string name="laman_tajuk">More on the website</string>
     <string name="laman_qada">Qada Solat</string>
-    <string name="laman_peringatan">Reminders</string>
-    <string name="laman_istighfar">Istighfar Breathing</string>
-    <string name="laman_tasbih">Tasbih</string>
-    <string name="laman_kategori">Prayer Categories</string>
-    <string name="laman_sepertiga">Last Third of the Night</string>
-    <string name="laman_rukun">Pillars of Prayer</string>
     <string-array name="nama_bulan">
         <item>January</item><item>February</item><item>March</item><item>April</item>
         <item>May</item><item>June</item><item>July</item><item>August</item>

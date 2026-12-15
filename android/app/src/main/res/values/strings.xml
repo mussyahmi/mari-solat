@@ -61,14 +61,7 @@
     <string name="status_quran">Al-Quran</string>
     <string name="status_belum_dibaca">Belum dibaca</string>
     <string name="status_kemas_kini">Kemas kini di Jejak Ibadah</string>
-    <string name="laman_tajuk">Lagi di laman web</string>
     <string name="laman_qada">Qada Solat</string>
-    <string name="laman_peringatan">Peringatan</string>
-    <string name="laman_istighfar">Nafas Istighfar</string>
-    <string name="laman_tasbih">Tasbih</string>
-    <string name="laman_kategori">Kategori Solat</string>
-    <string name="laman_sepertiga">Satu Pertiga Malam</string>
-    <string name="laman_rukun">Rukun Solat</string>
     <string-array name="nama_bulan">
         <item>Januari</item><item>Februari</item><item>Mac</item><item>April</item>
         <item>Mei</item><item>Jun</item><item>Julai</item><item>Ogos</item>
