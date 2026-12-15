@@ -4,12 +4,103 @@ import { useEffect, useState, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, type User } from 'firebase/auth';
 import { auth } from '@/firebase';
-import { fetchVisits, type Visit } from '@/lib/track';
+import { fetchVisits, type Sumber, type Visit } from '@/lib/track';
+import { useTeks } from '@/components/BahasaProvider';
 
 import PageShell from '@/components/PageShell';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const VisitorMap = dynamic(() => import('@/components/VisitorMap'), { ssr: false });
+
+const ms = {
+  lede: 'Data pelawat MariSolat.',
+  peribadiTajuk: 'Halaman peribadi',
+  peribadiHuraian: 'Data pelawat mengandungi lokasi dan peranti pengguna, jadi ia hanya dibuka kepada akaun yang dibenarkan.',
+  logMasuk: 'Log masuk',
+  ditolakTajuk: 'Akaun ini tiada akses',
+  ditolakHuraian: 'Akaun ini belum berada dalam senarai pentadbir, jadi Firestore menolak bacaan. Tiada data diubah. Tambah UID di bawah ke ADMIN_UIDS dalam .env dan ke senarai pentadbir dalam firestore.rules, kemudian terbitkan peraturan semula.',
+  gagalTajuk: 'Data tidak dimuatkan',
+  gagalHuraian: 'Data pelawat tidak dapat dibaca. Tiada data diubah. Semak sambungan dan muat semula halaman.',
+  perantiUnik: 'Peranti unik',
+  lawatan: 'Lawatan',
+  hariIni: 'Hari ini',
+  baharu: 'Baharu',
+  berulang: 'Berulang',
+  akaunLogMasuk: 'Akaun log masuk',
+  zonBerbeza: 'Zon berbeza',
+  direkodSejak: 'Direkod sejak',
+  terakhirDilihat: 'Terakhir dilihat',
+  notaBaharu: (had: number) => `Baharu: datang sehari sahaja. Berulang: datang lebih dari sehari. Dikira daripada ${had} lawatan terkini.`,
+  tempoh: [['Semua masa', null], ['30 hari', 30], ['7 hari', 7]] as [string, number | null][],
+  semua: 'Semua',
+  sumber: { web: 'Web', ios: 'Apl iOS', android: 'Apl Android' } as Record<Sumber, string>,
+  plat: { iOS: 'iOS', Android: 'Android', Desktop: 'Desktop', Lain: 'Lain' } as Record<string, string>,
+  ikutSumber: 'Mengikut sumber',
+  lajurSumber: 'Sumber',
+  lajurPeranti: 'Peranti',
+  peta: 'Peta pelawat',
+  ikutZon: 'Peranti mengikut zon',
+  kaliTerakhir: 'Kali terakhir dilihat',
+  nDaripadaPeranti: (a: number, b: number) => `${a} daripada ${b} peranti`,
+  nDaripada: (a: number, b: number) => `${a} daripada ${b}`,
+  logMasukLabel: 'log masuk',
+  nLawatan: (n: number) => `${n} lawatan`,
+  log: 'Log lawatan',
+  masa: 'Masa',
+  zon: 'Zon',
+  koordinat: 'Koordinat',
+  pelayar: 'Pelayar',
+  tiadaLokasi: 'Tiada lokasi',
+  tiadaZon: 'Tiada zon',
+  lokal: 'ms-MY',
+};
+const en: typeof ms = {
+  lede: 'MariSolat visitor data.',
+  peribadiTajuk: 'Private page',
+  peribadiHuraian: "Visitor data holds people's locations and devices, so it's open only to allowed accounts.",
+  logMasuk: 'Sign in',
+  ditolakTajuk: "This account doesn't have access",
+  ditolakHuraian: "This account isn't on the admin list yet, so Firestore refused the read. Nothing was changed. Add the UID below to ADMIN_UIDS in .env and to the admin list in firestore.rules, then publish the rules again.",
+  gagalTajuk: "Data didn't load",
+  gagalHuraian: "Visitor data couldn't be read. Nothing was changed. Check your connection and reload the page.",
+  perantiUnik: 'Unique devices',
+  lawatan: 'Visits',
+  hariIni: 'Today',
+  baharu: 'New',
+  berulang: 'Returning',
+  akaunLogMasuk: 'Signed-in accounts',
+  zonBerbeza: 'Zones',
+  direkodSejak: 'Recorded since',
+  terakhirDilihat: 'Last seen',
+  notaBaharu: (had: number) => `New: came on one day only. Returning: came on more than one day. Counted from the latest ${had} visits.`,
+  tempoh: [['All time', null], ['30 days', 30], ['7 days', 7]],
+  semua: 'All',
+  sumber: { web: 'Web', ios: 'iOS app', android: 'Android app' },
+  plat: { iOS: 'iOS', Android: 'Android', Desktop: 'Desktop', Lain: 'Other' },
+  ikutSumber: 'By source',
+  lajurSumber: 'Source',
+  lajurPeranti: 'Devices',
+  peta: 'Visitor map',
+  ikutZon: 'Devices by zone',
+  kaliTerakhir: 'Last seen',
+  nDaripadaPeranti: (a, b) => `${a} of ${b} devices`,
+  nDaripada: (a, b) => `${a} of ${b}`,
+  logMasukLabel: 'signed in',
+  nLawatan: n => `${n} ${n === 1 ? 'visit' : 'visits'}`,
+  log: 'Visit log',
+  masa: 'Time',
+  zon: 'Zone',
+  koordinat: 'Coordinates',
+  pelayar: 'Browser',
+  tiadaLokasi: 'No location',
+  tiadaZon: 'No zone',
+  lokal: 'en-MY',
+};
+const TEKS = { ms, en };
+
+const SEMUA_SUMBER: Sumber[] = ['web', 'ios', 'android'];
+/** Sama dengan HAD_LAWATAN dalam lib/track.ts. */
+const HAD_BACA = 2000;
 
 function UaCell({ ua }: { ua: string }) {
   const [open, setOpen] = useState(false);
@@ -41,29 +132,34 @@ function UaCell({ ua }: { ua: string }) {
 }
 
 export default function PantauPage() {
+  const t = useTeks(TEKS);
   const [rows, setRows] = useState<Visit[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [ditolak, setDitolak] = useState(false);
   /** Hari ke belakang, atau null untuk semua. */
   const [tempoh, setTempoh] = useState<number | null>(null);
+  /** Sumber lawatan, atau null untuk semua. */
+  const [sumber, setSumber] = useState<Sumber | null>(null);
   /** Nama platform, atau null untuk semua. */
   const [plat, setPlat] = useState<string | null>(null);
 
-  // Data ini tidak lagi boleh dibaca dari klien, jadi halaman perlu token ID
-  // untuk memintanya daripada pelayan. Hanya UID dalam ADMIN_UIDS diterima.
+  // Dibaca terus dari Firestore. firestore.rules hanya membenarkan UID
+  // pentadbir; orang lain mendapat 'permission-denied'. Tiada laluan pelayan,
+  // kerana laman diterbitkan sebagai eksport statik.
   useEffect(() => {
     return onAuthStateChanged(auth, async u => {
       setUser(u);
       if (!u) { setLoading(false); return; }
       setLoading(true);
       try {
-        setRows(await fetchVisits(await u.getIdToken()));
+        setRows(await fetchVisits());
         setDitolak(false);
+        setError(false);
       } catch (e) {
         if ((e as Error).message === 'tidak-dibenarkan') setDitolak(true);
-        else setError('Gagal memuatkan data.');
+        else setError(true);
       } finally {
         setLoading(false);
       }
@@ -91,24 +187,63 @@ export default function PantauPage() {
     return 'Lain';
   };
 
-  // Ditapis mengikut masa sahaja: kiraan pada tab platform mesti kekal
-  // kelihatan supaya anda boleh melihat ke mana anda beralih.
+  // Penapis bertingkat: masa, kemudian sumber, kemudian platform peranti.
+  // Kiraan pada setiap baris tab dikira sebelum penapis baris itu sendiri,
+  // supaya anda boleh melihat ke mana anda beralih.
   const barisMasa = rows.filter(r => dalamTempoh(r, tempoh));
-  const barisTapis = barisMasa.filter(r => !plat || platform(r.ua ?? '') === plat);
+  const barisSumber = barisMasa.filter(r => !sumber || r.sumber === sumber);
+  const barisTapis = barisSumber.filter(r => !plat || platform(r.ua ?? '') === plat);
+
+  const kiraSumber: Record<string, number> = {};
+  for (const r of barisMasa) kiraSumber[r.sumber] = (kiraSumber[r.sumber] ?? 0) + 1;
+  const tabSumber: [Sumber | null, string, number][] = [
+    [null, t.semua, barisMasa.length],
+    ...SEMUA_SUMBER.map(n => [n, t.sumber[n], kiraSumber[n] ?? 0] as [Sumber, string, number]),
+  ];
 
   const kiraPlatform: Record<string, number> = {};
-  for (const r of barisMasa) {
+  for (const r of barisSumber) {
     const nama = platform(r.ua ?? '');
     kiraPlatform[nama] = (kiraPlatform[nama] ?? 0) + 1;
   }
   const tabPlatform: [string | null, string, number][] = [
-    [null, 'Semua', barisMasa.length],
+    [null, t.semua, barisSumber.length],
     ...(['iOS', 'Android', 'Desktop', 'Lain'] as const)
       .filter(n => kiraPlatform[n])
-      .map(n => [n, n, kiraPlatform[n]] as [string, string, number]),
+      .map(n => [n, t.plat[n], kiraPlatform[n]] as [string, string, number]),
   ];
 
-  const perantiUnik = new Set(barisTapis.map(r => r.uuid)).size;
+  // Baharu atau berulang dinilai pada keseluruhan sejarah yang dimuatkan,
+  // bukan tempoh yang dipilih: "7 hari" tidak menjadikan pengguna lama baharu.
+  // Satu baris sehari bagi setiap peranti, jadi bilangan baris ialah bilangan
+  // hari mereka datang.
+  const hariPeranti = new Map<string, number>();
+  for (const r of rows) hariPeranti.set(r.uuid, (hariPeranti.get(r.uuid) ?? 0) + 1);
+  const hariIni = new Date().toDateString();
+  const ringkasan = (baris: Visit[]) => {
+    const unik = new Set(baris.map(r => r.uuid));
+    let berulang = 0;
+    for (const u of unik) if ((hariPeranti.get(u) ?? 0) > 1) berulang++;
+    return {
+      peranti: unik.size,
+      lawatan: baris.length,
+      hariIni: new Set(
+        baris.filter(r => new Date(r.timestamp).toDateString() === hariIni).map(r => r.uuid)
+      ).size,
+      baharu: unik.size - berulang,
+      berulang,
+    };
+  };
+  const semasa = ringkasan(barisTapis);
+  // Pecahan sumber mengikut tempoh dan platform peranti, tetapi bukan penapis
+  // sumber itu sendiri, supaya ketiga-tiganya sentiasa boleh dibandingkan.
+  const barisPlatSahaja = barisMasa.filter(r => !plat || platform(r.ua ?? '') === plat);
+  const pecahanSumber = SEMUA_SUMBER.map(n => ({
+    n,
+    ...ringkasan(barisPlatSahaja.filter(r => r.sumber === n)),
+  }));
+
+  const perantiUnik = semasa.peranti;
   // Satu-satunya pengenal yang bertahan merentas peranti dan pemadaman
   // storan — tetapi hanya wujud untuk pengguna yang log masuk, jadi ia
   // sentiasa lebih rendah daripada bilangan peranti.
@@ -134,41 +269,35 @@ export default function PantauPage() {
   const HAD_PERANTI = 50;
   const perantiDipapar = peranti.slice(0, HAD_PERANTI);
   const masaPendek = (iso: string) =>
-    new Date(iso).toLocaleString('ms-MY', {
+    new Date(iso).toLocaleString(t.lokal, {
       day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
     });
 
   const HAD_LOG = 50;
   const logDipapar = terkini.slice(0, HAD_LOG);
   const tarikhPendek = (iso: string) =>
-    new Date(iso).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+    new Date(iso).toLocaleDateString(t.lokal, { day: 'numeric', month: 'short', year: 'numeric' });
   const masaTerkini = terkini[0] ? tarikhPendek(terkini[0].timestamp) : '-';
   const masaTerawal = terkini.length ? tarikhPendek(terkini[terkini.length - 1].timestamp) : '-';
   const zonTertinggi = topZones[0]?.[1] ?? 0;
 
   return (
-    <PageShell tajuk="Pantau" lede="Data pelawat MariSolat.">
+    <PageShell tajuk="Pantau" lede={t.lede}>
       {!user && !loading ? (
         <div className="max-w-md">
-          <p className="paparan text-2xl">Halaman peribadi</p>
-          <p className="mt-2 leading-relaxed text-muted-foreground">
-            Data pelawat mengandungi lokasi dan peranti pengguna, jadi ia hanya
-            dibuka kepada akaun yang dibenarkan.
-          </p>
+          <p className="paparan text-2xl">{t.peribadiTajuk}</p>
+          <p className="mt-2 leading-relaxed text-muted-foreground">{t.peribadiHuraian}</p>
           <button
             onClick={() => signInWithPopup(auth, new GoogleAuthProvider())}
             className="mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-naik transition-colors hover:bg-primary/90"
           >
-            Log masuk
+            {t.logMasuk}
           </button>
         </div>
       ) : ditolak && user ? (
         <div className="max-w-md">
-          <p className="paparan text-2xl">Akaun ini tiada akses</p>
-          <p className="mt-2 leading-relaxed text-muted-foreground">
-            Akaun yang log masuk tidak berada dalam senarai pentadbir. UID ini
-            perlu dimasukkan ke dalam pemboleh ubah persekitaran ADMIN_UIDS.
-          </p>
+          <p className="paparan text-2xl">{t.ditolakTajuk}</p>
+          <p className="mt-2 leading-relaxed text-muted-foreground">{t.ditolakHuraian}</p>
           {/* Tanpa ini tiada cara untuk mengetahui UID sendiri, jadi senarai
               putih yang kosong tidak boleh diisi buat kali pertama. */}
           <p className="mt-4 break-all font-mono text-sm">{user.uid}</p>
@@ -177,15 +306,15 @@ export default function PantauPage() {
         <RangkaMuat />
       ) : error ? (
         <div className="max-w-md">
-          <p className="paparan text-2xl">Data tidak dimuatkan</p>
-          <p className="mt-2 leading-relaxed text-muted-foreground">{error}</p>
+          <p className="paparan text-2xl">{t.gagalTajuk}</p>
+          <p className="mt-2 leading-relaxed text-muted-foreground">{t.gagalHuraian}</p>
         </div>
       ) : (
         <>
           {/* Bilangan pengguna unik ialah fakta halaman ini; dua nombor lain
               hanyalah konteks untuknya. */}
           <div className="flex flex-col items-start gap-2">
-            <p className="paparan text-2xl leading-none lg:text-3xl">Peranti unik</p>
+            <p className="paparan text-2xl leading-none lg:text-3xl">{t.perantiUnik}</p>
             <p className="angka-paparan text-[22vw] leading-none sm:text-[16vw] lg:text-[9vw]">
               {perantiUnik}
             </p>
@@ -198,26 +327,41 @@ export default function PantauPage() {
               tarikh yang benar-benar boleh dijawab oleh data ini. */}
           <dl className="mt-10 divide-y divide-border/50 border-t border-border/60 lg:flex lg:flex-wrap lg:gap-x-12 lg:divide-y-0 lg:pt-5">
             <div className="flex items-baseline justify-between py-3.5 lg:block lg:py-0">
-              <dt className="text-sm text-muted-foreground">Lawatan</dt>
+              <dt className="text-sm text-muted-foreground">{t.lawatan}</dt>
               <dd className="angka-paparan text-2xl lg:mt-1">{barisTapis.length}</dd>
             </div>
             <div className="flex items-baseline justify-between py-3.5 lg:block lg:py-0">
-              <dt className="text-sm text-muted-foreground">Akaun log masuk</dt>
+              <dt className="text-sm text-muted-foreground">{t.hariIni}</dt>
+              <dd className="angka-paparan text-2xl lg:mt-1">{semasa.hariIni}</dd>
+            </div>
+            <div className="flex items-baseline justify-between py-3.5 lg:block lg:py-0">
+              <dt className="text-sm text-muted-foreground">{t.baharu}</dt>
+              <dd className="angka-paparan text-2xl lg:mt-1">{semasa.baharu}</dd>
+            </div>
+            <div className="flex items-baseline justify-between py-3.5 lg:block lg:py-0">
+              <dt className="text-sm text-muted-foreground">{t.berulang}</dt>
+              <dd className="angka-paparan text-2xl lg:mt-1">{semasa.berulang}</dd>
+            </div>
+            <div className="flex items-baseline justify-between py-3.5 lg:block lg:py-0">
+              <dt className="text-sm text-muted-foreground">{t.akaunLogMasuk}</dt>
               <dd className="angka-paparan text-2xl lg:mt-1">{akaunUnik}</dd>
             </div>
             <div className="flex items-baseline justify-between py-3.5 lg:block lg:py-0">
-              <dt className="text-sm text-muted-foreground">Zon berbeza</dt>
+              <dt className="text-sm text-muted-foreground">{t.zonBerbeza}</dt>
               <dd className="angka-paparan text-2xl lg:mt-1">{jumlahZon}</dd>
             </div>
             <div className="flex items-baseline justify-between py-3.5 lg:block lg:py-0">
-              <dt className="text-sm text-muted-foreground">Direkod sejak</dt>
+              <dt className="text-sm text-muted-foreground">{t.direkodSejak}</dt>
               <dd className="text-lg lg:mt-1">{masaTerawal}</dd>
             </div>
             <div className="flex items-baseline justify-between py-3.5 lg:block lg:py-0">
-              <dt className="text-sm text-muted-foreground">Terakhir dilihat</dt>
+              <dt className="text-sm text-muted-foreground">{t.terakhirDilihat}</dt>
               <dd className="text-lg lg:mt-1">{masaTerkini}</dd>
             </div>
           </dl>
+          <p className="mt-4 max-w-xl text-xs leading-relaxed text-muted-foreground">
+            {t.notaBaharu(HAD_BACA)}
+          </p>
 
           {/* Dua baris tab dan bukan menu jatuh: sama seperti setiap penapis
               lain dalam aplikasi. Kiraan duduk pada tab platform, jadi baris
@@ -225,7 +369,7 @@ export default function PantauPage() {
               yang mengulang nombor yang sama. */}
           <div className="mt-12 space-y-1">
             <div className="-ml-3 flex flex-wrap items-center lg:-ml-3.5">
-              {([[null, 'Semua masa'], [30, '30 hari'], [7, '7 hari']] as const).map(([h, label]) => (
+              {t.tempoh.map(([label, h]) => (
                 <button
                   key={label}
                   onClick={() => setTempoh(h)}
@@ -235,6 +379,21 @@ export default function PantauPage() {
                   <span className={tempoh === h ? 'font-semibold text-foreground' : 'text-muted-foreground group-hover:text-foreground'}>
                     {label}
                   </span>
+                </button>
+              ))}
+            </div>
+            <div className="-ml-3 flex flex-wrap items-center lg:-ml-3.5">
+              {tabSumber.map(([nilai, label, kira]) => (
+                <button
+                  key={label}
+                  onClick={() => { setSumber(nilai); setPlat(null); }}
+                  aria-pressed={sumber === nilai}
+                  className="group px-3 py-2 text-sm transition-colors lg:px-3.5"
+                >
+                  <span className={sumber === nilai ? 'font-semibold text-foreground' : 'text-muted-foreground group-hover:text-foreground'}>
+                    {label}
+                  </span>
+                  <span className="ml-1.5 text-muted-foreground">{kira}</span>
                 </button>
               ))}
             </div>
@@ -255,15 +414,55 @@ export default function PantauPage() {
             </div>
           </div>
 
+          {/* Satu baris bagi setiap sumber, dengan lajur yang sama seperti
+              nombor di atas, supaya web dan apl boleh dibandingkan terus. */}
+          <section className="mt-20 max-w-3xl">
+            <h2 className="paparan text-2xl">{t.ikutSumber}</h2>
+            <div className="mt-5 overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border/60 text-left text-muted-foreground">
+                    <th className="py-2.5 pr-6 font-normal">{t.lajurSumber}</th>
+                    <th className="py-2.5 pr-6 text-right font-normal">{t.lajurPeranti}</th>
+                    <th className="py-2.5 pr-6 text-right font-normal">{t.lawatan}</th>
+                    <th className="py-2.5 pr-6 text-right font-normal">{t.hariIni}</th>
+                    <th className="py-2.5 pr-6 text-right font-normal">{t.baharu}</th>
+                    <th className="py-2.5 text-right font-normal">{t.berulang}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/50">
+                  {pecahanSumber.map(b => (
+                    <tr key={b.n}>
+                      <td className="py-3 pr-6">
+                        <button
+                          onClick={() => { setSumber(sumber === b.n ? null : b.n); setPlat(null); }}
+                          aria-pressed={sumber === b.n}
+                          className={sumber === b.n ? 'font-semibold' : 'hover:underline underline-offset-4'}
+                        >
+                          {t.sumber[b.n]}
+                        </button>
+                      </td>
+                      <td className="tabular py-3 pr-6 text-right">{b.peranti}</td>
+                      <td className="tabular py-3 pr-6 text-right">{b.lawatan}</td>
+                      <td className="tabular py-3 pr-6 text-right">{b.hariIni}</td>
+                      <td className="tabular py-3 pr-6 text-right">{b.baharu}</td>
+                      <td className="tabular py-3 text-right">{b.berulang}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
           <section className="mt-20">
-            <h2 className="paparan text-2xl">Peta pelawat</h2>
+            <h2 className="paparan text-2xl">{t.peta}</h2>
             <div className="mt-5 overflow-hidden rounded-2xl">
               <VisitorMap rows={barisTapis} />
             </div>
           </section>
 
           <section className="mt-20 max-w-xl">
-            <h2 className="paparan text-2xl">Peranti mengikut zon</h2>
+            <h2 className="paparan text-2xl">{t.ikutZon}</h2>
             <ol className="mt-5 divide-y divide-border/50 border-t border-border/50">
               {topZones.map(([zone, count], i) => (
                 <li key={zone} className="relative flex items-center justify-between gap-6 py-3.5">
@@ -277,7 +476,7 @@ export default function PantauPage() {
                   </span>
                   <span className="flex min-w-0 items-baseline gap-4">
                     <span className="angka-paparan w-5 shrink-0 text-muted-foreground">{i + 1}</span>
-                    <span className="truncate">{zone}</span>
+                    <span className="truncate">{zone || t.tiadaZon}</span>
                   </span>
                   <span className="angka-paparan shrink-0 text-xl">{count}</span>
                 </li>
@@ -287,9 +486,9 @@ export default function PantauPage() {
 
           <section className="mt-20 max-w-3xl">
             <div className="flex items-baseline justify-between gap-4">
-              <h2 className="paparan text-2xl">Kali terakhir dilihat</h2>
+              <h2 className="paparan text-2xl">{t.kaliTerakhir}</h2>
               <p className="text-sm text-muted-foreground">
-                {perantiDipapar.length} daripada {peranti.length} peranti
+                {t.nDaripadaPeranti(perantiDipapar.length, peranti.length)}
               </p>
             </div>
             <ul className="mt-5 divide-y divide-border/50 border-t border-border/50">
@@ -298,14 +497,14 @@ export default function PantauPage() {
                   <span className="min-w-0">
                     <span className="font-mono text-sm">{akhir.uuid.slice(0, 8)}…</span>
                     <span className="ml-3 text-sm text-muted-foreground">
-                      {platform(akhir.ua ?? '')} · {akhir.zone}
-                      {akhir.uid ? ' · log masuk' : ''}
+                      {t.sumber[akhir.sumber]} · {t.plat[platform(akhir.ua ?? '')]} · {akhir.zone || t.tiadaZon}
+                      {akhir.uid ? ` · ${t.logMasukLabel}` : ''}
                     </span>
                   </span>
                   <span className="shrink-0 text-sm sm:text-right">
                     {masaPendek(akhir.timestamp)}
                     <span className="ml-3 inline-block w-20 text-muted-foreground">
-                      {kali} lawatan
+                      {t.nLawatan(kali)}
                     </span>
                   </span>
                 </li>
@@ -315,9 +514,9 @@ export default function PantauPage() {
 
           <section className="mt-20">
             <div className="flex items-baseline justify-between gap-4">
-              <h2 className="paparan text-2xl">Log lawatan</h2>
+              <h2 className="paparan text-2xl">{t.log}</h2>
               <p className="text-sm text-muted-foreground">
-                {logDipapar.length} daripada {barisTapis.length}
+                {t.nDaripada(logDipapar.length, barisTapis.length)}
               </p>
             </div>
 
@@ -327,20 +526,22 @@ export default function PantauPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border/60 text-left text-muted-foreground">
-                    <th className="py-2.5 pr-6 font-normal">Masa</th>
-                    <th className="py-2.5 pr-6 font-normal">Zon</th>
-                    <th className="py-2.5 pr-6 font-normal">Koordinat</th>
+                    <th className="py-2.5 pr-6 font-normal">{t.masa}</th>
+                    <th className="py-2.5 pr-6 font-normal">{t.lajurSumber}</th>
+                    <th className="py-2.5 pr-6 font-normal">{t.zon}</th>
+                    <th className="py-2.5 pr-6 font-normal">{t.koordinat}</th>
                     <th className="py-2.5 pr-6 font-normal">UUID</th>
-                    <th className="py-2.5 font-normal">Pelayar</th>
+                    <th className="py-2.5 font-normal">{t.pelayar}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/50">
                   {logDipapar.map((r, i) => (
                     <tr key={i}>
                       <td className="whitespace-nowrap py-3 pr-6 text-muted-foreground">
-                        {new Date(r.timestamp).toLocaleString('ms-MY')}
+                        {new Date(r.timestamp).toLocaleString(t.lokal)}
                       </td>
-                      <td className="py-3 pr-6">{r.zone}</td>
+                      <td className="whitespace-nowrap py-3 pr-6">{t.sumber[r.sumber]}</td>
+                      <td className="py-3 pr-6">{r.zone || t.tiadaZon}</td>
                       <td className="tabular py-3 pr-6 font-mono text-muted-foreground">
                         {r.lat && r.lng ? (
                           <a
@@ -352,7 +553,7 @@ export default function PantauPage() {
                             {parseFloat(r.lat).toFixed(4)}, {parseFloat(r.lng).toFixed(4)}
                           </a>
                         ) : (
-                          <span>Tiada lokasi</span>
+                          <span>{t.tiadaLokasi}</span>
                         )}
                       </td>
                       <td className="py-3 pr-6 font-mono text-muted-foreground">{r.uuid.slice(0, 8)}…</td>
@@ -367,9 +568,12 @@ export default function PantauPage() {
               {logDipapar.map((r, i) => (
                 <div key={i} className="py-4">
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="font-semibold">{r.zone}</span>
+                    <span className="font-semibold">
+                      {r.zone || t.tiadaZon}
+                      <span className="ml-2 font-normal text-muted-foreground">{t.sumber[r.sumber]}</span>
+                    </span>
                     <span className="shrink-0 text-sm text-muted-foreground">
-                      {new Date(r.timestamp).toLocaleString('ms-MY')}
+                      {new Date(r.timestamp).toLocaleString(t.lokal)}
                     </span>
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-baseline gap-x-4 text-sm text-muted-foreground">
@@ -383,7 +587,7 @@ export default function PantauPage() {
                         {parseFloat(r.lat).toFixed(4)}, {parseFloat(r.lng).toFixed(4)}
                       </a>
                     ) : (
-                      <span>Tiada lokasi</span>
+                      <span>{t.tiadaLokasi}</span>
                     )}
                     <span className="font-mono">{r.uuid.slice(0, 8)}…</span>
                   </div>

@@ -40,7 +40,7 @@ No global state library. State lives in:
 - **Firestore** — qada prayer counts, challenge participation
 
 ### Firebase
-`firebase.ts` initialises the client SDK (Auth + Firestore). The server-side route `/api/pantau` uses Firebase Admin via `lib/firebase-admin.ts`. Firestore security rules are in `firestore.rules` — user data is strictly UID-scoped.
+`firebase.ts` initialises the client SDK (Auth + Firestore). There are no server routes: `/pantau` reads `visits` straight from the client, and `firestore.rules` allows that only for the admin UIDs (a copy of `ADMIN_UIDS` in `.env`). Firestore security rules are in `firestore.rules` — user data is strictly UID-scoped.
 
 ### UI
 shadcn/ui components in `components/ui/`. TailwindCSS v4 with CSS variables. Theme via `next-themes` (light is the default). Design is **colourful and friendly** (Istiqamah-inspired): soft tinted background, white `kad` cards (rounded-3xl), a six-colour palette (`bg-w1…w6`, `text-wN`, `bg-wN-lembut`) used to give each habit/prayer/section its own colour, icon chips, pill-shaped controls, and a bottom tab bar on phones (`components/BarBawah.tsx`). Every UI colour derives from a user-selectable hue `--rona` (Tetapan → Rupa; `lib/aksen.ts`), purple by default to match the logo (`LALAI`). Prayers always use `WARNA_WAKTU` from `lib/aksen.ts`. Reference page: `app/amalan/page.tsx`.

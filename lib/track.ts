@@ -1,5 +1,7 @@
 import { auth, db } from '@/firebase';
-import { addDoc, collection, Timestamp } from 'firebase/firestore';
+import {
+  addDoc, collection, getDocs, limit, orderBy, query, Timestamp,
+} from 'firebase/firestore';
 
 function getOrCreateUUID(): string {
   let uid = localStorage.getItem('msolat_uid');
@@ -17,8 +19,8 @@ function getOrCreateUUID(): string {
  * Ini keputusan yang disengajakan dan bukan terlepas pandang. Ketepatan penuh
  * bermakna setiap baris boleh menunjuk ke lokasi sebenar seseorang, jadi ia
  * bergantung sepenuhnya pada bacaan koleksi ini kekal tertutup: lihat
- * firestore.rules, di mana `allow read: if false`, dan /api/pantau yang
- * menyaring melalui senarai putih ADMIN_UIDS.
+ * firestore.rules, di mana bacaan hanya dibenarkan untuk UID pentadbir
+ * (salinan ADMIN_UIDS dalam .env).
  *
  * Jika bacaan awam pernah dibuka semula, atau data ini dieksport ke tempat
  * lain, ketepatan ini mesti diturunkan dahulu.
@@ -81,6 +83,7 @@ async function tulisLawatan(zone: string, koordinat?: { lat: number; lng: number
       zone,
       timestamp: Timestamp.now(),
       ua: navigator.userAgent.slice(0, 400),
+      sumber: 'web',
       ...(uid ? { uid } : {}),
       ...(koordinat ? { lat: koordinat.lat, lng: koordinat.lng } : {}),
     });
@@ -120,6 +123,9 @@ export async function trackVisitSenyap() {
   await trackVisit(zone, koordinat);
 }
 
+/** Dari mana lawatan datang. Apl iOS dan Android menulis medan yang sama. */
+export type Sumber = 'web' | 'ios' | 'android';
+
 export type Visit = {
   uuid: string;
   /** UID Firebase, jika pelawat log masuk. */
@@ -129,22 +135,47 @@ export type Visit = {
   zone: string;
   timestamp: string;
   ua: string;
+  /** Baris sebelum medan ini wujud datang dari laman web sahaja. */
+  sumber: Sumber;
 };
 
+const SUMBER_SAH: readonly string[] = ['web', 'ios', 'android'];
+
+/** Log tambah-sahaja tumbuh tanpa had, jadi jangan muat turun semuanya. */
+const HAD_LAWATAN = 2000;
+
 /**
- * Koleksi ini tidak lagi boleh dibaca dari klien — lihat firestore.rules.
- * Ia datang melalui laluan pelayan yang mengesahkan token ID pemanggil.
+ * Dibaca terus dari klien. firestore.rules hanya membenarkan UID pentadbir,
+ * jadi bagi orang lain panggilan ini ditolak dengan 'permission-denied'.
+ *
+ * Dahulunya melalui /api/pantau dengan Firebase Admin, tetapi laman kini
+ * diterbitkan sebagai eksport statik tanpa laluan pelayan.
  */
-export async function fetchVisits(idToken: string): Promise<Visit[]> {
-  // Bukan header Authorization. Cloud Run menganggap "Authorization: Bearer"
-  // sebagai token IAM Google, cuba mengesahkannya sebagai token itu, dan
-  // menolak permintaan dengan 401 sebelum bekas kita melihatnya — jadi token
-  // ID Firebase tidak pernah sampai ke laluan ini.
-  const res = await fetch('/api/pantau', {
-    headers: { 'X-Id-Token': idToken },
-  });
-  if (!res.ok) {
-    throw new Error(res.status === 403 ? 'tidak-dibenarkan' : 'gagal');
+export async function fetchVisits(): Promise<Visit[]> {
+  let snap;
+  try {
+    snap = await getDocs(
+      query(collection(db, 'visits'), orderBy('timestamp', 'desc'), limit(HAD_LAWATAN))
+    );
+  } catch (e) {
+    throw new Error(
+      (e as { code?: string }).code === 'permission-denied' ? 'tidak-dibenarkan' : 'gagal'
+    );
   }
-  return res.json();
+  return snap.docs.map(d => {
+    const data = d.data();
+    const masa = data.timestamp;
+    return {
+      uuid: String(data.uuid ?? ''),
+      uid: data.uid ?? '',
+      // Baris tanpa lokasi sah (apl tidak pernah menghantarnya); rentetan
+      // kosong dan biarkan halaman memutuskan cara memaparkannya.
+      lat: data.lat === undefined ? '' : String(data.lat),
+      lng: data.lng === undefined ? '' : String(data.lng),
+      zone: data.zone ?? '',
+      ua: data.ua ?? '',
+      timestamp: (masa instanceof Timestamp ? masa.toDate() : new Date(0)).toISOString(),
+      sumber: SUMBER_SAH.includes(data.sumber) ? (data.sumber as Sumber) : 'web',
+    };
+  });
 }

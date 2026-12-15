@@ -36,17 +36,26 @@ service cloud.firestore {
 
     // Analitik pelawat — log tambah-sahaja.
     //
-    // Baca ditutup sepenuhnya: setiap baris membawa koordinat, UUID kekal,
-    // user agent dan (bagi pengguna yang log masuk) UID mereka. Baca awam
-    // bermakna sesiapa sahaja dengan konfigurasi Firebase — yang dihantar
-    // dalam bundle klien — boleh menarik lokasi setiap pengguna. /pantau
-    // membacanya melalui Firebase Admin dengan senarai putih ADMIN_UIDS.
+    // Baca hanya untuk pentadbir: setiap baris membawa koordinat, UUID
+    // kekal, user agent dan (bagi pengguna yang log masuk) UID mereka. Baca
+    // awam bermakna sesiapa sahaja dengan konfigurasi Firebase (yang dihantar
+    // dalam bundle klien) boleh menarik lokasi setiap pengguna. /pantau
+    // membacanya terus dari klien dengan Firestore SDK, jadi senarai UID di
+    // bawah ialah satu-satunya pagar. Ia salinan ADMIN_UIDS dalam .env;
+    // kemas kini kedua-duanya bersama.
+    //
+    // sumber: dari mana lawatan datang (laman web, apl iOS, apl Android).
+    // Baris lama tiada medan ini dan dianggap web.
     //
     // Id dokumen kini dijana automatik dan bukan UUID peranti, jadi setiap
     // lawatan ialah peristiwanya sendiri. Kemas kini dan padam ditolak: log
     // yang boleh ditulis semula bukan sejarah.
+    function pentadbir() {
+      return request.auth != null && request.auth.uid in ['puUitzl4PrZOKGWZOujEQ5q9qtn1'];
+    }
+
     match /visits/{peristiwa} {
-      allow read: if false;
+      allow read: if pentadbir();
       allow update, delete: if false;
       allow create: if request.resource.data.uuid is string
         && request.resource.data.uuid.size() <= 64
@@ -62,7 +71,9 @@ service cloud.firestore {
         && request.resource.data.zone is string
         && request.resource.data.zone.size() <= 16
         && request.resource.data.ua is string
-        && request.resource.data.ua.size() <= 400;
+        && request.resource.data.ua.size() <= 400
+        && (!('sumber' in request.resource.data) ||
+            request.resource.data.sumber in ['web', 'ios', 'android']);
     }
 
   }
