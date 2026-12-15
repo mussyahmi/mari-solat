@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.PinDrop
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -149,7 +150,7 @@ fun LagiSkrin(onTetapan: () -> Unit, onPeringatan: () -> Unit) {
     val cari = {
         mencari = true
         skop.launch {
-            val l = lokasiKasar(konteks)
+            val l = lokasiKasar(konteks, tepat = true)
             mencari = false
             if (l == null) snack.showSnackbar(gagalMasjid)
             else {
@@ -191,7 +192,10 @@ fun LagiSkrin(onTetapan: () -> Unit, onPeringatan: () -> Unit) {
                 Kad(Modifier.fillMaxWidth(), padding = 8.dp) {
                     k.item.forEach { item ->
                         val web = item.tuju is Tuju.Laman
-                        BarisLagi(item.ikon, item.w, stringResource(item.label), web) {
+                        BarisLagi(
+                            item.ikon, item.w, stringResource(item.label),
+                            luar = web, petunjuk = if (web) stringResource(R.string.lagi_buka_laman) else null,
+                        ) {
                             when (val t = item.tuju) {
                                 Tuju.Tetapan -> onTetapan()
                                 Tuju.Peringatan -> onPeringatan()
@@ -205,38 +209,55 @@ fun LagiSkrin(onTetapan: () -> Unit, onPeringatan: () -> Unit) {
 
         // Kaki laci web: Cari masjid dan Beri maklum balas bersama, kemudian versi.
         Kad(Modifier.fillMaxWidth(), padding = 8.dp) {
-            BarisLagi(Icons.Outlined.PinDrop, 1, stringResource(R.string.lagi_cari_masjid), web = true, onKlik = cariMasjid)
-            BarisLagi(Icons.AutoMirrored.Outlined.Chat, 5, stringResource(R.string.lagi_maklum_balas), web = true) {
+            BarisLagi(
+                Icons.Outlined.PinDrop, 1, stringResource(R.string.lagi_cari_masjid),
+                luar = true, petunjuk = stringResource(R.string.lagi_buka_peta), sibuk = mencari, onKlik = cariMasjid,
+            )
+            BarisLagi(
+                Icons.AutoMirrored.Outlined.Chat, 5, stringResource(R.string.lagi_maklum_balas),
+                luar = true, petunjuk = stringResource(R.string.lagi_buka_pelayar),
+            ) {
                 bukaPautan(konteks, URL_MAKLUM_BALAS)
             }
         }
         Text(
             stringResource(R.string.lagi_versi, BuildConfig.VERSION_NAME),
-            Modifier.align(Alignment.CenterHorizontally).ketikLuas { bukaLaman(konteks, "apa-baru") },
+            // Rata kiri seperti laci web dan iOS, sejajar dengan label kumpulan.
+            Modifier.padding(start = 12.dp).ketikLuas { bukaLaman(konteks, "apa-baru") },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
-/** Baris senarai: cip ikon berwarna, label, dan tanda laman web (keluar) atau anak panah (dalam aplikasi). */
+/**
+ * Baris senarai: cip ikon berwarna, label, dan tanda keluar aplikasi ([luar]) atau anak panah
+ * (dalam aplikasi). [petunjuk] memberitahu TalkBack ke mana ia dibuka. [sibuk]: pemutar
+ * menggantikan tanda dan baris tidak boleh diketik (Cari masjid semasa mencari lokasi).
+ */
 @Composable
-private fun BarisLagi(ikon: ImageVector, w: Int, label: String, web: Boolean, onKlik: () -> Unit) {
-    val bukaLaman = stringResource(R.string.lagi_buka_laman)
+private fun BarisLagi(
+    ikon: ImageVector, w: Int, label: String, luar: Boolean, petunjuk: String?,
+    sibuk: Boolean = false, onKlik: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp))
-            .clickable(role = Role.Button, onClickLabel = if (web) bukaLaman else null, onClick = onKlik)
+            .clickable(enabled = !sibuk, role = Role.Button, onClickLabel = petunjuk, onClick = onKlik)
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         CipIkon(ikon, w, saiz = 36.dp)
         Text(label, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-        Icon(
-            if (web) Icons.AutoMirrored.Outlined.OpenInNew else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(16.dp),
-        )
+        if (sibuk) {
+            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            Icon(
+                if (luar) Icons.AutoMirrored.Outlined.OpenInNew else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(16.dp),
+            )
+        }
     }
 }

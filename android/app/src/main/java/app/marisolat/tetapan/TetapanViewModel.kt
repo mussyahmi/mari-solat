@@ -16,6 +16,8 @@ import app.marisolat.solat.Zon
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.plus
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -113,14 +115,23 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
 
     fun jadualSemula() { viewModelScope.launch(Dispatchers.IO) { c.penjadual.jadualSemula() } }
 
+    /**
+     * Simpan [z], segarkan waktunya dan jadual semula azan dalam skop aplikasi, kemudian maklumkan
+     * skrin. Skrin menutup Tetapan bila dimaklumkan, yang membatalkan viewModelScope; kerja ini
+     * mesti sudah selesai sebelum itu (lihat [selesaikanZon]).
+     */
+    private fun simpanZon(z: Zon, manual: Boolean, simpan: (Tetapan) -> Tetapan): Job =
+        selesaikanZon(
+            c.skop + Dispatchers.IO,
+            simpan = { c.tetapan.ubah(simpan) },
+            segarkan = { c.storWaktu.segarkan(z.jakimCode, LocalDate.now(MYT)) },
+            jadualSemula = { c.penjadual.jadualSemula() },
+            maklum = { _zonBaru.tryEmit(manual to z.daerah) },
+        )
+
     fun pilihZon(z: Zon) {
         _kesanGagal.value = false
-        viewModelScope.launch(Dispatchers.IO) {
-            c.tetapan.ubah { pilihManual(it, z) }
-            _zonBaru.tryEmit(true to z.daerah)
-            c.storWaktu.segarkan(z.jakimCode, LocalDate.now(MYT))
-            c.penjadual.jadualSemula()
-        }
+        simpanZon(z, manual = true) { pilihManual(it, z) }
     }
 
     /** "Kesan semula": bendera manual dibuang hanya jika zon berjaya dikesan dan disimpan. */
@@ -134,10 +145,8 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
                 if (kesanSemula(c.tetapan.aliran.first(), z) == null) {
                     _kesanGagal.value = true
                 } else {
-                    c.tetapan.ubah { kesanSemula(it, z) ?: it }
-                    _zonBaru.tryEmit(false to z!!.daerah)
-                    c.storWaktu.segarkan(z.jakimCode, LocalDate.now(MYT))
-                    c.penjadual.jadualSemula()
+                    // "Mengesan…" kekal sehingga waktu dan azan zon baharu siap.
+                    simpanZon(z!!, manual = false) { kesanSemula(it, z) ?: it }.join()
                 }
             } finally {
                 _mengesan.value = false

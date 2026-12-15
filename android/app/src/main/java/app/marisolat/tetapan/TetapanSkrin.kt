@@ -158,7 +158,7 @@ private val LABEL_AKSEN = mapOf(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TetapanSkrin(t: Tetapan, onKembali: (() -> Unit)? = null, onZonBaru: (String) -> Unit = {}) {
+fun TetapanSkrin(t: Tetapan, onKembali: () -> Unit, onZonBaru: (String) -> Unit) {
     val konteks = LocalContext.current
     val bekas = (konteks.applicationContext as MariSolatApp).container
     val vm: TetapanViewModel = viewModel(factory = TetapanViewModel.Kilang(bekas))
@@ -198,12 +198,12 @@ fun TetapanSkrin(t: Tetapan, onKembali: (() -> Unit)? = null, onZonBaru: (String
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala()).padding(start = 16.dp, end = 16.dp, top = ruangAtas() + if (onKembali == null) 16.dp else 0.dp, bottom = ruangBawah()),
+        Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala()).padding(start = 16.dp, end = 16.dp, top = ruangAtas(), bottom = ruangBawah()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // Ditolak dari Lagi: pautan kembali di atas tajuk, seperti Peringatan (tanpa jarak lajur di antaranya).
         Column {
-            onKembali?.let { PautanKembali(stringResource(R.string.tab_lagi), stringResource(R.string.kembali_lagi), it) }
+            PautanKembali(stringResource(R.string.tab_lagi), stringResource(R.string.kembali_lagi), onKembali)
             TajukHalaman(stringResource(R.string.tab_tetapan), stringResource(R.string.tetapan_lede))
         }
 

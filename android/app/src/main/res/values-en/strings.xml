@@ -141,7 +141,7 @@
     <string name="tetapan_padam_sahkan">Delete</string>
     <string name="tetapan_batal">Cancel</string>
     <string name="tetapan_memadam">Deleting account…</string>
-    <string name="tetapan_padam_separuh">Your Ibadah Tracker records were deleted, but your account was not. The sign-in confirmation was not completed. Try again to delete the account.</string>
+    <string name="tetapan_padam_separuh">Your records were deleted, but your account was not. The sign-in confirmation was not completed. Try again to delete the account.</string>
     <string name="tetapan_padam_gagal">The account could not be deleted. Check your internet connection, then try again.</string>
     <string name="tetapan_padam_cuba">Try deleting again</string>
     <string name="tetapan_padam_siap">Your account and all your records have been deleted.</string>
@@ -192,7 +192,7 @@
     <string name="jejak_hari_tiada">none done yet</string>
     <string name="jejak_gagal_penanda">Your bookmark wasn\'t saved. Check your connection and try again.</string>
     <string name="kiblat_gagal_isi">Make sure location is on, then try again.</string>
-    <string name="tetapan_padam_kekal">Your zone and settings on this phone stay.</string>
+    <string name="tetapan_padam_kekal">Your zone and settings on this device stay.</string>
     <string name="jejak_semua_selesai">MasyaAllah, every practice done today!</string>
     <string name="jejak_teruskan">Keep going, little by little</string>
     <string name="jejak_selesai_daripada">%1$d / %2$d practices done</string>
@@ -378,4 +378,6 @@
     <string name="kembali_lagi">Back to More</string>
     <string name="zon_ditetapkan">Zone set to %1$s.</string>
     <string name="zon_dikesan">Zone detected: %1$s.</string>
+    <string name="lagi_buka_peta">Opens in Google Maps</string>
+    <string name="lagi_buka_pelayar">Opens in the browser</string>
 </resources>

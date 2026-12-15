@@ -11,6 +11,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Sama ada kandungan setiap tab sudah ditatal dari bahagian paling atas: bar atas menjadi kaca
@@ -50,6 +52,18 @@ class KeadaanKepala {
     /** Tatal tab [l] ke bahagian paling atas (ketik semula tab, seperti iPhone). */
     suspend fun keAtas(l: String) {
         skrol[l]?.animateScrollTo(0)
+    }
+
+    /**
+     * Selepas skrin [l] dibina semula (tukar tab, tutup halaman di atasnya), ia mendaftar
+     * [ScrollState] baharu dengan kedudukan lama dipulihkan. Tunggu pendaftaran itu (bukan [lama]),
+     * kemudian lompat ke atas tanpa animasi, supaya halaman dipapar dari atas.
+     */
+    suspend fun keAtasSelepasDibina(l: String, lama: ScrollState?) {
+        val baru = withTimeoutOrNull(1000) {
+            snapshotFlow { skrol[l] }.first { it != null && it !== lama }
+        } ?: skrol[l]
+        baru?.scrollTo(0)
     }
 }
 

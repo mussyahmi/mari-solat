@@ -6,6 +6,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 class PilihZonTest {
     private val asas = Tetapan(
@@ -55,5 +65,41 @@ class PilihZonTest {
     @Test fun kesanSemula_gagal_null_zonDanManualKekal() {
         // null = tiada perubahan, jadi bendera manual tidak disentuh
         assertNull(kesanSemula(asas.copy(zonManual = true), null))
+    }
+
+    /** Tetapan ditutup bila dimaklumkan: kerja mesti siap dahulu, walaupun skop skrin dibatalkan. */
+    @Test fun selesaikanZon_siapSebelumMaklum_walaupunSkopSkrinDibatalkan() = runBlocking {
+        val log = mutableListOf<String>()
+        val apl = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val skrin = CoroutineScope(Job())
+        val dimula = CompletableDeferred<Job>()
+        skrin.launch {
+            dimula.complete(
+                selesaikanZon(
+                    apl,
+                    simpan = { log += "simpan" },
+                    segarkan = { delay(50); log += "segarkan" },
+                    jadualSemula = { log += "jadual" },
+                    maklum = { log += "maklum" },
+                ),
+            )
+            awaitCancellation()
+        }
+        val kerja = dimula.await()
+        skrin.cancel() // seperti viewModelScope bila Tetapan ditutup, semasa segarkan masih berjalan
+        kerja.join()
+        assertEquals(listOf("simpan", "segarkan", "jadual", "maklum"), log)
+    }
+
+    @Test fun selesaikanZon_segarkanGagal_azanTetapDijadual() = runBlocking {
+        val log = mutableListOf<String>()
+        selesaikanZon(
+            this,
+            simpan = { log += "simpan" },
+            segarkan = { throw java.io.IOException("luar talian") },
+            jadualSemula = { log += "jadual" },
+            maklum = { log += "maklum" },
+        ).join()
+        assertEquals(listOf("simpan", "jadual", "maklum"), log)
     }
 }

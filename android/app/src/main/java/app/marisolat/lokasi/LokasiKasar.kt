@@ -26,12 +26,17 @@ fun adaIzinLokasiLatar(k: Context): Boolean {
     return ContextCompat.checkSelfPermission(k, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
 }
 
-/** Lokasi kasar semasa, atau null. Had 15 saat; lokasi terakhir sebagai sandaran. */
+/**
+ * Lokasi semasa, atau null. Had 15 saat; lokasi terakhir sebagai sandaran. [tepat] meminta
+ * ketepatan tinggi (Cari masjid, seperti enableHighAccuracy web dan ~100 m iOS); dengan izin
+ * kasar sahaja, Android masih memberi lokasi kasar.
+ */
 @SuppressLint("MissingPermission") // SecurityException ditangkap di bawah; pemanggil memeriksa izin
-suspend fun lokasiKasar(k: Context): Location? = try {
+suspend fun lokasiKasar(k: Context, tepat: Boolean = false): Location? = try {
     val klien = LocationServices.getFusedLocationProviderClient(k)
     withTimeoutOrNull(15_000) {
-        klien.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null).await()
+        val keutamaan = if (tepat) Priority.PRIORITY_HIGH_ACCURACY else Priority.PRIORITY_BALANCED_POWER_ACCURACY
+        klien.getCurrentLocation(keutamaan, null).await()
     } ?: klien.lastLocation.await()
 } catch (e: CancellationException) {
     throw e

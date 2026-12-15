@@ -1,6 +1,10 @@
 package app.marisolat.tetapan
 
 import app.marisolat.solat.Zon
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /** Zon yang dikesan menggantikan zon semasa, kecuali pengguna memilih sendiri. Null = tiada perubahan. */
 fun putuskanZon(semasa: Tetapan, dikesan: Zon?): Tetapan? {
@@ -32,3 +36,28 @@ fun zonLatar(t: Tetapan, izinLatar: Boolean, dikesan: Zon?): Tetapan? =
 
 /** Suis di Tetapan kelihatan hidup hanya jika pilihan disimpan DAN izin latar masih ada. */
 fun suisIkutLokasi(t: Tetapan, izinLatar: Boolean): Boolean = t.ikutLokasi && izinLatar
+
+/**
+ * Zon baharu dari Tetapan: [simpan], [segarkan] waktu (kegagalan rangkaian tidak menghalang),
+ * [jadualSemula] azan, dan barulah [maklum]. Dijalankan dalam [skop] aplikasi, bukan skop skrin:
+ * [maklum] menutup Tetapan, dan kerja yang masih berjalan dalam skop skrin itu akan dibatalkan,
+ * meninggalkan azan pada zon lama.
+ */
+fun selesaikanZon(
+    skop: CoroutineScope,
+    simpan: suspend () -> Unit,
+    segarkan: suspend () -> Unit,
+    jadualSemula: suspend () -> Unit,
+    maklum: () -> Unit,
+): Job = skop.launch {
+    simpan()
+    try {
+        segarkan()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        // Luar talian: waktu dimuat kemudian (Hari ini, KerjaHarian); azan tetap dijadual semula.
+    }
+    jadualSemula()
+    maklum()
+}

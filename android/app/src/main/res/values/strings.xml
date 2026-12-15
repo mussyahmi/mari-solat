@@ -146,7 +146,7 @@
     <string name="tetapan_padam_sahkan">Padam</string>
     <string name="tetapan_batal">Batal</string>
     <string name="tetapan_memadam">Memadam akaun…</string>
-    <string name="tetapan_padam_separuh">Rekod Jejak Ibadah anda telah dipadam, tetapi akaun anda belum. Pengesahan log masuk tidak selesai. Cuba lagi untuk memadam akaun.</string>
+    <string name="tetapan_padam_separuh">Rekod anda telah dipadam, tetapi akaun anda belum. Pengesahan log masuk tidak selesai. Cuba lagi untuk memadam akaun.</string>
     <string name="tetapan_padam_gagal">Akaun tidak dapat dipadam. Semak sambungan internet anda, kemudian cuba lagi.</string>
     <string name="tetapan_padam_cuba">Cuba padam lagi</string>
     <string name="tetapan_padam_siap">Akaun dan semua rekod anda telah dipadam.</string>
@@ -197,7 +197,7 @@
     <string name="jejak_hari_tiada">belum ada yang selesai</string>
     <string name="jejak_gagal_penanda">Penanda bacaan tidak disimpan. Semak sambungan dan cuba lagi.</string>
     <string name="kiblat_gagal_isi">Pastikan lokasi dihidupkan, kemudian cuba lagi.</string>
-    <string name="tetapan_padam_kekal">Zon dan tetapan pada telefon ini kekal.</string>
+    <string name="tetapan_padam_kekal">Zon dan tetapan pada peranti ini kekal.</string>
     <string name="jejak_semua_selesai">MasyaAllah, semua amalan hari ini selesai!</string>
     <string name="jejak_teruskan">Teruskan, sedikit demi sedikit</string>
     <string name="jejak_selesai_daripada">%1$d / %2$d amalan selesai</string>
@@ -384,4 +384,6 @@
     <string name="kembali_lagi">Kembali ke Lagi</string>
     <string name="zon_ditetapkan">Zon ditetapkan ke %1$s.</string>
     <string name="zon_dikesan">Zon dikesan: %1$s.</string>
+    <string name="lagi_buka_peta">Dibuka di Google Maps</string>
+    <string name="lagi_buka_pelayar">Dibuka di pelayar</string>
 </resources>

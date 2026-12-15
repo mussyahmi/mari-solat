@@ -324,8 +324,13 @@ fun Kerangka() {
                                         onKembali = { nav.popBackStack() },
                                         // Seperti web: selepas zon dipilih atau dikesan, ke Hari ini dengan pengesahan.
                                         onZonBaru = { teks ->
+                                            // Seperti web (router.push('/')) dan iOS: Hari ini dari atas,
+                                            // tanpa Peringatan yang mungkin terbuka di atasnya.
+                                            val lama = keadaanKepala.skrolUntuk(Tab.HARI_INI.laluan)
                                             nav.popBackStack(Tab.LAGI.laluan, inclusive = false)
                                             ke(Tab.HARI_INI)
+                                            nav.popBackStack(Tab.HARI_INI.laluan, inclusive = false)
+                                            skop.launch { keadaanKepala.keAtasSelepasDibina(Tab.HARI_INI.laluan, lama) }
                                             skop.launch { snack.showSnackbar(teks) }
                                         },
                                     )
@@ -405,7 +410,12 @@ fun Kerangka() {
                         // Ketik semula tab Lagi: tutup Tetapan atau Peringatan (kembali ke senarai),
                         // atau tatal senarai ke atas, seperti iPhone.
                         if (laluanSemasa == Tab.LAGI.laluan) skop.launch { keadaanKepala.keAtas(Tab.LAGI.laluan) }
-                        else nav.popBackStack(Tab.LAGI.laluan, inclusive = false)
+                        else {
+                            // Dari halaman dalam: senarai dipapar dari atas, seperti iOS.
+                            val lama = keadaanKepala.skrolUntuk(Tab.LAGI.laluan)
+                            nav.popBackStack(Tab.LAGI.laluan, inclusive = false)
+                            skop.launch { keadaanKepala.keAtasSelepasDibina(Tab.LAGI.laluan, lama) }
+                        }
                     } else ke(dipilih)
                 },
                 latar = latarKaca,
