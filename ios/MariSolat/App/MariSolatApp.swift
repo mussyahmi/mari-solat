@@ -27,7 +27,9 @@ struct MariSolatApp: App {
         }
         .onChange(of: fasa) { _, f in
             switch f {
-            case .active: bekas.aktif()
+            case .active:
+                bekas.aktif()
+                Task { await RekodLawatan.rekod(defaults: UserDefaults(suiteName: "group.my.marisolat")!, zon: bekas.tetapan.baca().zon) }
             case .background: bekas.pemain.henti()
             default: break
             }
