@@ -31,7 +31,7 @@ private let KUMPULAN_LAGI: [(kunci: String, item: [ItemLagi])] = [
         ItemLagi(kunci: "lagi_sepertiga", ikon: "moon.stars", i: 5, tujuan: .web("satu-pertiga-malam")),
     ]),
     ("lagi_kump_amalan", [
-        ItemLagi(kunci: "lagi_peringatan", ikon: "book.closed", i: 2, tujuan: .asli(.peringatan)),
+        ItemLagi(kunci: "lagi_peringatan", ikon: "heart", i: 2, tujuan: .asli(.peringatan)),
         ItemLagi(kunci: "lagi_tasbih", ikon: "sparkles", i: 4, tujuan: .web("tasbih")),
         ItemLagi(kunci: "lagi_istighfar", ikon: "wind", i: 5, tujuan: .web("istighfar")),
     ]),

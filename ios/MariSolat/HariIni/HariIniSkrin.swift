@@ -53,14 +53,6 @@ private func labelWaktu(_ w: Waktu) -> String { T.teks("waktu_\(w.rawValue)") }
     if let url = URL(string: "https://marisolat.web.app/\(laluan)") { bukaPautan(url) }
 }
 
-private let PAUTAN: [(laluan: String, kunci: String, ikon: String)] = [
-    ("istighfar", "laman_istighfar", "wind"),
-    ("tasbih", "laman_tasbih", "hand.tap"),
-    ("kategori-solat", "laman_kategori", "square.grid.2x2"),
-    ("satu-pertiga-malam", "laman_sepertiga", "moon.stars"),
-    ("rukun-solat", "laman_rukun", "book"),
-]
-
 struct HariIniSkrin: View {
     @Environment(Tema.self) private var tema
     @Environment(Akaun.self) private var akaun
@@ -206,7 +198,6 @@ struct HariIniSkrin: View {
         if offset == 0 && !(m != nil && m?.hari == nil) {
             PeringatanHariIni(tarikh: hariIni, onSemua: bukaPeringatan)
         }
-        LamanWeb()
     }
 }
 
@@ -1009,37 +1000,5 @@ private struct BarisStatus<Isi: View>: View {
             }
             isi()
         }
-    }
-}
-
-// MARK: - Laman web
-
-/// Halaman yang kekal di web, dipautkan dari sini.
-private struct LamanWeb: View {
-    @Environment(Tema.self) private var tema
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            TajukBahagian(ikon: "globe", tajuk: T.teks("laman_tajuk"))
-            Kad(padding: 8) {
-                ForEach(Array(PAUTAN.enumerated()), id: \.offset) { i, p in
-                    Button { bukaLaman(p.laluan) } label: {
-                        HStack(spacing: 12) {
-                            // +1: Qada Solat dahulu di kedudukan 0 (kini tab sendiri); setiap pautan kekal warnanya.
-                            CipIkon(p.ikon, i: (i + 1) % 6)
-                            Text(T.teks(p.kunci)).font(Fon.jakarta(16, 600))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            Image(systemName: "arrow.up.right.square").font(.system(size: 15))
-                                .foregroundStyle(tema.onSurfaceVariant)
-                        }
-                        .padding(8)
-                        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(.isLink)
-                }
-            }
-        }
-        .padding(.top, 24)
     }
 }

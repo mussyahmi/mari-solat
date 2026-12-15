@@ -60,13 +60,6 @@
 "status_quran" = "Al-Quran";
 "status_belum_dibaca" = "Belum dibaca";
 "status_kemas_kini" = "Kemas kini di Jejak Ibadah";
-"laman_tajuk" = "Lagi di laman web";
-"laman_peringatan" = "Peringatan";
-"laman_istighfar" = "Nafas Istighfar";
-"laman_tasbih" = "Tasbih";
-"laman_kategori" = "Kategori Solat";
-"laman_sepertiga" = "Satu Pertiga Malam";
-"laman_rukun" = "Rukun Solat";
 "nama_bulan.0" = "Januari";
 "nama_bulan.1" = "Februari";
 "nama_bulan.2" = "Mac";
