@@ -64,9 +64,6 @@ struct Kerangka: View {
     /// Rekod uzur akaun semasa, dikongsi Jejak Ibadah dan Hari ini; dikosongkan bila log keluar.
     @State private var uzur = StorUzur()
     @State private var lembaranAkaun = false
-    @State private var pemilihSamaran = false
-    /// Tutup lembaran akaun dahulu, buka pemilih selepas ia selesai ditutup.
-    @State private var terusKePemilih = false
     private let bekas = Bekas.kongsi
 
     init() {
@@ -103,19 +100,12 @@ struct Kerangka: View {
                 // (uid baharu dimuat oleh tab Qada; StorQada.muat mengosongkan uid lain dahulu.)
                 if uid == nil { qada.kosongkan() }
             }
-            .sheet(isPresented: $lembaranAkaun, onDismiss: {
-                if terusKePemilih { terusKePemilih = false; pemilihSamaran = true }
-            }) {
+            .sheet(isPresented: $lembaranAkaun) {
                 LembaranAkaun(
-                    onSamaran: { profil.bukaSamaran(); terusKePemilih = true; lembaranAkaun = false },
                     onQada: { lembaranAkaun = false; tab = .qada },
                     onKeluar: { lembaranAkaun = false; akaun.keluar() }
                 )
                 .environment(tema).environment(akaun).environment(profil)
-            }
-            .sheet(isPresented: $pemilihSamaran) {
-                LembaranSamaran(tutup: { pemilihSamaran = false })
-                    .environment(tema).environment(akaun).environment(profil)
             }
             .task(id: t.zon) { await jejakFasa(zon: t.zon) }
             #if DEBUG
@@ -196,10 +186,10 @@ struct Kerangka: View {
                          onBukaTetapan: { halamanLagi = .tetapan; tab = .lagi })
                 .tost($tostHariIni)
         case .jejak: JejakSkrin(onBukaQada: { tab = .qada })
-        case .qada: QadaSkrin(keAtas: qadaSemula, onSamaran: { pemilihSamaran = true })
+        case .qada: QadaSkrin(keAtas: qadaSemula)
         case .kiblat: KiblatSkrin()
         case .lagi:
-            LagiSkrin(halaman: $halamanLagi, semula: lagiSemula, onSamaran: { pemilihSamaran = true },
+            LagiSkrin(halaman: $halamanLagi, semula: lagiSemula,
                       onZon: { teks in
                           // Seperti web (router.push('/') dan toast): ke Hari ini dari atas, senarai Lagi menanti.
                           halamanLagi = nil

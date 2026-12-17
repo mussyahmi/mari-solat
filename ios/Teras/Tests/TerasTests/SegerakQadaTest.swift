@@ -51,25 +51,6 @@ final class SegerakQadaTest: XCTestCase {
                                        terakhir: rekod(streak: 2, logTerakhir: "2026-12-01")))
     }
 
-    func testLupakanSebelumCabaran() {
-        let lama = rekod(kira: 8, streak: 2, logTerakhir: hariIni, logHariIni: 2)
-        // Snapshot sama (gema yang disahkan pelayan): dikekalkan.
-        XCTAssertFalse(lupakanSebelumCabaran(lama: lama, baru: lama, hariIni: hariIni))
-        // Baki sahaja berubah (Ubah baki di peranti lain): dikekalkan.
-        XCTAssertFalse(lupakanSebelumCabaran(lama: lama, baru: rekod(kira: 20, streak: 2, logTerakhir: hariIni, logHariIni: 2),
-                                             hariIni: hariIni))
-        // Log hari ini diubah di peranti lain.
-        XCTAssertTrue(lupakanSebelumCabaran(lama: lama, baru: rekod(kira: 7, streak: 2, logTerakhir: hariIni, logHariIni: 3),
-                                            hariIni: hariIni))
-        // Dibatalkan di peranti lain.
-        XCTAssertTrue(lupakanSebelumCabaran(lama: lama, baru: rekod(kira: 10, streak: 1, logTerakhir: "", logHariIni: 2),
-                                            hariIni: hariIni))
-        // Log pertama hari ini di peranti lain (tiada log tempatan sebelumnya).
-        XCTAssertTrue(lupakanSebelumCabaran(lama: rekod(kira: 10), baru: lama, hariIni: hariIni))
-        // Hari baharu.
-        XCTAssertTrue(lupakanSebelumCabaran(lama: lama, baru: lama, hariIni: "2026-12-10"))
-    }
-
     func testTamatSegerak() {
         XCTAssertEqual(tamatSegerak(adaSandaran: true, rekodDimuat: false), .gunaSandaran)
         XCTAssertEqual(tamatSegerak(adaSandaran: true, rekodDimuat: true), .gunaSandaran)

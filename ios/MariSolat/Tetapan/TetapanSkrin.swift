@@ -27,9 +27,6 @@ struct TetapanSkrin: View {
     @State private var model = TetapanModel()
     @State private var dialogZon = false
     @State private var dialogPadam = false
-    @Environment(ProfilAkaun.self) private var profil
-    /// Buka pemilih samaran (dibentangkan oleh Kerangka, dikongsi dengan lembaran akaun).
-    let onSamaran: () -> Void
     /// Kembali ke senarai Lagi (butang di atas atau leret dari tepi kiri).
     let onKembali: () -> Void
     /// Zon dipilih atau dikesan: teks pengesahan web ("Zon ditetapkan ke ..."); kerangka pergi ke Hari ini.
@@ -277,7 +274,6 @@ struct TetapanSkrin: View {
     }
 
     @ViewBuilder private func akaunMasuk(email: String?) -> some View {
-        barisSamaran
         if let email {
             Text(email).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
         }
@@ -290,37 +286,6 @@ struct TetapanSkrin: View {
             }
         }
         .disabled(model.padam == .memadam)
-    }
-
-    /// Nama samaran (bukan nama Google): baris yang boleh disentuh, membuka pemilih.
-    private var barisSamaran: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Button {
-                profil.bukaSamaran()
-                onSamaran()
-            } label: {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(T.teks("tetapan_samaran")).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
-                        if let s = profil.samaran {
-                            Text(verbatim: s).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface)
-                        } else {
-                            Text(T.teks("tetapan_samaran_pilih")).font(Fon.jakarta(16, 600)).foregroundStyle(tema.primary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.right").font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(tema.onSurfaceVariant)
-                        .accessibilityHidden(true)
-                }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            if profil.samaranDikemaskini {
-                Text(T.teks("tetapan_samaran_siap")).font(Fon.kecil).foregroundStyle(tema.primary)
-            }
-        }
     }
 
     @ViewBuilder private var akaunKeluar: some View {

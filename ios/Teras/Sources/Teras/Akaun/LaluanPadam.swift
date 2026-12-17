@@ -10,19 +10,8 @@ public func keadaanUntuk(_ k: KeadaanPadam, uidPadam: String?, uidSemasa: String
     return k
 }
 
-/// `yyyy-MM` bulan ini dan [bilangan] bulan sebelumnya dalam MYT (seperti `monthKey()` web).
-public func kunciBulan(_ kini: Date, bilangan: Int = 24) -> [String] {
-    let k = kalendarMYT
-    // Bulan depan juga (-1): peranti lain mungkin dalam zon yang sudah masuk bulan baharu.
-    return (-1...bilangan).map { i in
-        let d = k.date(byAdding: .month, value: -i, to: kini)!
-        let c = k.dateComponents([.year, .month], from: d)
-        return String(format: "%04d-%02d", c.year!, c.month!)
-    }
-}
-
 /// Laluan dokumen yang dipadam, mengikut urutan: tahun, amalan, uzur, qada, moderation,
-/// `lain` (alias/peserta/token), kemudian users/{uid}.
+/// `lain` (token), kemudian users/{uid}.
 public func laluanPadam(uid: String, amalanIds: [String], tahunPerAmalan: [String: [String]],
                         uzurIds: [String], lain: [String]) -> [String] {
     let u = "users/\(uid)"

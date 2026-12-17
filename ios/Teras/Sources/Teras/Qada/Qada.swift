@@ -121,47 +121,9 @@ public struct RekodQada: Equatable, Sendable {
     }
 }
 
-/// Dokumen `challenge/{bulan}/participants/{uid}`.
-public struct PesertaCabaran: Equatable, Sendable {
-    public var uid: String
-    public var alias: String
-    public var streak: Int
-    public var longestStreak: Int
-    public var activeDays: Int
-    public var totalQada: Int
-    public var lastLogDate: String
-    public var qadaDone: Bool
-
-    public init(uid: String, alias: String, streak: Int, longestStreak: Int, activeDays: Int,
-                totalQada: Int, lastLogDate: String, qadaDone: Bool) {
-        self.uid = uid; self.alias = alias; self.streak = streak; self.longestStreak = longestStreak
-        self.activeDays = activeDays; self.totalQada = totalQada
-        self.lastLogDate = lastLogDate; self.qadaDone = qadaDone
-    }
-
-    public init(peta m: [String: Any]) {
-        uid = m["uid"] as? String ?? ""
-        alias = m["alias"] as? String ?? ""
-        streak = angka(m["streak"]) ?? 0
-        longestStreak = angka(m["longestStreak"]) ?? 0
-        activeDays = angka(m["activeDays"]) ?? 0
-        totalQada = angka(m["totalQada"]) ?? 0
-        lastLogDate = m["lastLogDate"] as? String ?? ""
-        qadaDone = m["qadaDone"] as? Bool ?? false
-    }
-
-    public func peta() -> [String: Any] {
-        ["uid": uid, "alias": alias, "streak": streak, "longestStreak": longestStreak,
-         "activeDays": activeDays, "totalQada": totalQada, "lastLogDate": lastLogDate,
-         "qadaDone": qadaDone]
-    }
-}
-
 public struct HasilLog: Equatable {
     public var rekod: RekodQada
     public var dikurang: Int
-    public var deltaCabaran: Int
-    public var patutKemaskiniCabaran: Bool
     public var logPertamaHariIni: Bool
 }
 
@@ -172,10 +134,6 @@ public struct Anggaran: Equatable {
     public var unit: String
     public var tarikh: Date
 }
-
-/// Bulan pertama cabaran (`CHALLENGE_START` web): 2026-04.
-private let mulaCabaranTahun = 2026
-private let mulaCabaranBulan = 4
 
 /// Tarikh tempatan `YYYY-MM-DD` (seperti `localDateStr` web). Sentiasa Gregorian: hanya zon waktu
 /// [kalendar] yang digunakan, supaya kalendar Islam atau lain pada peranti tidak mengubah kunci.
@@ -230,7 +188,6 @@ public func logQada(_ r: RekodQada, input: KiraQada, hariIni: String, kini: Stri
         baru[s] = mula[s] - kurang
         dikurang += kurang
     }
-    let delta = sudahLog ? dikurang - r.logHariIni.jumlah : dikurang
     let patutLog = !sudahLog && (dikurang > 0 || r.kira.jumlah == 0)
     var h = r
     h.kira = baru
@@ -246,8 +203,7 @@ public func logQada(_ r: RekodQada, input: KiraQada, hariIni: String, kini: Stri
         h.solatDikemaskini = dilog.map(\.rawValue).joined(separator: ", ")
         h.masaDikemaskini = kini
     }
-    return HasilLog(rekod: h, dikurang: dikurang, deltaCabaran: delta,
-                    patutKemaskiniCabaran: patutLog || sudahLog, logPertamaHariIni: !sudahLog)
+    return HasilLog(rekod: h, dikurang: dikurang, logPertamaHariIni: !sudahLog)
 }
 
 /// Satu ketikan: input baharu untuk [logQada], atau nil jika tiada perubahan.
@@ -262,32 +218,9 @@ public func qadaSatu(_ r: RekodQada, solat: SolatQada, delta: Int, hariIni: Stri
     return input
 }
 
-/// `updateChallengeOnLog` web: dokumen peserta baharu daripada yang sedia ada (atau nil).
-public func kemaskiniCabaran(_ ada: PesertaCabaran?, uid: String, alias: String, delta: Int,
-                             kiraBaru: KiraQada, jumlahAwal: Int, hariIni: String,
-                             bulan: String) -> PesertaCabaran {
-    let lalu = ada?.lastLogDate ?? ""
-    let bulanBaharu = !lalu.isEmpty && !lalu.hasPrefix(bulan)
-    let sehari = lalu == hariIni
-    var streak = bulanBaharu ? 0 : (ada?.streak ?? 0)
-    var hari = bulanBaharu ? 0 : (ada?.activeDays ?? 0)
-    var jumlah = bulanBaharu ? 0 : (ada?.totalQada ?? 0)
-    var terpanjang = bulanBaharu ? 0 : (ada?.longestStreak ?? 0)
-    if !sehari {
-        let beza = !lalu.isEmpty && !bulanBaharu ? hariAntara(lalu, hariIni) : 999
-        streak = beza <= 2 ? streak + 1 : 1
-        hari += 1
-        terpanjang = max(terpanjang, streak)
-    }
-    jumlah += delta
-    return PesertaCabaran(uid: uid, alias: alias, streak: streak, longestStreak: terpanjang,
-                          activeDays: hari, totalQada: jumlah, lastLogDate: hariIni,
-                          qadaDone: jumlahAwal > 0 && kiraBaru.jumlah == 0)
-}
-
 /// `undoToday` web: pulihkan baki sebelum log, streak -1, kosongkan tarikh log.
 /// Batal hanya untuk log hari ini ([hariIni] diambil ketika ketikan). Selepas tengah malam log
-/// semalam tidak boleh dibatalkan: dokumen peserta bulan ini mungkin bukan bulan log itu.
+/// semalam tidak boleh dibatalkan.
 public func bolehBatal(_ r: RekodQada, hariIni: String) -> Bool {
     !r.logTerakhir.isEmpty && r.logTerakhir == hariIni
 }
@@ -352,26 +285,4 @@ public func anggaranSiap(jumlah: Int, kadar: Int, bahasa: String, kini: Date,
         nilai = thn; unit = ms ? "tahun" : s(thn, "year", "years")
     }
     return Anggaran(label: label, nilai: nilai, unit: unit, tarikh: tarikh)
-}
-
-/// Kunci bulan untuk pemilih cabaran: bulan ini ke belakang, sehingga 24 bulan dan tidak lebih awal
-/// daripada permulaan cabaran (2026-04). Terbaharu dahulu. Gregorian dalam zon [kalendar].
-public func pilihanBulan(kini: Date, kalendar: Calendar = kalendarTempatan) -> [String] {
-    let c = gregorian(dalamZon: kalendar.timeZone).dateComponents([.year, .month], from: kini)
-    var y = c.year!, m = c.month!
-    var hasil: [String] = []
-    for _ in 0..<24 {
-        if y < mulaCabaranTahun || (y == mulaCabaranTahun && m < mulaCabaranBulan) { break }
-        hasil.append(String(format: "%04d-%02d", y, m))
-        m -= 1
-        if m == 0 { m = 12; y -= 1 }
-    }
-    return hasil
-}
-
-/// Jumlah bersama: peserta dengan hari aktif sahaja (penapis `activeDays > 0` web).
-public func jumlahBersama(_ p: [PesertaCabaran]) -> (peserta: Int, qada: Int, hari: Int) {
-    p.filter { $0.activeDays > 0 }.reduce((peserta: 0, qada: 0, hari: 0)) {
-        ($0.peserta + 1, $0.qada + $1.totalQada, $0.hari + $1.activeDays)
-    }
 }

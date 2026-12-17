@@ -3,11 +3,11 @@ import SwiftUI
 import Teras
 
 /*
- * Tab Qada Solat: port app/qada-solat/page.tsx web (kad log masuk, kepala dengan pil nama samaran,
- * kad baki, pil Rekod/Cabaran, rangka muat). Semua I/O dalam StorQada; logik tulen dalam Teras.
+ * Tab Qada Solat: port app/qada-solat/page.tsx web (kad log masuk, kepala, kad baki, rekod,
+ * rangka muat). Semua I/O dalam StorQada; logik tulen dalam Teras.
  */
 
-// MARK: - Bantuan dikongsi (Rekod dan Cabaran)
+// MARK: - Bantuan
 
 /// Ikon cuaca setiap waktu (IKON_WAKTU web: Sunrise, Sun, SunMedium, Sunset, Moon).
 func ikonQada(_ s: SolatQada) -> String {
@@ -85,24 +85,17 @@ struct ButangBulatQada: View {
     }
 }
 
-enum TabQada: Hashable { case rekod, cabaran }
-
 // MARK: - Skrin
 
 struct QadaSkrin: View {
     @Environment(Tema.self) private var tema
     @Environment(Akaun.self) private var akaun
     @Environment(StorQada.self) private var qada
-    @Environment(ProfilAkaun.self) private var profil
     @Environment(\.accessibilityReduceMotion) private var kurangGerak
     @Environment(\.scenePhase) private var fasaApl
     /// Bila berubah, tatal ke atas (ketik semula tab Qada).
     var keAtas = 0
-    /// Buka pemilih nama samaran (dibentangkan oleh Kerangka).
-    let onSamaran: () -> Void
 
-    @State private var tab: TabQada = .rekod
-    @State private var bulan = pilihanBulan(kini: Date()).first ?? "2026-04"
     @State private var ubahBaki = false
     /// uid yang muat pertamanya sudah selesai; sebelum itu rangka dipaparkan.
     @State private var dimuatUntuk: String?
@@ -161,7 +154,6 @@ struct QadaSkrin: View {
             // Akaun bertukar atau log keluar: rangka sehingga data akaun ini dimuat (bukan sifar dahulu).
             dimuatUntuk = nil
             ubahBaki = false
-            tab = .rekod
         }
         .onChange(of: qada.ralat, initial: true) { _, k in
             guard let k else { return }
@@ -177,40 +169,22 @@ struct QadaSkrin: View {
 
     @ViewBuilder private var kandungan: some View {
         let sibuk = qada.memuat || qada.menyimpan
-        KepalaQada(samaran: profil.samaran ?? qada.samaran) {
-            profil.bukaSamaran()
-            onSamaran()
-        }
-        KadBakiQada(rekod: qada.rekod, cabaranSaya: qada.cabaranSaya, sibuk: sibuk,
+        KepalaQada()
+        KadBakiQada(rekod: qada.rekod, sibuk: sibuk,
                     bahasa: tema.tetapan.bahasa) { d in Task { await qada.ubahKadar(d) } }
-        PilSegmen(pilihan: [(TabQada.rekod, T.teks("qada_tab_rekod")), (.cabaran, T.teks("qada_tab_cabaran"))],
-                  terpilih: tab) { tab = $0 }
-            .fixedSize()
-            .padding(.top, 24)
-        switch tab {
-        case .rekod:
-            // Dikira semula setiap minit: selepas tengah malam kad "hari ini" dan Batal tidak lagi
-            // memaparkan log semalam walaupun skrin terbuka tanpa sentuhan.
-            TimelineView(.everyMinute) { masa in
-                RekodQadaTab(
-                    rekod: qada.rekod, hariIni: tarikhTempatan(masa.date), sibuk: sibuk, ubahBaki: $ubahBaki,
-                    onSatu: { s, d in Task { await qada.qadaSatu(s, delta: d) } },
-                    onBatal: { Task { await qada.batal() } },
-                    onUbahKira: { s, n in Task { await qada.ubahKira(s, nilai: n) } },
-                    onTambahKira: { s, d in Task { await qada.tambahKira(s, delta: d) } },
-                    onMenaip: { qada.aturMenaip($0) }
-                )
-            }
-            .padding(.top, 8)
-        case .cabaran:
-            CabaranQadaTab(
-                cabaranSaya: qada.cabaranSaya,
-                bersama: qada.bulanBersama == bulan ? qada.bersama : nil,
-                memuatBersama: qada.memuatBersama, bulan: $bulan,
-                muatBersama: { b in await qada.muatBersama(bulan: b) }
+        // Dikira semula setiap minit: selepas tengah malam kad "hari ini" dan Batal tidak lagi
+        // memaparkan log semalam walaupun skrin terbuka tanpa sentuhan.
+        TimelineView(.everyMinute) { masa in
+            RekodQadaTab(
+                rekod: qada.rekod, hariIni: tarikhTempatan(masa.date), sibuk: sibuk, ubahBaki: $ubahBaki,
+                onSatu: { s, d in Task { await qada.qadaSatu(s, delta: d) } },
+                onBatal: { Task { await qada.batal() } },
+                onUbahKira: { s, n in Task { await qada.ubahKira(s, nilai: n) } },
+                onTambahKira: { s, d in Task { await qada.tambahKira(s, delta: d) } },
+                onMenaip: { qada.aturMenaip($0) }
             )
-            .padding(.top, 8)
         }
+        .padding(.top, 24)
     }
 
     private func masuk() {
@@ -292,49 +266,13 @@ private struct KadMasukQada: View {
 
 // MARK: - Kepala
 
-/// Tajuk halaman dan pil nama samaran (ketik untuk menukar).
+/// Tajuk halaman.
 private struct KepalaQada: View {
-    @Environment(Tema.self) private var tema
-    @Environment(Akaun.self) private var akaun
-    let samaran: String
-    let onSamaran: () -> Void
-
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            Text(T.teks("qada_tajuk")).paparan(36)
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button(action: onSamaran) {
-                HStack(spacing: 8) {
-                    avatar
-                    Text(verbatim: samaran).font(Fon.jakarta(14, 500)).foregroundStyle(tema.onSurface)
-                        .lineLimit(1)
-                }
-                .padding(.leading, 6).padding(.trailing, 14)
-                .frame(minHeight: 44)
-                .background(tema.surfaceVariant, in: Capsule())
-                .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("\(T.teks("qada_nama_samaran")), \(samaran)")
-        }
-        .padding(.bottom, 8)
-    }
-
-    @ViewBuilder private var avatar: some View {
-        let u = akaun.pengguna
-        let huruf = (u?.displayName ?? u?.email)?.trimmingCharacters(in: .whitespaces).first.map { String($0).uppercased() }
-        Group {
-            if let huruf {
-                Text(huruf).font(Fon.jakarta(14, 600)).foregroundStyle(tema.onPrimary)
-                    .frame(width: 32, height: 32).background(tema.primary, in: Circle())
-            } else {
-                Image(systemName: "person").font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(tema.onPrimaryContainer)
-                    .frame(width: 32, height: 32).background(tema.primaryContainer, in: Circle())
-            }
-        }
-        .accessibilityHidden(true)
+        Text(T.teks("qada_tajuk")).paparan(36)
+            .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 8)
     }
 }
 
@@ -344,7 +282,6 @@ private struct KepalaQada: View {
 struct KadBakiQada: View {
     @Environment(Tema.self) private var tema
     let rekod: RekodQada
-    let cabaranSaya: PesertaCabaran?
     let sibuk: Bool
     let bahasa: String
     let onKadar: (Int) -> Void
@@ -366,7 +303,7 @@ struct KadBakiQada: View {
                     .multilineTextAlignment(.trailing)
                     .padding(.bottom, 6)
             }
-            if jumlah > 0 || cabaranSaya != nil || anggaran != nil {
+            if jumlah > 0 || anggaran != nil {
                 HStack(spacing: 0) {
                     lajur(ikon: "calendar.badge.checkmark", i: 5, label: T.teks("qada_kadar_harian")) {
                         HStack(spacing: 2) {
@@ -382,7 +319,7 @@ struct KadBakiQada: View {
                         .frame(height: 28)
                     }
                     pemisah
-                    let streak = cabaranSaya?.streak ?? rekod.streak
+                    let streak = rekod.streak
                     lajur(ikon: "flame", i: 4, label: T.teks("qada_streak")) {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(verbatim: "\(streak)").angkaPaparan(20).foregroundStyle(Palet.w[4])
@@ -442,8 +379,8 @@ struct KadBakiQada: View {
 
 // MARK: - Rangka muat
 
-/// Rangka muat (RangkaMuat web), blok demi blok dengan susun atur log masuk: tajuk dan pil
-/// samaran, kad baki (tanpa jalur statistik), pil tab, tajuk "Baki mengikut waktu" dan butang,
+/// Rangka muat (RangkaMuat web), blok demi blok dengan susun atur log masuk: tajuk, kad baki
+/// (tanpa jalur statistik), tajuk "Baki mengikut waktu" dan butang,
 /// dua baris nota, dan kad lima baris.
 struct RangkaQada: View {
     @Environment(Tema.self) private var tema
@@ -452,11 +389,8 @@ struct RangkaQada: View {
         let batang = tema.surfaceVariant
         let atasAksen = tema.surfaceContainer.opacity(0.6)
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 16) {
-                Text(T.teks("qada_tajuk")).paparan(36).frame(maxWidth: .infinity, alignment: .leading)
-                Capsule().fill(batang).frame(width: 144, height: 44)
-            }
-            .padding(.bottom, 8)
+            Text(T.teks("qada_tajuk")).paparan(36).frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 8)
             HStack(alignment: .bottom, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T.teks("qada_baki_qada")).font(Fon.jakarta(14, 500))
@@ -469,14 +403,6 @@ struct RangkaQada: View {
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(tema.primaryContainer, in: BENTUK_KAD)
-            HStack(spacing: 0) {
-                ForEach(["qada_tab_rekod", "qada_tab_cabaran"], id: \.self) { k in
-                    Text(T.teks(k)).font(Fon.jakarta(14, 600)).padding(.horizontal, 16).padding(.vertical, 8).hidden()
-                }
-            }
-            .padding(4)
-            .background(batang, in: Capsule())
-            .padding(.top, 24)
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 12) {
                     Text(T.teks("qada_baki_mengikut_waktu")).paparan(24).frame(maxWidth: .infinity, alignment: .leading)
@@ -527,8 +453,8 @@ let REKOD_CONTOH = RekodQada(
 
 #Preview("Kad baki") {
     VStack {
-        KadBakiQada(rekod: REKOD_CONTOH, cabaranSaya: nil, sibuk: false, bahasa: "ms") { _ in }
-        KadBakiQada(rekod: .baharu, cabaranSaya: nil, sibuk: false, bahasa: "ms") { _ in }
+        KadBakiQada(rekod: REKOD_CONTOH, sibuk: false, bahasa: "ms") { _ in }
+        KadBakiQada(rekod: .baharu, sibuk: false, bahasa: "ms") { _ in }
     }
     .padding(16)
     .environment(temaPratonton())

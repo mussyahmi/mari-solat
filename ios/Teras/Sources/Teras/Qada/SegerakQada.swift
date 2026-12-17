@@ -1,9 +1,8 @@
 import Foundation
 
 /*
- * Segerak langsung Qada Solat: keputusan tulen untuk pendengar snapshot `users/{uid}/qada/counts`
- * dan `challenge/{bulan}/participants/{uid}`. Sama dengan `SegerakQada.kt` Android dan pembantu
- * yang sama nama dalam `lib/qada.ts` web.
+ * Segerak langsung Qada Solat: keputusan tulen untuk pendengar snapshot `users/{uid}/qada/counts`.
+ * Sama dengan `SegerakQada.kt` Android dan pembantu yang sama nama dalam `lib/qada.ts` web.
  */
 
 /// Apa yang dibuat dengan satu snapshot dokumen yang tiba.
@@ -35,13 +34,6 @@ public func tindakanSnapshot(wujud: Bool, tulisanTempatan: Bool, dariCache: Bool
 public func patutTulisSemula(tulisSemula: Bool, dariCache: Bool, mentah: RekodQada,
                              terakhir: RekodQada?) -> Bool {
     tulisSemula && !dariCache && mentah != terakhir
-}
-
-/// Keadaan peserta sebelum log (untuk Batal) dilupakan bila log hari ini sudah tiada, atau bila
-/// snapshot menunjukkan log hari ini diubah di peranti lain. Batal kemudian tidak menyentuh
-/// dokumen peserta (seperti web bila ia tidak tahu).
-public func lupakanSebelumCabaran(lama: RekodQada, baru: RekodQada, hariIni: String) -> Bool {
-    baru.logTerakhir != hariIni || baru.logTerakhir != lama.logTerakhir || baru.logHariIni != lama.logHariIni
 }
 
 /// Hasil bila pelayan tidak menjawab dalam masa menunggu (biasanya luar talian).

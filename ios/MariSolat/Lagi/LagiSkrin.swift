@@ -89,7 +89,6 @@ struct LagiSkrin: View {
     @Binding var halaman: HalamanLagi?
     /// Dinaikkan oleh kerangka apabila tab Lagi diketik semula: tutup halaman dalam, tatal ke atas.
     var semula = 0
-    let onSamaran: () -> Void
     /// Zon dipilih atau dikesan dalam Tetapan, dengan teks pengesahan.
     let onZon: (String) -> Void
     @State private var keAtas = 0
@@ -110,7 +109,7 @@ struct LagiSkrin: View {
                 .transformPreference(KepalaDitatal.self) { if halaman != nil { $0 = false } }
             switch halaman {
             case .tetapan:
-                TetapanSkrin(onSamaran: onSamaran, onKembali: tutup, onZon: onZon)
+                TetapanSkrin(onKembali: tutup, onZon: onZon)
             case .peringatan:
                 PeringatanSkrin(onTutup: tutup, kembali: "tab_lagi")
             case nil:
