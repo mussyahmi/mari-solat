@@ -380,4 +380,22 @@
     <string name="zon_dikesan">Zone detected: %1$s.</string>
     <string name="lagi_buka_peta">Opens in Google Maps</string>
     <string name="lagi_buka_pelayar">Opens in the browser</string>
+    <!-- Haid / Nifas (uzur): copy matches web and iOS. -->
+    <string name="uzur_butang">Haid / Nifas</string>
+    <string name="uzur_haid_hingga">Haid until %1$s</string>
+    <string name="uzur_nifas_hingga">Nifas until %1$s</string>
+    <string name="uzur_tamat_awal">End early</string>
+    <string name="uzur_tajuk">Haid / Nifas</string>
+    <string name="uzur_haid">Haid · 7 days</string>
+    <string name="uzur_nifas">Nifas · 40 days</string>
+    <string name="uzur_mula">Start</string>
+    <string name="uzur_tamat">End</string>
+    <string name="uzur_simpan">Save</string>
+    <string name="uzur_padam">Delete record</string>
+    <string name="uzur_batal">Cancel</string>
+    <string name="uzur_gagal">Could not save. Try again.</string>
+    <string name="uzur_label_haid">Excused (haid)</string>
+    <string name="uzur_label_nifas">Excused (nifas)</string>
+    <string name="uzur_nota">If your period ended within a prayer\'s time, that prayer is still due.</string>
+    <string name="uzur_qada_solat">Qada Solat</string>
 </resources>

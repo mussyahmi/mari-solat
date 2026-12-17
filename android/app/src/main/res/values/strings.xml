@@ -386,4 +386,22 @@
     <string name="zon_dikesan">Zon dikesan: %1$s.</string>
     <string name="lagi_buka_peta">Dibuka di Google Maps</string>
     <string name="lagi_buka_pelayar">Dibuka di pelayar</string>
+    <!-- Haid / Nifas (uzur): salinan sama dengan web dan iOS. -->
+    <string name="uzur_butang">Haid / Nifas</string>
+    <string name="uzur_haid_hingga">Haid hingga %1$s</string>
+    <string name="uzur_nifas_hingga">Nifas hingga %1$s</string>
+    <string name="uzur_tamat_awal">Tamat awal</string>
+    <string name="uzur_tajuk">Haid / Nifas</string>
+    <string name="uzur_haid">Haid · 7 hari</string>
+    <string name="uzur_nifas">Nifas · 40 hari</string>
+    <string name="uzur_mula">Mula</string>
+    <string name="uzur_tamat">Tamat</string>
+    <string name="uzur_simpan">Simpan</string>
+    <string name="uzur_padam">Padam rekod</string>
+    <string name="uzur_batal">Batal</string>
+    <string name="uzur_gagal">Tidak dapat menyimpan. Cuba lagi.</string>
+    <string name="uzur_label_haid">Uzur (haid)</string>
+    <string name="uzur_label_nifas">Uzur (nifas)</string>
+    <string name="uzur_nota">Jika uzur anda tamat dalam waktu sesuatu solat, solat itu masih perlu ditunaikan.</string>
+    <string name="uzur_qada_solat">Qada Solat</string>
 </resources>

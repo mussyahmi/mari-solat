@@ -57,6 +57,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -100,6 +101,8 @@ import app.marisolat.MariSolatApp
 import app.marisolat.R
 import app.marisolat.amalan.SLOT
 import app.marisolat.amalan.unitPapar
+import app.marisolat.amalan.Uzur
+import app.marisolat.amalan.uzurPada
 import app.marisolat.solat.Fasa
 import app.marisolat.solat.MYT
 import app.marisolat.solat.Seterusnya
@@ -195,6 +198,7 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
     val mengesan by vm.mengesan.collectAsState()
     val ralat by vm.ralatLokasi.collectAsState()
     val pengguna by vm.akaun.pengguna.collectAsState()
+    val senaraiUzur by bekas.uzur.senarai.collectAsState()
     val tunjukPrivasi by vm.tunjukPrivasi.collectAsState(initial = false)
 
     LifecycleResumeEffect(Unit) {
@@ -263,6 +267,8 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
             // Status hari ini didengar sebaik zon diketahui, bukan selepas muatan tiba.
             val uid = pengguna?.uid
             val tarikhStr = hariIni.toString()
+            // Hari uzur: tiada cincin dan tiada solat ditanda siap di langit; lencana kelabu di bawah.
+            val uzurHariIni = if (uid == null) null else uzurPada(senaraiUzur, tarikhStr)
             val status by remember(uid, tarikhStr) {
                 if (uid == null) kotlinx.coroutines.flow.flowOf(null) else vm.status(uid, tarikhStr)
             }.collectAsState(initial = null)
@@ -281,9 +287,9 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
                     KadLangit(
                         hari, offset, sterus, kini, t, bahasa,
                         semalam = m.semalam, esok = m.esok,
-                        ditunai = if (offset == 0) status?.solat.orEmpty() else emptySet(),
+                        ditunai = if (offset == 0 && uzurHariIni == null) status?.solat.orEmpty() else emptySet(),
                         // Cincin kemajuan: hanya bila log masuk dan hari ini; kiraan sama seperti "Solat x/5".
-                        cincin = if (offset == 0 && uid != null) status?.solat?.size else null,
+                        cincin = if (offset == 0 && uid != null && uzurHariIni == null) status?.solat?.size else null,
                         onCincin = onBukaJejak,
                         onTukar = onBukaTetapan,
                         onLaman = { bukaLaman(konteks, it) },
@@ -295,7 +301,7 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
                     val s = status
                     when {
                         uid == null -> if (!privasi) StatusMasuk(onBukaJejak)
-                        s != null -> StatusHariIni(s, hari, kini, bahasa, onBukaJejak)
+                        s != null -> StatusHariIni(s, hari, kini, bahasa, uzurHariIni, onBukaJejak)
                     }
                 }
             }
@@ -894,23 +900,26 @@ private fun slotSemasa(h: WaktuHari, kini: Instant): String? = when {
 
 /** Ringkasan baca sahaja (StatusHariIni web): lencana solat, segmen zikir dan bacaan Al-Quran. */
 @Composable
-private fun StatusHariIni(s: StatusIbadah, hari: WaktuHari, kini: Instant, bahasa: String, onBuka: () -> Unit) {
+private fun StatusHariIni(s: StatusIbadah, hari: WaktuHari, kini: Instant, bahasa: String, uzur: Uzur?, onBuka: () -> Unit) {
     val konteks = LocalContext.current
-    val semasa = slotSemasa(hari, kini)
+    // Uzur hari ini: lencana solat kelabu, tiada tanda semak atau sorotan waktu semasa.
+    val semasa = if (uzur == null) slotSemasa(hari, kini) else null
     val sempadan = MaterialTheme.colorScheme.outlineVariant
     Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         TajukBahagian(Icons.Outlined.Checklist, stringResource(R.string.status_tajuk))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Kad(Modifier.fillMaxWidth()) {
-            BarisStatus(stringResource(R.string.status_solat), null, "${s.solat.size}/${SLOT.size}", pertama = true) {
+            val kananSolat = if (uzur == null) "${s.solat.size}/${SLOT.size}"
+            else stringResource(if (uzur.jenis == "haid") R.string.uzur_label_haid else R.string.uzur_label_nifas)
+            BarisStatus(stringResource(R.string.status_solat), null, kananSolat, pertama = true) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     SLOT.forEach { sl ->
                         val w = waktuSlot(sl)
-                        val sudah = sl in s.solat
+                        val sudah = uzur == null && sl in s.solat
                         val warna = warnaWaktu(w)
                         val kini_ = semasa == sl && !sudah
                         Box(
-                            Modifier.weight(1f).clip(CircleShape)
+                            Modifier.weight(1f).alpha(if (uzur != null) 0.55f else 1f).clip(CircleShape)
                                 .background(if (sudah) warnaWaktuLembut(w) else Color.Transparent)
                                 .drawBehind {
                                     if (!sudah) {

@@ -21,6 +21,10 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
 import app.marisolat.ui.rememberSkrolKepala
 import app.marisolat.ui.ruangAtas
@@ -106,7 +110,7 @@ private fun Context.aktiviti(): Activity? {
 }
 
 @Composable
-fun JejakSkrin(bahasa: String) {
+fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
     val konteks = LocalContext.current
     val bekas = (konteks.applicationContext as MariSolatApp).container
     val vm: JejakViewModel = viewModel(factory = JejakViewModel.Kilang(bekas))
@@ -122,6 +126,7 @@ fun JejakSkrin(bahasa: String) {
     val hariIni by vm.hariIni.collectAsState()
     val dipilih by vm.dipilih.collectAsState()
     val hijri by vm.hijri.collectAsState()
+    val uzur by bekas.uzur.senarai.collectAsState()
     val ralatMasuk by vm.ralatMasuk.collectAsState()
     val sedangMasuk by vm.sedangMasuk.collectAsState()
 
@@ -168,7 +173,7 @@ fun JejakSkrin(bahasa: String) {
                     ButangPil(stringResource(R.string.data_cuba_lagi), onClick = vm::cubaLagi)
                 }
             } else {
-                Kandungan(vm, d, lokal, hariIni, dipilih, hijri, bahasa, konteks)
+                Kandungan(vm, d, lokal, hariIni, dipilih, hijri, bahasa, konteks, uzur, bekas.uzur, onBukaQada)
             }
         }
     }
@@ -195,6 +200,7 @@ private fun KadMasuk(sedang: Boolean, ralat: Boolean, onMasuk: () -> Unit) {
 private fun Kandungan(
     vm: JejakViewModel, d: DataJejak, lokal: Map<Pair<String, String>, LogHari>,
     hariIni: String, dipilih: String, hijri: Hijri, bahasa: String, konteks: Context,
+    uzur: List<Uzur>, storUzur: StorUzur, onBukaQada: () -> Unit,
 ) {
     val susun = remember(d.amalan) { susunAmalan(d.amalan) }
     val dari = remember(hariIni) { tambahHari(hariIni, -29) }
@@ -206,15 +212,16 @@ private fun Kandungan(
             (d.log[id] ?: emptyMap()) + tambah
         }
     }
-    val nilaian = remember(susun, log, hijri, hariIni) {
-        susun.associate { a -> a.id to nilai(a, log[a.id] ?: emptyMap(), dari, hariIni, hariIni, hijri) }
+    val nilaian = remember(susun, log, hijri, hariIni, uzur) {
+        susun.associate { a -> a.id to nilai(a, log[a.id] ?: emptyMap(), dari, hariIni, hariIni, hijri, uzur) }
     }
     val ringkas: Map<String, Double?> = remember(nilaian, dari, hariIni) {
         val hari = generateSequence(dari) { if (it < hariIni) tambahHari(it, 1) else null }.toList()
         hari.associateWith { s -> ringkasHari(nilaian.values.mapNotNull { it.petak[s] }) }
     }
 
-    if (susun.isEmpty()) {
+    // Hari uzur tetap memaparkan bahagian Solat (kelabu) walaupun belum ada amalan Solat.
+    if (susun.isEmpty() && uzurPada(uzur, dipilih) == null) {
         Text(stringResource(R.string.jejak_kosong), color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
@@ -252,22 +259,36 @@ private fun Kandungan(
         },
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        val nampak = susun.filter { dijadualkan(it, dipilih, hijri) }
+        val nampak = susun.filter { dijadualkan(it, dipilih, hijri, uzur) }
+        val uzurHari = uzurPada(uzur, dipilih)
+        // Pada hari uzur Solat tidak dijadualkan, tetapi kadnya tetap dipaparkan (kelabu). Tanpa amalan
+        // Solat (akaun baharu), kad sementara dipaparkan; tiada jalan mencipta Solat pada hari uzur.
+        val solatAda = susun.firstOrNull { it.jenis == "solat" }
+        val solatSementara = Amalan(id = "solat-uzur", nama = stringResource(R.string.status_solat), jenis = "solat", mula = hariIni, susunan = -1)
+        val papar = if (uzurHari == null) nampak
+        else listOfNotNull(solatSementara.takeIf { solatAda == null }) +
+            susun.filter { it.jenis == "solat" || dijadualkan(it, dipilih, hijri, uzur) }
         if (nampak.isNotEmpty()) {
             val siapHari = nampak.count { a ->
-                val p = nilai(a, log[a.id] ?: emptyMap(), dipilih, dipilih, hariIni, hijri).petak[dipilih]
+                val p = nilai(a, log[a.id] ?: emptyMap(), dipilih, dipilih, hariIni, hijri, uzur).petak[dipilih]
                 p is Petak.Penuh || p is Petak.Qada
             }
             KadRingkasHari(siapHari, nampak.size)
         }
-        if (nampak.isEmpty()) {
+        // Solat yang dikelabukan bukan sebab mesej "tiada jadual" dipaparkan.
+        if (papar.isEmpty()) {
             Text(stringResource(R.string.jejak_tiada_jadual), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        nampak.forEach { a ->
+        if (papar.none { it.jenis == "solat" }) ButangUzur(storUzur, hariIni)
+        papar.forEach { a ->
             val l = log[a.id]?.get(dipilih)
             val ubah = { r: (LogHari?) -> LogHari -> vm.ubah(a.id, dipilih, r) }
             when {
-                a.jenis == "solat" -> KadSolat(a, l) { w -> ubah { togolSolat(it, w) } }
+                a.jenis == "solat" -> {
+                    ButangUzur(storUzur, hariIni)
+                    KadSolat(a, l, uzurHari?.jenis) { w -> ubah { togolSolat(it, w) } }
+                    if (hariSelepasUzur(uzur, dipilih) != null) NotaUzur(onBukaQada)
+                }
                 a.jenis == "zikir" -> KadZikir(a, l) { w, id -> ubah { togolZikir(it, w, id, a.item.orEmpty().map { z -> z.id }) } }
                 adalahQuran(a) -> {
                     val baki = if (dipilih <= hariIni) bakiSebelum(a, log[a.id] ?: emptyMap(), dipilih, hariIni, hijri) else 0
@@ -284,6 +305,22 @@ private fun Kandungan(
             }
         }
     }
+}
+
+/** Nota pada hari pertama bersih selepas uzur: solat yang waktunya baru bermula masih wajib, dengan pautan ke Qada. */
+@Composable
+private fun NotaUzur(onBukaQada: () -> Unit) {
+    val skema = MaterialTheme.colorScheme
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = skema.onSurfaceVariant)) { append(stringResource(R.string.uzur_nota) + " ") }
+            withStyle(SpanStyle(color = skema.primary, fontWeight = FontWeight.SemiBold, textDecoration = TextDecoration.Underline)) {
+                append(stringResource(R.string.uzur_qada_solat))
+            }
+        },
+        style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onBukaQada),
+    )
 }
 
 /** Label kecil (Hari ini / Semalam) dan tarikh paparan, dengan anak panah hari sebelum dan selepas. */

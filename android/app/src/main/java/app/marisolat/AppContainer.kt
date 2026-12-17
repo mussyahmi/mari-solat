@@ -7,6 +7,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.credentials.CredentialManager
 import app.marisolat.akaun.Akaun
 import app.marisolat.akaun.StorSamaran
+import app.marisolat.amalan.StorUzur
 import app.marisolat.azan.PenjadualAzan
 import app.marisolat.peringatan.StorPeringatan
 import app.marisolat.peringatan.SumberTeks
@@ -42,6 +43,9 @@ class AppContainer(context: Context) {
 
     /** Nama samaran dikongsi lembaran akaun dan Tetapan. */
     val samaran = StorSamaran(akaun, skop)
+
+    /** Rekod uzur (haid / nifas) pengguna semasa, dikongsi Jejak dan Hari ini. */
+    val uzur = StorUzur(akaun, skop)
 
     /** Peringatan: topik dan simpanan di DataStore, teks di cakera selepas dibaca sekali. */
     val peringatan = StorPeringatan(ds)

@@ -307,7 +307,7 @@ fun Kerangka() {
                                     PeringatanSkrin(t.bahasa, onKembali = { nav.popBackStack() })
                                 }
                             }
-                            skrin(Tab.JEJAK) { JejakSkrin(t.bahasa) }
+                            skrin(Tab.JEJAK) { JejakSkrin(t.bahasa, onBukaQada = { ke(Tab.QADA) }) }
                             skrin(Tab.QADA) { QadaSkrin(t.bahasa, onSamaran = { pilihSamaran = true }) }
                             skrin(Tab.KIBLAT) { KiblatSkrin(t.bahasa) }
                             skrin(Tab.LAGI) {

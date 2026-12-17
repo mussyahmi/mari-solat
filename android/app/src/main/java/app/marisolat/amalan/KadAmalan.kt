@@ -136,6 +136,7 @@ private fun CipTogol(
     sempadan: Color,
     sempadanAktif: Color,
     labelAksesibiliti: String? = null,
+    enabled: Boolean = true,
     aksi: () -> Unit,
 ) {
     val bentuk = CircleShape
@@ -146,7 +147,7 @@ private fun CipTogol(
             .clip(bentuk)
             .background(if (aktif) latarAktif else Color.Transparent)
             .border(1.dp, if (aktif) sempadanAktif else sempadan, bentuk)
-            .clickable(role = Role.Checkbox, onClick = aksi)
+            .clickable(enabled = enabled, role = Role.Checkbox, onClick = aksi)
             .semantics(mergeDescendants = true) {
                 selected = aktif
                 if (labelAksesibiliti != null) contentDescription = labelAksesibiliti
@@ -167,18 +168,31 @@ private fun CipTogol(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun KadSolat(a: Amalan, log: LogHari?, onTogol: (Waktu) -> Unit) {
+fun KadSolat(a: Amalan, log: LogHari?, uzur: String? = null, onTogol: (Waktu) -> Unit) {
     val dibuat = log?.solat.orEmpty()
-    KadDasar(a, stringResource(R.string.jejak_solat_siap, dibuat.count { it in SLOT })) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            WAKTU_FARDU.forEach { w ->
-                val nama = stringResource(labelWaktuFardu(w))
-                CipTogol(
-                    nama, aktif = w.name.lowercase() in dibuat,
-                    latarAktif = warnaWaktu(w), teksAktif = Color.White, ikonAktif = Color.White,
-                    sempadan = warnaWaktu(w).copy(alpha = 0.5f), sempadanAktif = Color.Transparent,
-                    labelAksesibiliti = stringResource(R.string.jejak_tanda_solat, nama),
-                ) { onTogol(w) }
+    // Gaya "tidak dijadualkan hari ini" yang sama (opacity-55 web): kad dipudarkan dan tidak boleh ditanda.
+    Box(Modifier.alpha(if (uzur != null) 0.55f else 1f)) {
+        KadDasar(a, stringResource(R.string.jejak_solat_siap, dibuat.count { it in SLOT })) {
+            if (uzur != null) {
+                Text(
+                    stringResource(if (uzur == "haid") R.string.uzur_label_haid else R.string.uzur_label_nifas),
+                    style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                WAKTU_FARDU.forEach { w ->
+                    val nama = stringResource(labelWaktuFardu(w))
+                    CipTogol(
+                        nama, aktif = w.name.lowercase() in dibuat,
+                        latarAktif = warnaWaktu(w), teksAktif = Color.White, ikonAktif = Color.White,
+                        sempadan = warnaWaktu(w).copy(alpha = 0.5f), sempadanAktif = Color.Transparent,
+                        labelAksesibiliti = stringResource(R.string.jejak_tanda_solat, nama),
+                        enabled = uzur == null,
+                    ) { onTogol(w) }
+                }
             }
         }
     }
