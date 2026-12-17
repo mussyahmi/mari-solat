@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,7 +27,6 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -83,7 +81,6 @@ import app.marisolat.ui.ButangPil
 import app.marisolat.ui.CipIkon
 import app.marisolat.ui.Kad
 import app.marisolat.ui.LocalSnackKaca
-import app.marisolat.ui.PilSegmen
 import app.marisolat.ui.rememberSkrolKepala
 import app.marisolat.ui.ruangAtas
 import app.marisolat.ui.ruangBawah
@@ -442,7 +439,7 @@ private fun KadBakiQada(rekod: RekodQada, sibuk: Boolean, bahasa: String, onKada
                 style = MaterialTheme.typography.bodyMedium, color = lembut, textAlign = TextAlign.End,
             )
         }
-        if (jumlah > 0 || rekod.streak > 0) {
+        if (jumlah > 0 || anggaran != null) {
             Row(
                 Modifier.padding(top = 16.dp).fillMaxWidth().height(IntrinsicSize.Min)
                     .clip(RoundedCornerShape(16.dp)).background(skema.surfaceContainer.copy(alpha = 0.6f))

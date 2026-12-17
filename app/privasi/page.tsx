@@ -120,7 +120,7 @@ const en: typeof ms = {
       tajuk: 'Deleting your data',
       titik: [
         'Delete account in Settings (on the website or in the Android and iPhone apps) removes your Ibadah Tracker and Qada records and sign-in account.',
-        'All website visit statistics are not deleted automatically. Email us to have them removed.',
+        'Website visit statistics aren\'t deleted automatically. Email us to have them removed.',
         'You can ask for full deletion by contacting us below.',
       ],
     },

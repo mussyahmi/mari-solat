@@ -77,8 +77,6 @@ final class StorQada {
         }
         // Simpanan sedang berjalan: dipasang bila ia selesai (lihat `menulis`).
         guard !menyimpan else { muatTertunda = true; return }
-        generasi += 1
-        memuat = true
         pasang(uid: u)
     }
 

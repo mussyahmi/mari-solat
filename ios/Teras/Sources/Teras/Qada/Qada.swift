@@ -124,7 +124,6 @@ public struct RekodQada: Equatable, Sendable {
 public struct HasilLog: Equatable {
     public var rekod: RekodQada
     public var dikurang: Int
-    public var logPertamaHariIni: Bool
 }
 
 public struct Anggaran: Equatable {
@@ -203,7 +202,7 @@ public func logQada(_ r: RekodQada, input: KiraQada, hariIni: String, kini: Stri
         h.solatDikemaskini = dilog.map(\.rawValue).joined(separator: ", ")
         h.masaDikemaskini = kini
     }
-    return HasilLog(rekod: h, dikurang: dikurang, logPertamaHariIni: !sudahLog)
+    return HasilLog(rekod: h, dikurang: dikurang)
 }
 
 /// Satu ketikan: input baharu untuk [logQada], atau nil jika tiada perubahan.

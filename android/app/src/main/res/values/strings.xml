@@ -142,7 +142,7 @@
     <string name="tetapan_log_keluar">Log keluar</string>
     <string name="tetapan_padam">Padam akaun</string>
     <string name="tetapan_padam_tajuk">Padam akaun?</string>
-    <string name="tetapan_padam_isi">Ini akan memadam akaun anda dan semua rekod Jejak Ibadah dan Qada anda, termasuk di laman web MariSolat dan aplikasi iPhone. Tindakan ini tidak boleh dibatalkan.</string>
+    <string name="tetapan_padam_isi">Ini akan memadam akaun anda dan semua rekod Jejak Ibadah dan Qada, termasuk di laman web MariSolat dan aplikasi iPhone. Tindakan ini tidak boleh dibatalkan.</string>
     <string name="tetapan_padam_sahkan">Padam</string>
     <string name="tetapan_batal">Batal</string>
     <string name="tetapan_memadam">Memadam akaun…</string>

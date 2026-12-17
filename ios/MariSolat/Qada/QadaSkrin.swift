@@ -184,7 +184,6 @@ struct QadaSkrin: View {
                 onMenaip: { qada.aturMenaip($0) }
             )
         }
-        .padding(.top, 24)
     }
 
     private func masuk() {
@@ -430,7 +429,8 @@ struct RangkaQada: View {
                 }
                 .padding(.top, 8)
             }
-            .padding(.top, 8)
+            // Jarak 16 + 16 = 32pt di bawah kad baki, sama seperti RekodQadaTab.
+            .padding(.top, 16)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T.teks("qada_memuat"))

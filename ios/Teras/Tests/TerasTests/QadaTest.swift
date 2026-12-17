@@ -45,6 +45,137 @@ final class QadaTest: XCTestCase {
         XCTAssertEqual(tarikhTempatan(d, kalendar: islam("Europe/London")), "2026-12-08")
     }
 
+    func testAnggaranSiapKalendarIslam() {
+        let d = kalendarMYT.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 12))!
+        let a = anggaranSiap(jumlah: 30, kadar: 1, bahasa: "ms", kini: d, kalendar: islam())!
+        XCTAssertEqual(tarikhTempatan(a.tarikh, kalendar: kalendarMYT), "2027-01-08")
+    }
+
+    func testBolehBatal() {
+        XCTAssertTrue(bolehBatal(rekod(logTerakhir: hariIni), hariIni: hariIni))
+        // Selepas tengah malam (dan merentas bulan): log semalam tidak boleh dibatalkan.
+        XCTAssertFalse(bolehBatal(rekod(logTerakhir: "2026-11-30"), hariIni: "2026-12-01"))
+        XCTAssertFalse(bolehBatal(rekod(logTerakhir: ""), hariIni: hariIni))
+    }
+
+    func testMuatRekod() {
+        var r = muatRekod(rekod(streak: 3, logTerakhir: "2026-12-07"), hariIni: hariIni)
+        XCTAssertEqual(r.rekod.streak, 3); XCTAssertFalse(r.tulisSemula)
+        r = muatRekod(rekod(streak: 3, logTerakhir: "2026-12-06"), hariIni: hariIni)
+        XCTAssertEqual(r.rekod.streak, 0); XCTAssertTrue(r.tulisSemula)
+        r = muatRekod(rekod(streak: 0, logTerakhir: "2026-12-06"), hariIni: hariIni)
+        XCTAssertEqual(r.rekod.streak, 0); XCTAssertFalse(r.tulisSemula)
+        r = muatRekod(rekod(streak: 4, logTerakhir: "2026-11-30"), hariIni: "2026-12-01")
+        XCTAssertEqual(r.rekod.streak, 0); XCTAssertTrue(r.tulisSemula)
+        r = muatRekod(rekod(logTerakhir: "2026-12-08", logHariIni: k(2), sebelumLog: k(5)), hariIni: hariIni)
+        XCTAssertEqual(r.rekod.logHariIni, .kosong); XCTAssertNil(r.rekod.sebelumLog)
+        r = muatRekod(rekod(logTerakhir: "2026-12-09", logHariIni: k(2), sebelumLog: k(5)), hariIni: hariIni)
+        XCTAssertEqual(r.rekod.logHariIni, k(2)); XCTAssertEqual(r.rekod.sebelumLog, k(5))
+    }
+
+    func testLogQada() {
+        // A
+        let a = logQada(rekod(kira: k(10), streak: 3, logTerakhir: "2026-12-08"),
+                        input: k(1), hariIni: hariIni, kini: kini)
+        XCTAssertEqual(a.rekod.kira, k(9))
+        XCTAssertEqual(a.rekod.logHariIni, k(1))
+        XCTAssertEqual(a.rekod.sebelumLog, k(10))
+        XCTAssertEqual(a.rekod.streak, 4)
+        XCTAssertEqual(a.rekod.logTerakhir, hariIni)
+        XCTAssertEqual(a.rekod.solatDikemaskini, "subuh")
+        XCTAssertEqual(a.rekod.masaDikemaskini, kini)
+        XCTAssertEqual(a.dikurang, 1)
+        // B
+        let b = logQada(a.rekod, input: k(2), hariIni: hariIni, kini: kini)
+        XCTAssertEqual(b.rekod.kira, k(8))
+        XCTAssertEqual(b.rekod.logHariIni, k(2))
+        XCTAssertEqual(b.rekod.sebelumLog, k(10))
+        XCTAssertEqual(b.rekod.streak, 4)
+        XCTAssertEqual(b.dikurang, 2)
+        // C
+        let c = logQada(rekod(kira: k(5), streak: 5, logTerakhir: "2026-12-06"),
+                        input: k(1), hariIni: hariIni, kini: kini)
+        XCTAssertEqual(c.rekod.streak, 1)
+        // D
+        let d = logQada(rekod(kira: k(5), streak: 7, logTerakhir: "2026-11-30"),
+                        input: k(1), hariIni: "2026-12-01", kini: kini)
+        XCTAssertEqual(d.rekod.streak, 1)
+        // E
+        let e = logQada(rekod(kira: k(1)), input: k(3), hariIni: hariIni, kini: kini)
+        XCTAssertEqual(e.rekod.kira, k(0)); XCTAssertEqual(e.dikurang, 1)
+        // F
+        var asalF = rekod(streak: 2, logTerakhir: "2026-12-08")
+        asalF.solatDikemaskini = "asar"
+        let f = logQada(asalF, input: .kosong, hariIni: hariIni, kini: kini)
+        XCTAssertEqual(f.rekod.streak, 3); XCTAssertEqual(f.rekod.logTerakhir, hariIni)
+        XCTAssertEqual(f.dikurang, 0)
+        XCTAssertEqual(f.rekod.solatDikemaskini, "asar")
+        // G
+        let g = logQada(b.rekod, input: k(1), hariIni: hariIni, kini: kini)
+        XCTAssertEqual(g.rekod.kira, k(9))
+        // H
+        let h = logQada(rekod(kira: k(3, 2)), input: k(1, 1), hariIni: hariIni, kini: kini)
+        XCTAssertEqual(h.rekod.solatDikemaskini, "subuh, zohor")
+        // N
+        let n = logQada(a.rekod, input: k(1), hariIni: "2026-12-10", kini: kini)
+        XCTAssertEqual(n.rekod.kira, k(8)); XCTAssertEqual(n.rekod.sebelumLog, k(9))
+        XCTAssertEqual(n.rekod.streak, 5)
+    }
+
+    func testQadaSatu() {
+        XCTAssertNil(qadaSatu(rekod(), solat: .subuh, delta: 1, hariIni: hariIni))
+        let a = logQada(rekod(kira: k(10), streak: 3, logTerakhir: "2026-12-08"),
+                        input: k(1), hariIni: hariIni, kini: kini).rekod
+        XCTAssertEqual(qadaSatu(a, solat: .subuh, delta: 1, hariIni: hariIni), k(2))
+        XCTAssertEqual(qadaSatu(a, solat: .subuh, delta: -1, hariIni: hariIni), k(0))
+        XCTAssertNil(qadaSatu(a, solat: .zohor, delta: -1, hariIni: hariIni))
+        let penuh = rekod(kira: .kosong, logTerakhir: hariIni, logHariIni: k(2))
+        XCTAssertNil(qadaSatu(penuh, solat: .subuh, delta: 1, hariIni: hariIni))
+    }
+
+    func testBatalLog() {
+        var r = rekod(kira: k(8), streak: 4, logTerakhir: "2026-12-09", logHariIni: k(2), sebelumLog: k(10))
+        var u = batalLog(r)
+        XCTAssertEqual(u.kira, k(10)); XCTAssertEqual(u.streak, 3)
+        XCTAssertEqual(u.logTerakhir, ""); XCTAssertNil(u.sebelumLog)
+        XCTAssertEqual(u.logHariIni, k(2))
+        r.sebelumLog = nil
+        XCTAssertEqual(batalLog(r).kira, k(8))
+        r.streak = 0
+        XCTAssertEqual(batalLog(r).streak, 0)
+        u = batalLog(r); XCTAssertEqual(u.logTerakhir, "")
+    }
+
+    func testUbahKiraKadar() {
+        let r = ubahKira(rekod(kira: k(2)), solat: .subuh, nilai: -3, kini: kini)
+        XCTAssertEqual(r.kira.subuh, 0)
+        XCTAssertEqual(r.solatDikemaskini, "subuh"); XCTAssertEqual(r.masaDikemaskini, kini)
+        XCTAssertEqual(ubahKadar(.baharu, delta: -1).kadarHarian, 1)
+        XCTAssertEqual(ubahKadar(.baharu, delta: 1).kadarHarian, 2)
+    }
+
+    func testAnggaranSiap() {
+        var kal = Calendar.current
+        kal.timeZone = TimeZone.current
+        let sekarang = Date(timeIntervalSince1970: 1_796_000_000)
+        XCTAssertNil(anggaranSiap(jumlah: 0, kadar: 1, bahasa: "ms", kini: sekarang))
+        var a = anggaranSiap(jumlah: 1, kadar: 1, bahasa: "ms", kini: sekarang)!
+        XCTAssertEqual(a.label, "Esok"); XCTAssertEqual(a.nilai, 1)
+        a = anggaranSiap(jumlah: 10, kadar: 1, bahasa: "ms", kini: sekarang)!
+        XCTAssertEqual(a.nilai, 10); XCTAssertEqual(a.unit, "hari"); XCTAssertEqual(a.label, "10 hari lagi")
+        XCTAssertEqual(a.tarikh, kal.date(byAdding: .day, value: 10, to: sekarang)!)
+        a = anggaranSiap(jumlah: 60, kadar: 1, bahasa: "ms", kini: sekarang)!
+        XCTAssertEqual(a.nilai, 2); XCTAssertEqual(a.label, "2 bulan lagi"); XCTAssertEqual(a.unit, "bulan")
+        a = anggaranSiap(jumlah: 65, kadar: 1, bahasa: "ms", kini: sekarang)!
+        XCTAssertEqual(a.label, "2 bulan 5 hari lagi")
+        a = anggaranSiap(jumlah: 400, kadar: 1, bahasa: "ms", kini: sekarang)!
+        XCTAssertEqual(a.label, "1 tahun 1 bulan lagi"); XCTAssertEqual(a.nilai, 1); XCTAssertEqual(a.unit, "tahun")
+        a = anggaranSiap(jumlah: 400, kadar: 1, bahasa: "en", kini: sekarang)!
+        XCTAssertEqual(a.label, "1 year 1 month to go"); XCTAssertEqual(a.unit, "year")
+        a = anggaranSiap(jumlah: 3, kadar: 2, bahasa: "ms", kini: sekarang)!
+        XCTAssertEqual(a.nilai, 2)
+    }
+
     func testPetaRekod() {
         let kosong = RekodQada(peta: [:])
         XCTAssertEqual(kosong.kadarHarian, 1)

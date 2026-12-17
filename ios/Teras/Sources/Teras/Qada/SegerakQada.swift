@@ -57,9 +57,8 @@ public func tamatSegerak(adaSandaran: Bool, rekodDimuat: Bool) -> TamatSegerak {
     return rekodDimuat ? .tunggu : .gagal
 }
 
-/// Hari baharu (atau bulan baharu) semasa skrin terbuka: pasang semula pendengar, supaya streak,
-/// log hari ini dan dokumen peserta bulan ini dikira untuk tarikh baharu. Tidak semasa simpanan atau
-/// menaip; cuba lagi pada semakan seterusnya.
+/// Hari baharu semasa skrin terbuka: pasang semula pendengar, supaya streak dan log hari ini
+/// dikira untuk tarikh baharu. Tidak semasa simpanan atau menaip; cuba lagi pada semakan seterusnya.
 public func patutPasangSemula(hariPasang: String, hariIni: String, menyimpan: Bool, menaip: Bool) -> Bool {
     hariPasang != hariIni && !menyimpan && !menaip
 }

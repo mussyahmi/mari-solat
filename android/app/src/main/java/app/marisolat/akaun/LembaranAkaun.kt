@@ -52,7 +52,6 @@ fun LembaranAkaun(
                 ikon = Icons.Outlined.History, warna = 2,
                 label = stringResource(R.string.laman_qada),
                 nilai = baki?.let { stringResource(R.string.akaun_baki, it) } ?: stringResource(R.string.akaun_belum_bermula),
-                utama = false,
                 onKetik = { tutup { onQada() } },
             )
             OutlinedButton(
@@ -69,7 +68,7 @@ fun LembaranAkaun(
 }
 
 @Composable
-private fun BarisAkaun(ikon: ImageVector, warna: Int, label: String, nilai: String, utama: Boolean, onKetik: () -> Unit) {
+private fun BarisAkaun(ikon: ImageVector, warna: Int, label: String, nilai: String, onKetik: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
@@ -83,8 +82,8 @@ private fun BarisAkaun(ikon: ImageVector, warna: Int, label: String, nilai: Stri
             Text(
                 nilai,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (utama) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (utama) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.Normal,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
         }
