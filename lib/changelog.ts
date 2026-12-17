@@ -27,6 +27,10 @@ export const CHANGELOG: Entri[] = [
       ms: ['Butang Haid / Nifas dalam Jejak Ibadah: tandakan tempoh uzur, dan Solat dikelabukan serta tidak dikira terlepas pada hari-hari itu'],
       en: ['Haid / Nifas button in Ibadah Tracker: mark your period, and Solat is greyed out and not counted as missed on those days'],
     },
+    baiki: {
+      ms: ['Cabaran Qada dan nama samaran dibuang. Qada Solat kini satu halaman, dan tiada apa-apa lagi dikongsi dengan pengguna lain'],
+      en: ['The Qada Challenge and nicknames are removed. Qada Solat is now one page, and nothing is shared with other users any more'],
+    },
   },
   {
     versi: '2.5.0',
