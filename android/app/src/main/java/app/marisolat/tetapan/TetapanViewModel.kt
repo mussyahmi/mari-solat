@@ -64,15 +64,6 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
     private val _logMasukGagal = MutableStateFlow(false)
     val logMasukGagal: StateFlow<Boolean> = _logMasukGagal.asStateFlow()
 
-    private val st get() = c.samaran
-    val samaran get() = st.samaran
-    val calon get() = st.calon
-    val samaranSibuk get() = st.sibuk
-    val samaranHasil get() = st.hasil
-    fun bukaSamaran() = st.buka()
-    fun janaCalon() = st.jana()
-    fun gunaSamaran(selesai: () -> Unit) = st.guna(selesai)
-
     init {
         viewModelScope.launch {
             c.akaun.pengguna.collect { u ->

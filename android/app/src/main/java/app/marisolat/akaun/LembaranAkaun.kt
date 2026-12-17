@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,29 +35,19 @@ import app.marisolat.ui.CipIkon
 import app.marisolat.ui.LembaranKaca
 
 /**
- * Lembaran akaun (ikon profil di kepala), sama seperti `ButangAkaun` web: nama samaran,
- * baki qada dan log keluar. Ketik nama samaran menutup lembaran ini dan membuka pemilih.
+ * Lembaran akaun (ikon profil di kepala), sama seperti `ButangAkaun` web: baki qada dan log keluar.
  */
 @Composable
 fun LembaranAkaun(
-    st: StorSamaran,
+    st: StorBakiQada,
     onTutup: () -> Unit,
-    onSamaran: () -> Unit,
     onQada: () -> Unit,
     onLogKeluar: () -> Unit,
 ) {
-    val samaran by st.samaran.collectAsState()
     val baki by st.bakiQada.collectAsState()
     LaunchedEffect(Unit) { st.muatQada() }
     LembaranKaca(onTutup = onTutup) { tutup ->
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            BarisAkaun(
-                ikon = Icons.Outlined.Person, warna = 0,
-                label = stringResource(R.string.samaran_label),
-                nilai = samaran ?: stringResource(R.string.samaran_pilih),
-                utama = samaran == null,
-                onKetik = { tutup { onSamaran() } },
-            )
             BarisAkaun(
                 ikon = Icons.Outlined.History, warna = 2,
                 label = stringResource(R.string.laman_qada),

@@ -105,11 +105,11 @@ import java.util.Locale
 
 /*
  * Tab Qada Solat: port app/qada-solat/page.tsx web dan QadaSkrin.swift iOS (rujukan rupa): kad log
- * masuk, kepala dengan pil nama samaran, kad baki, pil Rekod/Cabaran, rangka muat. Semua I/O dalam
+ * masuk, kepala, kad baki, rekod, rangka muat. Semua I/O dalam
  * QadaViewModel; logik tulen dalam Qada.kt.
  */
 
-// ---- Bantuan dikongsi (Rekod dan Cabaran) ----
+// ---- Bantuan dikongsi ----
 
 /** Ikon Lucide 24x24 bergaris 2 (sama dengan IKON_WAKTU web), diwarnakan oleh `Icon`. */
 private fun lucide(nama: String, vararg laluan: String): ImageVector =
@@ -230,29 +230,24 @@ internal fun ButangBulatQada(
     }
 }
 
-internal enum class TabQada { REKOD, CABARAN }
-
 // ---- Skrin ----
 
 @Composable
-fun QadaSkrin(bahasa: String, onSamaran: () -> Unit) {
+fun QadaSkrin(bahasa: String) {
     val konteks = LocalContext.current
     val aktiviti = LocalActivity.current
     val bekas = (konteks.applicationContext as MariSolatApp).container
     val vm: QadaViewModel = viewModel(factory = QadaViewModel.Kilang(bekas))
     val k by vm.keadaan.collectAsState()
     val pengguna by bekas.akaun.pengguna.collectAsState()
-    val samaranProfil by bekas.samaran.samaran.collectAsState()
     val uid = pengguna?.uid
     val snack = LocalSnackKaca.current
     val skop = rememberCoroutineScope()
 
     // uid yang muatnya sudah dimulakan; sebelum itu rangka dipaparkan (bukan sifar, bukan ralat).
     var dimuatUntuk by remember { mutableStateOf<String?>(null) }
-    // Akaun bertukar atau log keluar: kembali ke Rekod, tutup Ubah baki (seperti onChange(uid) iOS).
-    var tab by rememberSaveable(uid) { mutableStateOf(TabQada.REKOD) }
+    // Akaun bertukar atau log keluar: tutup Ubah baki (seperti onChange(uid) iOS).
     var ubahBaki by rememberSaveable(uid) { mutableStateOf(false) }
-    var bulan by rememberSaveable { mutableStateOf(pilihanBulan(LocalDate.now()).firstOrNull() ?: "2026-04") }
     var sedangMasuk by remember { mutableStateOf(false) }
     var ralatMasuk by remember { mutableStateOf(false) }
 
@@ -335,42 +330,21 @@ fun QadaSkrin(bahasa: String, onSamaran: () -> Unit) {
             uid == null -> KadMasukQada(sedangMasuk, ralatMasuk, ::masuk)
             k.rekodDimuat -> {
                 val sibuk = k.memuat || k.menyimpan
-                KepalaQada(samaranProfil ?: k.samaran, pengguna?.displayName ?: pengguna?.email) {
-                    bekas.samaran.buka()
-                    onSamaran()
-                }
-                KadBakiQada(k.rekod, k.cabaranSaya, sibuk, bahasa, vm::ubahKadar)
-                PilSegmen(
-                    listOf(TabQada.REKOD to stringResource(R.string.qada_tab_rekod), TabQada.CABARAN to stringResource(R.string.qada_tab_cabaran)),
-                    tab,
-                    Modifier.padding(top = 24.dp),
-                ) { tab = it }
-                when (tab) {
-                    TabQada.REKOD -> RekodQadaTab(
-                        rekod = k.rekod,
-                        hariIni = hariIni,
-                        sibuk = sibuk,
-                        ubahBaki = ubahBaki,
-                        onUbahBaki = { ubahBaki = it },
-                        onSatu = vm::qadaSatu,
-                        onBatal = vm::batal,
-                        onUbahKira = vm::ubahKira,
-                        onTambahKira = vm::tambahKira,
-                        onMenaip = vm::aturMenaip,
-                        ketikMedan = ketikMedan,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                    TabQada.CABARAN -> CabaranQadaTab(
-                        cabaranSaya = k.cabaranSaya,
-                        bersama = k.bersama,
-                        bulanBersama = k.bulanBersama,
-                        memuatBersama = k.memuatBersama,
-                        bulan = bulan,
-                        onBulan = { bulan = it },
-                        muatBersama = vm::muatBersama,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                }
+                KepalaQada()
+                KadBakiQada(k.rekod, sibuk, bahasa, vm::ubahKadar)
+                RekodQadaTab(
+                    rekod = k.rekod,
+                    hariIni = hariIni,
+                    sibuk = sibuk,
+                    ubahBaki = ubahBaki,
+                    onUbahBaki = { ubahBaki = it },
+                    onSatu = vm::qadaSatu,
+                    onBatal = vm::batal,
+                    onUbahKira = vm::ubahKira,
+                    onTambahKira = vm::tambahKira,
+                    onMenaip = vm::aturMenaip,
+                    ketikMedan = ketikMedan,
+                )
             }
             dimuatUntuk != uid || k.memuat -> RangkaQada()
             // Muat gagal: tiada tulisan sehingga muat berjaya, jadi tiada kawalan (bukan baki sifar).
@@ -435,49 +409,21 @@ private fun KadMasukQada(sedang: Boolean, ralat: Boolean, onMasuk: () -> Unit) {
 
 // ---- Kepala ----
 
-/** Tajuk halaman dan pil nama samaran (ketik untuk menukar). */
+/** Tajuk halaman. */
 @Composable
-private fun KepalaQada(samaran: String, namaAkaun: String?, onSamaran: () -> Unit) {
-    val skema = MaterialTheme.colorScheme
-    val labelSamaran = stringResource(R.string.qada_nama_samaran)
-    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(
-            stringResource(R.string.qada_tajuk),
-            style = paparan(36.sp, 40.sp),
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-        Row(
-            Modifier.heightIn(min = 48.dp).clip(CircleShape).background(skema.surfaceVariant)
-                .clickable(role = Role.Button, onClick = onSamaran)
-                .clearAndSetSemantics { contentDescription = "$labelSamaran, $samaran" }
-                .padding(start = 6.dp, end = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            val huruf = namaAkaun?.trim()?.firstOrNull()?.uppercaseChar()
-            if (huruf != null) {
-                Box(Modifier.size(32.dp).clip(CircleShape).background(skema.primary), contentAlignment = Alignment.Center) {
-                    Text(huruf.toString(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = skema.onPrimary)
-                }
-            } else {
-                Box(Modifier.size(32.dp).clip(CircleShape).background(skema.primaryContainer), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Person, null, tint = skema.onPrimaryContainer, modifier = Modifier.size(16.dp))
-                }
-            }
-            Text(
-                samaran,
-                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = skema.onSurface,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
+private fun KepalaQada() {
+    Text(
+        stringResource(R.string.qada_tajuk),
+        style = paparan(36.sp, 40.sp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).semantics { heading() },
+    )
 }
 
 // ---- Kad baki ----
 
 /** Jawapan utama skrin: baki qada, dengan kadar harian, streak dan anggaran siap sebaris di bawahnya. */
 @Composable
-private fun KadBakiQada(rekod: RekodQada, cabaranSaya: PesertaCabaran?, sibuk: Boolean, bahasa: String, onKadar: (Int) -> Unit) {
+private fun KadBakiQada(rekod: RekodQada, sibuk: Boolean, bahasa: String, onKadar: (Int) -> Unit) {
     val skema = MaterialTheme.colorScheme
     val p = LocalPalet.current
     val jumlah = rekod.kira.jumlah
@@ -496,7 +442,7 @@ private fun KadBakiQada(rekod: RekodQada, cabaranSaya: PesertaCabaran?, sibuk: B
                 style = MaterialTheme.typography.bodyMedium, color = lembut, textAlign = TextAlign.End,
             )
         }
-        if (jumlah > 0 || cabaranSaya != null || anggaran != null) {
+        if (jumlah > 0 || rekod.streak > 0) {
             Row(
                 Modifier.padding(top = 16.dp).fillMaxWidth().height(IntrinsicSize.Min)
                     .clip(RoundedCornerShape(16.dp)).background(skema.surfaceContainer.copy(alpha = 0.6f))
@@ -519,7 +465,7 @@ private fun KadBakiQada(rekod: RekodQada, cabaranSaya: PesertaCabaran?, sibuk: B
                     }
                 }
                 Pemisah()
-                val streak = cabaranSaya?.streak ?: rekod.streak
+                val streak = rekod.streak
                 Lajur(Icons.Outlined.LocalFireDepartment, 4, stringResource(R.string.qada_streak), Modifier.semantics(mergeDescendants = true) { }) {
                     Row(Modifier.height(28.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("$streak", Modifier.alignByBaseline(), style = angkaPaparan(20.sp), color = p.w[4])
@@ -583,8 +529,8 @@ private fun RowScope.Lajur(ikon: ImageVector, i: Int, label: String, modifier: M
 // ---- Rangka muat ----
 
 /**
- * Rangka muat (RangkaMuat web), blok demi blok dengan susun atur log masuk: tajuk dan pil samaran,
- * kad baki (tanpa jalur statistik), pil tab, tajuk "Baki mengikut waktu" dan butang, dua baris
+ * Rangka muat (RangkaMuat web), blok demi blok dengan susun atur log masuk: tajuk,
+ * kad baki (tanpa jalur statistik), tajuk "Baki mengikut waktu" dan butang, dua baris
  * nota, dan kad lima baris.
  */
 @Composable
@@ -597,10 +543,7 @@ private fun RangkaQada() {
         Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = labelMemuat },
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(R.string.qada_tajuk), Modifier.weight(1f), style = paparan(36.sp, 40.sp))
-            Box(Modifier.size(144.dp, 48.dp).clip(CircleShape).background(batang))
-        }
+        Text(stringResource(R.string.qada_tajuk), Modifier.fillMaxWidth().padding(bottom = 8.dp), style = paparan(36.sp, 40.sp))
         Row(
             Modifier.fillMaxWidth().clip(BentukKad).background(skema.primaryContainer).padding(16.dp),
             verticalAlignment = Alignment.Bottom,
@@ -615,14 +558,7 @@ private fun RangkaQada() {
             Spacer(Modifier.weight(1f))
             Box(Modifier.padding(bottom = 8.dp).size(144.dp, 14.dp).clip(CircleShape).background(atasAksen))
         }
-        // Pil tab dengan label tersembunyi, supaya lebarnya sama dengan pil sebenar.
-        Box(Modifier.padding(top = 24.dp).clip(CircleShape).background(batang)) {
-            PilSegmen(
-                listOf(0 to stringResource(R.string.qada_tab_rekod), 1 to stringResource(R.string.qada_tab_cabaran)),
-                -1, Modifier.alpha(0f),
-            ) { }
-        }
-        Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.qada_baki_mengikut_waktu), Modifier.weight(1f), style = paparan(24.sp, 30.sp))
                 Box(Modifier.clip(CircleShape).background(batang)) {

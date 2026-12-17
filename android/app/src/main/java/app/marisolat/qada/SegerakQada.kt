@@ -1,7 +1,6 @@
 package app.marisolat.qada
 
-// Segerak langsung Qada Solat: keputusan tulen untuk pendengar snapshot `users/{uid}/qada/counts`
-// dan `challenge/{bulan}/participants/{uid}`. Sama dengan `SegerakQada.swift` (Teras iOS) dan
+// Segerak langsung Qada Solat: keputusan tulen untuk pendengar snapshot `users/{uid}/qada/counts`. Sama dengan `SegerakQada.swift` (Teras iOS) dan
 // pembantu yang sama nama dalam `lib/qada.ts` web.
 
 /** Apa yang dibuat dengan satu snapshot dokumen yang tiba. */
@@ -39,14 +38,6 @@ fun tindakanSnapshot(
 fun patutTulisSemula(tulisSemula: Boolean, dariCache: Boolean, mentah: RekodQada, terakhir: RekodQada?): Boolean =
     tulisSemula && !dariCache && mentah != terakhir
 
-/**
- * Keadaan peserta sebelum log (untuk Batal) dilupakan bila log hari ini sudah tiada, atau bila
- * snapshot menunjukkan log hari ini diubah di peranti lain. Batal kemudian tidak menyentuh
- * dokumen peserta (seperti web bila ia tidak tahu).
- */
-fun lupakanSebelumCabaran(lama: RekodQada, baru: RekodQada, hariIni: String): Boolean =
-    baru.logTerakhir != hariIni || baru.logTerakhir != lama.logTerakhir || baru.logHariIni != lama.logHariIni
-
 /** Hasil bila pelayan tidak menjawab dalam masa menunggu (biasanya luar talian). */
 enum class TamatSegerak {
     /** Guna dokumen daripada cache (seperti bacaan sekali yang jatuh ke cache). */
@@ -74,8 +65,8 @@ fun tamatSegerak(adaSandaran: Boolean, rekodDimuat: Boolean): TamatSegerak = whe
 }
 
 /**
- * Hari baharu (atau bulan baharu) semasa skrin terbuka: pasang semula pendengar, supaya streak,
- * log hari ini dan dokumen peserta bulan ini dikira untuk tarikh baharu. Tidak semasa simpanan atau
+ * Hari baharu semasa skrin terbuka: pasang semula pendengar, supaya streak
+ * dan log hari ini dikira untuk tarikh baharu. Tidak semasa simpanan atau
  * menaip; cuba lagi pada semakan seterusnya.
  */
 fun patutPasangSemula(hariPasang: String, hariIni: String, menyimpan: Boolean, menaip: Boolean): Boolean =

@@ -137,7 +137,7 @@
     <string name="tetapan_log_keluar">Sign out</string>
     <string name="tetapan_padam">Delete account</string>
     <string name="tetapan_padam_tajuk">Delete account?</string>
-    <string name="tetapan_padam_isi">This deletes your account and all Ibadah Tracker and Qada records and your nickname, including on the MariSolat website and in the iPhone app. This can\'t be undone.</string>
+    <string name="tetapan_padam_isi">This deletes your account and all Ibadah Tracker and Qada records, including on the MariSolat website and in the iPhone app. This can\'t be undone.</string>
     <string name="tetapan_padam_sahkan">Delete</string>
     <string name="tetapan_batal">Cancel</string>
     <string name="tetapan_memadam">Deleting account…</string>
@@ -226,15 +226,6 @@
     <string name="widget_dalam">in %1$s</string>
     <string name="zon_pilih_negeri">Choose a state first.</string>
     <string name="zon_semua_negeri">← All states</string>
-    <string name="samaran_label">Nickname</string>
-    <string name="samaran_pilih">Choose a nickname</string>
-    <string name="samaran_huraian">Your real name is never shown to other users.</string>
-    <string name="samaran_jana">Generate another name</string>
-    <string name="samaran_guna">Use</string>
-    <string name="samaran_batal">Cancel</string>
-    <string name="samaran_siap">Nickname updated.</string>
-    <string name="samaran_diambil">This nickname is already taken. Try another.</string>
-    <string name="samaran_gagal">Your nickname wasn\'t changed. Check your connection and try again.</string>
     <string name="akaun_belum_bermula">Not started</string>
     <string name="akaun_baki">%1$d left</string>
     <string name="tetapan_saiz_teks">Text size</string>
@@ -286,13 +277,10 @@
     <string name="peringatan_kembali">Back to Today</string>
     <string name="qada_gagal_muat">Your qada data couldn\'t be loaded. Your records weren\'t changed. Check your connection and try again in a moment.</string>
     <string name="qada_gagal_simpan">Your change wasn\'t saved to your account. Check your connection and try again in a moment.</string>
-    <string name="qada_gagal_muat_bersama">Group totals couldn\'t be loaded. Your own progress isn\'t affected. Try again in a moment.</string>
     <string name="qada_dikurang">%1$d qada cleared</string>
     <string name="tab_qada">Qada</string>
-    <string name="qada_tab_rekod">Record</string>
-    <string name="qada_tab_cabaran">Challenge</string>
     <string name="qada_jejak_tajuk">Track your qada</string>
-    <string name="qada_jejak_huraian">Keep count of missed prayers, set a daily pace, and see when you’re likely to finish. Join the monthly challenge if you’d like some company.</string>
+    <string name="qada_jejak_huraian">Keep count of missed prayers, set a daily pace, and see when you’re likely to finish.</string>
     <string name="qada_rekod_peribadi">Your record is saved to your account only.</string>
     <string name="qada_tajuk">Qada Prayers</string>
     <string name="qada_memuat">Loading qada</string>
@@ -325,31 +313,6 @@
     <string name="qada_taip">Type %1$s balance</string>
     <string name="qada_batal_log">Undo log</string>
     <string name="qada_dikemas_kini_pada">Updated</string>
-    <string name="qada_bulan_ini">This month</string>
-    <string name="qada_streak_semasa">Current streak</string>
-    <string name="qada_streak_terpanjang">Longest streak</string>
-    <string name="qada_selesai">Qada done</string>
-    <string name="qada_hari_aktif">Active days</string>
-    <string name="qada_belum_sertai">You haven\'t joined yet. Log your qada in the Record tab to enter this month\'s challenge.</string>
-    <string name="qada_bersama_tajuk">Together</string>
-    <string name="qada_bersama_nota">Everyone\'s totals combined, with no names or rankings.</string>
-    <string name="qada_jumlah_peserta">taking part</string>
-    <string name="qada_jumlah_qada_bersama">qada made up together</string>
-    <string name="qada_jumlah_hari_bersama">active days together</string>
-    <string name="qada_belum_ada_peserta">No one has joined this month yet. Log a qada in the Record tab to be the first.</string>
-    <string name="qada_pilih_bulan">Choose month</string>
-    <string name="qada_kenapa_tajuk">Why this challenge</string>
-    <string name="qada_kenapa_1">When we see others taking part, we feel more motivated too. Just log, in shaa Allah, they will follow along.</string>
-    <string name="qada_kenapa_2">Renew your intention: do it for Allah. Streaks and group totals are only there to spur you on, not the goal itself.</string>
-    <string name="qada_cara_dikira">How it’s counted</string>
-    <string-array name="qada_nota_kiraan">
-        <item>One log a day is enough for your streak. You can still edit that log on the same day.</item>
-        <item>Missed a day or two? Pick it up tomorrow to start again.</item>
-        <item>All challenge counts start over at the beginning of each month.</item>
-        <item>Longest streak, qada done and active days are your own progress. Group totals add up everyone taking part, without names.</item>
-    </string-array>
-    <string name="qada_nama_samaran">Nickname</string>
-    <string name="qada_nama_samaran_huraian">Your real name is never shown. Tap your nickname above to change it anytime.</string>
     <string-array name="nama_bulan_pendek">
         <item>Jan</item><item>Feb</item><item>Mar</item><item>Apr</item><item>May</item><item>Jun</item>
         <item>Jul</item><item>Aug</item><item>Sep</item><item>Oct</item><item>Nov</item><item>Dec</item>

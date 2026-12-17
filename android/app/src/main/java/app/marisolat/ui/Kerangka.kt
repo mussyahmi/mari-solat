@@ -97,7 +97,6 @@ import androidx.navigation.compose.rememberNavController
 import app.marisolat.MariSolatApp
 import app.marisolat.R
 import app.marisolat.akaun.LembaranAkaun
-import app.marisolat.akaun.LembaranSamaran
 import app.marisolat.amalan.JejakSkrin
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import kotlinx.coroutines.CancellationException
@@ -239,7 +238,6 @@ fun Kerangka() {
         }
         val pengguna by bekas.akaun.pengguna.collectAsState()
         var lembaranAkaun by remember { mutableStateOf(false) }
-        var pilihSamaran by remember { mutableStateOf(false) }
         val gagalMasuk = stringResource(R.string.tetapan_log_masuk_gagal)
         val basuh = warnaBasuh(fasa, LocalRona.current, LocalGelap.current)
         val latarKaca = rememberLatarKaca()
@@ -308,7 +306,7 @@ fun Kerangka() {
                                 }
                             }
                             skrin(Tab.JEJAK) { JejakSkrin(t.bahasa, onBukaQada = { ke(Tab.QADA) }) }
-                            skrin(Tab.QADA) { QadaSkrin(t.bahasa, onSamaran = { pilihSamaran = true }) }
+                            skrin(Tab.QADA) { QadaSkrin(t.bahasa) }
                             skrin(Tab.KIBLAT) { KiblatSkrin(t.bahasa) }
                             skrin(Tab.LAGI) {
                                 LagiSkrin(
@@ -425,14 +423,12 @@ fun Kerangka() {
             CompositionLocalProvider(LocalSnackKaca provides snack) {
                 if (lembaranAkaun && pengguna != null) {
                     LembaranAkaun(
-                        st = bekas.samaran,
+                        st = bekas.bakiQada,
                         onTutup = { lembaranAkaun = false },
-                        onSamaran = { bekas.samaran.buka(); pilihSamaran = true },
                         onQada = { lembaranAkaun = false; ke(Tab.QADA) },
                         onLogKeluar = { bekas.akaun.keluar() },
                     )
                 }
-                if (pilihSamaran && pengguna != null) LembaranSamaran(bekas.samaran) { pilihSamaran = false }
             }
 
             // Di luar sumber kaca supaya kapsul boleh mengaburkan kandungan di belakangnya.

@@ -58,34 +58,31 @@ class QadaTest {
         assertEquals(hariIni, a.rekod.logTerakhir)
         assertEquals("subuh", a.rekod.solatDikemaskini)
         assertEquals(kini, a.rekod.masaDikemaskini)
-        assertEquals(1, a.dikurang); assertEquals(1, a.deltaCabaran)
-        assertTrue(a.patutKemaskiniCabaran); assertTrue(a.logPertamaHariIni)
+        assertEquals(1, a.dikurang)
         val b = logQada(a.rekod, k(2), hariIni, kini)
         assertEquals(k(8), b.rekod.kira)
         assertEquals(k(2), b.rekod.logHariIni)
         assertEquals(k(10), b.rekod.sebelumLog)
         assertEquals(4, b.rekod.streak)
-        assertEquals(2, b.dikurang); assertEquals(1, b.deltaCabaran)
-        assertTrue(b.patutKemaskiniCabaran); assertFalse(b.logPertamaHariIni)
+        assertEquals(2, b.dikurang)
         val c = logQada(rekod(kira = k(5), streak = 5, logTerakhir = "2026-12-06"), k(1), hariIni, kini)
         assertEquals(1, c.rekod.streak)
         val d = logQada(rekod(kira = k(5), streak = 7, logTerakhir = "2026-11-30"), k(1), "2026-12-01", kini)
         assertEquals(1, d.rekod.streak)
         val e = logQada(rekod(kira = k(1)), k(3), hariIni, kini)
-        assertEquals(k(0), e.rekod.kira); assertEquals(1, e.dikurang); assertEquals(1, e.deltaCabaran)
+        assertEquals(k(0), e.rekod.kira); assertEquals(1, e.dikurang)
         val asalF = rekod(streak = 2, logTerakhir = "2026-12-08").copy(solatDikemaskini = "asar")
         val f = logQada(asalF, KiraQada.KOSONG, hariIni, kini)
         assertEquals(3, f.rekod.streak); assertEquals(hariIni, f.rekod.logTerakhir)
-        assertEquals(0, f.dikurang); assertEquals(0, f.deltaCabaran)
-        assertTrue(f.patutKemaskiniCabaran)
+        assertEquals(0, f.dikurang)
         assertEquals("asar", f.rekod.solatDikemaskini)
         val g = logQada(b.rekod, k(1), hariIni, kini)
-        assertEquals(k(9), g.rekod.kira); assertEquals(-1, g.deltaCabaran)
+        assertEquals(k(9), g.rekod.kira)
         val h = logQada(rekod(kira = k(3, 2)), k(1, 1), hariIni, kini)
         assertEquals("subuh, zohor", h.rekod.solatDikemaskini)
         val n = logQada(a.rekod, k(1), "2026-12-10", kini)
         assertEquals(k(8), n.rekod.kira); assertEquals(k(9), n.rekod.sebelumLog)
-        assertEquals(5, n.rekod.streak); assertTrue(n.logPertamaHariIni)
+        assertEquals(5, n.rekod.streak)
     }
 
     @Test fun qadaSatuTest() {
@@ -96,33 +93,6 @@ class QadaTest {
         assertNull(qadaSatu(a, SolatQada.ZOHOR, -1, hariIni))
         val penuh = rekod(kira = KiraQada.KOSONG, logTerakhir = hariIni, logHariIni = k(2))
         assertNull(qadaSatu(penuh, SolatQada.SUBUH, 1, hariIni))
-    }
-
-    private fun doc(s: Int, l: Int, a: Int, t: Int, d: String) =
-        PesertaCabaran("u1", "Helang Sabar", s, l, a, t, d, false)
-
-    private fun cab(
-        ada: PesertaCabaran?, delta: Int, kira: KiraQada = k(9), awal: Int = 0,
-        hari: String = "2026-12-09", bulan: String = "2026-12",
-    ) = kemaskiniCabaran(ada, "u1", "Helang Sabar", delta, kira, awal, hari, bulan)
-
-    private fun senarai(p: PesertaCabaran) = listOf(p.streak, p.longestStreak, p.activeDays, p.totalQada)
-
-    @Test fun kemaskiniCabaranTest() {
-        var p = cab(null, 1)
-        assertEquals(listOf(1, 1, 1, 1), senarai(p))
-        assertEquals("2026-12-09", p.lastLogDate); assertFalse(p.qadaDone)
-        assertEquals("u1", p.uid); assertEquals("Helang Sabar", p.alias)
-        p = cab(doc(2, 5, 3, 10, "2026-12-08"), 2)
-        assertEquals(listOf(3, 5, 4, 12), senarai(p))
-        p = cab(doc(3, 5, 4, 12, "2026-12-09"), -1)
-        assertEquals(listOf(3, 5, 4, 11), senarai(p))
-        p = cab(doc(9, 9, 20, 50, "2026-11-30"), 2, hari = "2026-12-01")
-        assertEquals(listOf(1, 1, 1, 2), senarai(p))
-        p = cab(doc(4, 4, 6, 9, "2026-12-05"), 1)
-        assertEquals(listOf(1, 4, 7, 10), senarai(p))
-        assertTrue(cab(null, 1, KiraQada.KOSONG, 5).qadaDone)
-        assertFalse(cab(null, 1, KiraQada.KOSONG, 0).qadaDone)
     }
 
     @Test fun bolehBatalTest() {
@@ -174,21 +144,6 @@ class QadaTest {
         assertEquals(2, a.nilai)
     }
 
-    @Test fun pilihanBulanTest() {
-        val a = pilihanBulan(LocalDate.of(2026, 12, 9))
-        assertEquals(9, a.size)
-        assertEquals("2026-12", a.first()); assertEquals("2026-04", a.last())
-        assertEquals("2026-11", a[1])
-        assertEquals(listOf("2026-04"), pilihanBulan(LocalDate.of(2026, 4, 15)))
-        val b = pilihanBulan(LocalDate.of(2029, 1, 1))
-        assertEquals(24, b.size); assertEquals("2029-01", b.first())
-    }
-
-    @Test fun jumlahBersamaTest() {
-        fun p(a: Int, t: Int) = PesertaCabaran("", "", 0, 0, a, t, "", false)
-        assertEquals(Triple(2, 14, 5), jumlahBersama(listOf(p(3, 10), p(0, 5), p(2, 4))))
-    }
-
     @Test fun petaRekodTest() {
         val kosong = RekodQada.dariPeta(emptyMap())
         assertEquals(1, kosong.kadarHarian)
@@ -212,15 +167,6 @@ class QadaTest {
         assertEquals(r, RekodQada.dariPeta(r.peta()))
     }
 
-    @Test fun petaPesertaTest() {
-        val p = PesertaCabaran("u", "A", 1, 2, 3, 4, "2026-12-09", true)
-        assertEquals(p, PesertaCabaran.dariPeta(p.peta()))
-        assertEquals(
-            setOf("uid", "alias", "streak", "longestStreak", "activeDays", "totalQada", "lastLogDate", "qadaDone"),
-            p.peta().keys,
-        )
-    }
-
     @Test fun angkaLongDoubleBoolean() {
         val r = RekodQada.dariPeta(
             mapOf(
@@ -233,13 +179,6 @@ class QadaTest {
         assertEquals(1, RekodQada.dariPeta(mapOf("dailyRate" to true)).kadarHarian)
         val n = RekodQada.dariPeta(mapOf("streak" to Double.NaN, "subuh" to 1e30, "zohor" to Long.MAX_VALUE))
         assertEquals(0, n.streak); assertEquals(0, n.kira.subuh); assertEquals(0, n.kira.zohor)
-        val p = PesertaCabaran.dariPeta(
-            mapOf("streak" to 1L, "longestStreak" to 0L, "activeDays" to 5L, "totalQada" to 3.0, "qadaDone" to true),
-        )
-        assertEquals(listOf(1, 0, 5, 3), senarai(p))
-        assertTrue(p.qadaDone)
-        assertNotNull(PesertaCabaran.dariPeta(mapOf("streak" to Double.NaN, "totalQada" to true)))
-        assertEquals(0, PesertaCabaran.dariPeta(mapOf("streak" to Double.NaN, "totalQada" to true)).totalQada)
     }
 
     @Test fun lokalNonAsciiTidakRosakkanKunci() {
@@ -247,9 +186,6 @@ class QadaTest {
         try {
             Locale.setDefault(Locale.forLanguageTag("ar-EG"))
             assertEquals("2026-12-09", tarikhTempatan(LocalDate.of(2026, 12, 9)))
-            assertEquals("2026-12", pilihanBulan(LocalDate.of(2026, 12, 9)).first())
-            assertEquals("2026-12", app.marisolat.akaun.kunciBulanIni(LocalDate.of(2026, 12, 9)))
-            assertEquals("2027-01", app.marisolat.akaun.kunciBulan(LocalDate.of(2026, 12, 2), 24).first())
         } finally {
             Locale.setDefault(asal)
         }

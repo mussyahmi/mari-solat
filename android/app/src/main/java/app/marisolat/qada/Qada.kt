@@ -112,43 +112,9 @@ data class RekodQada(
     }
 }
 
-/** Dokumen `challenge/{bulan}/participants/{uid}`. */
-data class PesertaCabaran(
-    val uid: String,
-    val alias: String,
-    val streak: Int,
-    val longestStreak: Int,
-    val activeDays: Int,
-    val totalQada: Int,
-    val lastLogDate: String,
-    val qadaDone: Boolean,
-) {
-    fun peta(): Map<String, Any?> = mapOf(
-        "uid" to uid, "alias" to alias, "streak" to streak, "longestStreak" to longestStreak,
-        "activeDays" to activeDays, "totalQada" to totalQada, "lastLogDate" to lastLogDate,
-        "qadaDone" to qadaDone,
-    )
-
-    companion object {
-        fun dariPeta(m: Map<String, Any?>): PesertaCabaran = PesertaCabaran(
-            uid = m["uid"] as? String ?: "",
-            alias = m["alias"] as? String ?: "",
-            streak = angka(m["streak"]) ?: 0,
-            longestStreak = angka(m["longestStreak"]) ?: 0,
-            activeDays = angka(m["activeDays"]) ?: 0,
-            totalQada = angka(m["totalQada"]) ?: 0,
-            lastLogDate = m["lastLogDate"] as? String ?: "",
-            qadaDone = m["qadaDone"] as? Boolean ?: false,
-        )
-    }
-}
-
 data class HasilLog(
     val rekod: RekodQada,
     val dikurang: Int,
-    val deltaCabaran: Int,
-    val patutKemaskiniCabaran: Boolean,
-    val logPertamaHariIni: Boolean,
 )
 
 data class Anggaran(
@@ -158,10 +124,6 @@ data class Anggaran(
     val unit: String,
     val tarikh: LocalDate,
 )
-
-/** Bulan pertama cabaran (`CHALLENGE_START` web): 2026-04. */
-private const val MULA_TAHUN = 2026
-private const val MULA_BULAN = 4
 
 /** Tarikh `YYYY-MM-DD` (seperti `localDateStr` web). */
 fun tarikhTempatan(d: LocalDate): String = String.format(Locale.ROOT, "%04d-%02d-%02d", d.year, d.monthValue, d.dayOfMonth)
@@ -209,7 +171,6 @@ fun logQada(r: RekodQada, input: KiraQada, hariIni: String, kini: String): Hasil
         baru = baru.dengan(s, mula[s] - kurang)
         dikurang += kurang
     }
-    val delta = if (sudahLog) dikurang - r.logHariIni.jumlah else dikurang
     val patutLog = !sudahLog && (dikurang > 0 || r.kira.jumlah == 0)
     var h = r.copy(kira = baru, logHariIni = input)
     if (!sudahLog) h = h.copy(sebelumLog = r.kira)
@@ -221,7 +182,7 @@ fun logQada(r: RekodQada, input: KiraQada, hariIni: String, kini: String): Hasil
     if (dilog.isNotEmpty()) {
         h = h.copy(solatDikemaskini = dilog.joinToString(", ") { it.kunci }, masaDikemaskini = kini)
     }
-    return HasilLog(h, dikurang, delta, patutLog || sudahLog, !sudahLog)
+    return HasilLog(h, dikurang)
 }
 
 /** Satu ketikan: input baharu untuk [logQada], atau null jika tiada perubahan. */
@@ -234,34 +195,9 @@ fun qadaSatu(r: RekodQada, solat: SolatQada, delta: Int, hariIni: String): KiraQ
     return asas.dengan(solat, nilai)
 }
 
-/** `updateChallengeOnLog` web: dokumen peserta baharu daripada yang sedia ada (atau null). */
-fun kemaskiniCabaran(
-    ada: PesertaCabaran?, uid: String, alias: String, delta: Int, kiraBaru: KiraQada,
-    jumlahAwal: Int, hariIni: String, bulan: String,
-): PesertaCabaran {
-    val lalu = ada?.lastLogDate ?: ""
-    val bulanBaharu = lalu.isNotEmpty() && !lalu.startsWith(bulan)
-    val sehari = lalu == hariIni
-    var streak = if (bulanBaharu) 0 else (ada?.streak ?: 0)
-    var hari = if (bulanBaharu) 0 else (ada?.activeDays ?: 0)
-    var jumlah = if (bulanBaharu) 0 else (ada?.totalQada ?: 0)
-    var terpanjang = if (bulanBaharu) 0 else (ada?.longestStreak ?: 0)
-    if (!sehari) {
-        val beza = if (lalu.isNotEmpty() && !bulanBaharu) hariAntara(lalu, hariIni) else 999
-        streak = if (beza <= 2) streak + 1 else 1
-        hari += 1
-        terpanjang = max(terpanjang, streak)
-    }
-    jumlah += delta
-    return PesertaCabaran(
-        uid, alias, streak, terpanjang, hari, jumlah, hariIni,
-        jumlahAwal > 0 && kiraBaru.jumlah == 0,
-    )
-}
-
 /**
  * Batal hanya untuk log hari ini ([hariIni] diambil ketika ketikan). Selepas tengah malam log
- * semalam tidak boleh dibatalkan: dokumen peserta bulan ini mungkin bukan bulan log itu.
+ * semalam tidak boleh dibatalkan: log itu mungkin dari bulan lain.
  */
 fun bolehBatal(r: RekodQada, hariIni: String): Boolean = r.logTerakhir.isNotEmpty() && r.logTerakhir == hariIni
 
@@ -313,27 +249,4 @@ fun anggaranSiap(jumlah: Int, kadar: Int, bahasa: String, hariIni: LocalDate): A
         nilai = thn; unit = if (ms) "tahun" else s(thn, "year", "years")
     }
     return Anggaran(label, nilai, unit, tarikh)
-}
-
-/**
- * Kunci bulan untuk pemilih cabaran: bulan ini ke belakang, sehingga 24 bulan dan tidak lebih awal
- * daripada permulaan cabaran (2026-04). Terbaharu dahulu.
- */
-fun pilihanBulan(hariIni: LocalDate): List<String> {
-    var y = hariIni.year
-    var m = hariIni.monthValue
-    val hasil = mutableListOf<String>()
-    repeat(24) {
-        if (y < MULA_TAHUN || (y == MULA_TAHUN && m < MULA_BULAN)) return hasil
-        hasil.add(String.format(Locale.ROOT, "%04d-%02d", y, m))
-        m -= 1
-        if (m == 0) { m = 12; y -= 1 }
-    }
-    return hasil
-}
-
-/** Jumlah bersama (peserta, qada, hari): peserta dengan hari aktif sahaja (penapis `activeDays > 0` web). */
-fun jumlahBersama(p: List<PesertaCabaran>): Triple<Int, Int, Int> {
-    val aktif = p.filter { it.activeDays > 0 }
-    return Triple(aktif.size, aktif.sumOf { it.totalQada }, aktif.sumOf { it.activeDays })
 }

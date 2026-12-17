@@ -6,7 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.credentials.CredentialManager
 import app.marisolat.akaun.Akaun
-import app.marisolat.akaun.StorSamaran
+import app.marisolat.akaun.StorBakiQada
 import app.marisolat.amalan.StorUzur
 import app.marisolat.azan.PenjadualAzan
 import app.marisolat.peringatan.StorPeringatan
@@ -41,8 +41,8 @@ class AppContainer(context: Context) {
     /** Satu-satunya contoh: pendengar status log masuknya tidak pernah dibuang. */
     val akaun = Akaun(FirebaseAuth.getInstance(), CredentialManager.create(app))
 
-    /** Nama samaran dikongsi lembaran akaun dan Tetapan. */
-    val samaran = StorSamaran(akaun, skop)
+    /** Baki qada untuk lembaran akaun. */
+    val bakiQada = StorBakiQada(akaun, skop)
 
     /** Rekod uzur (haid / nifas) pengguna semasa, dikongsi Jejak dan Hari ini. */
     val uzur = StorUzur(akaun, skop)

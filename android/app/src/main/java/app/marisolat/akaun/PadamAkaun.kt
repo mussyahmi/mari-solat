@@ -5,12 +5,10 @@ import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
-import java.time.LocalDate
-import java.util.Locale
 
 /**
  * Laluan dokumen yang dipadam (di bawah pengguna), mengikut urutan:
- * tahun, amalan, uzur, qada, moderation, `lain` (alias/peserta/token), kemudian users/{uid}.
+ * tahun, amalan, uzur, qada, moderation, `lain` (token), kemudian users/{uid}.
  */
 fun laluanPadam(
     uid: String,
@@ -29,13 +27,6 @@ fun laluanPadam(
     add(u)
 }
 
-/**
- * `yyyy-MM` bulan depan, bulan ini dan [belakang] bulan sebelumnya (seperti `monthKey()` web).
- * Bulan depan kerana peranti lain mungkin dalam zon yang sudah masuk bulan baharu.
- */
-fun kunciBulan(hariIni: LocalDate, belakang: Int): List<String> =
-    (-1..belakang).map { hariIni.minusMonths(it.toLong()).let { d -> String.format(Locale.ROOT, "%04d-%02d", d.year, d.monthValue) } }
-
 private suspend fun FirebaseFirestore.padamLaluan(laluan: List<String>) {
     for (blok in laluan.chunked(500)) {
         val b = batch()
@@ -52,8 +43,6 @@ private suspend fun jalankanPadam(db: FirebaseFirestore, user: FirebaseUser) {
     }
     val uzurIds = db.collection("users/$uid/uzur").get().await().documents.map { it.id }
     val lain = buildList {
-        db.collection("aliases").whereEqualTo("uid", uid).get().await().documents.forEach { add("aliases/${it.id}") }
-        kunciBulan(LocalDate.now(), 24).forEach { add("challenge/$it/participants/$uid") }
         db.collection("fcm_tokens").whereEqualTo("uid", uid).get().await().documents.forEach { add("fcm_tokens/${it.id}") }
     }
     val laluan = laluanPadam(uid, amalan, tahun, uzurIds, lain)

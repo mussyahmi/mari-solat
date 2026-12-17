@@ -51,22 +51,6 @@ class SegerakQadaTest {
         assertTrue(patutTulisSemula(true, false, m, rekod(streak = 2, logTerakhir = "2026-12-01")))
     }
 
-    @Test fun lupakanSebelumCabaranTest() {
-        val lama = rekod(kira = 8, streak = 2, logTerakhir = hariIni, logHariIni = 2)
-        // Snapshot sama (gema yang disahkan pelayan): dikekalkan.
-        assertFalse(lupakanSebelumCabaran(lama, lama, hariIni))
-        // Baki sahaja berubah (Ubah baki di peranti lain): dikekalkan.
-        assertFalse(lupakanSebelumCabaran(lama, rekod(kira = 20, streak = 2, logTerakhir = hariIni, logHariIni = 2), hariIni))
-        // Log hari ini diubah di peranti lain.
-        assertTrue(lupakanSebelumCabaran(lama, rekod(kira = 7, streak = 2, logTerakhir = hariIni, logHariIni = 3), hariIni))
-        // Dibatalkan di peranti lain.
-        assertTrue(lupakanSebelumCabaran(lama, rekod(kira = 10, streak = 1, logTerakhir = "", logHariIni = 2), hariIni))
-        // Log pertama hari ini di peranti lain (tiada log tempatan sebelumnya).
-        assertTrue(lupakanSebelumCabaran(rekod(kira = 10), lama, hariIni))
-        // Hari baharu.
-        assertTrue(lupakanSebelumCabaran(lama, lama, "2026-12-10"))
-    }
-
     @Test fun tamatSegerakTest() {
         assertEquals(TamatSegerak.GUNA_SANDARAN, tamatSegerak(adaSandaran = true, rekodDimuat = false))
         assertEquals(TamatSegerak.GUNA_SANDARAN, tamatSegerak(adaSandaran = true, rekodDimuat = true))

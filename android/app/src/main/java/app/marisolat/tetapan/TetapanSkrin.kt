@@ -35,7 +35,6 @@ import app.marisolat.ui.ruangAtas
 import app.marisolat.ui.ruangBawah
 import app.marisolat.ui.CipIkon
 import app.marisolat.ui.Kad
-import app.marisolat.akaun.LembaranSamaran
 import app.marisolat.ui.LocalSnackKaca
 import app.marisolat.ui.KepalaKad
 import app.marisolat.ui.PautanKembali
@@ -169,8 +168,6 @@ fun TetapanSkrin(t: Tetapan, onKembali: () -> Unit, onZonBaru: (String) -> Unit)
     val logMasukGagal by vm.logMasukGagal.collectAsState()
     var dialogZon by remember { mutableStateOf(false) }
     var dialogPadam by remember { mutableStateOf(false) }
-    var dialogSamaran by remember { mutableStateOf(false) }
-    val samaran by vm.samaran.collectAsState()
 
     // Seperti web: zon dipilih atau dikesan, kembali ke Hari ini dengan pengesahan ringkas.
     LaunchedEffect(vm) {
@@ -388,21 +385,6 @@ fun TetapanSkrin(t: Tetapan, onKembali: () -> Unit, onZonBaru: (String) -> Unit)
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                 ) { Text(stringResource(R.string.tetapan_log_masuk)) }
             } else {
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                        .clickable { vm.bukaSamaran(); dialogSamaran = true }.padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(stringResource(R.string.samaran_label), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        samaran ?: stringResource(R.string.samaran_pilih),
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (samaran == null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                    )
-                    Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
                 u.email?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
                 val sibuk = padam == PadamKeadaan.MEMADAM
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -473,7 +455,6 @@ fun TetapanSkrin(t: Tetapan, onKembali: () -> Unit, onZonBaru: (String) -> Unit)
             onTutup = { dialogZon = false },
         )
     }
-    if (dialogSamaran && pengguna != null) LembaranSamaran(bekas.samaran) { dialogSamaran = false }
     if (dialogPadam) {
         AlertKaca(
             onTutup = { dialogPadam = false },
