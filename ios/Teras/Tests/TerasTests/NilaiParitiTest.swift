@@ -29,7 +29,7 @@ final class NilaiParitiTest: XCTestCase {
         let root = peta(try JSONSerialization.jsonObject(with: Fixtur.data("amalan.json")))
         let hariIni = root["hariIni"] as! String
         let kes = root["kes"] as! [[String: Any]]
-        XCTAssertEqual(kes.count, 8)
+        XCTAssertEqual(kes.count, 11)
         let hijri = Hijri(ofset: 0)
         var disemak = 0
         for o in kes {
@@ -41,7 +41,12 @@ final class NilaiParitiTest: XCTestCase {
             let dari = o["dari"] as! String
             let hingga = o["hingga"] as! String
             let jangka = peta(o["jangka"])
-            let hasil = nilai(a, log, dari: dari, hingga: hingga, hariIni: hariIni, hijri: hijri)
+            let uzur = (o["uzur"] as! [Any]).map { x -> Uzur in
+                let u = peta(x)
+                return Uzur(id: u["id"] as! String, jenis: u["jenis"] as! String,
+                            mula: u["mula"] as! String, tamat: u["tamat"] as! String)
+            }
+            let hasil = nilai(a, log, dari: dari, hingga: hingga, hariIni: hariIni, hijri: hijri, uzur: uzur)
 
             let jp = peta(jangka["petak"])
             XCTAssertEqual(Set(jp.keys), Set(hasil.petak.keys), "\(nama) kunci petak")

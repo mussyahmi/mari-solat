@@ -21,14 +21,15 @@ public func kunciBulan(_ kini: Date, bilangan: Int = 24) -> [String] {
     }
 }
 
-/// Laluan dokumen yang dipadam, mengikut urutan: tahun, amalan, qada, moderation,
+/// Laluan dokumen yang dipadam, mengikut urutan: tahun, amalan, uzur, qada, moderation,
 /// `lain` (alias/peserta/token), kemudian users/{uid}.
 public func laluanPadam(uid: String, amalanIds: [String], tahunPerAmalan: [String: [String]],
-                        lain: [String]) -> [String] {
+                        uzurIds: [String], lain: [String]) -> [String] {
     let u = "users/\(uid)"
     var l: [String] = []
     for id in amalanIds { for t in tahunPerAmalan[id] ?? [] { l.append("\(u)/amalan/\(id)/tahun/\(t)") } }
     for id in amalanIds { l.append("\(u)/amalan/\(id)") }
+    for id in uzurIds { l.append("\(u)/uzur/\(id)") }
     l.append("\(u)/qada/counts")
     l.append("\(u)/moderation/daily")
     l.append(contentsOf: lain)

@@ -24,8 +24,9 @@ private func hariMinggu(_ s: String) -> Int {
 }
 
 /// Adakah amalan ini perlu dibuat pada tarikh ini?
-public func dijadualkan(_ a: Amalan, _ s: String, _ hijri: Hijri) -> Bool {
+public func dijadualkan(_ a: Amalan, _ s: String, _ hijri: Hijri, uzur: [Uzur] = []) -> Bool {
     if s < a.mula { return false }
+    if a.jenis == "solat" && uzurPada(uzur, s) != nil { return false }
     guard a.jenis == "jadual", let j = a.jadual else { return true }
     switch j {
     case .harian: return true
@@ -56,7 +57,8 @@ public func adalahLalai(_ a: Amalan) -> Bool {
     a.jenis == "solat" || a.jenis == "zikir" || adalahQuran(a)
 }
 
-public func nilai(_ a: Amalan, _ log: LogTahun, dari: String, hingga: String, hariIni: String, hijri: Hijri) -> Nilaian {
+public func nilai(_ a: Amalan, _ log: LogTahun, dari: String, hingga: String, hariIni: String, hijri: Hijri,
+                   uzur: [Uzur] = []) -> Nilaian {
     var petak: [String: Petak] = [:]
     var bakiMasuk: [String: Int] = [:]
     let mula = (a.jenis == "sasaran" && a.mula < dari) ? a.mula : dari
@@ -72,7 +74,7 @@ public func nilai(_ a: Amalan, _ log: LogTahun, dari: String, hingga: String, ha
         let lepas = cur < hariIni
         let hari = log[cur]
 
-        if !dijadualkan(a, cur, hijri) {
+        if !dijadualkan(a, cur, hijri, uzur: uzur) {
             if papar { petak[cur] = .tiada }
             continue
         }
