@@ -21,6 +21,14 @@ export type Entri = {
 
 export const CHANGELOG: Entri[] = [
   {
+    versi: '2.6.0',
+    tarikh: '2026-12-17',
+    perubahan: {
+      ms: ['Butang Haid / Nifas dalam Jejak Ibadah: tandakan tempoh uzur, dan Solat dikelabukan serta tidak dikira terlepas pada hari-hari itu'],
+      en: ['Haid / Nifas button in Ibadah Tracker: mark your period, and Solat is greyed out and not counted as missed on those days'],
+    },
+  },
+  {
     versi: '2.5.0',
     tarikh: '2026-12-15',
     perubahan: {
