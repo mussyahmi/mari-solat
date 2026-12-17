@@ -1,11 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronRightIcon, Loader2, UserRoundIcon } from 'lucide-react';
+import { Loader2, UserRoundIcon } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useAkaun } from '@/components/AkaunProvider';
 import { useTeks } from '@/components/BahasaProvider';
-import PilihSamaran from '@/components/PilihSamaran';
 import { palet } from '@/lib/aksen';
 import { cn } from '@/lib/utils';
 import { padamAkaun } from '@/lib/padamAkaun';
@@ -15,11 +14,9 @@ const ms = {
   tiada: 'Log masuk untuk menyimpan Jejak Ibadah anda dan menyegerakkannya dengan aplikasi telefon.',
   logMasuk: 'Log masuk dengan Google',
   logKeluar: 'Log keluar',
-  namaSamaran: 'Nama samaran',
-  pilihSamaran: 'Pilih nama samaran',
   padam: 'Padam akaun',
   padamTajuk: 'Padam akaun?',
-  padamIsi: 'Ini akan memadam akaun anda dan semua rekod Jejak Ibadah dan Qada serta nama samaran anda, termasuk dalam aplikasi Android dan iPhone. Tindakan ini tidak boleh dibatalkan.',
+  padamIsi: 'Ini akan memadam akaun anda dan semua rekod Jejak Ibadah dan Qada termasuk dalam aplikasi Android dan iPhone. Tindakan ini tidak boleh dibatalkan.',
   padamKekal: 'Zon dan tetapan pada peranti ini kekal.',
   padamSahkan: 'Padam',
   batal: 'Batal',
@@ -34,11 +31,9 @@ const en: typeof ms = {
   tiada: 'Sign in to save your Ibadah Tracker and sync it with the phone apps.',
   logMasuk: 'Sign in with Google',
   logKeluar: 'Sign out',
-  namaSamaran: 'Nickname',
-  pilihSamaran: 'Choose a nickname',
   padam: 'Delete account',
   padamTajuk: 'Delete account?',
-  padamIsi: 'This deletes your account and all Ibadah Tracker and Qada records and your nickname, including in the Android and iPhone apps. This can\'t be undone.',
+  padamIsi: 'This deletes your account and all Ibadah Tracker and Qada records including in the Android and iPhone apps. This can\'t be undone.',
   padamKekal: 'Your zone and settings on this device stay.',
   padamSahkan: 'Delete',
   batal: 'Cancel',
@@ -53,14 +48,13 @@ const TEKS = { ms, en };
 type Keadaan = 'sedia' | 'memadam' | 'akaunKekal' | 'gagal' | 'siap';
 
 /**
- * Kad Akaun di Tetapan, sama dengan kad Akaun aplikasi Android dan iPhone: nama samaran, emel,
+ * Kad Akaun di Tetapan, sama dengan kad Akaun aplikasi Android dan iPhone: emel,
  * Log keluar dan Padam akaun. Padam akaun mesti ada di web juga (pengguna web sahaja, dan
  * Google Play memerlukan cara padam dari web).
  */
 export default function KadAkaun() {
   const t = useTeks(TEKS);
-  const { user, alias, memuat, masuk, keluar, tukarAlias } = useAkaun();
-  const [pilih, setPilih] = useState(false);
+  const { user, memuat, masuk, keluar } = useAkaun();
   const [sah, setSah] = useState(false);
   const [keadaan, setKeadaan] = useState<Keadaan>('sedia');
 
@@ -105,14 +99,6 @@ export default function KadAkaun() {
           </>
         ) : (
           <>
-            <button
-              onClick={() => setPilih(true)}
-              className="-mx-2 flex items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-muted/60"
-            >
-              <span className="flex-1 text-sm text-muted-foreground">{t.namaSamaran}</span>
-              <span className={alias ? 'truncate font-semibold' : 'font-semibold text-primary'}>{alias || t.pilihSamaran}</span>
-              <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
-            </button>
             {user.email && <p className="text-sm text-muted-foreground">{user.email}</p>}
             <div className="flex flex-wrap gap-2">
               <button onClick={keluar} disabled={keadaan === 'memadam'} className={butangGaris}>{t.logKeluar}</button>
@@ -124,7 +110,6 @@ export default function KadAkaun() {
                 {keadaan === 'akaunKekal' ? t.cuba : t.padam}
               </button>
             </div>
-            <PilihSamaran buka={pilih} onBuka={setPilih} uid={user.uid} alias={alias} onDisimpan={tukarAlias} />
           </>
         )}
       </div>

@@ -8,7 +8,7 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { doc, getDoc, onSnapshot } from 'firebase/firestore';
+import { doc, onSnapshot } from 'firebase/firestore';
 import { toast } from 'sonner';
 import { auth, db } from '@/firebase';
 import { isInAppBrowser } from '@/lib/utils';
@@ -28,14 +28,11 @@ const TEKS = { ms, en };
 
 type Akaun = {
   user: User | null;
-  alias: string;
   /** Baki qada, atau null jika belum dimuatkan / tiada rekod. */
   bakiQada: number | null;
   memuat: boolean;
   masuk: () => Promise<void>;
   keluar: () => Promise<void>;
-  /** Kemas kini nama samaran selepas ia disimpan (di sini atau di /qada-solat). */
-  tukarAlias: (a: string) => void;
 };
 
 const KonteksAkaun = createContext<Akaun | null>(null);
@@ -56,24 +53,20 @@ export function useAkaun() {
  */
 export default function AkaunProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [alias, setAlias] = useState('');
   const [bakiQada, setBakiQada] = useState<number | null>(null);
   const [memuat, setMemuat] = useState(true);
 
   useEffect(() => {
-    return onAuthStateChanged(auth, async u => {
+    return onAuthStateChanged(auth, u => {
       setUser(u);
       setMemuat(false);
       // Dijejak di sini dan bukan pada lekapan rangka: pada ketika itu auth
       // belum selesai, jadi setiap lawatan akan direkod sebagai tanpa nama.
       trackVisitSenyap();
       if (!u) {
-        setAlias('');
         setBakiQada(null);
         return;
       }
-      const profil = await getDoc(doc(db, 'users', u.uid)).catch(() => null);
-      if (profil?.exists()) setAlias(profil.data().alias ?? '');
     });
   }, []);
 
@@ -111,7 +104,7 @@ export default function AkaunProvider({ children }: { children: React.ReactNode 
   };
 
   return (
-    <KonteksAkaun.Provider value={{ user, alias, bakiQada, memuat, masuk, keluar, tukarAlias: setAlias }}>
+    <KonteksAkaun.Provider value={{ user, bakiQada, memuat, masuk, keluar }}>
       {children}
     </KonteksAkaun.Provider>
   );

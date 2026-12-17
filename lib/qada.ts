@@ -1,4 +1,4 @@
-import { BULAN, BULAN_PENDEK, type Bahasa } from '@/lib/bahasa';
+import { BULAN_PENDEK, type Bahasa } from '@/lib/bahasa';
 
 /**
  * Jenis, pemalar dan pengiraan tulen untuk Qada Solat.
@@ -12,48 +12,10 @@ import { BULAN, BULAN_PENDEK, type Bahasa } from '@/lib/bahasa';
 export const PRAYERS = ['subuh', 'zohor', 'asar', 'maghrib', 'isyak'] as const;
 export type Prayer = typeof PRAYERS[number];
 export type QadaCounts = Record<Prayer, number>;
-export type Tab = 'rekod' | 'cabaran';
 
 export const DEFAULT: QadaCounts = { subuh: 0, zohor: 0, asar: 0, maghrib: 0, isyak: 0 };
 
-export type Participant = {
-  uid: string;
-  alias: string;
-  streak: number;
-  longestStreak: number;
-  activeDays: number;
-  totalQada: number;
-  lastLogDate: string;
-  qadaDone: boolean;
-};
-
-// ─── Constants ────────────────────────────────────────────────────────────────
-
-export const CHALLENGE_START = { year: 2026, month: 4 };
-
-export const MALAY_MONTHS = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogs', 'Sep', 'Okt', 'Nov', 'Dis'];
-export const MALAY_MONTHS_FULL = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
-
-export const ALIAS_ADJ = [
-  'Berani', 'Bijak', 'Cekal', 'Gigih', 'Ikhlas', 'Mulia', 'Sabar', 'Setia',
-  'Tabah', 'Warak', 'Rajin', 'Tekun', 'Amanah', 'Soleh', 'Tawadu', 'Jujur',
-  'Redha', 'Syukur', 'Khusyuk', 'Tawakkal', 'Lembut', 'Dermawan', 'Adil',
-  'Teguh', 'Tulus', 'Kasih', 'Istiqamah', 'Sayang', 'Murni', 'Suci',
-];
-export const ALIAS_NOUN = [
-  'Harimau', 'Helang', 'Kancil', 'Singa', 'Badak', 'Gajah', 'Rusa', 'Merpati',
-  'Lebah', 'Unta', 'Monyet', 'Zirafah', 'Penyu', 'Kucing', 'Merak',
-  'Musang', 'Kumbang', 'Kuda', 'Jerung', 'Sotong', 'Kambing', 'Ketam',
-  'Beruang', 'Arnab', 'Tupai', 'Kijang', 'Kerbau', 'Itik', 'Landak', 'Haruan',
-];
-
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-export function generateAlias() {
-  const adj = ALIAS_ADJ[Math.floor(Math.random() * ALIAS_ADJ.length)];
-  const noun = ALIAS_NOUN[Math.floor(Math.random() * ALIAS_NOUN.length)];
-  return `${noun}${adj}`;
-}
 
 export function localDateStr(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -63,16 +25,6 @@ export function todayStr() { return localDateStr(new Date()); }
 
 export function monthKey(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-}
-
-/**
- * Kunci bulan cabaran yang mungkin bagi [date]: bulan tempatan pelayar dan bulan waktu Malaysia
- * (sama kecuali di sempadan bulan bila zon peranti bukan MYT). Untuk mencari dokumen sedia ada.
- */
-export function kunciBulanCabaran(date = new Date()): string[] {
-  const myt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit' })
-    .format(date).slice(0, 7);
-  return [...new Set([monthKey(date), myt])];
 }
 
 export function daysBetween(a: string, b: string): number {
@@ -160,24 +112,8 @@ export function estimateCompletion(total: number, rate: number, bahasa: Bahasa =
   return { label, nilai, unit, date: formatMalayDate(date, bahasa) };
 }
 
-export function isMonthComplete(mk: string): boolean {
-  const [year, month] = mk.split('-').map(Number);
-  const firstOfNext = new Date(year, month, 1);
-  firstOfNext.setHours(0, 0, 0, 0);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return today >= firstOfNext;
-}
-
-export function lastDayOfMonth(mk: string, bahasa: Bahasa = 'ms'): string {
-  const [year, month] = mk.split('-').map(Number);
-  const d = new Date(year, month, 0);
-  return `${d.getDate()} ${BULAN[bahasa][d.getMonth()]} ${d.getFullYear()}`;
-}
-
 // ─── Segerak langsung ─────────────────────────────────────────────────────────
-// Keputusan tulen untuk pendengar `onSnapshot` pada `users/{uid}/qada/counts` dan
-// `challenge/{bulan}/participants/{uid}`. Sama dengan SegerakQada.swift (Teras iOS)
+// Keputusan tulen untuk pendengar `onSnapshot` pada `users/{uid}/qada/counts`. Sama dengan SegerakQada.swift (Teras iOS)
 // dan SegerakQada.kt (Android).
 
 /**
@@ -211,20 +147,6 @@ export function patutTulisSemula(tulisSemula: boolean, dariCache: boolean, menta
 }
 
 /**
- * Keadaan peserta sebelum log (untuk Batal) dilupakan bila log hari ini sudah
- * tiada, atau bila snapshot menunjukkan log hari ini diubah di peranti lain.
- */
-export function lupakanSebelumCabaran(
-  lama: { lastLogDate: string; todayLog: QadaCounts },
-  baru: { lastLogDate: string; todayLog: QadaCounts },
-  today: string,
-): boolean {
-  return baru.lastLogDate !== today
-    || baru.lastLogDate !== lama.lastLogDate
-    || PRAYERS.some(p => baru.todayLog[p] !== lama.todayLog[p]);
-}
-
-/**
  * Masa menunggu pelayan selepas pendengar dipasang, sebelum cache digunakan. Sama
  * dengan masa SDK Firestore memutuskan ia luar talian (kira-kira 10 saat).
  */
@@ -240,17 +162,6 @@ export const MS_TUNGGU_PELAYAN = 10_000;
 export function tamatSegerak(adaSandaran: boolean, rekodDimuat: boolean): 'gunaSandaran' | 'gagal' | 'tunggu' {
   if (adaSandaran) return 'gunaSandaran';
   return rekodDimuat ? 'tunggu' : 'gagal';
-}
-
-/**
- * Keadaan peserta sebelum log pertama hari ini (untuk Batal): diketahui hanya jika
- * dokumen peserta bulan ini sudah dibaca; jika tidak (`undefined`), Batal tidak
- * menyentuhnya. Sama dengan `sebelumCabaranUntukLog` aplikasi.
- */
-export function sebelumCabaranUntukLog(
-  bulanCabaran: string | null, bulanKini: string, cabaranSaya: Participant | null,
-): Participant | null | undefined {
-  return bulanCabaran === bulanKini ? cabaranSaya : undefined;
 }
 
 /** Hari baharu semasa halaman terbuka: pasang semula pendengar (tidak semasa simpanan atau menaip). */
@@ -307,20 +218,5 @@ export function muatRekodWeb(data: Record<string, unknown> | null, today: string
         : null,
     },
     tulisSemula: !streakAlive && storedStreak > 0,
-  };
-}
-
-/** Dokumen peserta mentah kepada `Participant` (lapan medan kontrak sahaja). */
-export function pesertaDariData(uid: string, d: Record<string, unknown>): Participant {
-  const n = (v: unknown) => (typeof v === 'number' ? v : 0);
-  return {
-    uid,
-    alias: typeof d.alias === 'string' ? d.alias : '',
-    streak: n(d.streak),
-    longestStreak: n(d.longestStreak),
-    activeDays: n(d.activeDays),
-    totalQada: n(d.totalQada),
-    lastLogDate: typeof d.lastLogDate === 'string' ? d.lastLogDate : '',
-    qadaDone: d.qadaDone === true,
   };
 }

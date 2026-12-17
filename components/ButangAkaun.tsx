@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ChevronRightIcon, LogOutIcon, RotateCcwIcon, UserRoundIcon } from 'lucide-react';
-import PilihSamaran from '@/components/PilihSamaran';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -17,24 +16,20 @@ import { useTeks } from '@/components/BahasaProvider';
 const ms = {
   logMasuk: 'Log masuk',
   akaunAnda: 'Akaun anda',
-  privasi: 'Nama sebenar anda tidak pernah dipaparkan kepada pengguna lain.',
+  privasi: 'Urus akaun anda.',
   qada: 'Qada solat',
   belumBermula: 'Belum bermula',
   baki: (n: number) => `${n} baki`,
   logKeluar: 'Log keluar',
-  namaSamaran: 'Nama samaran',
-  pilihSamaran: 'Pilih nama samaran',
 };
 const en: typeof ms = {
   logMasuk: 'Sign in',
   akaunAnda: 'Your account',
-  privasi: 'Your real name is never shown to other users.',
+  privasi: 'Manage your account.',
   qada: 'Qada prayers',
   belumBermula: 'Not started',
   baki: n => `${n} left`,
   logKeluar: 'Sign out',
-  namaSamaran: 'Nickname',
-  pilihSamaran: 'Choose a nickname',
 };
 const TEKS = { ms, en };
 
@@ -46,9 +41,8 @@ const TEKS = { ms, en };
  * dan bukan sesuatu yang perlu ditemui semula.
  */
 export default function ButangAkaun() {
-  const { user, alias, bakiQada, memuat, masuk, keluar, tukarAlias } = useAkaun();
+  const { user, bakiQada, memuat, masuk, keluar } = useAkaun();
   const [buka, setBuka] = useState(false);
-  const [pilih, setPilih] = useState(false);
   const t = useTeks(TEKS);
 
   if (memuat) {
@@ -80,27 +74,11 @@ export default function ButangAkaun() {
 
       <Dialog open={buka} onOpenChange={setBuka}>
         <DialogContent lembaran className="sm:max-w-sm">
-          {/* Tiada tajuk kelihatan: dua kad dan Log keluar sahaja. Tajuk kekal untuk pembaca skrin. */}
+          {/* Tiada tajuk kelihatan: satu kad dan Log keluar sahaja. Tajuk kekal untuk pembaca skrin. */}
           <DialogTitle className="sr-only">{t.akaunAnda}</DialogTitle>
           <DialogDescription className="sr-only">{t.privasi}</DialogDescription>
 
           <div className="flex flex-col gap-2">
-            {/* Nama samaran: tanpanya, baris ini jemputan untuk memilih satu. */}
-            <button
-              onClick={() => { setBuka(false); setPilih(true); }}
-              className="flex items-center gap-3 rounded-2xl bg-muted/60 p-3 text-left transition-colors hover:bg-muted"
-            >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-w1-lembut text-w1">
-                <UserRoundIcon className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{t.namaSamaran}</span>
-                <span className={alias ? 'block truncate text-sm text-muted-foreground' : 'block text-sm font-semibold text-primary'}>
-                  {alias || t.pilihSamaran}
-                </span>
-              </span>
-              <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
-            </button>
             <Link
               href="/qada-solat"
               onClick={() => setBuka(false)}
@@ -127,8 +105,6 @@ export default function ButangAkaun() {
           </div>
         </DialogContent>
       </Dialog>
-
-      <PilihSamaran buka={pilih} onBuka={setPilih} uid={user.uid} alias={alias} onDisimpan={tukarAlias} />
     </>
   );
 }

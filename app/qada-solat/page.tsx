@@ -2,51 +2,39 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { spring } from '@/lib/motion';
-import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
-import {
-  doc, getDoc, setDoc, collection, getDocs, deleteDoc, onSnapshot,
-} from 'firebase/firestore';
+import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, User } from 'firebase/auth';
+import { doc, setDoc, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import {
-  Calculator, CalendarCheck, CalendarDays, Flame, Heart, Moon,
-  Sun, SunMedium, Sunrise, Sunset, Users, UserRound,
+  CalendarCheck, CalendarDays, Flame, Moon,
+  Sun, SunMedium, Sunrise, Sunset,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { palet, WARNA_WAKTU } from "@/lib/aksen";
 import { isInAppBrowser } from "@/lib/utils";
 import InAppBrowserBanner from '@/components/InAppBrowserBanner';
-import PilihSamaran from '@/components/PilihSamaran';
-import { useAkaun } from '@/components/AkaunProvider';
 import {
-  PRAYERS, DEFAULT, CHALLENGE_START,
-  generateAlias, todayStr, monthKey, daysBetween,
+  PRAYERS, DEFAULT,
+  todayStr, monthKey, daysBetween,
   formatMalayDateTime, estimateCompletion,
-  tindakanSnapshot, patutTulisSemula, lupakanSebelumCabaran, tamatSegerak, patutPasangSemula,
-  muatRekodWeb, pesertaDariData, sebelumCabaranUntukLog, MS_TUNGGU_PELAYAN,
-  type Prayer, type QadaCounts, type Tab,
-  type Participant, type RekodQadaWeb,
+  tindakanSnapshot, patutTulisSemula, tamatSegerak, patutPasangSemula,
+  muatRekodWeb, MS_TUNGGU_PELAYAN,
+  type Prayer, type QadaCounts, type RekodQadaWeb,
 } from '@/lib/qada';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
-import { BULAN, teksSemasa } from '@/lib/bahasa';
+import { teksSemasa } from '@/lib/bahasa';
 
 const ms = {
   gagalMuat: 'Data qada anda tidak dapat dimuatkan. Rekod anda tidak diubah. Semak sambungan dan cuba lagi sebentar.',
   cubaLagi: 'Cuba lagi',
-  gagalMuatLb: 'Jumlah bersama tidak dapat dimuatkan. Kemajuan anda tidak terjejas. Cuba lagi sebentar.',
   gagalSimpan: 'Perubahan tidak disimpan ke akaun anda. Semak sambungan, kemudian muat semula halaman untuk melihat kiraan yang tersimpan.',
   qadaDikurang: (n: number) => `${n} qada dikurangkan`,
-  samaranDigunakan: 'Nama samaran ini sudah digunakan. Jana semula.',
-  samaranDikemaskini: 'Nama samaran dikemaskini.',
-  gagalSamaran: 'Nama samaran tidak ditukar. Semak sambungan dan cuba lagi.',
   gagalLogMasuk: 'Anda belum log masuk. Cuba lagi, atau buka halaman ini dalam pelayar seperti Chrome atau Safari.',
-  tabRekod: 'Rekod',
-  tabCabaran: 'Cabaran',
   jejakTajuk: 'Jejak qada anda',
-  jejakHuraian: 'Simpan kiraan solat yang tertinggal, tetapkan kadar harian, dan lihat anggaran tarikh anda selesai. Sertai cabaran bulanan jika mahu ditemani.',
+  jejakHuraian: 'Simpan kiraan solat yang tertinggal, tetapkan kadar harian, dan lihat anggaran tarikh anda selesai.',
   logMasukGoogle: 'Log masuk dengan Google',
   rekodPeribadi: 'Rekod anda disimpan pada akaun anda sahaja.',
   tajuk: 'Qada Solat',
@@ -84,48 +72,15 @@ const ms = {
   sahkan: 'Sahkan',
   batalLog: 'Batal log',
   dikemasKiniPada: 'Dikemas kini pada',
-  bulanIni: 'Bulan ini',
-  streakSemasa: 'Streak semasa',
-  streakTerpanjang: 'Streak terpanjang',
-  qadaSelesai: 'Qada selesai',
-  hariAktif: 'Hari aktif',
-  belumSertai: 'Belum sertai. Log qada dalam tab Rekod untuk masuk cabaran bulan ini.',
-  bersamaTajuk: 'Bersama',
-  bersamaNota: 'Jumlah semua peserta digabungkan, tanpa nama atau kedudukan.',
-  jumlahPeserta: 'peserta',
-  jumlahQadaBersama: 'qada ditunaikan bersama',
-  jumlahHariBersama: 'hari aktif bersama',
-  belumAdaPeserta: 'Belum ada peserta pada bulan ini. Log qada dalam tab Rekod untuk menjadi yang pertama.',
-  kenapaTajuk: 'Kenapa ada cabaran ini',
-  kenapa1: 'Bila kita nampak ada orang lain yang turut serta, kita pun jadi lebih bersemangat. Log sahaja, in shaa Allah mereka pun akan ikut sama.',
-  kenapa2: 'Betulkan semula niat: buat kerana Allah. Streak dan jumlah bersama hanyalah pemangkin semangat, bukan matlamat.',
-  caraDikira: 'Cara ia dikira',
-  notaKiraan: [
-    'Satu log sehari sudah memadai untuk streak. Log yang sama masih boleh diedit pada hari itu.',
-    'Terlepas sehari dua? Teruskan esok untuk mula semula.',
-    'Semua kiraan cabaran bermula semula setiap awal bulan.',
-    'Streak terpanjang, qada selesai dan hari aktif ialah kemajuan anda sendiri. Jumlah bersama menggabungkan semua peserta, tanpa nama.',
-  ],
-  namaSamaran: 'Nama samaran',
-  namaSamaranHuraian: 'Nama sebenar anda tidak pernah dipaparkan. Ketik nama samaran di atas untuk menukarnya bila-bila masa.',
-  janaNamaLain: 'Jana nama lain',
-  guna: 'Guna',
-  logKeluar: 'Log keluar',
 };
 const en: typeof ms = {
   gagalMuat: "Your qada data couldn't be loaded. Your records weren't changed. Check your connection and try again in a moment.",
   cubaLagi: 'Try again',
-  gagalMuatLb: "Group totals couldn't be loaded. Your own progress isn't affected. Try again in a moment.",
   gagalSimpan: "Your change wasn't saved to your account. Check your connection, then reload the page to see your saved count.",
   qadaDikurang: n => `${n} qada cleared`,
-  samaranDigunakan: 'This nickname is already taken. Try another.',
-  samaranDikemaskini: 'Nickname updated.',
-  gagalSamaran: "Your nickname wasn't changed. Check your connection and try again.",
   gagalLogMasuk: "You're not signed in. Try again, or open this page in a browser like Chrome or Safari.",
-  tabRekod: 'Record',
-  tabCabaran: 'Challenge',
   jejakTajuk: 'Track your qada',
-  jejakHuraian: 'Keep count of missed prayers, set a daily pace, and see when you’re likely to finish. Join the monthly challenge if you’d like some company.',
+  jejakHuraian: 'Keep count of missed prayers, set a daily pace, and see when you’re likely to finish.',
   logMasukGoogle: 'Sign in with Google',
   rekodPeribadi: 'Your record is saved to your account only.',
   tajuk: 'Qada Prayers',
@@ -163,33 +118,6 @@ const en: typeof ms = {
   sahkan: 'Confirm',
   batalLog: 'Undo log',
   dikemasKiniPada: 'Updated',
-  bulanIni: 'This month',
-  streakSemasa: 'Current streak',
-  streakTerpanjang: 'Longest streak',
-  qadaSelesai: 'Qada done',
-  hariAktif: 'Active days',
-  belumSertai: "You haven't joined yet. Log your qada in the Record tab to enter this month's challenge.",
-  bersamaTajuk: 'Together',
-  bersamaNota: "Everyone's totals combined, with no names or rankings.",
-  jumlahPeserta: 'taking part',
-  jumlahQadaBersama: 'qada made up together',
-  jumlahHariBersama: 'active days together',
-  belumAdaPeserta: 'No one has joined this month yet. Log a qada in the Record tab to be the first.',
-  kenapaTajuk: 'Why this challenge',
-  kenapa1: 'When we see others taking part, we feel more motivated too. Just log, in shaa Allah, they will follow along.',
-  kenapa2: 'Renew your intention: do it for Allah. Streaks and group totals are only there to spur you on, not the goal itself.',
-  caraDikira: 'How it’s counted',
-  notaKiraan: [
-    'One log a day is enough for your streak. You can still edit that log on the same day.',
-    'Missed a day or two? Pick it up tomorrow to start again.',
-    'All challenge counts start over at the beginning of each month.',
-    'Longest streak, qada done and active days are your own progress. Group totals add up everyone taking part, without names.',
-  ],
-  namaSamaran: 'Nickname',
-  namaSamaranHuraian: 'Your real name is never shown. Tap your nickname above to change it anytime.',
-  janaNamaLain: 'Generate another name',
-  guna: 'Use',
-  logKeluar: 'Sign out',
 };
 const TEKS = { ms, en };
 
@@ -210,16 +138,6 @@ function CipWaktu({ prayer, kecil }: { prayer: Prayer; kecil?: boolean }) {
   );
 }
 
-/** Cip ikon untuk tajuk bahagian. */
-function CipIkon({ ikon: Ikon, w }: { ikon: LucideIcon; w: number }) {
-  const p = palet(w);
-  return (
-    <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-2xl', p.lembut, p.teks)}>
-      <Ikon className="size-5" strokeWidth={2} />
-    </span>
-  );
-}
-
 
 const btnBulat = 'sentuh flex size-9 items-center justify-center rounded-full text-lg transition-colors disabled:opacity-25';
 const btnSekunder = 'rounded-full bg-muted px-6 py-2.5 text-sm font-medium transition-colors hover:bg-muted/70 pointer-coarse:min-h-11';
@@ -228,15 +146,9 @@ const btnSekunder = 'rounded-full bg-muted px-6 py-2.5 text-sm font-medium trans
 
 /** Snapshot `qada/counts`: `data` null = tiada dokumen (menurut pelayan). */
 type SnapRekod = { data: Record<string, unknown> | null; dariCache: boolean };
-/** Snapshot dokumen peserta bulan ini: `peserta` null = belum menyertai. */
-type SnapPeserta = { peserta: Participant | null };
 
 export default function QadaSolatPage() {
   const [user, setUser] = useState<User | null>(null);
-  const [alias, setAlias] = useState('');
-  // Nama samaran yang dijana di sini juga dikongsi dengan butang akaun di kepala.
-  const { tukarAlias } = useAkaun();
-  const [showAliasDialog, setShowAliasDialog] = useState(false);
 
   // Rekod state
   const [counts, setCounts] = useState<QadaCounts>(DEFAULT);
@@ -245,7 +157,6 @@ export default function QadaSolatPage() {
   const [streak, setStreak] = useState(0);
   const [lastLogDate, setLastLogDate] = useState('');
   const [preLogCounts, setPreLogCounts] = useState<QadaCounts | null>(null);
-  const [preChallenge, setPreChallenge] = useState<Participant | null | undefined>(undefined);
   const [todayLog, setTodayLog] = useState<QadaCounts>(DEFAULT);
   const [lastUpdatedPrayer, setLastUpdatedPrayer] = useState<string | null>(null);
   const [lastUpdatedAt, setLastUpdatedAt] = useState('');
@@ -268,22 +179,6 @@ export default function QadaSolatPage() {
   /** Senarai baki boleh diubah hanya selepas butang "Ubah baki" ditekan. */
   const [ubahBaki, setUbahBaki] = useState(false);
 
-  // Tab
-  const [tab, setTab] = useState<Tab>('rekod');
-
-  // Cabaran state
-  const [myChallenge, setMyChallenge] = useState<Participant | null>(null);
-  const [leaderboard, setLeaderboard] = useState<Participant[]>([]);
-  const [lbMonth, setLbMonth] = useState(() => {
-    const mk = monthKey();
-    const [y, m] = mk.split('-').map(Number);
-    if (y < CHALLENGE_START.year || (y === CHALLENGE_START.year && m < CHALLENGE_START.month)) {
-      return `${CHALLENGE_START.year}-${String(CHALLENGE_START.month).padStart(2, '0')}`;
-    }
-    return mk;
-  });
-  const [loadingLb, setLoadingLb] = useState(false);
-
   const [inAppBrowser, setInAppBrowser] = useState(false);
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
@@ -294,12 +189,12 @@ export default function QadaSolatPage() {
 
   // ─── Segerak langsung ──────────────────────────────────────────────────────
   // Selagi halaman terbuka dan pengguna log masuk, pendengar onSnapshot pada
-  // `qada/counts` dan dokumen peserta bulan ini membawa perubahan dari peranti lain
+  // `qada/counts` membawa perubahan dari peranti lain
   // (aplikasi, tab lain) dalam satu dua saat. Snapshot digunakan seperti muat; ia
   // dipegang semasa simpanan atau menaip baki, dan gema tulisan sendiri diabaikan.
   // Sama dengan StorQada (iOS) dan QadaViewModel (Android).
 
-  /** uid yang samarannya sudah sedia: pendengar dipasang untuknya. */
+  /** uid yang sudah sedia: pendengar dipasang untuknya. */
   const [uidSedia, setUidSedia] = useState<string | null>(null);
   /** Tarikh ketika pendengar dipasang; hari baharu memasangnya semula. */
   const [hariKini, setHariKini] = useState(todayStr);
@@ -308,19 +203,13 @@ export default function QadaSolatPage() {
   /** Baki sedang ditaip: snapshot rekod dipegang. */
   const menaipRef = useRef(false);
   const rekodTertundaRef = useRef<SnapRekod | null>(null);
-  const pesertaTertundaRef = useRef<SnapPeserta | null>(null);
   const terapkanRekodRef = useRef<(s: SnapRekod, bolehTulisSemula?: boolean) => RekodQadaWeb | null>(() => null);
-  const terapkanPesertaRef = useRef<(s: SnapPeserta) => void>(() => {});
   /** Dokumen mentah yang streaknya sudah ditulis semula sebagai 0 (sekali sahaja). */
   const tulisSemulaUntukRef = useRef<string | null>(null);
-  /** Log hari ini yang terakhir digunakan, untuk mengesan perubahan dari peranti lain. */
-  const logKiniRef = useRef<{ lastLogDate: string; todayLog: QadaCounts }>({ lastLogDate: '', todayLog: DEFAULT });
   /** `qada/counts` sudah dimuat untuk pengguna ini. */
   const dimuatRef = useRef(false);
-  /** uid yang keadaan di atas (dimuatRef, tulisSemulaUntukRef, bulanCabaranRef) miliknya. */
+  /** uid yang keadaan di atas (dimuatRef, tulisSemulaUntukRef) miliknya. */
   const uidDimuatRef = useRef<string | null>(null);
-  /** Bulan yang dokumen pesertanya sudah dibaca ke `myChallenge` (null = belum diketahui). */
-  const bulanCabaranRef = useRef<string | null>(null);
   /** Dinaikkan oleh "Cuba lagi": pendengar dipasang semula. */
   const [cuba, setCuba] = useState(0);
 
@@ -331,11 +220,6 @@ export default function QadaSolatPage() {
     if (!menaipRef.current && r) {
       rekodTertundaRef.current = null;
       terapkanRekodRef.current(r);
-    }
-    const p = pesertaTertundaRef.current;
-    if (p) {
-      pesertaTertundaRef.current = null;
-      terapkanPesertaRef.current(p);
     }
   }, []);
 
@@ -355,61 +239,30 @@ export default function QadaSolatPage() {
     if (editingPrayer === null) lepasTertunda();
   }, [editingPrayer, lepasTertunda]);
 
-  useEffect(() => {
-    logKiniRef.current = { lastLogDate, todayLog };
-  }, [lastLogDate, todayLog]);
-
   // ─── Auth ─────────────────────────────────────────────────────────────────
 
-  /** Pastikan samaran [u] (cipta jika tiada), kemudian pasang pendengar untuknya. */
-  const sediakan = useCallback(async (u: User) => {
+  /** Sediakan [u]: pasang pendengar rekod untuknya. */
+  const sediakan = useCallback((u: User) => {
     setGagal(false);
     setLoading(true);
     // Pengguna lain: pendengar uid lama ditanggalkan serta-merta.
     setUidSedia(prev => (prev === u.uid ? prev : null));
-    try {
-      const userDocRef = doc(db, 'users', u.uid);
-      const userDoc = await getDoc(userDocRef);
-      let loadedAlias = '';
-      if (userDoc.exists() && userDoc.data().alias) {
-        loadedAlias = userDoc.data().alias;
-      } else {
-        for (let i = 0; i < 20; i++) {
-          const candidate = generateAlias();
-          const taken = await getDoc(doc(db, 'aliases', candidate));
-          if (!taken.exists()) { loadedAlias = candidate; break; }
-        }
-        if (!loadedAlias) loadedAlias = generateAlias();
-        await setDoc(userDocRef, { alias: loadedAlias }, { merge: true });
-        await setDoc(doc(db, 'aliases', loadedAlias), { uid: u.uid });
-      }
-      if (auth.currentUser?.uid !== u.uid) return;
-      setAlias(loadedAlias);
-      tukarAlias(loadedAlias);
-      // Rekod dan cabaran dimuat oleh pendengar di bawah (rangka kekal sehingga itu).
-      setHariKini(todayStr());
-      setUidSedia(u.uid);
-    } catch (err) {
-      if (auth.currentUser?.uid !== u.uid) return;
-      // "Cuba lagi" tanpa kawalan: baki sebenar tidak pernah ditimpa dengan sifar.
-      toast.error(teksSemasa(TEKS).gagalMuat);
-      console.error(err);
-      setGagal(true);
-    }
-  }, [tukarAlias]);
+    // Rekod dimuat oleh pendengar di bawah (rangka kekal sehingga itu).
+    setHariKini(todayStr());
+    setUidSedia(u.uid);
+  }, []);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (u) => {
+    const unsub = onAuthStateChanged(auth, (u) => {
       setUser(u);
       if (u) {
-        await sediakan(u);
+        sediakan(u);
       } else {
         setUidSedia(null);
         setGagal(false);
         aturMemuat(false);
         dimuatRef.current = false;
         uidDimuatRef.current = null;
-        bulanCabaranRef.current = null;
         tulisSemulaUntukRef.current = null;
         setCounts(DEFAULT);
         setDailyRate(1);
@@ -420,21 +273,18 @@ export default function QadaSolatPage() {
         setLastUpdatedAt('');
         setTodayLog(DEFAULT);
         setPreLogCounts(null);
-        setPreChallenge(undefined);
-        setAlias('');
-        setMyChallenge(null);
         setLoading(false);
       }
     });
     return unsub;
   }, [sediakan, aturMemuat]); // kedua-duanya stabil; kesan ini tetap berjalan sekali
 
-  /** "Cuba lagi": ulang langkah yang gagal (samaran, atau pasang pendengar). */
+  /** "Cuba lagi": pasang semula pendengar. */
   const cubaLagi = () => {
     const u = auth.currentUser;
     if (!u) return;
     if (uidSedia !== u.uid) {
-      void sediakan(u);
+      sediakan(u);
       return;
     }
     setGagal(false);
@@ -443,31 +293,27 @@ export default function QadaSolatPage() {
     setCuba(c => c + 1);
   };
 
-  // ─── Pendengar rekod dan peserta ────────────────────────────────────────────
+  // ─── Pendengar rekod ────────────────────────────────────────────
 
   useEffect(() => {
     if (!uidSedia) return;
     const uid = uidSedia;
     const hariPasang = hariKini;
-    const mk = monthKey();
     // uid bertukar (walaupun tanpa log keluar di antaranya): keadaan uid lama tidak dibawa.
     if (uidDimuatRef.current !== uid) {
       uidDimuatRef.current = uid;
       dimuatRef.current = false;
       tulisSemulaUntukRef.current = null;
-      bulanCabaranRef.current = null;
     }
     const refRekod = doc(db, 'users', uid, 'qada', 'counts');
     /** Pelayan sudah menjawab (atau masa menunggu tamat) sejak pendengar dipasang. */
     let rekodSegerak = false;
-    let pesertaSegerak = false;
     /** Cache sebelum pelayan menjawab, digunakan jika pelayan tidak menjawab. */
     let sandaranRekod: SnapRekod | null = null;
-    let sandaranPeserta: SnapPeserta | null = null;
 
-    /** Kedua-dua dokumen sudah dijawab pelayan (atau masa tamat): kawalan dihidupkan semula. */
+    /** Dokumen sudah dijawab pelayan (atau masa tamat): kawalan dihidupkan semula. */
     const semak = () => {
-      if (!rekodSegerak || !pesertaSegerak) return;
+      if (!rekodSegerak) return;
       aturMemuat(false);
       if (dimuatRef.current) setLoading(false);
     };
@@ -476,9 +322,6 @@ export default function QadaSolatPage() {
     const terapkanRekod = (s: SnapRekod, bolehTulisSemula = true): RekodQadaWeb => {
       const today = todayStr();
       const { rekod: r, tulisSemula } = muatRekodWeb(s.data, today);
-      // Log hari ini sudah tiada, atau diubah di peranti lain: keadaan pra-log lapuk.
-      if (lupakanSebelumCabaran(logKiniRef.current, r, today)) setPreChallenge(undefined);
-      logKiniRef.current = { lastLogDate: r.lastLogDate, todayLog: r.todayLog };
       setCounts(r.counts);
       setDailyRate(r.dailyRate);
       setInitialTotal(r.initialTotal);
@@ -516,17 +359,12 @@ export default function QadaSolatPage() {
       }
       return r;
     };
-    const terapkanPeserta = (s: SnapPeserta) => {
-      setMyChallenge(s.peserta);
-      bulanCabaranRef.current = mk;
-    };
     terapkanRekodRef.current = terapkanRekod;
-    terapkanPesertaRef.current = terapkanPeserta;
 
     /**
-     * Pendengar gagal (pendengar Firestore tamat selepas ralat): tanggalkan kedua-duanya
+     * Pendengar gagal (pendengar Firestore tamat selepas ralat): tanggalkan
      * dan tunjukkan "Cuba lagi", tanpa baki atau kawalan, kerana rekod dalam ingatan
-     * mungkin lapuk. Satu toast sahaja walaupun kedua-dua pendengar gagal.
+     * mungkin lapuk.
      */
     let berhenti = false;
     const gagalDengar = (err: unknown) => {
@@ -534,11 +372,9 @@ export default function QadaSolatPage() {
       if (berhenti) return;
       berhenti = true;
       unsubRekod();
-      unsubPeserta();
       clearTimeout(tamat);
       clearInterval(detik);
       rekodTertundaRef.current = null;
-      pesertaTertundaRef.current = null;
       dimuatRef.current = false;
       aturMemuat(false);
       setGagal(true);
@@ -563,25 +399,6 @@ export default function QadaSolatPage() {
       semak();
     }, gagalDengar);
 
-    const unsubPeserta = onSnapshot(doc(db, 'challenge', mk, 'participants', uid), { includeMetadataChanges: true }, snap => {
-      if (berhenti) return;
-      const s: SnapPeserta = { peserta: snap.exists() ? pesertaDariData(uid, snap.data()) : null };
-      const dariCache = snap.metadata.fromCache;
-      switch (tindakanSnapshot({
-        wujud: snap.exists(), tulisanTempatan: snap.metadata.hasPendingWrites, dariCache,
-        cacheDiterima: pesertaSegerak, menyimpan: menulisRef.current > 0, menaip: false,
-      })) {
-        case 'sandaran': sandaranPeserta = s; break;
-        case 'tahan': pesertaTertundaRef.current = s; break;
-        case 'guna': terapkanPeserta(s); break;
-      }
-      if (!dariCache && !pesertaSegerak) {
-        pesertaSegerak = true;
-        sandaranPeserta = null;
-      }
-      semak();
-    }, gagalDengar);
-
     // Pelayan tidak menjawab (luar talian): guna cache, seperti bacaan sekali yang jatuh ke cache.
     const tamat = setTimeout(() => {
       if (berhenti) return;
@@ -602,14 +419,6 @@ export default function QadaSolatPage() {
         // 'tunggu': tiada cache untuk disahkan, kawalan kekal dimatikan sehingga pelayan menjawab.
         sandaranRekod = null;
       }
-      if (!pesertaSegerak) {
-        pesertaSegerak = true;
-        if (sandaranPeserta) {
-          if (menulisRef.current > 0) pesertaTertundaRef.current = sandaranPeserta;
-          else terapkanPeserta(sandaranPeserta);
-        }
-        sandaranPeserta = null;
-      }
       semak();
     }, MS_TUNGGU_PELAYAN);
 
@@ -625,36 +434,11 @@ export default function QadaSolatPage() {
 
     return () => {
       unsubRekod();
-      unsubPeserta();
       clearTimeout(tamat);
       clearInterval(detik);
       rekodTertundaRef.current = null;
-      pesertaTertundaRef.current = null;
     };
   }, [uidSedia, hariKini, cuba, menulis, aturMemuat]);
-
-  // ─── Leaderboard load ─────────────────────────────────────────────────────
-
-  useEffect(() => {
-    if (!user) return;
-    loadLeaderboard();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, lbMonth, user]);
-
-  const loadLeaderboard = async () => {
-    setLoadingLb(true);
-    try {
-      const snap = await getDocs(collection(db, 'challenge', lbMonth, 'participants'));
-      const data = snap.docs
-        .map(d => ({ uid: d.id, ...d.data() } as Participant))
-        .filter(p => p.activeDays > 0);
-      setLeaderboard(data);
-    } catch {
-      toast.error(t.gagalMuatLb);
-    } finally {
-      setLoadingLb(false);
-    }
-  };
 
   // ─── Save helpers ─────────────────────────────────────────────────────────
 
@@ -686,58 +470,6 @@ export default function QadaSolatPage() {
         toast.error(t.gagalSimpan);
       }
     });
-  };
-
-  const updateChallengeOnLog = async (totalQadaLogged: number, nextCounts: QadaCounts, nextInitial: number) => {
-    if (!user || !alias) return;
-    const mk = monthKey();
-    const today = todayStr();
-    const partRef = doc(db, 'challenge', mk, 'participants', user.uid);
-
-    try {
-      const snap = await getDoc(partRef);
-      const existing = snap.exists() ? (snap.data() as Participant) : null;
-
-      const lastLog = existing?.lastLogDate ?? '';
-      const isNewMonth = !!lastLog && !lastLog.startsWith(mk);
-      const sameDay = lastLog === today;
-
-      let newStreak = isNewMonth ? 0 : (existing?.streak ?? 0);
-      let newActiveDays = isNewMonth ? 0 : (existing?.activeDays ?? 0);
-      let newTotalQada = isNewMonth ? 0 : (existing?.totalQada ?? 0);
-      let newLongestStreak = isNewMonth ? 0 : (existing?.longestStreak ?? 0);
-
-      if (!sameDay) {
-        const diff = lastLog && !isNewMonth ? daysBetween(lastLog, today) : 999;
-        newStreak = diff <= 2 ? newStreak + 1 : 1;
-        newActiveDays += 1;
-        newLongestStreak = Math.max(newLongestStreak, newStreak);
-      }
-
-      newTotalQada += totalQadaLogged;
-
-      const totalRemaining = PRAYERS.reduce((sum, p) => sum + nextCounts[p], 0);
-      const qadaDone = nextInitial > 0 && totalRemaining === 0;
-
-      const updated: Participant = {
-        uid: user.uid,
-        alias,
-        streak: newStreak,
-        longestStreak: newLongestStreak,
-        activeDays: newActiveDays,
-        totalQada: newTotalQada,
-        lastLogDate: today,
-        qadaDone,
-      };
-
-      // Tulisan ini menggantikan snapshot peserta yang dipegang sebelum ini.
-      pesertaTertundaRef.current = null;
-      await setDoc(partRef, updated);
-      setMyChallenge(updated);
-      bulanCabaranRef.current = mk;
-    } catch (err) {
-      console.error('Challenge update error:', err);
-    }
   };
 
   // ─── Rekod actions ────────────────────────────────────────────────────────
@@ -809,8 +541,6 @@ export default function QadaSolatPage() {
         totalSubtracted += sub;
       }
       const newTodayLog = { ...logInputs } as QadaCounts;
-      const prevTodayTotal = PRAYERS.reduce((s, p) => s + todayLog[p], 0);
-      const challengeDelta = alreadyLoggedToday ? totalSubtracted - prevTodayTotal : totalSubtracted;
       const shouldLog = !alreadyLoggedToday && (totalSubtracted > 0 || total === 0);
       const diff = lastLogDate ? daysBetween(lastLogDate, today) : 999;
       const sameMonth = lastLogDate.startsWith(monthKey());
@@ -818,12 +548,7 @@ export default function QadaSolatPage() {
         ? (sameMonth && diff <= 2 ? streak + 1 : 1)
         : streak;
       const nextLastLog = shouldLog ? today : lastLogDate;
-      if (!alreadyLoggedToday) {
-        setPreLogCounts(counts);
-        // Hanya jika dokumen peserta bulan ini sudah dibaca: selepas pertukaran bulan,
-        // `myChallenge` mungkin masih dokumen bulan lepas (seperti aplikasi).
-        setPreChallenge(sebelumCabaranUntukLog(bulanCabaranRef.current, monthKey(), myChallenge));
-      }
+      if (!alreadyLoggedToday) setPreLogCounts(counts);
       const now = new Date().toISOString();
       const loggedPrayers = PRAYERS.filter(p => logInputs[p] > 0);
       const loggedPrayer = loggedPrayers.length > 0 ? loggedPrayers.join(', ') : null;
@@ -837,7 +562,6 @@ export default function QadaSolatPage() {
       }
       await saveQada(nextCounts, dailyRate, initialTotal, newStreak, nextLastLog, loggedPrayer ?? undefined, loggedPrayer ? now : undefined, newTodayLog, !alreadyLoggedToday ? counts : undefined);
       if (shouldLog || alreadyLoggedToday) {
-        await updateChallengeOnLog(challengeDelta, nextCounts, initialTotal);
         if (totalSubtracted > 0) toast.success(t.qadaDikurang(totalSubtracted));
       }
     });
@@ -846,8 +570,8 @@ export default function QadaSolatPage() {
 
   /**
    * Satu ketikan = satu qada selesai (atau dibatalkan). Ia melalui laluan log
-   * yang sama seperti borang lama, jadi baki, log hari ini, streak dan cabaran
-   * kekal tepat — tanpa borang dan butang Sahkan.
+   * yang sama seperti borang lama, jadi baki, log hari ini dan streak
+   * kekal tepat, tanpa borang dan butang Sahkan.
    */
   const qadaSatu = (prayer: Prayer, delta: 1 | -1) => {
     const asas = doneToday ? todayLog : DEFAULT;
@@ -867,46 +591,12 @@ export default function QadaSolatPage() {
       setLastLogDate('');
       setPreLogCounts(null);
       await saveQada(restored, dailyRate, initialTotal, newStreak, '', undefined, undefined, undefined, null);
-      if (preChallenge !== undefined) {
-        const mk = monthKey();
-        const partRef = doc(db, 'challenge', mk, 'participants', user.uid);
-        // Tulisan ini menggantikan snapshot peserta yang dipegang sebelum ini.
-        pesertaTertundaRef.current = null;
-        if (preChallenge === null) {
-          await deleteDoc(partRef);
-        } else {
-          await setDoc(partRef, preChallenge);
-        }
-        setMyChallenge(preChallenge);
-        bulanCabaranRef.current = mk;
-        setPreChallenge(undefined);
-      }
     });
   };
 
   // ─── Derived values ───────────────────────────────────────────────────────
 
   const estimation = estimateCompletion(total, dailyRate, bahasa);
-
-  // Cabaran tidak menyusun orang: hanya jumlah bersama, tanpa nama.
-  const bersama = leaderboard.reduce(
-    (j, p) => ({ peserta: j.peserta + 1, qada: j.qada + (p.totalQada ?? 0), hari: j.hari + (p.activeDays ?? 0) }),
-    { peserta: 0, qada: 0, hari: 0 },
-  );
-
-  const monthOptions = (() => {
-    const opts = [];
-    const d = new Date();
-    d.setDate(1);
-    for (let i = 0; i < 24; i++) {
-      const mk = monthKey(d);
-      const [y, m] = mk.split('-').map(Number);
-      if (y < CHALLENGE_START.year || (y === CHALLENGE_START.year && m < CHALLENGE_START.month)) break;
-      opts.push({ key: mk, label: `${BULAN[bahasa][m - 1]} ${y}` });
-      d.setMonth(d.getMonth() - 1);
-    }
-    return opts;
-  })();
 
   const login = async () => {
     if (inAppBrowser) return;
@@ -921,11 +611,6 @@ export default function QadaSolatPage() {
 
   // ─── Render ───────────────────────────────────────────────────────────────
 
-
-  const TAB_LABEL: [Tab, string][] = [
-    ['rekod', t.tabRekod],
-    ['cabaran', t.tabCabaran],
-  ];
 
   return (
     <motion.main
@@ -965,21 +650,8 @@ export default function QadaSolatPage() {
         </motion.div>
       ) : (
         <>
-          <motion.header className="mb-8 flex items-start justify-between gap-6">
+          <motion.header className="mb-8">
             <h1 className="paparan text-4xl lg:text-5xl">{t.tajuk}</h1>
-            <button
-              onClick={() => setShowAliasDialog(true)}
-              className="flex shrink-0 items-center gap-2 rounded-full bg-muted py-1 pl-1 pr-3.5 text-sm font-medium transition-colors hover:bg-muted/70 pointer-coarse:min-h-11"
-            >
-              {user.photoURL ? (
-                <img src={user.photoURL} alt="" className="size-7 rounded-full" referrerPolicy="no-referrer" />
-              ) : (
-                <span className="flex size-7 items-center justify-center rounded-full bg-accent text-accent-foreground">
-                  <UserRound className="size-4" />
-                </span>
-              )}
-              {alias}
-            </button>
           </motion.header>
 
           {/* Baki qada ialah satu-satunya fakta halaman ini. Ia mendapat
@@ -996,7 +668,7 @@ export default function QadaSolatPage() {
               <p className="pb-1 text-right text-sm text-accent-foreground/80">{total === 0 ? t.tiadaBaki : t.solatLagi}</p>
             </div>
 
-            {(total > 0 || myChallenge || estimation) && (
+            {(total > 0 || estimation) && (
               <div className="mt-4 grid grid-cols-3 divide-x divide-accent-foreground/15 rounded-2xl bg-card/60 py-3 text-center">
                 <div className="px-2">
                   <dt className="flex items-center justify-center gap-1 text-[11px] text-accent-foreground/80 sm:text-xs">
@@ -1013,8 +685,8 @@ export default function QadaSolatPage() {
                     <Flame className="size-3 text-w5" />{t.streak}
                   </dt>
                   <dd className="mt-1.5 flex items-baseline justify-center gap-1">
-                    <span className="angka-paparan text-xl leading-none text-w5">{myChallenge?.streak ?? streak}</span>
-                    <span className="text-xs text-accent-foreground/80">{t.hari(myChallenge?.streak ?? streak)}</span>
+                    <span className="angka-paparan text-xl leading-none text-w5">{streak}</span>
+                    <span className="text-xs text-accent-foreground/80">{t.hari(streak)}</span>
                   </dd>
                 </div>
                 <div className="px-2">
@@ -1039,30 +711,8 @@ export default function QadaSolatPage() {
           </motion.dl>
 
           <motion.div className="mt-10">
-            <div className="flex w-fit items-center rounded-full bg-muted p-1">
-              {TAB_LABEL.map(([tb, label]) => (
-                <button
-                  key={tb}
-                  onClick={() => setTab(tb)}
-                  className="group relative rounded-full px-4 py-1.5 text-sm pointer-coarse:min-h-11"
-                >
-                  {tab === tb && (
-                    <motion.span
-                      layoutId="tabQada"
-                      className="absolute inset-0 rounded-full bg-card shadow-sm"
-                      transition={spring.susunAtur}
-                    />
-                  )}
-                  <span className={cn('relative', tab === tb ? 'font-semibold' : 'text-muted-foreground group-hover:text-foreground')}>
-                    {label}
-                  </span>
-                </button>
-              ))}
-            </div>
-
             {/* ── Rekod ──────────────────────────────────────────────────── */}
-            {tab === 'rekod' ? (
-              <div className="max-w-xl space-y-8 pt-8">
+              <div className="max-w-xl space-y-8">
                 {/* ── Qada hari ini: tindakan utama, satu ketikan setiap solat ── */}
                 {(total > 0 || doneToday) && (() => {
                   const hariIniJumlah = doneToday ? PRAYERS.reduce((sum, p) => sum + todayLog[p], 0) : 0;
@@ -1200,148 +850,10 @@ export default function QadaSolatPage() {
                   )}
                 </section>
               </div>
-
-            /* ── Cabaran ────────────────────────────────────────────────── */
-            ) : (
-              <div className="pt-8">
-                <h2 className="paparan text-2xl">{t.bulanIni}</h2>
-                {myChallenge ? (
-                  <dl className="mt-5 grid max-w-2xl grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-                    {[
-                      { label: t.streakSemasa, value: myChallenge.streak, w: 4 },
-                      { label: t.streakTerpanjang, value: myChallenge.longestStreak, w: 0 },
-                      { label: t.qadaSelesai, value: myChallenge.totalQada, w: 2 },
-                      { label: t.hariAktif, value: myChallenge.activeDays, w: 5 },
-                    ].map(stat => (
-                      <div key={stat.label} className={cn('rounded-3xl p-4 sm:p-5', palet(stat.w).lembut)}>
-                        <dd className={cn('angka-paparan text-3xl leading-none sm:text-4xl', palet(stat.w).teks)}>{stat.value}</dd>
-                        <dt className={cn('mt-2 text-xs leading-snug sm:text-sm', palet(stat.w).teks)}>{stat.label}</dt>
-                      </div>
-                    ))}
-                  </dl>
-                ) : (
-                  <p className="mt-3 max-w-[62ch] text-muted-foreground">
-                    {t.belumSertai}
-                  </p>
-                )}
-
-                {/* Bersama: jumlah semua peserta, tanpa nama dan tanpa kedudukan. */}
-                <div className="mt-12 max-w-2xl">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="paparan text-2xl">{t.bersamaTajuk}</h2>
-                    <select
-                      value={lbMonth}
-                      onChange={e => setLbMonth(e.target.value)}
-                      className="cursor-pointer rounded-full border-none bg-muted px-3.5 py-1.5 text-sm font-medium focus:outline-none pointer-coarse:min-h-11"
-                    >
-                      {monthOptions.map(o => (
-                        <option key={o.key} value={o.key}>{o.label}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <p className="mt-2 text-sm text-muted-foreground">{t.bersamaNota}</p>
-
-                  {loadingLb ? (
-                    <div className="mt-5 grid grid-cols-3 gap-2.5 sm:gap-3">
-                      {/* Jubin sama seperti di bawah; label tidak kelihatan menetapkan tinggi yang sama. */}
-                      {[t.jumlahPeserta, t.jumlahQadaBersama, t.jumlahHariBersama].map(label => (
-                        <Skeleton key={label} className="rounded-3xl p-4 sm:p-5">
-                          <span className="invisible block">
-                            <span className="angka-paparan block text-3xl leading-none sm:text-4xl">0</span>
-                            <span className="mt-2 block text-xs leading-snug sm:text-sm">{label}</span>
-                          </span>
-                        </Skeleton>
-                      ))}
-                    </div>
-                  ) : bersama.peserta === 0 ? (
-                    <div className="kad mt-5 flex items-start gap-3 p-4 sm:p-5">
-                      <CipIkon ikon={Users} w={2} />
-                      <p className="pt-2 text-muted-foreground">{t.belumAdaPeserta}</p>
-                    </div>
-                  ) : (
-                    <dl className="mt-5 grid grid-cols-3 gap-2.5 sm:gap-3">
-                      {[
-                        { label: t.jumlahPeserta, value: bersama.peserta, w: 0 },
-                        { label: t.jumlahQadaBersama, value: bersama.qada, w: 2 },
-                        { label: t.jumlahHariBersama, value: bersama.hari, w: 5 },
-                      ].map(stat => (
-                        <div key={stat.label} className={cn('rounded-3xl p-4 sm:p-5', palet(stat.w).lembut)}>
-                          <dd className={cn('angka-paparan text-3xl leading-none sm:text-4xl', palet(stat.w).teks)}>{stat.value}</dd>
-                          <dt className={cn('mt-2 text-xs leading-snug sm:text-sm', palet(stat.w).teks)}>{stat.label}</dt>
-                        </div>
-                      ))}
-                    </dl>
-                  )}
-                </div>
-
-                {/* Nota */}
-                <div className="mt-12 grid max-w-2xl gap-4">
-                  <section className="kad p-5 sm:p-6">
-                    <div className="flex items-center gap-3">
-                      <CipIkon ikon={Heart} w={3} />
-                      <h2 className="paparan text-xl">{t.kenapaTajuk}</h2>
-                    </div>
-                    <p className="mt-4 leading-relaxed text-muted-foreground">
-                      {t.kenapa1}
-                    </p>
-                    <p className="mt-3 leading-relaxed text-muted-foreground">
-                      {t.kenapa2}
-                    </p>
-                  </section>
-
-                  {([
-                    [Calculator, 5, t.caraDikira, t.notaKiraan],
-                  ] as [LucideIcon, number, string, string[]][]).map(([ikon, w, tajuk, nota]) => (
-                    <section key={tajuk} className="kad p-5 sm:p-6">
-                      <div className="flex items-center gap-3">
-                        <CipIkon ikon={ikon} w={w} />
-                        <h3 className="paparan text-lg">{tajuk}</h3>
-                      </div>
-                      <ul className="mt-4 space-y-3 leading-relaxed text-muted-foreground">
-                        {nota.map(n => (
-                          <li key={n} className="flex gap-3">
-                            <span className={cn('mt-2.5 size-1.5 shrink-0 rounded-full', palet(w).pekat)} aria-hidden />
-                            <span>{n}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
-                  ))}
-
-                  <section className="kad p-5 sm:p-6">
-                    <div className="flex items-center gap-3">
-                      <CipIkon ikon={UserRound} w={0} />
-                      <h3 className="paparan text-lg">{t.namaSamaran}</h3>
-                    </div>
-                    <p className="mt-4 leading-relaxed text-muted-foreground">
-                      {t.namaSamaranHuraian}
-                    </p>
-                  </section>
-                </div>
-              </div>
-            )}
           </motion.div>
         </>
       )}
 
-      {/* ── Dialog nama samaran ──────────────────────────────────────────── */}
-      {user && (
-        <PilihSamaran
-          buka={showAliasDialog}
-          onBuka={setShowAliasDialog}
-          uid={user.uid}
-          alias={alias}
-          onDisimpan={baru => { setAlias(baru); tukarAlias(baru); }}
-          kaki={
-            <button
-              onClick={() => { setShowAliasDialog(false); signOut(auth); }}
-              className="mt-5 w-full rounded-full py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              {t.logKeluar}
-            </button>
-          }
-        />
-      )}
     </motion.main>
   );
 }
@@ -1358,9 +870,9 @@ function GoogleIcon() {
 }
 /**
  * Rangka muat mencerminkan halaman log masuk yang sebenar, blok demi blok,
- * dengan kelas dan jarak yang sama: tajuk + cip pengguna, kotak baki (tanpa
- * jalur statistik, seperti baki 0), pil tab, tajuk "Baki mengikut waktu" +
- * butang, nota, dan kad lima baris. Teks tetap (tajuk, label tab, butang)
+ * dengan kelas dan jarak yang sama: tajuk, kotak baki (tanpa
+ * jalur statistik, seperti baki 0), tajuk "Baki mengikut waktu" +
+ * butang, nota, dan kad lima baris. Teks tetap (tajuk, butang)
  * dipakai sebagai pengukur yang tidak kelihatan supaya lebarnya tepat dalam
  * kedua-dua bahasa.
  */
@@ -1382,9 +894,8 @@ function RangkaMuat() {
   const atasAksen = 'bg-card/60';
   return (
     <div aria-busy>
-      <header className="mb-8 flex items-start justify-between gap-6">
+      <header className="mb-8">
         <h1 className="paparan text-4xl lg:text-5xl">{t.tajuk}</h1>
-        <Skeleton className="h-9 w-36 shrink-0 rounded-full pointer-coarse:h-11" />
       </header>
 
       <div className="rounded-3xl bg-accent p-4 sm:p-5">
@@ -1398,13 +909,7 @@ function RangkaMuat() {
       </div>
 
       <div className="mt-10">
-        <Skeleton className="flex w-fit rounded-full p-1">
-          {[t.tabRekod, t.tabCabaran].map(label => (
-            <span key={label} className="invisible px-4 py-1.5 text-sm font-semibold pointer-coarse:min-h-11">{label}</span>
-          ))}
-        </Skeleton>
-
-        <div className="max-w-xl space-y-8 pt-8">
+        <div className="max-w-xl space-y-8">
           <section>
             <div className="flex items-center justify-between gap-3">
               <h2 className="paparan text-2xl">{t.bakiMengikutWaktu}</h2>
