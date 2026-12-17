@@ -364,4 +364,12 @@
     <string name="uzur_label_nifas">Excused (nifas)</string>
     <string name="uzur_nota">If your period ended within a prayer\'s time, that prayer is still due.</string>
     <string name="uzur_qada_solat">Qada Solat</string>
+    <!-- Native learning pages: main text comes from ilmu.json -->
+    <string name="ilmu_fili">Fi\'li</string>
+    <string name="ilmu_qauli">Qauli</string>
+    <string name="ilmu_qalbi">Qalbi</string>
+    <string name="ilmu_fili_huraian">physical action</string>
+    <string name="ilmu_qauli_huraian">uttered with the tongue</string>
+    <string name="ilmu_qalbi_huraian">held in the heart</string>
+    <string name="ilmu_buka_video">Opens in YouTube</string>
 </resources>

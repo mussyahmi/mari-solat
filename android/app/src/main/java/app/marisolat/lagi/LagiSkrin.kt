@@ -74,10 +74,14 @@ import kotlinx.coroutines.launch
 private const val PANGKAL_WEB = "https://marisolat.web.app"
 private const val URL_MAKLUM_BALAS = "https://insigh.to/b/marisolat"
 
+/** Empat halaman ilmu solat yang dibina natif (kandungan dari ilmu.json). */
+enum class HalamanIlmu { RUKUN, SYARAT_WAJIB, SYARAT_SAH, PEMBATAL }
+
 /** Ke mana item pergi: skrin dalam aplikasi, atau halaman web (sehingga dibina natif, fasa 2). */
 sealed interface Tuju {
     data object Tetapan : Tuju
     data object Peringatan : Tuju
+    data class Ilmu(val halaman: HalamanIlmu) : Tuju
     data class Laman(val laluan: String) : Tuju
 }
 
@@ -109,10 +113,10 @@ val KUMPULAN_LAGI = listOf(
     KumpulanLagi(
         R.string.lagi_kump_ilmu,
         listOf(
-            ItemLagi(R.string.lagi_rukun, Icons.AutoMirrored.Outlined.MenuBook, 0, Tuju.Laman("rukun-solat")),
-            ItemLagi(R.string.lagi_syarat_wajib, Icons.Outlined.Description, 1, Tuju.Laman("syarat-wajib-solat")),
-            ItemLagi(R.string.lagi_syarat_sah, Icons.Outlined.VerifiedUser, 2, Tuju.Laman("syarat-sah-solat")),
-            ItemLagi(R.string.lagi_pembatal, Icons.Outlined.Block, 3, Tuju.Laman("pembatal-solat")),
+            ItemLagi(R.string.lagi_rukun, Icons.AutoMirrored.Outlined.MenuBook, 0, Tuju.Ilmu(HalamanIlmu.RUKUN)),
+            ItemLagi(R.string.lagi_syarat_wajib, Icons.Outlined.Description, 1, Tuju.Ilmu(HalamanIlmu.SYARAT_WAJIB)),
+            ItemLagi(R.string.lagi_syarat_sah, Icons.Outlined.VerifiedUser, 2, Tuju.Ilmu(HalamanIlmu.SYARAT_SAH)),
+            ItemLagi(R.string.lagi_pembatal, Icons.Outlined.Block, 3, Tuju.Ilmu(HalamanIlmu.PEMBATAL)),
         ),
     ),
     KumpulanLagi(
@@ -134,7 +138,7 @@ private fun bukaLaman(k: Context, laluan: String) = bukaPautan(k, "$PANGKAL_WEB/
  * berdekatan, Beri maklum balas dan baris versi yang membuka Apa yang baru.
  */
 @Composable
-fun LagiSkrin(onTetapan: () -> Unit, onPeringatan: () -> Unit) {
+fun LagiSkrin(onTetapan: () -> Unit, onPeringatan: () -> Unit, onIlmu: (HalamanIlmu) -> Unit) {
     val konteks = LocalContext.current
     val snack = LocalSnackKaca.current
     val skop = rememberCoroutineScope()
@@ -199,6 +203,7 @@ fun LagiSkrin(onTetapan: () -> Unit, onPeringatan: () -> Unit) {
                             when (val t = item.tuju) {
                                 Tuju.Tetapan -> onTetapan()
                                 Tuju.Peringatan -> onPeringatan()
+                                is Tuju.Ilmu -> onIlmu(t.halaman)
                                 is Tuju.Laman -> bukaLaman(konteks, t.laluan)
                             }
                         }

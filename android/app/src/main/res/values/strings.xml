@@ -370,4 +370,12 @@
     <string name="uzur_label_nifas">Uzur (nifas)</string>
     <string name="uzur_nota">Jika uzur anda tamat dalam waktu sesuatu solat, solat itu masih perlu ditunaikan.</string>
     <string name="uzur_qada_solat">Qada Solat</string>
+    <!-- Halaman ilmu natif: teks utama datang dari ilmu.json -->
+    <string name="ilmu_fili">Fi\'li</string>
+    <string name="ilmu_qauli">Qauli</string>
+    <string name="ilmu_qalbi">Qalbi</string>
+    <string name="ilmu_fili_huraian">perbuatan</string>
+    <string name="ilmu_qauli_huraian">diucap dengan lidah</string>
+    <string name="ilmu_qalbi_huraian">diingat dalam hati</string>
+    <string name="ilmu_buka_video">Dibuka di YouTube</string>
 </resources>

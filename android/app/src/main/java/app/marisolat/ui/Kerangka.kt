@@ -102,6 +102,11 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import kotlinx.coroutines.CancellationException
 import app.marisolat.hariini.HariIniSkrin
 import app.marisolat.kiblat.KiblatSkrin
+import app.marisolat.ilmu.PembatalSkrin
+import app.marisolat.ilmu.RukunSkrin
+import app.marisolat.ilmu.SyaratSahSkrin
+import app.marisolat.ilmu.SyaratWajibSkrin
+import app.marisolat.lagi.HalamanIlmu
 import app.marisolat.lagi.LagiSkrin
 import app.marisolat.qada.QadaSkrin
 import app.marisolat.peringatan.PeringatanSkrin
@@ -146,6 +151,10 @@ private const val LALUAN_PERINGATAN = "peringatan"
 /** Halaman yang ditolak di atas tab Lagi (bar kekal pada Lagi). */
 private const val LALUAN_TETAPAN = "lagi/tetapan"
 private const val LALUAN_PERINGATAN_LAGI = "lagi/peringatan"
+private const val LALUAN_RUKUN = "lagi/rukun-solat"
+private const val LALUAN_SYARAT_WAJIB = "lagi/syarat-wajib-solat"
+private const val LALUAN_SYARAT_SAH = "lagi/syarat-sah-solat"
+private const val LALUAN_PEMBATAL = "lagi/pembatal-solat"
 
 /** Tab yang memiliki [laluan], termasuk halaman yang ditolak di atasnya. */
 private fun tabUntuk(laluan: String?): Tab? = when {
@@ -312,8 +321,25 @@ fun Kerangka() {
                                 LagiSkrin(
                                     onTetapan = { nav.navigate(LALUAN_TETAPAN) { launchSingleTop = true } },
                                     onPeringatan = { nav.navigate(LALUAN_PERINGATAN_LAGI) { launchSingleTop = true } },
+                                    onIlmu = { h ->
+                                        val laluan = when (h) {
+                                            HalamanIlmu.RUKUN -> LALUAN_RUKUN
+                                            HalamanIlmu.SYARAT_WAJIB -> LALUAN_SYARAT_WAJIB
+                                            HalamanIlmu.SYARAT_SAH -> LALUAN_SYARAT_SAH
+                                            HalamanIlmu.PEMBATAL -> LALUAN_PEMBATAL
+                                        }
+                                        nav.navigate(laluan) { launchSingleTop = true }
+                                    },
                                 )
                             }
+                            // Empat halaman ilmu natif dari Lagi, di atas tab itu (bar kekal pada Lagi).
+                            fun ilmu(laluan: String, isi: @Composable () -> Unit) = composable(laluan) {
+                                CompositionLocalProvider(LocalLaluanSkrin provides laluan, content = isi)
+                            }
+                            ilmu(LALUAN_RUKUN) { RukunSkrin(t.bahasa) { nav.popBackStack() } }
+                            ilmu(LALUAN_SYARAT_WAJIB) { SyaratWajibSkrin(t.bahasa) { nav.popBackStack() } }
+                            ilmu(LALUAN_SYARAT_SAH) { SyaratSahSkrin(t.bahasa) { nav.popBackStack() } }
+                            ilmu(LALUAN_PEMBATAL) { PembatalSkrin(t.bahasa) { nav.popBackStack() } }
                             // Tetapan dan Peringatan dari Lagi, di atas tab itu (bar kekal pada Lagi).
                             composable(LALUAN_TETAPAN) {
                                 CompositionLocalProvider(LocalLaluanSkrin provides LALUAN_TETAPAN) {
