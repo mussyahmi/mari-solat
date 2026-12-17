@@ -38,21 +38,23 @@ private struct PilUzur: View {
     }
 }
 
-/// Butang Haid / Nifas di Jejak Ibadah (ButangUzur web): lembaran untuk tambah atau ubah rekod,
-/// dan dua pil bila uzur sedang aktif hari ini.
+/// Butang Haid / Nifas di Jejak Ibadah (ButangUzur web): lembaran untuk tambah atau ubah rekod.
+/// Butang mengikut hari dipilih: jika hari itu dalam satu rekod, rekod itu dibuka untuk diubah.
+/// Pil Tamat awal hanya bila hari dipilih ialah hari ini.
 struct ButangUzur: View {
     @Environment(StorUzur.self) private var stor
     let hariIni: String
+    let dipilih: String
     @State private var buka = false
     @State private var gagal = false
 
     var body: some View {
-        let aktif = uzurPada(stor.senarai, hariIni)
+        let ada = uzurPada(stor.senarai, dipilih)
         Alir(jarak: 8, jarakBaris: 8) {
-            PilUzur(label: aktif.map { teksHingga($0) } ?? T.teks("uzur_butang"), ikon: "drop", lembut: aktif != nil) {
+            PilUzur(label: ada.map { teksHingga($0) } ?? T.teks("uzur_butang"), ikon: "drop", lembut: ada != nil) {
                 buka = true
             }
-            if let aktif {
+            if let aktif = ada, dipilih == hariIni {
                 PilUzur(label: T.teks("uzur_tamat_awal")) {
                     // Satu tulisan pada satu masa; StorUzur mengabaikan ketikan berganda.
                     Task { if await stor.tamatkan(aktif, hariIni: hariIni) == false { gagal = true } }
@@ -60,7 +62,7 @@ struct ButangUzur: View {
                 .disabled(stor.sibuk)
             }
         }
-        .sheet(isPresented: $buka) { LembaranUzur(hariIni: hariIni, ada: aktif) }
+        .sheet(isPresented: $buka) { LembaranUzur(hariIni: hariIni, ada: ada) }
         .alert(T.teks("uzur_gagal"), isPresented: $gagal) { Button("OK", role: .cancel) {} }
     }
 
@@ -84,6 +86,7 @@ private struct LembaranUzur: View {
     /// Tamat yang disunting sendiri tidak lagi mengikut panjang lalai.
     @State private var tamatDiubah: Bool
     @State private var gagal = false
+    @State private var sahPadam = false
 
     init(hariIni: String, ada: Uzur?) {
         self.hariIni = hariIni
@@ -115,7 +118,7 @@ private struct LembaranUzur: View {
             }
             HStack(spacing: 8) {
                 if let ada {
-                    Button(T.teks("uzur_padam")) { selesai { await stor.padam(id: ada.id) } }
+                    Button(T.teks("uzur_padam")) { sahPadam = true }
                         .font(Fon.jakarta(14, 600)).foregroundStyle(tema.error)
                         .frame(minHeight: 44).buttonStyle(.plain)
                 }
@@ -135,6 +138,15 @@ private struct LembaranUzur: View {
         .foregroundStyle(tema.onSurface)
         .presentationDetents([.medium, .large])
         .latarHelaianKaca()
+        // Padam rekod mengubah kiraan Solat, jadi minta pengesahan dahulu (DESIGN §11).
+        .alert(T.teks("uzur_padam_tajuk"), isPresented: $sahPadam) {
+            Button(T.teks("uzur_batal"), role: .cancel) {}
+            Button(T.teks("uzur_padam_sahkan"), role: .destructive) {
+                if let ada { selesai { await stor.padam(id: ada.id) } }
+            }
+        } message: {
+            Text(T.teks("uzur_padam_isi"))
+        }
     }
 
     private func selesai(_ kerja: @escaping () async -> Bool) {

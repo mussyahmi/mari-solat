@@ -656,7 +656,8 @@ export default function AmalanPage() {
             })()}
 
             <div className="mt-6 space-y-8">
-              {perluHariIni.length === 0 && (
+              {/* Pada hari uzur bahagian Solat kelabu sudah dipaparkan, jadi tiada mesej "tiada jadual" (seperti iOS / Android). */}
+              {perluHariIni.length === 0 && !uzurHari && (
                 <p className="kad p-5 text-sm text-muted-foreground">{t.tiadaJadual}</p>
               )}
               {/* Lima kad waktu untuk menanda solat sahaja; zikir selepas solat
@@ -668,7 +669,7 @@ export default function AmalanPage() {
                   <div className="min-w-0 flex-1">
                     <TajukBahagian Ikon={Clock3} lalai>{amalanSolat?.nama ?? t.tajukSolat}</TajukBahagian>
                   </div>
-                  {user && <div className="mb-3"><ButangUzur hariIni={hariIni} /></div>}
+                  {user && <div className="mb-3"><ButangUzur hariIni={hariIni} dipilih={dipilih} /></div>}
                 </div>
                 <div className={cn(uzurHari && 'opacity-55')}>
                 <SenaraiSolat

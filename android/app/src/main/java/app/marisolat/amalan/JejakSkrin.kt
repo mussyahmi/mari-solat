@@ -2,6 +2,7 @@ package app.marisolat.amalan
 
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.SnackbarDuration
@@ -279,13 +280,17 @@ private fun Kandungan(
         if (papar.isEmpty()) {
             Text(stringResource(R.string.jejak_tiada_jadual), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (papar.none { it.jenis == "solat" }) ButangUzur(storUzur, hariIni)
+        if (papar.none { it.jenis == "solat" }) {
+            ButangUzur(storUzur, hariIni, dipilih)
+            // Nota tetap dipaparkan walaupun tiada kad Solat (seperti web).
+            if (hariSelepasUzur(uzur, dipilih) != null) NotaUzur(onBukaQada)
+        }
         papar.forEach { a ->
             val l = log[a.id]?.get(dipilih)
             val ubah = { r: (LogHari?) -> LogHari -> vm.ubah(a.id, dipilih, r) }
             when {
                 a.jenis == "solat" -> {
-                    ButangUzur(storUzur, hariIni)
+                    ButangUzur(storUzur, hariIni, dipilih)
                     KadSolat(a, l, uzurHari?.jenis) { w -> ubah { togolSolat(it, w) } }
                     if (hariSelepasUzur(uzur, dipilih) != null) NotaUzur(onBukaQada)
                 }
@@ -319,7 +324,9 @@ private fun NotaUzur(onBukaQada: () -> Unit) {
             }
         },
         style = MaterialTheme.typography.bodySmall,
-        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onBukaQada),
+        // Sasaran sentuh sekurang-kurangnya 48dp; teks di tengah secara menegak.
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onBukaQada)
+            .wrapContentHeight(Alignment.CenterVertically),
     )
 }
 

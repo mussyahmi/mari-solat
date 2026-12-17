@@ -18,11 +18,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.WaterDrop
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.marisolat.R
+import app.marisolat.ui.AlertKaca
 import app.marisolat.ui.ButangPil
 import app.marisolat.ui.LembaranKaca
 import app.marisolat.ui.PilSegmen
@@ -93,17 +97,18 @@ private fun tarikhPendek(s: String): String {
 
 /**
  * Butang Haid / Nifas di Jejak Ibadah (ButangUzur web, iOS): lembaran untuk tambah atau ubah
- * rekod, dan pil "Tamat awal" bila uzur sedang aktif hari ini.
+ * rekod. Butang mengikut hari dipilih: jika [dipilih] dalam satu rekod, rekod itu dibuka untuk
+ * diubah. Pil "Tamat awal" hanya bila hari dipilih ialah hari ini.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ButangUzur(stor: StorUzur, hariIni: String, modifier: Modifier = Modifier) {
+fun ButangUzur(stor: StorUzur, hariIni: String, dipilih: String, modifier: Modifier = Modifier) {
     val senarai by stor.senarai.collectAsState()
     val sibuk by stor.sibuk.collectAsState()
     val skop = rememberCoroutineScope()
     var buka by remember { mutableStateOf(false) }
     var gagal by remember { mutableStateOf(false) }
-    val aktif = uzurPada(senarai, hariIni)
+    val aktif = uzurPada(senarai, dipilih)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
@@ -113,7 +118,7 @@ fun ButangUzur(stor: StorUzur, hariIni: String, modifier: Modifier = Modifier) {
                 tarikhPendek(aktif.tamat),
             )
             PilUzur(label, ikon = true, lembut = aktif != null) { buka = true }
-            if (aktif != null) {
+            if (aktif != null && dipilih == hariIni) {
                 PilUzur(stringResource(R.string.uzur_tamat_awal), enabled = !sibuk) {
                     // Satu tulisan pada satu masa; StorUzur mengabaikan ketikan berganda.
                     skop.launch { gagal = !stor.tamatkan(aktif, hariIni) }
@@ -139,6 +144,7 @@ private fun LembaranUzur(stor: StorUzur, hariIni: String, ada: Uzur?, onTutup: (
     // Tamat yang disunting sendiri tidak lagi mengikut panjang lalai.
     var tamatDiubah by remember { mutableStateOf(ada != null) }
     var gagal by remember { mutableStateOf(false) }
+    var sahPadam by remember { mutableStateOf(false) }
     val sah = sahUzur(Uzur(ada?.id ?: "", jenis, mula, tamat), hariIni)
 
     LembaranKaca(onTutup) { tutup ->
@@ -171,7 +177,7 @@ private fun LembaranUzur(stor: StorUzur, hariIni: String, ada: Uzur?, onTutup: (
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (ada != null) {
-                    Box48(stringResource(R.string.uzur_padam), skema.error, enabled = !sibuk) { selesai { stor.padam(ada.id) } }
+                    Box48(stringResource(R.string.uzur_padam), skema.error, enabled = !sibuk) { sahPadam = true }
                 }
                 Spacer(Modifier.weight(1f))
                 ButangPil(stringResource(R.string.uzur_batal), utama = false) { tutup { } }
@@ -179,6 +185,28 @@ private fun LembaranUzur(stor: StorUzur, hariIni: String, ada: Uzur?, onTutup: (
                     selesai { stor.simpan(ada?.id, jenis, mula, tamat) }
                 }
             }
+        }
+        // Padam rekod mengubah kiraan Solat, jadi minta pengesahan dahulu (DESIGN.md §11).
+        if (sahPadam && ada != null) {
+            AlertKaca(
+                onTutup = { sahPadam = false },
+                tajuk = { Text(stringResource(R.string.uzur_padam_tajuk)) },
+                isi = { Text(stringResource(R.string.uzur_padam_isi), color = skema.onSurface) },
+                sahkan = {
+                    Button(
+                        onClick = { sahPadam = false; selesai { stor.padam(ada.id) } },
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(containerColor = skema.error, contentColor = skema.onError),
+                    ) { Text(stringResource(R.string.uzur_padam_sahkan)) }
+                },
+                batal = {
+                    OutlinedButton(
+                        onClick = { sahPadam = false },
+                        shape = CircleShape,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = skema.onSurface),
+                    ) { Text(stringResource(R.string.uzur_batal)) }
+                },
+            )
         }
     }
 }

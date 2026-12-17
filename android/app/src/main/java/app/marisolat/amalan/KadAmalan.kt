@@ -172,7 +172,8 @@ fun KadSolat(a: Amalan, log: LogHari?, uzur: String? = null, onTogol: (Waktu) ->
     val dibuat = log?.solat.orEmpty()
     // Gaya "tidak dijadualkan hari ini" yang sama (opacity-55 web): kad dipudarkan dan tidak boleh ditanda.
     Box(Modifier.alpha(if (uzur != null) 0.55f else 1f)) {
-        KadDasar(a, stringResource(R.string.jejak_solat_siap, dibuat.count { it in SLOT })) {
+        // Hari uzur: tiada kiraan "n daripada 5", label uzur sudah cukup.
+        KadDasar(a, if (uzur != null) null else stringResource(R.string.jejak_solat_siap, dibuat.count { it in SLOT })) {
             if (uzur != null) {
                 Text(
                     stringResource(if (uzur == "haid") R.string.uzur_label_haid else R.string.uzur_label_nifas),

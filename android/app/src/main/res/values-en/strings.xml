@@ -393,7 +393,10 @@
     <string name="uzur_simpan">Save</string>
     <string name="uzur_padam">Delete record</string>
     <string name="uzur_batal">Cancel</string>
-    <string name="uzur_gagal">Could not save. Try again.</string>
+    <string name="uzur_gagal">Nothing has changed. Check your connection and try again.</string>
+    <string name="uzur_padam_tajuk">Delete this record?</string>
+    <string name="uzur_padam_isi">These days will count for Solat again.</string>
+    <string name="uzur_padam_sahkan">Delete</string>
     <string name="uzur_label_haid">Excused (haid)</string>
     <string name="uzur_label_nifas">Excused (nifas)</string>
     <string name="uzur_nota">If your period ended within a prayer\'s time, that prayer is still due.</string>

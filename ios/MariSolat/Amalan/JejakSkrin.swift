@@ -203,12 +203,16 @@ private struct Kandungan: View {
                 }.count
                 KadRingkasHari(siap: siap, jumlah: nampak.count)
             }
-            if !ada { ButangUzur(hariIni: hariIni) }
+            if !ada {
+                ButangUzur(hariIni: hariIni, dipilih: dipilih)
+                // Nota tetap dipaparkan walaupun tiada kad Solat (seperti web).
+                if hariSelepasUzur(uzur, dipilih) != nil { NotaUzur(onBukaQada: onBukaQada) }
+            }
             ForEach(papar, id: \.id) { a in
                 let l = log[a.id]?[dipilih]
                 let ubah = { (r: (LogHari?) throws -> LogHari) in model.ubah(a.id, dipilih, r) }
                 if a.jenis == "solat" {
-                    ButangUzur(hariIni: hariIni)
+                    ButangUzur(hariIni: hariIni, dipilih: dipilih)
                     KadSolat(a: a, log: l, uzur: uzurHari?.jenis) { w in ubah { try togolSolat($0, w) } }
                     if hariSelepasUzur(uzur, dipilih) != nil { NotaUzur(onBukaQada: onBukaQada) }
                 } else if a.jenis == "zikir" {
@@ -386,7 +390,7 @@ private struct NotaUzur: View {
         (Text(T.teks("uzur_nota") + " ").foregroundStyle(tema.onSurfaceVariant)
             + Text(T.teks("uzur_qada_solat")).fontWeight(.semibold).underline().foregroundStyle(tema.primary))
             .font(Fon.kecil)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
             .onTapGesture(perform: onBukaQada)
             .accessibilityAddTraits(.isLink)

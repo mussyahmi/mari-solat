@@ -418,7 +418,10 @@
 "uzur_simpan" = "Simpan";
 "uzur_padam" = "Padam rekod";
 "uzur_batal" = "Batal";
-"uzur_gagal" = "Tidak dapat menyimpan. Cuba lagi.";
+"uzur_gagal" = "Tiada apa yang berubah. Semak sambungan dan cuba lagi.";
+"uzur_padam_tajuk" = "Padam rekod ini?";
+"uzur_padam_isi" = "Hari-hari ini akan dikira semula untuk Solat.";
+"uzur_padam_sahkan" = "Padam";
 "uzur_label.haid" = "Uzur (haid)";
 "uzur_label.nifas" = "Uzur (nifas)";
 "uzur_nota" = "Jika uzur anda tamat dalam waktu sesuatu solat, solat itu masih perlu ditunaikan.";

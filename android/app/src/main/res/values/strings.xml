@@ -399,7 +399,10 @@
     <string name="uzur_simpan">Simpan</string>
     <string name="uzur_padam">Padam rekod</string>
     <string name="uzur_batal">Batal</string>
-    <string name="uzur_gagal">Tidak dapat menyimpan. Cuba lagi.</string>
+    <string name="uzur_gagal">Tiada apa yang berubah. Semak sambungan dan cuba lagi.</string>
+    <string name="uzur_padam_tajuk">Padam rekod ini?</string>
+    <string name="uzur_padam_isi">Hari-hari ini akan dikira semula untuk Solat.</string>
+    <string name="uzur_padam_sahkan">Padam</string>
     <string name="uzur_label_haid">Uzur (haid)</string>
     <string name="uzur_label_nifas">Uzur (nifas)</string>
     <string name="uzur_nota">Jika uzur anda tamat dalam waktu sesuatu solat, solat itu masih perlu ditunaikan.</string>

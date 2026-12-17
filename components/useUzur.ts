@@ -15,11 +15,17 @@ import { todayStr } from '@/lib/qada';
  */
 export function useUzur() {
   const { user } = useAkaun();
-  const [senarai, setSenarai] = useState<Uzur[]>([]);
+  // Senarai disimpan bersama uid pemiliknya: selepas tukar akaun, rekod akaun lama tidak
+  // dipaparkan walau sekejap (setState terus dalam effect dilarang oleh lint).
+  const [data, setData] = useState<{ uid: string; senarai: Uzur[] } | null>(null);
+  const senarai = user && data?.uid === user.uid ? data.senarai : [];
   const dicipta = useRef<Record<string, Timestamp | undefined>>({});
 
   useEffect(() => {
+    // Tukar akaun: cap masa akaun lama tidak boleh dihantar semula untuk akaun baharu.
+    dicipta.current = {};
     if (!user) return;
+    const uid = user.uid;
     return onSnapshot(
       collection(db, 'users', user.uid, 'uzur'),
       snap => {
@@ -30,9 +36,9 @@ export function useUzur() {
           return { id: d.id, jenis: x.jenis as JenisUzur, mula: x.mula as string, tamat: x.tamat as string } satisfies Uzur;
         }).sort((a, b) => a.mula.localeCompare(b.mula));
         dicipta.current = baru;
-        setSenarai(semua);
+        setData({ uid, senarai: semua });
       },
-      () => setSenarai([]),
+      () => setData({ uid, senarai: [] }),
     );
   }, [user]);
 
@@ -63,6 +69,5 @@ export function useUzur() {
     await deleteDoc(doc(db, 'users', user.uid, 'uzur', id));
   };
 
-  // Selepas log keluar, rekod lama tidak dipaparkan walaupun state belum dikosongkan.
-  return { senarai: user ? senarai : [], simpan, tamatkan, padam };
+  return { senarai, simpan, tamatkan, padam };
 }

@@ -95,7 +95,8 @@ struct KadSolat: View {
 
     var body: some View {
         let dibuat = log?.solat ?? []
-        KadDasar(a: a, subtajuk: T.teks("jejak_solat_siap", dibuat.filter { SLOT.contains($0) }.count)) {
+        // Hari uzur: tiada kiraan "n daripada 5", label uzur sudah cukup.
+        KadDasar(a: a, subtajuk: uzur != nil ? nil : T.teks("jejak_solat_siap", dibuat.filter { SLOT.contains($0) }.count)) {
             if let uzur {
                 Text(T.teks("uzur_label.\(uzur)")).font(Fon.jakarta(12, 600))
                     .foregroundStyle(tema.onSurfaceVariant)

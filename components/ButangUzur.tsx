@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Droplet } from 'lucide-react';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { useUzur } from '@/components/useUzur';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { BULAN_PENDEK } from '@/lib/bahasa';
 import { sahUzur, tamatLalai, uzurPada, type JenisUzur } from '@/lib/uzur';
 import { todayStr } from '@/lib/qada';
@@ -24,7 +24,10 @@ const ms = {
   simpan: 'Simpan',
   padamRekod: 'Padam rekod',
   batal: 'Batal',
-  gagal: 'Tidak dapat menyimpan. Cuba lagi.',
+  gagal: 'Tiada apa yang berubah. Semak sambungan dan cuba lagi.',
+  padamTajuk: 'Padam rekod ini?',
+  padamTeks: 'Hari-hari ini akan dikira semula untuk Solat.',
+  padam: 'Padam',
 };
 const en: typeof ms = {
   butang: 'Haid / Nifas',
@@ -39,18 +42,25 @@ const en: typeof ms = {
   simpan: 'Save',
   padamRekod: 'Delete record',
   batal: 'Cancel',
-  gagal: 'Could not save. Try again.',
+  gagal: 'Nothing has changed. Check your connection and try again.',
+  padamTajuk: 'Delete this record?',
+  padamTeks: 'These days will count for Solat again.',
+  padam: 'Delete',
 };
 const TEKS = { ms, en };
 
 const PIL = 'sentuh inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors pointer-coarse:min-h-11';
 
-/** Butang Haid / Nifas di Jejak Ibadah, dengan lembaran untuk tambah atau ubah rekod. */
-export default function ButangUzur({ hariIni }: { hariIni: string }) {
+/**
+ * Butang Haid / Nifas di Jejak Ibadah, dengan lembaran untuk tambah atau ubah rekod.
+ * Butang mengikut hari dipilih: jika hari itu dalam satu rekod, rekod itu dibuka untuk
+ * diubah. Pil Tamat awal hanya bila hari dipilih ialah hari ini.
+ */
+export default function ButangUzur({ hariIni, dipilih }: { hariIni: string; dipilih: string }) {
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
   const { senarai, simpan, tamatkan, padam } = useUzur();
-  const aktif = uzurPada(senarai, hariIni);
+  const aktif = uzurPada(senarai, dipilih);
 
   const [buka, setBuka] = useState(false);
   const [id, setId] = useState<string | undefined>();
@@ -59,6 +69,7 @@ export default function ButangUzur({ hariIni }: { hariIni: string }) {
   const [tamat, setTamat] = useState('');
   const [tamatDiubah, setTamatDiubah] = useState(false);
   const [sibuk, setSibuk] = useState(false);
+  const [sahPadam, setSahPadam] = useState(false);
 
   const tarikhPendek = (s: string) => `${Number(s.slice(8, 10))} ${BULAN_PENDEK[bahasa][Number(s.slice(5, 7)) - 1]}`;
 
@@ -100,7 +111,7 @@ export default function ButangUzur({ hariIni }: { hariIni: string }) {
           <Droplet className="size-3.5" />
           {aktif ? (aktif.jenis === 'haid' ? t.haidHingga : t.nifasHingga)(tarikhPendek(aktif.tamat)) : t.butang}
         </button>
-        {aktif && (
+        {aktif && dipilih === hariIni && (
           <button type="button" disabled={sibuk} onClick={() => jalan(() => tamatkan(aktif), false)} className={cn(PIL, 'bg-card/80')}>
             {t.tamatAwal}
           </button>
@@ -108,7 +119,7 @@ export default function ButangUzur({ hariIni }: { hariIni: string }) {
       </div>
 
       <Dialog open={buka} onOpenChange={setBuka}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent lembaran className="sm:max-w-sm">
           <DialogTitle className="text-lg font-bold">{t.tajuk}</DialogTitle>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t.tajuk}>
             {jenisPil.map(({ j, label }) => (
@@ -148,23 +159,42 @@ export default function ButangUzur({ hariIni }: { hariIni: string }) {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             {id ? (
-              <button type="button" disabled={sibuk} onClick={() => jalan(() => padam(id))} className="text-sm font-semibold text-destructive pointer-coarse:min-h-11">
+              <button type="button" disabled={sibuk} onClick={() => setSahPadam(true)} className="text-sm font-semibold text-destructive pointer-coarse:min-h-11">
                 {t.padamRekod}
               </button>
             ) : <span />}
             <div className="flex gap-2">
-              <button type="button" onClick={() => setBuka(false)} className="rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground">
+              <button type="button" onClick={() => setBuka(false)} className="rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">
                 {t.batal}
               </button>
               <button
                 type="button"
                 disabled={!sah || sibuk}
                 onClick={() => jalan(() => simpan({ id, ...draf }))}
-                className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40"
+                className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40 pointer-coarse:min-h-11"
               >
                 {t.simpan}
               </button>
             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Padam rekod mengubah kiraan Solat, jadi minta pengesahan dahulu (DESIGN.md §11). */}
+      <Dialog open={sahPadam} onOpenChange={setSahPadam}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogTitle className="paparan text-xl font-normal">{t.padamTajuk}</DialogTitle>
+          <DialogDescription>{t.padamTeks}</DialogDescription>
+          <div className="mt-2 flex justify-end gap-2">
+            <button type="button" onClick={() => setSahPadam(false)} className="rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
+            <button
+              type="button"
+              disabled={sibuk}
+              onClick={() => { const x = id; setSahPadam(false); if (x) jalan(() => padam(x)); }}
+              className="rounded-full bg-destructive px-4 py-2 text-sm font-semibold text-white pointer-coarse:min-h-11"
+            >
+              {t.padam}
+            </button>
           </div>
         </DialogContent>
       </Dialog>

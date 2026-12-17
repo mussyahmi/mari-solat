@@ -418,7 +418,10 @@
 "uzur_simpan" = "Save";
 "uzur_padam" = "Delete record";
 "uzur_batal" = "Cancel";
-"uzur_gagal" = "Could not save. Try again.";
+"uzur_gagal" = "Nothing has changed. Check your connection and try again.";
+"uzur_padam_tajuk" = "Delete this record?";
+"uzur_padam_isi" = "These days will count for Solat again.";
+"uzur_padam_sahkan" = "Delete";
 "uzur_label.haid" = "Excused (haid)";
 "uzur_label.nifas" = "Excused (nifas)";
 "uzur_nota" = "If your period ended within a prayer's time, that prayer is still due.";
