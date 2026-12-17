@@ -10,17 +10,19 @@ import java.util.Locale
 
 /**
  * Laluan dokumen yang dipadam (di bawah pengguna), mengikut urutan:
- * tahun, amalan, qada, moderation, `lain` (alias/peserta/token), kemudian users/{uid}.
+ * tahun, amalan, uzur, qada, moderation, `lain` (alias/peserta/token), kemudian users/{uid}.
  */
 fun laluanPadam(
     uid: String,
     amalanIds: List<String>,
     tahunPerAmalan: Map<String, List<String>>,
+    uzurIds: List<String>,
     lain: List<String>,
 ): List<String> = buildList {
     val u = "users/$uid"
     for (id in amalanIds) for (t in tahunPerAmalan[id].orEmpty()) add("$u/amalan/$id/tahun/$t")
     for (id in amalanIds) add("$u/amalan/$id")
+    for (id in uzurIds) add("$u/uzur/$id")
     add("$u/qada/counts")
     add("$u/moderation/daily")
     addAll(lain)
@@ -48,12 +50,13 @@ private suspend fun jalankanPadam(db: FirebaseFirestore, user: FirebaseUser) {
     val tahun = amalan.associateWith { id ->
         db.collection("users/$uid/amalan/$id/tahun").get().await().documents.map { it.id }
     }
+    val uzurIds = db.collection("users/$uid/uzur").get().await().documents.map { it.id }
     val lain = buildList {
         db.collection("aliases").whereEqualTo("uid", uid).get().await().documents.forEach { add("aliases/${it.id}") }
         kunciBulan(LocalDate.now(), 24).forEach { add("challenge/$it/participants/$uid") }
         db.collection("fcm_tokens").whereEqualTo("uid", uid).get().await().documents.forEach { add("fcm_tokens/${it.id}") }
     }
-    val laluan = laluanPadam(uid, amalan, tahun, lain)
+    val laluan = laluanPadam(uid, amalan, tahun, uzurIds, lain)
     // users/{uid} terakhir dan berasingan supaya kegagalan awal tidak meninggalkan akaun separuh dipadam.
     db.padamLaluan(laluan.dropLast(1))
     db.padamLaluan(laluan.takeLast(1))

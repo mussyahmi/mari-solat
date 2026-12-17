@@ -57,7 +57,7 @@ class NilaiParitiTest {
         val root = Json.parseToJsonElement(text).jsonObject
         val hariIni = root["hariIni"]!!.jsonPrimitive.content
         val kes = root["kes"]!!.jsonArray
-        assertEquals(8, kes.size)
+        assertEquals(11, kes.size)
         val hijri = Hijri(0)
         for (k in kes) {
             val o = k.jsonObject
@@ -68,7 +68,12 @@ class NilaiParitiTest {
             val dari = o["dari"]!!.jsonPrimitive.content
             val hingga = o["hingga"]!!.jsonPrimitive.content
             val jangka = o["jangka"]!!.jsonObject
-            val hasil = nilai(a, log, dari, hingga, hariIni, hijri)
+            val uzur = o["uzur"]!!.jsonArray.map {
+                val u = it.jsonObject
+                Uzur(u["id"]!!.jsonPrimitive.content, u["jenis"]!!.jsonPrimitive.content,
+                    u["mula"]!!.jsonPrimitive.content, u["tamat"]!!.jsonPrimitive.content)
+            }
+            val hasil = nilai(a, log, dari, hingga, hariIni, hijri, uzur)
 
             val jp = jangka["petak"]!!.jsonObject
             assertEquals("$nama kunci petak", jp.keys, hasil.petak.keys)

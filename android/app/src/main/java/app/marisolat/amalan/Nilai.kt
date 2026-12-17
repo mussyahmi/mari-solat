@@ -10,8 +10,9 @@ fun tambahHari(s: String, n: Int): String = LocalDate.parse(s).plusDays(n.toLong
 private fun hariMinggu(s: String): Int = LocalDate.parse(s).dayOfWeek.value % 7
 
 /** Adakah amalan ini perlu dibuat pada tarikh ini? */
-fun dijadualkan(a: Amalan, s: String, hijri: Hijri): Boolean {
+fun dijadualkan(a: Amalan, s: String, hijri: Hijri, uzur: List<Uzur> = emptyList()): Boolean {
     if (s < a.mula) return false
+    if (a.jenis == "solat" && uzurPada(uzur, s) != null) return false
     val j = a.jadual
     if (a.jenis != "jadual" || j == null) return true
     return when (j) {
@@ -40,7 +41,8 @@ fun adalahQuran(a: Amalan): Boolean =
 
 fun adalahLalai(a: Amalan): Boolean = a.jenis == "solat" || a.jenis == "zikir" || adalahQuran(a)
 
-fun nilai(a: Amalan, log: LogTahun, dari: String, hingga: String, hariIni: String, hijri: Hijri): Nilaian {
+fun nilai(a: Amalan, log: LogTahun, dari: String, hingga: String, hariIni: String, hijri: Hijri,
+    uzur: List<Uzur> = emptyList()): Nilaian {
     val petak = LinkedHashMap<String, Petak>()
     val bakiMasuk = LinkedHashMap<String, Int>()
     val mula = if (a.jenis == "sasaran" && a.mula < dari) a.mula else dari
@@ -56,7 +58,7 @@ fun nilai(a: Amalan, log: LogTahun, dari: String, hingga: String, hariIni: Strin
         val lepas = cur < hariIni
         val hari = log[cur]
 
-        if (!dijadualkan(a, cur, hijri)) {
+        if (!dijadualkan(a, cur, hijri, uzur)) {
             if (papar) petak[cur] = Petak.Tiada
             continue
         }
