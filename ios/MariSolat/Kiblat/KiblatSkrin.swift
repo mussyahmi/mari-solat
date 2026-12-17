@@ -257,12 +257,8 @@ private struct KandunganKiblat: View {
             .padding(.top, 12)
         }
 
-        // `--amaran` dan `--amaran-lembut` dalam globals.css.
-        let gelap = skema == .dark
-        let pekat = gelap ? oklch(0.84, 0.12, 80) : oklch(0.62, 0.15, 70)
-        let lembut = gelap ? oklch(0.32, 0.06, 75) : oklch(0.93, 0.06, 80)
         HStack(alignment: .top, spacing: 16) {
-            CipIkon("building.columns", warna: Color(uiColor: UIColor(pekat)), lembut: tema.surfaceContainer)
+            CipIkon("building.columns", warna: WarnaAmaran.teks, lembut: tema.surfaceContainer)
             VStack(alignment: .leading, spacing: 4) {
                 Text(T.teks("kiblat_ragu")).paparan(18)
                 Text(T.teks("kiblat_ragu_teks")).font(Fon.badan).lineSpacing(6)
@@ -271,7 +267,7 @@ private struct KandunganKiblat: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(20)
-        .background(Color(uiColor: UIColor(lembut)), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(WarnaAmaran.lembut, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 
     private func teksTengah(_ s: String, hadap: Bool) -> some View {

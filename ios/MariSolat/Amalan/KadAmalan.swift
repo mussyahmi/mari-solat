@@ -7,9 +7,6 @@ func indeksWarna(_ a: Amalan) -> Int {
     return ((n % 6) + 6) % 6
 }
 
-/// `--amaran` web (baki Quran).
-private let WARNA_AMARAN = dinamik(oklch(0.62, 0.15, 70), oklch(0.84, 0.12, 80))
-
 private func labelFardu(_ w: Waktu) -> String { T.teks("waktu_\(w.rawValue)") }
 
 private func ikonAmalan(_ a: Amalan) -> String {
@@ -219,7 +216,7 @@ struct KadQuran: View {
         KadDasar(a: a, subtajuk: sub) {
             Pengira(a: a, jumlah: log?.jumlah ?? 0, sasaran: sasaran, unit: unit, onUbah: onUbah)
             if dilunas > 0 {
-                Text(T.teks("jejak_dilunas", dilunas)).font(Fon.jakarta(14, 600)).foregroundStyle(WARNA_AMARAN)
+                Text(T.teks("jejak_dilunas", dilunas)).font(Fon.jakarta(14, 600)).foregroundStyle(WarnaAmaran.teks)
             }
             HStack(spacing: 4) {
                 VStack(alignment: .leading, spacing: 2) {

@@ -42,4 +42,14 @@ class IlmuTest {
         assertEquals(ms.senarai.size, en.senarai.size)
         (ms.senarai + en.senarai).forEach { bukanKosong(it) }
     }
+
+    @Test fun strukturSamaDwiBahasa() {
+        assertEquals(ilmu.rukun.ms.senarai.map { it.note != null }, ilmu.rukun.en.senarai.map { it.note != null })
+        assertEquals(ilmu.syaratWajib.ms.senarai.map { it.note != null }, ilmu.syaratWajib.en.senarai.map { it.note != null })
+        assertEquals(ilmu.syaratSah.ms.senarai.map { it.quote != null }, ilmu.syaratSah.en.senarai.map { it.quote != null })
+    }
+
+    @Test fun tiadaSengkangPanjang() {
+        assertTrue(!File("src/main/assets/ilmu.json").readText().contains('\u2014'))
+    }
 }

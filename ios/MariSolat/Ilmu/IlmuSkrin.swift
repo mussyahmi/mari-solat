@@ -92,9 +92,9 @@ struct RukunSkrin: View {
                     HStack(alignment: .top, spacing: 16) {
                         CipNombor(n: no + 1)
                         VStack(alignment: .leading, spacing: 8) {
-                            // Bintang tama'ninah: aksara tunggal, dibaca oleh nota kaki di bawah.
-                            Text(item.note == nil ? item.name : item.name + "*")
-                                .font(Fon.jakarta(18, 500)).foregroundStyle(tema.onSurface)
+                            // Bintang tama'ninah: superskrip malap, dibaca oleh nota kaki di bawah.
+                            (Text(item.name).font(Fon.jakarta(18, 500)).foregroundStyle(tema.onSurface)
+                             + (item.note == nil ? Text(verbatim: "") : Text(verbatim: "*").font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant).baselineOffset(6)))
                             lencanaJenis(item.type)
                         }
                         .padding(.top, 6)
@@ -106,6 +106,9 @@ struct RukunSkrin: View {
                     .font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
                     .padding(.horizontal, 4)
             }
+        } else {
+            // ilmu.json gagal dimuat: kekalkan butang kembali dan leret kembali.
+            RangkaIlmu(tajuk: "", lede: "", onTutup: onTutup) { EmptyView() }
         }
     }
 
@@ -113,7 +116,12 @@ struct RukunSkrin: View {
     private func lencanaJenis(_ jenis: String) -> some View {
         let i = jenis == "fi'li" ? 5 : jenis == "qauli" ? 4 : 3
         let nama = jenis == "fi'li" ? "Fi'li" : jenis == "qauli" ? "Qauli" : "Qalbi"
-        let maksud = T.teks("ilmu_jenis_" + (jenis == "fi'li" ? "fili" : jenis))
+        let maksud: String
+        switch jenis {
+        case "fi'li": maksud = T.teks("ilmu_fili_huraian")
+        case "qauli": maksud = T.teks("ilmu_qauli_huraian")
+        default: maksud = T.teks("ilmu_qalbi_huraian")
+        }
         return Alir(jarak: 8, jarakBaris: 4) {
             Text(nama).font(Fon.jakarta(12, 600)).foregroundStyle(Palet.w[i])
                 .padding(.horizontal, 10).padding(.vertical, 2)
@@ -155,17 +163,22 @@ struct SyaratWajibSkrin: View {
                     }) {
                         HStack(spacing: 12) {
                             CipIkon("play.fill", i: 4)
-                            Text(h.tajukVideo).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(h.tajukVideo).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface)
+                                Text(T.teks("ilmu_buka_video")).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             Image(systemName: "arrow.up.right.square").font(.system(size: 15))
                                 .foregroundStyle(tema.onSurfaceVariant).accessibilityHidden(true)
                         }
                     }
                     .accessibilityAddTraits(.isLink)
-                    .accessibilityHint(T.teks("ilmu_buka_video"))
                 }
                 .padding(.top, 24)
             }
+        } else {
+            // ilmu.json gagal dimuat: kekalkan butang kembali dan leret kembali.
+            RangkaIlmu(tajuk: "", lede: "", onTutup: onTutup) { EmptyView() }
         }
     }
 }
@@ -218,14 +231,11 @@ struct SyaratSahSkrin: View {
                 .background(WarnaAmaran.lembut, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .padding(.top, 8)
             }
+        } else {
+            // ilmu.json gagal dimuat: kekalkan butang kembali dan leret kembali.
+            RangkaIlmu(tajuk: "", lede: "", onTutup: onTutup) { EmptyView() }
         }
     }
-}
-
-/// `--amaran` dan `--amaran-lembut` globals.css (cerah dan gelap).
-private enum WarnaAmaran {
-    static let teks = dinamik(oklch(0.62, 0.15, 70), oklch(0.84, 0.12, 80))
-    static let lembut = dinamik(oklch(0.93, 0.06, 80), oklch(0.32, 0.06, 75))
 }
 
 // MARK: Pembatal Solat
@@ -252,6 +262,9 @@ struct PembatalSkrin: View {
                     .accessibilityElement(children: .combine)
                 }
             }
+        } else {
+            // ilmu.json gagal dimuat: kekalkan butang kembali dan leret kembali.
+            RangkaIlmu(tajuk: "", lede: "", onTutup: onTutup) { EmptyView() }
         }
     }
 }

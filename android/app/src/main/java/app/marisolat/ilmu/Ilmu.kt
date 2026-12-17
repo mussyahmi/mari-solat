@@ -61,5 +61,8 @@ class Ilmu(
         fun muat(k: Context): Ilmu = simpanan ?: synchronized(this) {
             simpanan ?: huraikan(k.assets.open("ilmu.json").bufferedReader().use { it.readText() }).also { simpanan = it }
         }
+
+        /** Seperti [muat] tetapi null jika aset hilang atau rosak, supaya skrin tidak ranap. */
+        fun cuba(k: Context): Ilmu? = runCatching { muat(k) }.getOrNull()
     }
 }

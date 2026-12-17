@@ -26,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -83,7 +82,7 @@ private fun RangkaIlmu(tajuk: String, lede: String, onKembali: () -> Unit, isi: 
 private fun CipNombor(n: Int, i: Int) {
     val p = LocalPalet.current
     val w = i % 6
-    Box(Modifier.size(40.dp).clip(CircleShape).background(p.lembut[w]), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(40.dp).clip(RoundedCornerShape(16.dp)).background(p.lembut[w]), contentAlignment = Alignment.Center) {
         Text("$n", style = angkaPaparan(18.sp), color = p.w[w])
     }
 }
@@ -92,7 +91,7 @@ private fun CipNombor(n: Int, i: Int) {
 private fun CipTanda(i: Int) {
     val p = LocalPalet.current
     val w = i % 6
-    Box(Modifier.size(40.dp).clip(CircleShape).background(p.lembut[w]), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(40.dp).clip(RoundedCornerShape(16.dp)).background(p.lembut[w]), contentAlignment = Alignment.Center) {
         Icon(Icons.Outlined.Close, null, tint = p.w[w], modifier = Modifier.size(20.dp))
     }
 }
@@ -142,10 +141,13 @@ private fun huraianJenis(jenis: String) = stringResource(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RukunSkrin(bahasa: String, onKembali: () -> Unit) {
-    val t = Ilmu.muat(LocalContext.current).rukun.untuk(bahasa)
+    val ilmu = Ilmu.cuba(LocalContext.current)
     var tapis by rememberSaveable { mutableStateOf("semua") }
     val p = LocalPalet.current
     val skema = MaterialTheme.colorScheme
+    // Gagal memuat ilmu.json: skrin kosong dengan pautan kembali, bukan ranap.
+    if (ilmu == null) { RangkaIlmu("", "", onKembali) {}; return }
+    val t = ilmu.rukun.untuk(bahasa)
     val kelihatan = if (tapis == "semua") t.senarai else t.senarai.filter { it.type == tapis }
 
     RangkaIlmu(t.tajuk, t.lede, onKembali) {
@@ -170,23 +172,24 @@ fun RukunSkrin(bahasa: String, onKembali: () -> Unit) {
                             buildAnnotatedString {
                                 append(item.name)
                                 if (item.note != null) {
-                                    withStyle(SpanStyle(baselineShift = BaselineShift.Superscript, color = skema.onSurfaceVariant)) { append(" *") }
+                                    withStyle(SpanStyle(baselineShift = BaselineShift.Superscript, fontSize = 12.sp, color = skema.onSurfaceVariant)) { append("*") }
                                 }
                             },
                             style = GAYA_NAMA,
                         )
                         val w = warnaJenis(item.type)
-                        Row(
+                        FlowRow(
                             Modifier.padding(top = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            itemVerticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
                                 namaJenis(item.type),
                                 Modifier.clip(CircleShape).background(p.lembut[w]).padding(horizontal = 10.dp, vertical = 2.dp),
                                 style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = p.w[w],
                             )
-                            Text(huraianJenis(item.type), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyMedium, color = skema.onSurfaceVariant)
+                            Text(huraianJenis(item.type), style = MaterialTheme.typography.bodyMedium, color = skema.onSurfaceVariant)
                         }
                     }
                 }
@@ -203,8 +206,10 @@ fun RukunSkrin(bahasa: String, onKembali: () -> Unit) {
 @Composable
 fun SyaratWajibSkrin(bahasa: String, onKembali: () -> Unit) {
     val konteks = LocalContext.current
-    val t = Ilmu.muat(konteks).syaratWajib.untuk(bahasa)
+    val ilmu = Ilmu.cuba(konteks)
     val skema = MaterialTheme.colorScheme
+    if (ilmu == null) { RangkaIlmu("", "", onKembali) {}; return }
+    val t = ilmu.syaratWajib.untuk(bahasa)
     RangkaIlmu(t.tajuk, t.lede, onKembali) {
         Kad(Modifier.fillMaxWidth(), padding = 0.dp) {
             Column(Modifier.padding(horizontal = 16.dp)) {
@@ -236,8 +241,8 @@ fun SyaratWajibSkrin(bahasa: String, onKembali: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Box(Modifier.size(48.dp).clip(CircleShape).background(p.lembut[3]), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.PlayArrow, null, tint = p.w[3], modifier = Modifier.size(28.dp))
+                Box(Modifier.size(40.dp).clip(RoundedCornerShape(16.dp)).background(p.lembut[4]), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.PlayArrow, null, tint = p.w[4], modifier = Modifier.size(20.dp))
                 }
                 Column(Modifier.weight(1f)) {
                     Text(t.tajukVideo, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
@@ -252,9 +257,11 @@ fun SyaratWajibSkrin(bahasa: String, onKembali: () -> Unit) {
 /** Syarat Sah Solat: satu kad bagi setiap syarat, dalil dalam blok berwarna lembut, dan kotak amaran. */
 @Composable
 fun SyaratSahSkrin(bahasa: String, onKembali: () -> Unit) {
-    val t = Ilmu.muat(LocalContext.current).syaratSah.untuk(bahasa)
+    val ilmu = Ilmu.cuba(LocalContext.current)
     val p = LocalPalet.current
     val skema = MaterialTheme.colorScheme
+    if (ilmu == null) { RangkaIlmu("", "", onKembali) {}; return }
+    val t = ilmu.syaratSah.untuk(bahasa)
     RangkaIlmu(t.tajuk, t.lede, onKembali) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             t.senarai.forEachIndexed { i, item ->
@@ -307,7 +314,9 @@ fun SyaratSahSkrin(bahasa: String, onKembali: () -> Unit) {
 /** Pembatal Solat: senarai perkara (bukan urutan), jadi cip bertanda silang dan bukan nombor. */
 @Composable
 fun PembatalSkrin(bahasa: String, onKembali: () -> Unit) {
-    val t = Ilmu.muat(LocalContext.current).pembatal.untuk(bahasa)
+    val ilmu = Ilmu.cuba(LocalContext.current)
+    if (ilmu == null) { RangkaIlmu("", "", onKembali) {}; return }
+    val t = ilmu.pembatal.untuk(bahasa)
     RangkaIlmu(t.tajuk, t.lede, onKembali) {
         Kad(Modifier.fillMaxWidth(), padding = 0.dp) {
             Column(Modifier.padding(horizontal = 16.dp)) {

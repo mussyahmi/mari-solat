@@ -4,12 +4,29 @@ import XCTest
 /// Memuat ilmu.json sebenar aplikasi melalui laluan relatif fail ini (Teras tidak boleh menyalin
 /// fail itu ke sumber ujian; satu salinan sahaja dalam ios/MariSolat/Resources).
 final class IlmuTest: XCTestCase {
-    private func muat() throws -> Ilmu {
-        let url = URL(fileURLWithPath: #filePath)
+    private var url: URL {
+        URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("MariSolat/Resources/ilmu.json")
-        return try Ilmu.nyahkod(Data(contentsOf: url))
+    }
+
+    private func muat() throws -> Ilmu {
+        try Ilmu.nyahkod(Data(contentsOf: url))
+    }
+
+    /// Struktur sama dalam kedua-dua bahasa: jenis rukun, kehadiran nota dan dalil ikut kedudukan.
+    func testStrukturSamaDwiBahasa() throws {
+        let i = try muat()
+        XCTAssertEqual(i.rukun.ms.senarai.map(\.type), i.rukun.en.senarai.map(\.type))
+        XCTAssertEqual(i.rukun.ms.senarai.map { $0.note != nil }, i.rukun.en.senarai.map { $0.note != nil })
+        XCTAssertEqual(i.syaratWajib.ms.senarai.map { $0.note != nil }, i.syaratWajib.en.senarai.map { $0.note != nil })
+        XCTAssertEqual(i.syaratSah.ms.senarai.map { $0.quote != nil }, i.syaratSah.en.senarai.map { $0.quote != nil })
+    }
+
+    func testTiadaSengkangPanjang() throws {
+        let teks = try String(contentsOf: url, encoding: .utf8)
+        XCTAssertFalse(teks.contains("\u{2014}"))
     }
 
     func testEmpatHalamanAdaDanBilanganSamaDwiBahasa() throws {

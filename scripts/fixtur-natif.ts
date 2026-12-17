@@ -1,8 +1,9 @@
 // Menjana fixtur pariti untuk aplikasi Android daripada logik web (lib/amalan.ts).
 // Jalankan: npx tsx scripts/fixtur-natif.ts
+// Semak (tulis tiada apa-apa; keluar 1 jika ada fail lapuk): npx tsx scripts/fixtur-natif.ts --semak
 process.env.TZ = 'Asia/Kuala_Lumpur';
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import {
   nilai, bakiSebelum, tambahHari,
   type Amalan, type LogTahun, type Nilaian,
@@ -231,15 +232,25 @@ const fixturUzur = {
   ].map(k => ({ ...k, jangka: hariSelepasUzur(k.senarai, k.s)?.id ?? null })),
 };
 
+const SEMAK = process.argv.includes('--semak');
+const lapuk: string[] = [];
+
+/** Tulis fail, atau (dengan --semak) bandingkan dengan yang sedia ada dan catat bezanya. */
+function tulis(fail: string, isi: string) {
+  if (SEMAK) {
+    if (!existsSync(fail) || readFileSync(fail, 'utf8') !== isi) lapuk.push(fail);
+    return;
+  }
+  mkdirSync(fail.slice(0, fail.lastIndexOf('/')), { recursive: true });
+  writeFileSync(fail, isi);
+  console.log(`Ditulis ${fail}`);
+}
+
 const isi = JSON.stringify({ hariIni: HARI_INI, kes }, null, 2) + '\n';
 const isiUzur = JSON.stringify(fixturUzur, null, 2) + '\n';
 for (const folder of FOLDER) {
-  mkdirSync(folder, { recursive: true });
-  writeFileSync(`${folder}/amalan.json`, isi);
-  console.log(`Ditulis ${kes.length} kes ke ${folder}/amalan.json`);
-  writeFileSync(`${folder}/uzur.json`, isiUzur);
-  const bil = fixturUzur.tamatLalai.length + fixturUzur.sah.length + fixturUzur.bertindih.length + fixturUzur.tamatAwal.length + fixturUzur.hariSelepasUzur.length;
-  console.log(`Ditulis ${bil} kes ke ${folder}/uzur.json`);
+  tulis(`${folder}/amalan.json`, isi);
+  tulis(`${folder}/uzur.json`, isiUzur);
 }
 
 // Kandungan ilmu: satu fail JSON dikongsi untuk iOS dan Android (bentuk di lib/ilmu.ts).
@@ -247,8 +258,12 @@ const isiIlmu = JSON.stringify(ILMU, null, 2) + '\n';
 for (const fail of [
   'ios/MariSolat/Resources/ilmu.json',
   'android/app/src/main/assets/ilmu.json',
-]) {
-  mkdirSync(fail.slice(0, fail.lastIndexOf('/')), { recursive: true });
-  writeFileSync(fail, isiIlmu);
-  console.log(`Ditulis kandungan ilmu ke ${fail}`);
+]) tulis(fail, isiIlmu);
+
+if (SEMAK) {
+  if (lapuk.length) {
+    console.error(`Fixtur lapuk, jalankan semula tanpa --semak:\n${lapuk.map((f) => `  ${f}`).join('\n')}`);
+    process.exit(1);
+  }
+  console.log('Semua fixtur terkini.');
 }

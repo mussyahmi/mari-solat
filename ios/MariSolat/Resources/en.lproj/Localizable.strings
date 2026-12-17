@@ -392,7 +392,7 @@
 "uzur_label.nifas" = "Excused (nifas)";
 "uzur_nota" = "If your period ended within a prayer's time, that prayer is still due.";
 "uzur_qada_solat" = "Qada Solat";
-"ilmu_jenis_fili" = "physical action";
-"ilmu_jenis_qauli" = "uttered with the tongue";
-"ilmu_jenis_qalbi" = "held in the heart";
+"ilmu_fili_huraian" = "physical action";
+"ilmu_qauli_huraian" = "uttered with the tongue";
+"ilmu_qalbi_huraian" = "held in the heart";
 "ilmu_buka_video" = "Opens in YouTube";

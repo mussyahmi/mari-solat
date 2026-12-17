@@ -26,6 +26,12 @@ func dinamik(_ cerah: UIColor, _ gelap: UIColor) -> Color {
 
 func dinamik(_ cerah: RGB, _ gelap: RGB) -> Color { dinamik(UIColor(cerah), UIColor(gelap)) }
 
+/// `--amaran` dan `--amaran-lembut` globals.css (cerah dan gelap), satu-satunya salinan.
+enum WarnaAmaran {
+    static let teks = dinamik(oklch(0.62, 0.15, 70), oklch(0.84, 0.12, 80))
+    static let lembut = dinamik(oklch(0.93, 0.06, 80), oklch(0.32, 0.06, 75))
+}
+
 /// Palet enam rona. Tetap, tidak mengikut rona tema. Nilai dalam Teras `PaletRGB`.
 enum Palet {
     static let w: [Color] = zip(PaletRGB.wCerah, PaletRGB.wGelap).map { dinamik($0, $1) }
