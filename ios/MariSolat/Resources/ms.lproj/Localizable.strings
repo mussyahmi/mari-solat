@@ -405,3 +405,21 @@
 "lagi_versi" = "v%1$@ · Apa yang baru";
 "zon_ditetapkan" = "Zon ditetapkan ke %1$@.";
 "zon_dikesan" = "Zon dikesan: %1$@.";
+
+"uzur_butang" = "Haid / Nifas";
+"uzur_haid_hingga" = "Haid hingga %1$@";
+"uzur_nifas_hingga" = "Nifas hingga %1$@";
+"uzur_tamat_awal" = "Tamat awal";
+"uzur_tajuk" = "Haid / Nifas";
+"uzur_haid" = "Haid · 7 hari";
+"uzur_nifas" = "Nifas · 40 hari";
+"uzur_mula" = "Mula";
+"uzur_tamat" = "Tamat";
+"uzur_simpan" = "Simpan";
+"uzur_padam" = "Padam rekod";
+"uzur_batal" = "Batal";
+"uzur_gagal" = "Tidak dapat menyimpan. Cuba lagi.";
+"uzur_label.haid" = "Uzur (haid)";
+"uzur_label.nifas" = "Uzur (nifas)";
+"uzur_nota" = "Jika uzur anda tamat dalam waktu sesuatu solat, solat itu masih perlu ditunaikan.";
+"uzur_qada_solat" = "Qada Solat";

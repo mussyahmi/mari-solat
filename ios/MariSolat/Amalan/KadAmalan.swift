@@ -86,13 +86,22 @@ private struct CipTogol: View {
 }
 
 struct KadSolat: View {
+    @Environment(Tema.self) private var tema
     let a: Amalan
     let log: LogHari?
+    /// Jenis uzur hari ini ("haid" / "nifas"): kad dipudarkan dan tidak boleh ditanda.
+    var uzur: String?
     let onTogol: (Waktu) -> Void
 
     var body: some View {
         let dibuat = log?.solat ?? []
         KadDasar(a: a, subtajuk: T.teks("jejak_solat_siap", dibuat.filter { SLOT.contains($0) }.count)) {
+            if let uzur {
+                Text(T.teks("uzur_label.\(uzur)")).font(Fon.jakarta(12, 600))
+                    .foregroundStyle(tema.onSurfaceVariant)
+                    .padding(.horizontal, 12).padding(.vertical, 4)
+                    .background(tema.surfaceVariant, in: Capsule())
+            }
             Alir(jarak: 8, jarakBaris: 8) {
                 ForEach(Waktu.fardu, id: \.self) { w in
                     let nama = labelFardu(w)
@@ -102,7 +111,10 @@ struct KadSolat: View {
                              labelAksesibiliti: T.teks("jejak_tanda_solat", nama)) { onTogol(w) }
                 }
             }
+            .disabled(uzur != nil)
         }
+        // Gaya "tidak dijadualkan hari ini" yang sama (opacity-55 web).
+        .opacity(uzur != nil ? 0.55 : 1)
     }
 }
 

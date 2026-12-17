@@ -1,0 +1,164 @@
+import SwiftUI
+import Teras
+
+/// "yyyy-MM-dd" ke tengah hari MYT (untuk DatePicker) dan sebaliknya.
+private func keDate(_ s: String) -> Date {
+    let p = s.split(separator: "-").compactMap { Int($0) }
+    guard p.count == 3 else { return Date() }
+    return kalendarMYT.date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: 12)) ?? Date()
+}
+
+private func keTarikh(_ d: Date) -> String {
+    let c = kalendarMYT.dateComponents([.year, .month, .day], from: d)
+    return String(format: "%04d-%02d-%02d", c.year ?? 1970, c.month ?? 1, c.day ?? 1)
+}
+
+/// Pil bersempadan seperti PIL web; `aktif` = isi warna utama.
+private struct PilUzur: View {
+    @Environment(Tema.self) private var tema
+    let label: String
+    var ikon: String?
+    var lembut = false
+    let aksi: () -> Void
+
+    var body: some View {
+        Button(action: aksi) {
+            HStack(spacing: 6) {
+                if let ikon { Image(systemName: ikon).font(.system(size: 13, weight: .semibold)) }
+                Text(label).font(Fon.jakarta(14, 600))
+            }
+            .foregroundStyle(lembut ? tema.primary : tema.onSurface)
+            .padding(.horizontal, 12).frame(minHeight: 34)
+            .background(lembut ? tema.primary.opacity(0.1) : .clear, in: Capsule())
+            .overlay { Capsule().strokeBorder(lembut ? tema.primary.opacity(0.4) : tema.outlineVariant, lineWidth: 1) }
+            // Pil kekal 34 tinggi; kawasan sentuh dibesarkan ke 44.
+            .kawasanSentuh(menegak: 5, mendatar: 0)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Butang Haid / Nifas di Jejak Ibadah (ButangUzur web): lembaran untuk tambah atau ubah rekod,
+/// dan dua pil bila uzur sedang aktif hari ini.
+struct ButangUzur: View {
+    @Environment(StorUzur.self) private var stor
+    let hariIni: String
+    @State private var buka = false
+    @State private var gagal = false
+
+    var body: some View {
+        let aktif = uzurPada(stor.senarai, hariIni)
+        Alir(jarak: 8, jarakBaris: 8) {
+            PilUzur(label: aktif.map { teksHingga($0) } ?? T.teks("uzur_butang"), ikon: "drop", lembut: aktif != nil) {
+                buka = true
+            }
+            if let aktif {
+                PilUzur(label: T.teks("uzur_tamat_awal")) {
+                    // Satu tulisan pada satu masa; StorUzur mengabaikan ketikan berganda.
+                    Task { if await stor.tamatkan(aktif, hariIni: hariIni) == false { gagal = true } }
+                }
+                .disabled(stor.sibuk)
+            }
+        }
+        .sheet(isPresented: $buka) { LembaranUzur(hariIni: hariIni, ada: aktif) }
+        .alert(T.teks("uzur_gagal"), isPresented: $gagal) { Button("OK", role: .cancel) {} }
+    }
+
+    private func teksHingga(_ u: Uzur) -> String {
+        let p = u.tamat.split(separator: "-").compactMap { Int($0) }
+        let tarikh = p.count == 3 ? "\(p[2]) \(T.teks("nama_bulan_pendek.\(p[1] - 1)"))" : u.tamat
+        return T.teks(u.jenis == "haid" ? "uzur_haid_hingga" : "uzur_nifas_hingga", tarikh)
+    }
+}
+
+private struct LembaranUzur: View {
+    @Environment(Tema.self) private var tema
+    @Environment(StorUzur.self) private var stor
+    @Environment(\.dismiss) private var tutup
+    let hariIni: String
+    let ada: Uzur?
+
+    @State private var jenis: String
+    @State private var mula: String
+    @State private var tamat: String
+    /// Tamat yang disunting sendiri tidak lagi mengikut panjang lalai.
+    @State private var tamatDiubah: Bool
+    @State private var gagal = false
+
+    init(hariIni: String, ada: Uzur?) {
+        self.hariIni = hariIni
+        self.ada = ada
+        _jenis = State(initialValue: ada?.jenis ?? "haid")
+        _mula = State(initialValue: ada?.mula ?? hariIni)
+        _tamat = State(initialValue: ada?.tamat ?? tamatLalai("haid", hariIni))
+        _tamatDiubah = State(initialValue: ada != nil)
+    }
+
+    var body: some View {
+        let sah = sahUzur(Uzur(id: ada?.id ?? "", jenis: jenis, mula: mula, tamat: tamat), hariIni: hariIni)
+        VStack(alignment: .leading, spacing: 20) {
+            Text(T.teks("uzur_tajuk")).paparan(24).accessibilityAddTraits(.isHeader)
+            PilSegmen(pilihan: [("haid", T.teks("uzur_haid")), ("nifas", T.teks("uzur_nifas"))],
+                      terpilih: jenis, penuh: true, padatMenegak: 6) { j in
+                jenis = j
+                if !tamatDiubah { tamat = tamatLalai(j, mula) }
+            }
+            HStack(alignment: .top, spacing: 16) {
+                medan(T.teks("uzur_mula"), mula: nil, nilai: $mula, hingga: hariIni) { s in
+                    mula = s
+                    if !tamatDiubah { tamat = tamatLalai(jenis, s) }
+                }
+                medan(T.teks("uzur_tamat"), mula: mula, nilai: $tamat, hingga: nil) { s in
+                    tamat = s
+                    tamatDiubah = true
+                }
+            }
+            HStack(spacing: 8) {
+                if let ada {
+                    Button(T.teks("uzur_padam")) { selesai { await stor.padam(id: ada.id) } }
+                        .font(Fon.jakarta(14, 600)).foregroundStyle(tema.error)
+                        .frame(minHeight: 44).buttonStyle(.plain)
+                }
+                Spacer()
+                ButangPil(label: T.teks("uzur_batal"), utama: false) { tutup() }
+                ButangPil(label: T.teks("uzur_simpan")) {
+                    selesai { await stor.simpan(id: ada?.id, jenis: jenis, mula: mula, tamat: tamat) }
+                }
+                .disabled(!sah || stor.sibuk)
+            }
+            if gagal {
+                Text(T.teks("uzur_gagal")).font(Fon.jakarta(14, 500)).foregroundStyle(tema.error)
+            }
+        }
+        .padding(24)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .foregroundStyle(tema.onSurface)
+        .presentationDetents([.medium, .large])
+        .latarHelaianKaca()
+    }
+
+    private func selesai(_ kerja: @escaping () async -> Bool) {
+        gagal = false
+        Task { if await kerja() { tutup() } else { gagal = true } }
+    }
+
+    /// DatePicker mampat; mula dihadkan hingga hari ini, tamat tidak boleh sebelum mula.
+    private func medan(_ label: String, mula dari: String?, nilai: Binding<String>, hingga: String?,
+                       onUbah: @escaping (String) -> Void) -> some View {
+        let julat: ClosedRange<Date> = {
+            let a = dari.map(keDate) ?? Date.distantPast
+            let b = hingga.map(keDate) ?? Date.distantFuture
+            return a...max(a, b)
+        }()
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(Fon.jakarta(14, 500))
+            DatePicker(label, selection: Binding(get: { keDate(nilai.wrappedValue) }, set: { onUbah(keTarikh($0)) }),
+                       in: julat, displayedComponents: .date)
+                .labelsHidden()
+                .environment(\.calendar, kalendarMYT)
+                .environment(\.timeZone, MYT)
+                .tint(tema.primary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}

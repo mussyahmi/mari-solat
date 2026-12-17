@@ -61,6 +61,8 @@ struct Kerangka: View {
     @State private var profil: ProfilAkaun
     /// Stor Qada dengan ProfilAkaun yang sama, supaya baki dalam lembaran akaun dikemas kini selepas simpan.
     @State private var qada: StorQada
+    /// Rekod uzur akaun semasa, dikongsi Jejak Ibadah dan Hari ini; dikosongkan bila log keluar.
+    @State private var uzur = StorUzur()
     @State private var lembaranAkaun = false
     @State private var pemilihSamaran = false
     /// Tutup lembaran akaun dahulu, buka pemilih selepas ia selesai ditutup.
@@ -93,8 +95,10 @@ struct Kerangka: View {
             }
             .environment(profil)
             .environment(qada)
+            .environment(uzur)
             .onChange(of: akaun.pengguna?.uid, initial: true) { _, uid in
                 profil.penggunaBerubah(uid)
+                uzur.penggunaBerubah(uid)
                 // Log keluar: buang keadaan Qada akaun lama di mana-mana tab pun pengguna berada.
                 // (uid baharu dimuat oleh tab Qada; StorQada.muat mengosongkan uid lain dahulu.)
                 if uid == nil { qada.kosongkan() }
@@ -191,7 +195,7 @@ struct Kerangka: View {
             HariIniSkrin(semula: hariIniSemula, onBukaJejak: { tab = .jejak },
                          onBukaTetapan: { halamanLagi = .tetapan; tab = .lagi })
                 .tost($tostHariIni)
-        case .jejak: JejakSkrin()
+        case .jejak: JejakSkrin(onBukaQada: { tab = .qada })
         case .qada: QadaSkrin(keAtas: qadaSemula, onSamaran: { pemilihSamaran = true })
         case .kiblat: KiblatSkrin()
         case .lagi:

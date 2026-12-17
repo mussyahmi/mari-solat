@@ -405,3 +405,21 @@
 "lagi_versi" = "v%1$@ · What's new";
 "zon_ditetapkan" = "Zone set to %1$@.";
 "zon_dikesan" = "Zone detected: %1$@.";
+
+"uzur_butang" = "Haid / Nifas";
+"uzur_haid_hingga" = "Haid until %1$@";
+"uzur_nifas_hingga" = "Nifas until %1$@";
+"uzur_tamat_awal" = "End early";
+"uzur_tajuk" = "Haid / Nifas";
+"uzur_haid" = "Haid · 7 days";
+"uzur_nifas" = "Nifas · 40 days";
+"uzur_mula" = "Start";
+"uzur_tamat" = "End";
+"uzur_simpan" = "Save";
+"uzur_padam" = "Delete record";
+"uzur_batal" = "Cancel";
+"uzur_gagal" = "Could not save. Try again.";
+"uzur_label.haid" = "Excused (haid)";
+"uzur_label.nifas" = "Excused (nifas)";
+"uzur_nota" = "If your period ended within a prayer's time, that prayer is still due.";
+"uzur_qada_solat" = "Qada Solat";

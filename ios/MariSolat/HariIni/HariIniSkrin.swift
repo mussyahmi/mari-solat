@@ -75,6 +75,7 @@ struct HariIniSkrin: View {
     /// Jarak tatal Hari ini sebelum Peringatan dibuka, dipulihkan untuk basuhan latar bila kembali.
     @State private var tatalHariIni: CGFloat = 0
     @Environment(TatalBasuh.self) private var tatalBasuh: TatalBasuh?
+    @Environment(StorUzur.self) private var uzurStor
     let onBukaJejak: () -> Void
     let onBukaTetapan: () -> Void
 
@@ -184,7 +185,8 @@ struct HariIniSkrin: View {
                 if uid == nil {
                     if bolehMinta { StatusMasuk(onBuka: onBukaJejak) }
                 } else if let s = model.status {
-                    StatusHariIni(s: s, hari: hari, kini: kini, bahasa: t.bahasa, onBuka: onBukaJejak)
+                    StatusHariIni(s: s, hari: hari, kini: kini, bahasa: t.bahasa,
+                                  uzur: uzurPada(uzurStor.senarai, hariIni), onBuka: onBukaJejak)
                 }
             }
         } else if m != nil {
@@ -886,15 +888,17 @@ private struct StatusHariIni: View {
     let hari: WaktuHari
     let kini: Date
     let bahasa: String
+    /// Uzur hari ini: lencana solat kelabu, tiada tanda semak atau sorotan waktu semasa.
+    let uzur: Uzur?
     let onBuka: () -> Void
 
     var body: some View {
-        let semasa = slotSemasa(hari, kini)
+        let semasa = uzur == nil ? slotSemasa(hari, kini) : nil
         VStack(alignment: .leading, spacing: 16) {
             TajukBahagian(ikon: "checklist", tajuk: T.teks("status_tajuk"))
             VStack(alignment: .leading, spacing: 12) {
                 Kad {
-                    BarisStatus(label: T.teks("status_solat"), ikon: nil, kanan: "\(s.solat.count)/\(SLOT.count)", pertama: true) {
+                    BarisStatus(label: T.teks("status_solat"), ikon: nil, kanan: uzur.map { T.teks("uzur_label.\($0.jenis)") } ?? "\(s.solat.count)/\(SLOT.count)", pertama: true) {
                         HStack(spacing: 4) {
                             ForEach(SLOT, id: \.self) { sl in lencana(sl, semasa: semasa) }
                         }
@@ -918,7 +922,7 @@ private struct StatusHariIni: View {
 
     private func lencana(_ sl: String, semasa: String?) -> some View {
         let w = waktuSlot(sl)
-        let sudah = s.solat.contains(sl)
+        let sudah = uzur == nil && s.solat.contains(sl)
         let warna = warnaWaktu(w)
         let kini = semasa == sl && !sudah
         // Tanda semak bersama warna supaya status tidak bergantung pada warna sahaja.
@@ -940,6 +944,7 @@ private struct StatusHariIni: View {
                                            style: StrokeStyle(lineWidth: 1, dash: kini ? [] : [4, 3]))
                 }
             }
+            .opacity(uzur != nil ? 0.55 : 1)
             .accessibilityElement(children: .combine)
             .accessibilityValue(sudah ? T.teks("jejak_selesai") : "")
     }

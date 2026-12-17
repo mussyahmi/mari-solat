@@ -44,7 +44,9 @@ private struct KunciPantau: Hashable {
 struct JejakSkrin: View {
     @Environment(Tema.self) private var tema
     @Environment(Akaun.self) private var akaun
+    @Environment(StorUzur.self) private var uzur
     @Environment(\.scenePhase) private var fasaApl
+    let onBukaQada: () -> Void
     @State private var model = JejakModel()
     @State private var tunjukGagal = false
     @State private var tugasGagal: Task<Void, Never>?
@@ -63,7 +65,7 @@ struct JejakSkrin: View {
                             ButangPil(label: T.teks("data_cuba_lagi")) { model.cubaLagi() }
                         }
                     } else {
-                        Kandungan(model: model, d: d, bahasa: t.bahasa)
+                        Kandungan(model: model, d: d, bahasa: t.bahasa, uzur: uzur.senarai, onBukaQada: onBukaQada)
                     }
                 } else {
                     ProgressView().tint(tema.primary).frame(maxWidth: .infinity).padding(32)
@@ -140,6 +142,8 @@ private struct Kandungan: View {
     let model: JejakModel
     let d: DataJejak
     let bahasa: String
+    let uzur: [Uzur]
+    let onBukaQada: () -> Void
 
     var body: some View {
         let hariIni = model.hariIni
@@ -150,14 +154,15 @@ private struct Kandungan: View {
         // Log efektif: data Firestore ditindih tulisan optimis.
         let log = Dictionary(uniqueKeysWithValues: susun.map { ($0.id, model.logEfektifAmalan($0.id)) })
         let nilaian = Dictionary(uniqueKeysWithValues: susun.map { a in
-            (a.id, nilai(a, log[a.id] ?? [:], dari: dari, hingga: hariIni, hariIni: hariIni, hijri: hijri))
+            (a.id, nilai(a, log[a.id] ?? [:], dari: dari, hingga: hariIni, hariIni: hariIni, hijri: hijri, uzur: uzur))
         })
         let hari = senaraiHari(dari, hariIni)
         let ringkas = Dictionary(uniqueKeysWithValues: hari.map { s in
             (s, ringkasHari(nilaian.values.compactMap { $0.petak[s] }))
         })
 
-        if susun.isEmpty {
+        // Hari uzur tetap memaparkan bahagian Solat (kelabu) walaupun belum ada amalan Solat.
+        if susun.isEmpty && uzurPada(uzur, dipilih) == nil {
             Text(T.teks("jejak_kosong")).foregroundStyle(tema.onSurfaceVariant)
         } else {
             TajukHari(dipilih: dipilih, hariIni: hariIni, awal: dari, onPilih: model.pilih)
@@ -176,24 +181,36 @@ private struct Kandungan: View {
     @ViewBuilder
     private func kad(susun: [Amalan], log: [String: LogTahun], nilaian: [String: Nilaian],
                      dipilih: String, hariIni: String, dari: String, hijri: Hijri) -> some View {
-        let nampak = susun.filter { dijadualkan($0, dipilih, hijri) }
+        let nampak = susun.filter { dijadualkan($0, dipilih, hijri, uzur: uzur) }
+        let uzurHari = uzurPada(uzur, dipilih)
+        // Pada hari uzur Solat tidak dijadualkan, tetapi kadnya tetap dipaparkan (kelabu).
+        // Tanpa amalan Solat (akaun baharu), kad sementara dipaparkan; tiada jalan mencipta Solat pada hari uzur.
+        let solatAda = susun.first { $0.jenis == "solat" }
+        let solatUzur: Amalan? = uzurHari == nil ? nil
+            : (solatAda ?? Amalan(id: "solat-uzur", nama: T.teks("status_solat"), jenis: "solat", mula: hariIni, susunan: -1))
+        let papar: [Amalan] = uzurHari == nil ? nampak
+            : (solatAda == nil ? [solatUzur!] : []) + susun.filter { $0.jenis == "solat" || dijadualkan($0, dipilih, hijri, uzur: uzur) }
+        let ada = papar.contains { $0.jenis == "solat" }
         VStack(alignment: .leading, spacing: 12) {
-            if nampak.isEmpty {
+            if papar.isEmpty {
                 Text(T.teks("jejak_tiada_jadual")).foregroundStyle(tema.onSurfaceVariant)
-            } else {
+            } else if !nampak.isEmpty {
                 let siap = nampak.filter { a in
-                    switch nilai(a, log[a.id] ?? [:], dari: dipilih, hingga: dipilih, hariIni: hariIni, hijri: hijri).petak[dipilih] {
+                    switch nilai(a, log[a.id] ?? [:], dari: dipilih, hingga: dipilih, hariIni: hariIni, hijri: hijri, uzur: uzur).petak[dipilih] {
                     case .penuh, .qada: return true
                     default: return false
                     }
                 }.count
                 KadRingkasHari(siap: siap, jumlah: nampak.count)
             }
-            ForEach(nampak, id: \.id) { a in
+            if !ada { ButangUzur(hariIni: hariIni) }
+            ForEach(papar, id: \.id) { a in
                 let l = log[a.id]?[dipilih]
                 let ubah = { (r: (LogHari?) throws -> LogHari) in model.ubah(a.id, dipilih, r) }
                 if a.jenis == "solat" {
-                    KadSolat(a: a, log: l) { w in ubah { try togolSolat($0, w) } }
+                    ButangUzur(hariIni: hariIni)
+                    KadSolat(a: a, log: l, uzur: uzurHari?.jenis) { w in ubah { try togolSolat($0, w) } }
+                    if hariSelepasUzur(uzur, dipilih) != nil { NotaUzur(onBukaQada: onBukaQada) }
                 } else if a.jenis == "zikir" {
                     let ids = (a.item ?? []).map(\.id)
                     KadZikir(a: a, log: l) { w, id in ubah { try togolZikir($0, w, id, ids) } }
@@ -357,5 +374,21 @@ private struct JalurHari: View {
         .buttonStyle(.plain)
         .accessibilityLabel(T.teks("jejak_hari", "\(d)/\(m)") + (keadaan.map { ", " + $0 } ?? ""))
         .accessibilityAddTraits(pilih ? .isSelected : [])
+    }
+}
+
+/// Nota pada hari pertama bersih selepas uzur: solat yang waktunya baru bermula masih wajib, dengan pautan ke Qada.
+private struct NotaUzur: View {
+    @Environment(Tema.self) private var tema
+    let onBukaQada: () -> Void
+
+    var body: some View {
+        (Text(T.teks("uzur_nota") + " ").foregroundStyle(tema.onSurfaceVariant)
+            + Text(T.teks("uzur_qada_solat")).fontWeight(.semibold).underline().foregroundStyle(tema.primary))
+            .font(Fon.kecil)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onBukaQada)
+            .accessibilityAddTraits(.isLink)
     }
 }
