@@ -9,6 +9,8 @@ import {
   type Amalan, type LogTahun, type Nilaian,
 } from '@/lib/amalan';
 import { ILMU } from '@/lib/ilmu';
+import { parseTime, type WaktuSolat } from '@/lib/solat';
+import { julatKategori, kategoriPada, KATEGORI, sepertigaMalam, senaraiJulat } from '@/lib/kategori';
 import {
   tamatLalai, sahUzur, bertindih, tamatAwal, hariSelepasUzur, type Uzur,
 } from '@/lib/uzur';
@@ -232,6 +234,70 @@ const fixturUzur = {
   ].map(k => ({ ...k, jangka: hariSelepasUzur(k.senarai, k.s)?.id ?? null })),
 };
 
+/* ── waktu.json ────────────────────────────────────────────────────── */
+// Empat hari berturut-turut dengan waktu yang berbeza setiap hari, supaya
+// pilihan hari yang salah membawa jawapan yang salah. Zon waktu: Asia/Kuala_Lumpur.
+const NAMA_WAKTU = ['subuh', 'syuruk', 'zohor', 'asar', 'maghrib', 'isyak'] as const;
+type NamaWaktu = (typeof NAMA_WAKTU)[number];
+const HARI_WAKTU: Record<string, Record<NamaWaktu, string>> = {
+  '2026-12-15': { subuh: '5:50 AM', syuruk: '7:05 AM', zohor: '1:11 PM', asar: '4:34 PM', maghrib: '7:13 PM', isyak: '8:27 PM' },
+  '2026-12-16': { subuh: '5:51 AM', syuruk: '7:06 AM', zohor: '1:12 PM', asar: '4:35 PM', maghrib: '7:14 PM', isyak: '8:28 PM' },
+  '2026-12-17': { subuh: '5:53 AM', syuruk: '7:07 AM', zohor: '1:13 PM', asar: '4:37 PM', maghrib: '7:16 PM', isyak: '8:30 PM' },
+  '2026-12-18': { subuh: '5:54 AM', syuruk: '7:08 AM', zohor: '1:14 PM', asar: '4:38 PM', maghrib: '7:17 PM', isyak: '8:31 PM' },
+};
+const waktuHari = (tarikh: string): WaktuSolat =>
+  ({ ...HARI_WAKTU[tarikh], imsak: '', dhuha: '', gregorianDate: tarikh, hijriDate: '' }) as unknown as WaktuSolat;
+const saat = (d: Date) => Math.round(d.getTime() / 1000);
+/** `masa` ("7:14 PM") pada `tarikh` (YYYY-MM-DD), waktu Kuala Lumpur. */
+const pada = (tarikh: string, masa: string) => parseTime(masa, new Date(`${tarikh}T12:00:00+08:00`));
+const epochHari = (tarikh: string | null) =>
+  tarikh === null ? null : Object.fromEntries(NAMA_WAKTU.map(n => [n, saat(pada(tarikh, HARI_WAKTU[tarikh][n]))]));
+
+function binaKesWaktu(nama: string, hariIni: string, masa: string, jiran = true) {
+  const kini = pada(hariIni, masa);
+  const semalam = tambahHari(hariIni, -1);
+  const esok = tambahHari(hariIni, 1);
+  const j = jiran ? { semalam: waktuHari(semalam), esok: waktuHari(esok) } : undefined;
+  const senarai = senaraiJulat(waktuHari(hariIni), kini, j);
+  const sem = senarai.find(w => kini >= w.mula && kini < w.tamat) ?? null;
+  const julat = sem ? julatKategori(sem.mula, sem.tamat) : null;
+  const ke = senarai.find(w => w.mula > kini) ?? null;
+  const m = sepertigaMalam(waktuHari(hariIni), kini, j);
+  return {
+    nama,
+    kini: saat(kini),
+    semalam: jiran ? epochHari(semalam) : null,
+    hariIni: epochHari(hariIni),
+    esok: jiran ? epochHari(esok) : null,
+    jangka: {
+      semasa: sem ? { nama: sem.nama.toLowerCase(), mula: saat(sem.mula), tamat: saat(sem.tamat) } : null,
+      kategori: julat ? kategoriPada(julat, kini) : null,
+      julat: julat
+        ? Object.fromEntries(KATEGORI.map(k => [k.id, { dari: saat(julat[k.id].dari), ke: saat(julat[k.id].ke) }]))
+        : null,
+      seterusnya: ke ? { nama: ke.nama.toLowerCase(), mula: saat(ke.mula) } : null,
+      sepertiga: { maghrib: saat(m.maghrib), subuh: saat(m.subuh), dari: saat(m.dari) },
+    },
+  };
+}
+
+const fixturWaktu = {
+  kes: [
+    binaKesWaktu('fadhilat-zohor', '2026-12-16', '1:20 PM'),
+    binaKesWaktu('ikhtiar-asar', '2026-12-16', '4:55 PM'),
+    binaKesWaktu('jawaz-maghrib', '2026-12-16', '7:50 PM'),
+    binaKesWaktu('karahah-subuh', '2026-12-16', '6:55 AM'),
+    binaKesWaktu('tahrim-isyak', '2026-12-17', '5:50 AM'),
+    binaKesWaktu('isyak-selepas-tengah-malam', '2026-12-17', '1:10 AM'),
+    binaKesWaktu('di-luar-waktu', '2026-12-16', '10:00 AM'),
+    binaKesWaktu('malam-sebelum', '2026-12-16', '8:00 PM'),
+    binaKesWaktu('malam-berlangsung', '2026-12-17', '3:30 AM'),
+    binaKesWaktu('malam-selepas-tengah-malam', '2026-12-17', '12:20 AM'),
+    binaKesWaktu('tiada-jiran', '2026-12-17', '1:00 AM', false),
+    binaKesWaktu('tiada-jiran-petang', '2026-12-16', '9:00 PM', false),
+  ],
+};
+
 const SEMAK = process.argv.includes('--semak');
 const lapuk: string[] = [];
 
@@ -247,10 +313,12 @@ function tulis(fail: string, isi: string) {
 }
 
 const isi = JSON.stringify({ hariIni: HARI_INI, kes }, null, 2) + '\n';
+const isiWaktu = JSON.stringify(fixturWaktu, null, 2) + '\n';
 const isiUzur = JSON.stringify(fixturUzur, null, 2) + '\n';
 for (const folder of FOLDER) {
   tulis(`${folder}/amalan.json`, isi);
   tulis(`${folder}/uzur.json`, isiUzur);
+  tulis(`${folder}/waktu.json`, isiWaktu);
 }
 
 // Kandungan ilmu: satu fail JSON dikongsi untuk iOS dan Android (bentuk di lib/ilmu.ts).

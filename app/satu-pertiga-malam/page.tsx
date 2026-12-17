@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { Clock, MoonStar, Sparkles } from 'lucide-react';
 import PageShell from '@/components/PageShell';
 import { formatTime } from '@/utils/format';
-import { fetchSolat, parseTime, pecahMs } from '@/lib/solat';
+import { binaWaktu, fetchSolat, parseTime, pecahMs } from '@/lib/solat';
+import { sepertigaMalam } from '@/lib/kategori';
 import { useTeks } from '@/components/BahasaProvider';
 import { palet, WARNA_WAKTU } from '@/lib/aksen';
 import { cn } from '@/lib/utils';
@@ -199,17 +200,17 @@ export default function SatuPertigaMalamPage() {
           fetchSolat(zon, semalam),
         ]);
 
-        const subuhHariIni = parseTime(formatTime(td.prayerTime.fajr));
+        const waktuHari = binaWaktu(td.prayerTime);
+        const waktuSemalam = binaWaktu(yd.prayerTime);
+        const waktuEsok = binaWaktu(tm.prayerTime);
         // Selepas tengah malam tetapi sebelum fajar, malam yang sedang
         // berjalan ialah maghrib semalam hingga subuh hari ini.
-        const selepasTengahMalam = new Date() < subuhHariIni;
+        const selepasTengahMalam = new Date() < parseTime(waktuHari.subuh);
 
-        const m = selepasTengahMalam
-          ? parseTime(formatTime(yd.prayerTime.maghrib), semalam)
-          : parseTime(formatTime(td.prayerTime.maghrib));
-        const s = selepasTengahMalam
-          ? subuhHariIni
-          : parseTime(formatTime(tm.prayerTime.fajr), esok);
+        const { maghrib: m, subuh: s, dari } = sepertigaMalam(waktuHari, new Date(), {
+          semalam: waktuSemalam,
+          esok: waktuEsok,
+        });
 
         const malamMs = s.getTime() - m.getTime();
         const satuPertigaMs = malamMs / 3;
@@ -218,7 +219,7 @@ export default function SatuPertigaMalamPage() {
         setLabelSubuh(formatTime(selepasTengahMalam ? td.prayerTime.fajr : tm.prayerTime.fajr));
         setMaghrib(m);
         setSubuh(s);
-        setMulaSatuPertiga(new Date(s.getTime() - satuPertigaMs));
+        setMulaSatuPertiga(dari);
         setTempohMalam(Math.round(malamMs / 60_000));
         setTempohSatuPertiga(Math.round(satuPertigaMs / 60_000));
       } catch {
@@ -327,9 +328,7 @@ export default function SatuPertigaMalamPage() {
             </div>
 
             {keadaan === 'tamat' ? (
-              <p className="angka-paparan text-[14vw] leading-none text-muted-foreground lg:text-[8vw]">
-                &mdash;
-              </p>
+              <KiraTurun ms={0} aktif={false} kelabu />
             ) : (
               <KiraTurun
                 ms={
@@ -407,7 +406,7 @@ function Panduan({ tajuk, teks, pautan }: { tajuk: string; teks: string; pautan?
 }
 
 /** Kiraan detik dalam layanan yang sama seperti hero halaman utama. */
-function KiraTurun({ ms, aktif }: { ms: number; aktif: boolean }) {
+function KiraTurun({ ms, aktif, kelabu = false }: { ms: number; aktif: boolean; kelabu?: boolean }) {
   const t = useTeks(TEKS);
   const { jam, minit, saat } = pecahMs(ms);
   const unit = [
@@ -419,7 +418,7 @@ function KiraTurun({ ms, aktif }: { ms: number; aktif: boolean }) {
     <div className="flex items-start gap-3 lg:gap-4">
       {unit.map(({ nilai, label }) => (
         <div key={label} className="flex flex-col items-center gap-1.5">
-          <span className={`angka-paparan text-[14vw] leading-none lg:text-[8vw] ${aktif ? 'text-w1' : 'text-w6'}`}>
+          <span className={`angka-paparan text-[14vw] leading-none lg:text-[8vw] ${kelabu ? 'text-muted-foreground' : aktif ? 'text-w1' : 'text-w6'}`}>
             {nilai}
           </span>
           <span className="text-xs text-foreground/60">{label}</span>

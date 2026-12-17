@@ -104,3 +104,32 @@ export function kategoriPada(julat: Record<KategoriId, Julat>, kini: Date): Kate
   const p = Object.entries(julat).find(([, w]) => kini >= w.dari && kini < w.ke);
   return (p?.[0] as KategoriId) ?? null;
 }
+
+/**
+ * Malam yang sedang berkait dengan `kini`, dan permulaan sepertiga terakhirnya.
+ *
+ * Sebelum subuh hari ini, malam yang berjalan bermula pada maghrib semalam;
+ * selain itu ia bermula pada maghrib hari ini dan berakhir pada subuh esok.
+ * Jika waktu hari bersebelahan belum dimuatkan, waktu hari ini digunakan
+ * pada tarikh jiran (sama seperti `senaraiJulat`).
+ */
+export function sepertigaMalam(
+  waktu: WaktuSolat,
+  kini: Date,
+  jiran?: { semalam?: WaktuSolat; esok?: WaktuSolat }
+): { maghrib: Date; subuh: Date; dari: Date } {
+  const tarikhSemalam = new Date(kini.getTime() - 86_400_000);
+  const tarikhEsok = new Date(kini.getTime() + 86_400_000);
+  const subuhHariIni = parseTime(waktu.subuh, kini);
+
+  const selepasTengahMalam = kini < subuhHariIni;
+  const maghrib = selepasTengahMalam
+    ? parseTime((jiran?.semalam ?? waktu).maghrib, tarikhSemalam)
+    : parseTime(waktu.maghrib, kini);
+  const subuh = selepasTengahMalam
+    ? subuhHariIni
+    : parseTime((jiran?.esok ?? waktu).subuh, tarikhEsok);
+
+  const dari = new Date(subuh.getTime() - (subuh.getTime() - maghrib.getTime()) / 3);
+  return { maghrib, subuh, dari };
+}
