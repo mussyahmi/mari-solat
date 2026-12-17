@@ -4,7 +4,7 @@ import Teras
 import UIKit
 
 /// Halaman asli yang dibuka di dalam tab Lagi (seperti Peringatan di dalam Hari ini).
-enum HalamanLagi { case tetapan, peringatan, rukun, syaratWajib, syaratSah, pembatal }
+enum HalamanLagi { case tetapan, peringatan, kategori, sepertiga, rukun, syaratWajib, syaratSah, pembatal }
 
 private enum TujuanLagi {
     /// Halaman web MariSolat (laluan tanpa garis condong), dibuka dalam Safari dalam aplikasi.
@@ -27,8 +27,8 @@ private struct ItemLagi {
  */
 private let KUMPULAN_LAGI: [(kunci: String, item: [ItemLagi])] = [
     ("lagi_kump_waktu", [
-        ItemLagi(kunci: "lagi_kategori", ikon: "square.3.layers.3d", i: 0, tujuan: .web("kategori-solat")),
-        ItemLagi(kunci: "lagi_sepertiga", ikon: "moon.stars", i: 5, tujuan: .web("satu-pertiga-malam")),
+        ItemLagi(kunci: "lagi_kategori", ikon: "square.3.layers.3d", i: 0, tujuan: .asli(.kategori)),
+        ItemLagi(kunci: "lagi_sepertiga", ikon: "moon.stars", i: 5, tujuan: .asli(.sepertiga)),
     ]),
     ("lagi_kump_amalan", [
         ItemLagi(kunci: "lagi_peringatan", ikon: "heart", i: 2, tujuan: .asli(.peringatan)),
@@ -112,6 +112,10 @@ struct LagiSkrin: View {
                 TetapanSkrin(onKembali: tutup, onZon: onZon)
             case .peringatan:
                 PeringatanSkrin(onTutup: tutup, kembali: "tab_lagi")
+            case .kategori:
+                KategoriSkrin(onTutup: tutup, kembali: "tab_lagi", onTetapan: { halaman = .tetapan })
+            case .sepertiga:
+                SepertigaSkrin(onTutup: tutup, kembali: "tab_lagi", onTetapan: { halaman = .tetapan })
             case .rukun:
                 RukunSkrin(onTutup: tutup)
             case .syaratWajib:

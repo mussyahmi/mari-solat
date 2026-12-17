@@ -28,9 +28,9 @@ final class KategoriTest: XCTestCase {
     func testSepertigaMalamDuaPertigaSelepasMaghrib() {
         let h = hari(2)
         let kini = kalendarMYT.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: 21))!
-        let j = sepertigaMalam(h, kini: kini, esok: hari(3))!
+        let j = sepertigaMalam(h, kini: kini, semalam: hari(1), esok: hari(3))
         let jumlah = hari(3).pada(.subuh).timeIntervalSince(h.pada(.maghrib))
-        XCTAssertEqual(j.ke, hari(3).pada(.subuh))
+        XCTAssertEqual(j.subuh, hari(3).pada(.subuh))
         XCTAssertEqual(j.dari, hari(3).pada(.subuh) - jumlah / 3)
     }
 }

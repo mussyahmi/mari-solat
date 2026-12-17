@@ -53,6 +53,9 @@ private func labelWaktu(_ w: Waktu) -> String { T.teks("waktu_\(w.rawValue)") }
     if let url = URL(string: "https://marisolat.web.app/\(laluan)") { bukaPautan(url) }
 }
 
+/// Skrin asli yang dibuka di atas Hari ini.
+private enum HalamanHariIni { case peringatan, kategori, sepertiga }
+
 struct HariIniSkrin: View {
     @Environment(Tema.self) private var tema
     @Environment(Akaun.self) private var akaun
@@ -64,8 +67,8 @@ struct HariIniSkrin: View {
     @State private var muatan: Muatan?
     @State private var kunciMuatan: String?
     @State private var dialogZon = false
-    /// Skrin Peringatan terbuka di atas Hari ini (dalam tab yang sama).
-    @State private var peringatan = false
+    /// Skrin asli (Peringatan, Kategori Waktu, Satu Pertiga Malam) terbuka di atas Hari ini (dalam tab yang sama).
+    @State private var halaman: HalamanHariIni?
     /// Dinaikkan oleh kerangka apabila Hari ini dipilih semula; menutup Peringatan.
     var semula = 0
     /// Isyarat tatal ke atas (beranimasi) untuk SkrolTab Hari ini.
@@ -88,19 +91,22 @@ struct HariIniSkrin: View {
             kandunganHariIni(t: t, privasi: privasi)
                 .id(segar)
                 // Hari ini kekal hidup (kedudukan tatal dan data) semasa Peringatan terbuka.
-                .opacity(peringatan ? 0 : 1)
-                .allowsHitTesting(!peringatan)
-                .accessibilityHidden(peringatan)
-                .transformPreference(KepalaDitatal.self) { if peringatan { $0 = false } }
-            if peringatan {
-                PeringatanSkrin(onTutup: tutupPeringatan)
+                .opacity(halaman == nil ? 1 : 0)
+                .allowsHitTesting(halaman == nil)
+                .accessibilityHidden(halaman != nil)
+                .transformPreference(KepalaDitatal.self) { if halaman != nil { $0 = false } }
+            switch halaman {
+            case .peringatan: PeringatanSkrin(onTutup: tutupPeringatan)
+            case .kategori: KategoriSkrin(onTutup: tutupPeringatan, kembali: "tab_hari_ini", onTetapan: bukaTetapanDariHalaman)
+            case .sepertiga: SepertigaSkrin(onTutup: tutupPeringatan, kembali: "tab_hari_ini", onTetapan: bukaTetapanDariHalaman)
+            case nil: EmptyView()
             }
         }
-        .onChange(of: t.zon) { _, z in if z == nil { tutupPeringatan() } }
+        .onChange(of: t.zon) { _, z in if z == nil, halaman == .peringatan { tutupPeringatan() } }
         // Ketik semula tab Hari ini: tutup Peringatan dan mula semula dari atas (bukan kedudukan lama).
         .onChange(of: semula) {
-            let tersorok = peringatan
-            peringatan = false
+            let tersorok = halaman != nil
+            halaman = nil
             tatalBasuh?.y = 0
             if tersorok {
                 // Hari ini tersorok di belakang Peringatan: bina semula dari atas. Menatal ScrollView
@@ -113,14 +119,20 @@ struct HariIniSkrin: View {
         }
     }
 
-    private func bukaPeringatan() {
+    private func bukaHalaman(_ h: HalamanHariIni) {
         tatalHariIni = tatalBasuh?.y ?? 0
-        peringatan = true
+        halaman = h
+    }
+
+    /// Butang "Pergi ke Tetapan" pada kad panduan: tutup halaman ini dan buka Tetapan.
+    private func bukaTetapanDariHalaman() {
+        halaman = nil
+        onBukaTetapan()
     }
 
     private func tutupPeringatan() {
-        guard peringatan else { return }
-        peringatan = false
+        guard halaman != nil else { return }
+        halaman = nil
         tatalBasuh?.y = tatalHariIni
     }
 
@@ -178,7 +190,8 @@ struct HariIniSkrin: View {
                           semalam: m.semalam, esok: m.esok,
                           ditunai: offset == 0 && !uzurHariIni ? model.status?.solat ?? [] : [],
                           cincin: offset == 0 && uid != nil && !uzurHariIni ? model.status?.solat.count : nil,
-                          onTukar: onBukaTetapan, onCincin: onBukaJejak)
+                          onTukar: onBukaTetapan, onCincin: onBukaJejak,
+                          onKategori: { bukaHalaman(.kategori) }, onSepertiga: { bukaHalaman(.sepertiga) })
                 BarisTarikh(hari: hari)
             }
             RelWaktu(hari: hari, seterusnya: offset == 0 && sterus?.esok == false ? sterus?.waktu : nil,
@@ -200,7 +213,7 @@ struct HariIniSkrin: View {
         }
         // Seperti web: hanya untuk hari ini, semasa memuat atau selepas data tiba (bukan bila gagal).
         if offset == 0 && !(m != nil && m?.hari == nil) {
-            PeringatanHariIni(tarikh: hariIni, onSemua: bukaPeringatan)
+            PeringatanHariIni(tarikh: hariIni, onSemua: { bukaHalaman(.peringatan) })
         }
     }
 }
@@ -442,6 +455,8 @@ private struct KadLangit: View {
     let cincin: Int?
     let onTukar: () -> Void
     let onCincin: () -> Void
+    let onKategori: () -> Void
+    let onSepertiga: () -> Void
 
     private let lembut = Color.white.opacity(0.9)
     private var tajukGaya: Font { Fon.jakarta(28, 800) }
@@ -510,30 +525,26 @@ private struct KadLangit: View {
         .foregroundStyle(lembut)
         .padding(.top, 4)
         let kategori = kategoriSemasa(hari, kini: kini, semalam: semalam, esok: esok)
-        let malam = sepertigaMalam(hari, kini: kini, esok: esok)
-        if kategori != nil || malam != nil {
-            Alir(jarak: 6, jarakBaris: 6) {
-                if let (k, tamat) = kategori {
-                    CipLangit(laluan: "kategori-solat") {
-                        Circle().fill(.white).frame(width: 8, height: 8)
-                        Text(verbatim: k.nama).fontWeight(.semibold)
-                        Text(verbatim: "· " + T.teks("langit_bertukar", formatJamMinit(tamat.timeIntervalSince(kini), jam: T.teks("unit_jam"))))
-                            .foregroundStyle(lembut)
-                    }
-                }
-                if let j = malam {
-                    CipLangit(laluan: "satu-pertiga-malam") {
-                        Image(systemName: "moon").font(.system(size: 12, weight: .semibold))
-                        Text(T.teks("langit_sepertiga")).fontWeight(.semibold)
-                        Text(formatJam(j.dari)).monospacedDigit().foregroundStyle(lembut)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(T.teks("langit_sepertiga_label", formatJam(j.dari), formatJam(j.ke)))
-                    .accessibilityAddTraits(.isLink)
+        let malam = sepertigaMalam(hari, kini: kini, semalam: semalam, esok: esok)
+        Alir(jarak: 6, jarakBaris: 6) {
+            if let (k, tamat) = kategori {
+                CipLangit(aksi: onKategori) {
+                    Circle().fill(.white).frame(width: 8, height: 8)
+                    Text(verbatim: k.nama).fontWeight(.semibold)
+                    Text(verbatim: "· " + T.teks("langit_bertukar", formatJamMinit(tamat.timeIntervalSince(kini), jam: T.teks("unit_jam"))))
+                        .foregroundStyle(lembut)
                 }
             }
-            .padding(.top, 12)
+            CipLangit(aksi: onSepertiga) {
+                Image(systemName: "moon").font(.system(size: 12, weight: .semibold))
+                Text(T.teks("langit_sepertiga")).fontWeight(.semibold)
+                Text(formatJam(malam.dari)).monospacedDigit().foregroundStyle(lembut)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T.teks("langit_sepertiga_label", formatJam(malam.dari), formatJam(malam.subuh)))
+            .accessibilityAddTraits(.isLink)
         }
+        .padding(.top, 12)
     }
 }
 
@@ -563,11 +574,11 @@ private struct CincinSolat: View {
 }
 
 private struct CipLangit<Isi: View>: View {
-    let laluan: String
+    let aksi: () -> Void
     @ViewBuilder var isi: () -> Isi
 
     var body: some View {
-        Button { bukaLaman(laluan) } label: {
+        Button(action: aksi) {
             HStack(spacing: 6) { isi() }
                 .font(Fon.jakarta(12))
                 .foregroundStyle(.white)

@@ -23,20 +23,38 @@ public func julatKategori(mula: Date, tamat: Date) -> [(Kategori, Julat)] {
     ]
 }
 
-/// Julat waktu fardu yang merangkumi `kini`. Isyak melintasi tengah malam, jadi hari jiran
-/// digunakan; jika tiada, waktu hari ini dianjak sehari.
-public func julatSemasa(_ hari: WaktuHari, kini: Date, semalam: WaktuHari?, esok: WaktuHari?) -> Julat? {
+/// Satu julat waktu fardu: nama waktu serta mula dan tamatnya.
+public struct JulatSolat: Equatable, Sendable {
+    public let waktu: Waktu
+    public let dari: Date
+    public let ke: Date
+}
+
+/// Setiap julat waktu fardu di sekitar `kini`, mengikut urutan (`senaraiJulat` web). Isyak muncul dua kali
+/// (berakhir pada Subuh hari ini, dan bermula malam ini) jadi hari jiran digunakan; jika tiada, waktu
+/// hari ini dianjak sehari.
+public func senaraiJulat(_ hari: WaktuHari, semalam: WaktuHari?, esok: WaktuHari?) -> [JulatSolat] {
     let sehari: TimeInterval = 86_400
     let isyakSemalam = semalam?.pada(.isyak) ?? hari.pada(.isyak) - sehari
     let subuhEsok = esok?.pada(.subuh) ?? hari.pada(.subuh) + sehari
     return [
-        Julat(dari: isyakSemalam, ke: hari.pada(.subuh)),
-        Julat(dari: hari.pada(.subuh), ke: hari.pada(.syuruk)),
-        Julat(dari: hari.pada(.zohor), ke: hari.pada(.asar)),
-        Julat(dari: hari.pada(.asar), ke: hari.pada(.maghrib)),
-        Julat(dari: hari.pada(.maghrib), ke: hari.pada(.isyak)),
-        Julat(dari: hari.pada(.isyak), ke: subuhEsok),
-    ].first { kini >= $0.dari && kini < $0.ke }
+        JulatSolat(waktu: .isyak, dari: isyakSemalam, ke: hari.pada(.subuh)),
+        JulatSolat(waktu: .subuh, dari: hari.pada(.subuh), ke: hari.pada(.syuruk)),
+        JulatSolat(waktu: .zohor, dari: hari.pada(.zohor), ke: hari.pada(.asar)),
+        JulatSolat(waktu: .asar, dari: hari.pada(.asar), ke: hari.pada(.maghrib)),
+        JulatSolat(waktu: .maghrib, dari: hari.pada(.maghrib), ke: hari.pada(.isyak)),
+        JulatSolat(waktu: .isyak, dari: hari.pada(.isyak), ke: subuhEsok),
+    ]
+}
+
+/// Julat waktu fardu yang merangkumi `kini`, atau nil di luar waktu fardu (Syuruk hingga Zohor).
+public func julatSemasa(_ hari: WaktuHari, kini: Date, semalam: WaktuHari?, esok: WaktuHari?) -> JulatSolat? {
+    senaraiJulat(hari, semalam: semalam, esok: esok).first { kini >= $0.dari && kini < $0.ke }
+}
+
+/// Julat fardu pertama yang bermula selepas `kini`, atau nil jika tiada lagi dalam senarai.
+public func julatSeterusnya(_ hari: WaktuHari, kini: Date, semalam: WaktuHari?, esok: WaktuHari?) -> (waktu: Waktu, mula: Date)? {
+    senaraiJulat(hari, semalam: semalam, esok: esok).first { $0.dari > kini }.map { ($0.waktu, $0.dari) }
 }
 
 /// Kategori semasa dan bila ia bertukar, atau nil di luar waktu fardu.
@@ -45,15 +63,20 @@ public func kategoriSemasa(_ hari: WaktuHari, kini: Date, semalam: WaktuHari?, e
     return julatKategori(mula: j.dari, tamat: j.ke).first { kini >= $0.1.dari && kini < $0.1.ke }.map { ($0.0, $0.1.ke) }
 }
 
-/// Satu pertiga malam yang akan datang atau sedang berjalan: dari Maghrib hingga Subuh
-/// berikutnya; selepas tengah malam, malam yang bermula semalam.
-public func sepertigaMalam(_ hari: WaktuHari, kini: Date, esok: WaktuHari?) -> Julat? {
+/// Malam yang berkait dengan `kini`: Maghrib hingga Subuh, dan permulaan sepertiga terakhirnya.
+public struct Malam: Equatable, Sendable {
+    public let maghrib: Date
+    public let subuh: Date
+    public let dari: Date
+}
+
+/// Sebelum Subuh hari ini, malam yang berjalan bermula pada Maghrib semalam; selain itu Maghrib hari ini
+/// hingga Subuh esok. Hari jiran tiada: waktu hari ini dianjak sehari (seperti `sepertigaMalam` web).
+public func sepertigaMalam(_ hari: WaktuHari, kini: Date, semalam: WaktuHari?, esok: WaktuHari?) -> Malam {
+    let sehari: TimeInterval = 86_400
     let subuhIni = hari.pada(.subuh)
     let selepasTengahMalam = kini < subuhIni
-    let tamat: Date
-    if selepasTengahMalam { tamat = subuhIni } else { guard let e = esok else { return nil }; tamat = e.pada(.subuh) }
-    let mula = selepasTengahMalam ? hari.pada(.maghrib) - 86_400 : hari.pada(.maghrib)
-    let jumlah = tamat.timeIntervalSince(mula)
-    if jumlah <= 0 { return nil }
-    return Julat(dari: tamat - jumlah / 3, ke: tamat)
+    let maghrib = selepasTengahMalam ? (semalam?.pada(.maghrib) ?? hari.pada(.maghrib) - sehari) : hari.pada(.maghrib)
+    let subuh = selepasTengahMalam ? subuhIni : (esok?.pada(.subuh) ?? subuhIni + sehari)
+    return Malam(maghrib: maghrib, subuh: subuh, dari: subuh - subuh.timeIntervalSince(maghrib) / 3)
 }
