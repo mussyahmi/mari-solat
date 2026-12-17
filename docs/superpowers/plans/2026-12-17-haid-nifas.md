@@ -17,14 +17,14 @@
 - Start date defaults to today and may only be today or earlier. End date ≥ start. Maximum length 60 days inclusive (my call, the longest nifas in the Shafi'i school; blocks year typos).
 - Firestore doc: `users/{uid}/uzur/{autoId}` = `{ jenis: 'haid' | 'nifas', mula: 'YYYY-MM-DD', tamat: 'YYYY-MM-DD', dicipta: Timestamp }`. Local Gregorian dates (`Locale.ROOT` / `en_US_POSIX`). Ranges inclusive.
 - Overlap: saving a range that overlaps others deletes those others (in the same batch). A record never overlaps itself (exclude its own id).
-- "Tamat awal" sets `tamat` to today; if today is before `mula`, the record is deleted.
+- "Tamat awal" makes today a normal, tickable day: it sets `tamat` to yesterday (`min(tamat, hariIni - 1)`); if that is before `mula`, the record is deleted. (Ruling 17 Dec: setting it to today left today grey, so prayers performed after the period ended could not be ticked.)
 - Only practices with `jenis === 'solat'` are affected. Zikir, Quran and all others stay active.
 - Never touch Qada data.
 - Copy (BM / EN), no em dash anywhere:
   - Active button: `Haid hingga 22 Dis` / `Haid until 22 Dec` (Nifas likewise), followed by a separate pill `Tamat awal` / `End early`.
   - Sheet: title `Haid / Nifas`; options `Haid · 7 hari` / `Haid · 7 days`, `Nifas · 40 hari` / `Nifas · 40 days`; fields `Mula` / `Start`, `Tamat` / `End`; buttons `Simpan` / `Save`, `Padam rekod` / `Delete record` (editing only; my call, so a mistaken entry can be removed), `Batal` / `Cancel`.
   - Grey Solat label: `Uzur (haid)` / `Excused (haid)`; `Uzur (nifas)` / `Excused (nifas)`.
-  - Last-day note: `Jika uzur anda tamat dalam waktu sesuatu solat, solat itu masih perlu ditunaikan.` / `If your period ended within a prayer's time, that prayer is still due.` followed by a link `Qada Solat`.
+  - After-period note, shown on the first day after `tamat` (the first clean day): `Jika uzur anda tamat dalam waktu sesuatu solat, solat itu masih perlu ditunaikan.` / `If your period ended within a prayer's time, that prayer is still due.` followed by a link `Qada Solat`.
 - Follow DESIGN.md: pill controls, the grey state reuses the existing "not scheduled today" dimmed style (`opacity-55` on web, its counterpart natively).
 - Every new string in BM and EN on every client, following that client's existing string pattern.
 - Branch `feat/haid-nifas`, cut from `feat/tab-lagi` (holds the spec commit; Lagi is unmerged). Stage paths explicitly with `git add <paths>`.
@@ -33,7 +33,7 @@
 
 1. **A range crossing the new year** (`2026-12-28` → `2027-01-03`): every day greys, including Jan days that live in a different `tahun` log doc. Pinned by fixture case `solat-uzur-rentas-tahun`.
 2. **Editing a record so it still overlaps its old self:** must not delete itself. Pinned by fixture case `bertindih-diri-sendiri`.
-3. **"Tamat awal" on a record whose start is in the future** (edited dates): deletes rather than writing `tamat < mula`. Pinned by fixture case `tamat-awal-sebelum-mula`.
+3. **"Tamat awal" on a record that starts today or later** (started today by mistake, or edited dates): deletes rather than writing `tamat < mula`. Pinned by fixture case `tamat-awal-sebelum-mula`.
 4. **A signed-in user with no Solat practice yet** (fresh account): the Solat section still shows grey with the label and the "create Solat" path is not offered on uzur days. Checked by hand in Tasks 2, 4, 6.
 5. **Sign out while a listener runs:** uzur state clears with the rest of the user's data; no grey state for a signed-out visitor. Checked by hand in Tasks 2, 4, 6.
 
@@ -60,7 +60,7 @@
   - `sahUzur(u: Pick<Uzur,'jenis'|'mula'|'tamat'>, hariIni: string): boolean` (mula ≤ hariIni, mula ≤ tamat, length ≤ 60, valid jenis)
   - `bertindih(senarai: Uzur[], baru: Uzur): string[]` (ids of other records with `a.mula <= baru.tamat && baru.mula <= a.tamat`, excluding `baru.id`)
   - `tamatAwal(u: Uzur, hariIni: string): Uzur | null` (null means delete)
-  - `hariTerakhir(senarai: Uzur[], s: string): Uzur | undefined` (record whose `tamat === s`)
+  - `hariSelepasUzur(senarai: Uzur[], s: string): Uzur | undefined` (record whose `tamat` is the day before `s`)
 - Produces (`lib/amalan.ts`): `dijadualkan(a, s, uzur: Uzur[] = [])` returns false when `a.jenis === 'solat' && uzurPada(uzur, s)`; `nilai(a, log, dari, hingga, hariIni, uzur: Uzur[] = [])` passes it through. Existing callers keep working unchanged.
 - Fixture `uzur.json`: `{ hariIni, tamatLalai: [{jenis, mula, jangka}], sah: [{u, jangka}], bertindih: [{nama, sedia, baru, jangka}], tamatAwal: [{nama, u, jangka}] }` (`jangka` for `tamatAwal` is a Uzur or `null`).
 - Fixture `amalan.json`: each case gains `uzur: Uzur[]` (empty for existing cases).
@@ -70,7 +70,7 @@
 - [ ] **Step 3:** Extend `scripts/fixtur-natif.ts`:
   - Every `Kes` carries `uzur`. `bina` takes an optional `uzur` and passes it to `nilai`.
   - New amalan cases: `solat-uzur` (solat practice, log with some ticks, uzur `2026-11-25`→`2026-11-30`, window Nov; uzur days must come out `tiada` even where the log has ticks), `solat-uzur-rentas-tahun` (uzur `2026-12-28`→`2027-01-03`, window `2026-12-20`→`2027-01-10`, `HARI_INI` unchanged so January is future), `zikir-tak-terjejas` (zikir practice, same uzur as `solat-uzur`, petak unchanged from no-uzur).
-  - Write `uzur.json` to both fixture folders with at least these cases: `tamatLalai` haid `2026-12-16`→`2026-12-22`, nifas `2026-12-16`→`2027-01-24`; `sah`: tamat < mula false, mula after hariIni false, 61 days false, 60 days true; `bertindih`: `tiada-tindih`, `tindih-separa`, `bertindih-diri-sendiri` (baru has same id as the only sedia, jangka `[]`), `dua-ditindih`; `tamatAwal`: `tamat-awal-biasa` (cuts tamat to hariIni), `tamat-awal-sebelum-mula` (null), `tamat-awal-sudah-tamat` (tamat before hariIni stays as is).
+  - Write `uzur.json` to both fixture folders with at least these cases: `tamatLalai` haid `2026-12-16`→`2026-12-22`, nifas `2026-12-16`→`2027-01-24`; `sah`: tamat < mula false, mula after hariIni false, 61 days false, 60 days true; `bertindih`: `tiada-tindih`, `tindih-separa`, `bertindih-diri-sendiri` (baru has same id as the only sedia, jangka `[]`), `dua-ditindih`; `tamatAwal`: `tamat-awal-biasa` (cuts tamat to hariIni - 1), `tamat-awal-sebelum-mula` (mula = hariIni, null), `tamat-awal-sudah-tamat` (tamat before hariIni stays as is).
 - [ ] **Step 4:** Run `npx tsx scripts/fixtur-natif.ts`. Expected: it prints the case counts for both files, and `git diff --stat` shows the four fixture files.
 - [ ] **Step 5:** `firestore.rules`: replace the `users/{userId}/{document=**}` match with `match /users/{userId}/{koleksi}/{document=**}` allowing owner read/write when `koleksi != 'uzur'`, and add `match /users/{userId}/uzur/{id}`: owner read and delete; owner create/update only if `keys().hasOnly(['jenis','mula','tamat','dicipta'])`, `jenis in ['haid','nifas']`, `mula` and `tamat` are strings matching `^[0-9]{4}-[0-9]{2}-[0-9]{2}$`, `tamat >= mula`, `dicipta is timestamp`. Comment in BM like the rest of the file.
 - [ ] **Step 6:** `lib/padamAkaun.ts`: add `${u}/uzur/{id}` for every uzur doc, before the qada paths; update the order comment.
@@ -90,10 +90,10 @@
 
 - [ ] **Step 1:** `useUzur` with `onSnapshot(collection(db,'users',uid,'uzur'))`, same shape as `useAmalanHariIni`.
 - [ ] **Step 2:** `ButangUzur`: when no active record today (`uzurPada(senarai, hariIni)`), one pill "Haid / Nifas" opening the sheet for a new record (jenis haid, mula today, tamat `tamatLalai`). Switching jenis resets tamat to `tamatLalai` unless the user edited it. Date inputs: `<input type="date">` with `max` = today for mula. Simpan disabled unless `sahUzur`. When active: pill with `Haid hingga 22 Dis` (opens the sheet in edit mode, with Padam rekod) and a second pill `Tamat awal` (calls `tamatkan`). Date format uses `lib/bahasa.ts` short month names.
-- [ ] **Step 3:** `app/amalan/page.tsx`: call `useUzur`; pass `uzur` into every `dijadualkan` and `nilai` call (so the Overview streaks, percentages and day strip skip uzur days). Place `ButangUzur` beside the Solat section heading on the Hari ini tab (signed-in only). On an uzur `dipilih` day, find the solat practice from `senarai` (not `perluHariIni`), and render the Solat section dimmed (`opacity-55`) with `SenaraiSolat` in a new `uzur` mode; never pass `ciptaSolat` on an uzur day. When `hariTerakhir(senarai, dipilih)` exists, show the last-day note under the Solat section with a `Link` to `/qada-solat`.
+- [ ] **Step 3:** `app/amalan/page.tsx`: call `useUzur`; pass `uzur` into every `dijadualkan` and `nilai` call (so the Overview streaks, percentages and day strip skip uzur days). Place `ButangUzur` beside the Solat section heading on the Hari ini tab (signed-in only). On an uzur `dipilih` day, find the solat practice from `senarai` (not `perluHariIni`), and render the Solat section dimmed (`opacity-55`) with `SenaraiSolat` in a new `uzur` mode; never pass `ciptaSolat` on an uzur day. When `hariSelepasUzur(senarai, dipilih)` exists, show the after-period note under the Solat section with a `Link` to `/qada-solat`.
 - [ ] **Step 4:** `SenaraiSolat`: new optional prop `uzur?: JenisUzur`. When set, rows can't be ticked (buttons disabled, `aria-disabled`) and the header shows the grey label `Uzur (haid)` / `Excused (haid)`.
 - [ ] **Step 5:** `StatusHariIni`: use `useUzur`; on an uzur day the five prayer badges render grey (no done state, no "current prayer" highlight) with the same label.
-- [ ] **Step 6:** Run `npm run dev`, sign in, and check by hand: create Haid today (Solat greys, Zikir still tickable, home status greys); Tamat awal (Solat back today, last-day note shows); a fresh account with no Solat practice (Review Focus 4); sign out (Review Focus 5). `npm run lint` and `npm run build` pass.
+- [ ] **Step 6:** Run `npm run dev`, sign in, and check by hand: create Haid today (Solat greys, Zikir still tickable, home status greys); Tamat awal (Solat back and tickable today, after-period note shows); a fresh account with no Solat practice (Review Focus 4); sign out (Review Focus 5). `npm run lint` and `npm run build` pass.
 - [ ] **Step 7:** Commit: `git add components/useUzur.ts components/ButangUzur.tsx app/amalan/page.tsx components/SenaraiSolat.tsx components/StatusHariIni.tsx` then `git commit -m "feat(web): butang Haid / Nifas di Jejak Ibadah"`.
 
 ### Task 3: iOS core (Teras)
@@ -106,7 +106,7 @@
 - Modify: `ios/Teras/Sources/Teras/Akaun/LaluanPadam.swift`, `ios/Teras/Tests/TerasTests/LaluanPadamTest.swift`
 
 **Interfaces:**
-- Produces: `public struct Uzur: Equatable, Sendable { id, jenis: String, mula: String, tamat: String }` and public funcs with the Task 1 names and semantics: `uzurPada(_:_:)`, `tamatLalai(_:_:)`, `sahUzur(_:hariIni:)`, `bertindih(_:_:)`, `tamatAwal(_:hariIni:) -> Uzur?`, `hariTerakhir(_:_:)`, constants `PANJANG_LALAI`, `PANJANG_MAKS`. `dijadualkan(_ a:, _ s:, _ hijri:, uzur: [Uzur] = [])`, `nilai(..., hijri:, uzur: [Uzur] = [])`. `laluanPadam` gains `uzurIds: [String]`, placed before `qada/counts`.
+- Produces: `public struct Uzur: Equatable, Sendable { id, jenis: String, mula: String, tamat: String }` and public funcs with the Task 1 names and semantics: `uzurPada(_:_:)`, `tamatLalai(_:_:)`, `sahUzur(_:hariIni:)`, `bertindih(_:_:)`, `tamatAwal(_:hariIni:) -> Uzur?`, `hariSelepasUzur(_:_:)`, constants `PANJANG_LALAI`, `PANJANG_MAKS`. `dijadualkan(_ a:, _ s:, _ hijri:, uzur: [Uzur] = [])`, `nilai(..., hijri:, uzur: [Uzur] = [])`. `laluanPadam` gains `uzurIds: [String]`, placed before `qada/counts`.
 
 - [ ] **Step 1:** `UzurTest.testSemuaKesFixturSamaDenganWeb` reads `uzur.json` via `Fixtur.data` and asserts every case. `NilaiParitiTest` reads each case's `uzur` and passes it to `nilai`. `LaluanPadamTest` expects the uzur paths before `qada/counts`.
 - [ ] **Step 2:** Run `cd ios/Teras && DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test`. Expected: FAIL (Uzur not defined).

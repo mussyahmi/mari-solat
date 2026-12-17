@@ -19,13 +19,13 @@ Women don't pray during haid or nifas. Without a way to record this, Jejak Ibada
      - The prayer badges in **Status hari ini** on Hari ini turn grey the same way.
      - Those days are **excused, not missed**: Solat streaks and percentages, including Overview where it exists, skip them.
    - Zikir, Quran and other practices stay active (**my call**: many women keep doing them).
-4. **Last day note:** on the end day, a quiet line: "If your period ended within a prayer's time, that prayer is still due." It links to Qada Solat. The app does not work out qada automatically (owner-agreed: the fiqh edge cases are too detailed to get right).
+4. **After-period note:** on the first day after the range, a quiet line: "If your period ended within a prayer's time, that prayer is still due." It links to Qada Solat. The app does not work out qada automatically (owner-agreed: the fiqh edge cases are too detailed to get right).
 5. **Never adds to the Qada balance.**
 6. **Privacy:** stored only under the user's own account, never shared, and deleted with the account (add it to the delete-account lists on all three clients).
 
 ## Data (Firestore)
 - `users/{uid}/uzur/{autoId}`: `{ jenis: 'haid' | 'nifas', mula: 'YYYY-MM-DD', tamat: 'YYYY-MM-DD', dicipta: Timestamp }`, using local dates (Gregorian, `Locale.ROOT`).
-- Ranges are inclusive. "Tamat awal" sets `tamat` to today. Overlapping ranges are not allowed: saving one that overlaps replaces the overlapping one.
+- Ranges are inclusive. "Tamat awal" sets `tamat` to yesterday, so today is a normal day and prayers performed after the period ends can be ticked (changed 17 Dec during build). Overlapping ranges are not allowed: saving one that overlaps replaces the overlapping one.
 - Rules: owner read/write only, same as `users/{uid}/amalan`. Fields are validated.
 - Live updates use the same listener style as the rest of Jejak, so a change on one device shows on the others.
 
