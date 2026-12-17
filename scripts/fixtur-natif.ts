@@ -8,7 +8,7 @@ import {
   type Amalan, type LogTahun, type Nilaian,
 } from '@/lib/amalan';
 import {
-  tamatLalai, sahUzur, bertindih, tamatAwal, type Uzur,
+  tamatLalai, sahUzur, bertindih, tamatAwal, hariSelepasUzur, type Uzur,
 } from '@/lib/uzur';
 
 const HARI_INI = '2026-12-02';
@@ -221,9 +221,13 @@ const fixturUzur = {
   ].map(k => ({ ...k, jangka: bertindih(k.sedia, k.baru) })),
   tamatAwal: [
     { nama: 'tamat-awal-biasa', u: U('a', 'haid', '2026-12-12', '2026-12-18') },
-    { nama: 'tamat-awal-sebelum-mula', u: U('a', 'haid', '2026-12-20', '2026-12-26') },
+    { nama: 'tamat-awal-sebelum-mula', u: U('a', 'haid', '2026-12-16', '2026-12-22') },
     { nama: 'tamat-awal-sudah-tamat', u: U('a', 'haid', '2026-12-05', '2026-12-11') },
   ].map(k => ({ ...k, jangka: tamatAwal(k.u, hariUzur) })),
+  hariSelepasUzur: [
+    { nama: 'hari-selepas-uzur-hari-pertama', senarai: [U('a', 'haid', '2026-11-25', '2026-12-01')], s: '2026-12-02' },
+    { nama: 'hari-selepas-uzur-hari-terakhir', senarai: [U('a', 'haid', '2026-11-25', '2026-12-01')], s: '2026-12-01' },
+  ].map(k => ({ ...k, jangka: hariSelepasUzur(k.senarai, k.s)?.id ?? null })),
 };
 
 const isi = JSON.stringify({ hariIni: HARI_INI, kes }, null, 2) + '\n';
@@ -233,6 +237,6 @@ for (const folder of FOLDER) {
   writeFileSync(`${folder}/amalan.json`, isi);
   console.log(`Ditulis ${kes.length} kes ke ${folder}/amalan.json`);
   writeFileSync(`${folder}/uzur.json`, isiUzur);
-  const bil = fixturUzur.tamatLalai.length + fixturUzur.sah.length + fixturUzur.bertindih.length + fixturUzur.tamatAwal.length;
+  const bil = fixturUzur.tamatLalai.length + fixturUzur.sah.length + fixturUzur.bertindih.length + fixturUzur.tamatAwal.length + fixturUzur.hariSelepasUzur.length;
   console.log(`Ditulis ${bil} kes ke ${folder}/uzur.json`);
 }

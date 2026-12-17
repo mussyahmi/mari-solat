@@ -43,14 +43,16 @@ export function bertindih(senarai: Uzur[], baru: Uzur): string[] {
     .map(a => a.id);
 }
 
-/** "Tamat awal": tamat jadi hari ini. null bermakna rekod dipadam (belum bermula). */
+/** "Tamat awal": uzur berakhir semalam, jadi hari ini kembali bersih. null bermakna rekod dipadam (bermula hari ini atau kemudian). */
 export function tamatAwal(u: Uzur, hariIni: string): Uzur | null {
-  if (hariIni < u.mula) return null;
-  if (u.tamat < hariIni) return u;
-  return { ...u, tamat: hariIni };
+  const semalam = tambah(hariIni, -1);
+  const tamat = u.tamat < semalam ? u.tamat : semalam;
+  if (tamat < u.mula) return null;
+  return { ...u, tamat };
 }
 
-/** Rekod yang hari terakhirnya ialah tarikh ini (untuk nota solat yang masih wajib). */
-export function hariTerakhir(senarai: Uzur[], s: string): Uzur | undefined {
-  return senarai.find(u => u.tamat === s);
+/** Rekod yang berakhir semalam: hari ini hari pertama bersih (untuk nota solat yang masih wajib). */
+export function hariSelepasUzur(senarai: Uzur[], s: string): Uzur | undefined {
+  const semalam = tambah(s, -1);
+  return senarai.find(u => u.tamat === semalam);
 }

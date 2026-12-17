@@ -30,7 +30,7 @@ import KadQuran from '@/components/KadQuran';
 import SenaraiSolat from '@/components/SenaraiSolat';
 import ButangUzur from '@/components/ButangUzur';
 import { useUzur } from '@/components/useUzur';
-import { hariTerakhir, uzurPada, type Uzur } from '@/lib/uzur';
+import { hariSelepasUzur, uzurPada, type Uzur } from '@/lib/uzur';
 import Link from 'next/link';
 import { useWaktuTarikh } from '@/components/useWaktuTarikh';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -508,7 +508,7 @@ export default function AmalanPage() {
   const uzurHari = uzurPada(uzur, dipilih);
   // Pada hari uzur Solat tidak dijadualkan, tetapi bahagiannya tetap dipaparkan (kelabu).
   const amalanSolat = uzurHari ? senarai.find(a => a.jenis === 'solat') : perluHariIni.find(a => a.jenis === 'solat');
-  const hariAkhirUzur = hariTerakhir(uzur, dipilih);
+  const hariBersihUzur = hariSelepasUzur(uzur, dipilih);
   const awalRekod = senarai.reduce((m, a) => (a.mula < m ? a.mula : m), hariIni);
 
   // Penilaian setiap amalan untuk julat yang dipaparkan.
@@ -683,7 +683,7 @@ export default function AmalanPage() {
                   seragam
                 />
                 </div>
-                {hariAkhirUzur && (
+                {hariBersihUzur && (
                   <p className="mt-3 text-sm text-muted-foreground">
                     {t.notaHariTerakhir}{' '}
                     <Link href="/qada-solat" className="font-semibold text-primary underline underline-offset-4">{t.qadaSolat}</Link>

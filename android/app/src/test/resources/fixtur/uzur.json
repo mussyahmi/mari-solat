@@ -158,7 +158,7 @@
         "id": "a",
         "jenis": "haid",
         "mula": "2026-12-12",
-        "tamat": "2026-12-16"
+        "tamat": "2026-12-15"
       }
     },
     {
@@ -166,8 +166,8 @@
       "u": {
         "id": "a",
         "jenis": "haid",
-        "mula": "2026-12-20",
-        "tamat": "2026-12-26"
+        "mula": "2026-12-16",
+        "tamat": "2026-12-22"
       },
       "jangka": null
     },
@@ -185,6 +185,34 @@
         "mula": "2026-12-05",
         "tamat": "2026-12-11"
       }
+    }
+  ],
+  "hariSelepasUzur": [
+    {
+      "nama": "hari-selepas-uzur-hari-pertama",
+      "senarai": [
+        {
+          "id": "a",
+          "jenis": "haid",
+          "mula": "2026-11-25",
+          "tamat": "2026-12-01"
+        }
+      ],
+      "s": "2026-12-02",
+      "jangka": "a"
+    },
+    {
+      "nama": "hari-selepas-uzur-hari-terakhir",
+      "senarai": [
+        {
+          "id": "a",
+          "jenis": "haid",
+          "mula": "2026-11-25",
+          "tamat": "2026-12-01"
+        }
+      ],
+      "s": "2026-12-01",
+      "jangka": null
     }
   ]
 }
