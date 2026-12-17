@@ -28,8 +28,8 @@ export const CHANGELOG: Entri[] = [
       en: ['Haid / Nifas button in Ibadah Tracker: mark your period, and Solat is greyed out and not counted as missed on those days'],
     },
     baiki: {
-      ms: ['Cabaran Qada dan nama samaran dibuang. Qada Solat kini satu halaman, dan tiada apa-apa lagi dikongsi dengan pengguna lain'],
-      en: ['The Qada Challenge and nicknames are removed. Qada Solat is now one page, and nothing is shared with other users any more'],
+      ms: ['Cabaran Qada dan nama samaran dibuang. Qada Solat kini satu halaman, dan tiada apa-apa lagi dikongsi dengan pengguna lain', 'Satu Pertiga Malam: selepas waktunya berakhir, kiraan detik kini menunjukkan sifar'],
+      en: ['The Qada Challenge and nicknames are removed. Qada Solat is now one page, and nothing is shared with other users any more', 'Last Third of the Night: once it has ended, the countdown now shows zero'],
     },
   },
   {
