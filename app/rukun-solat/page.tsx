@@ -3,47 +3,12 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { spring } from '@/lib/motion';
-import { RukunLabel, type RukunType } from '@/components/RukunBadge';
+import { RukunLabel } from '@/components/RukunBadge';
 import PageShell from '@/components/PageShell';
 import { SenaraiSkrol, ItemSkrol } from '@/components/SenaraiSkrol';
 import { useTeks } from '@/components/BahasaProvider';
 import { palet } from '@/lib/aksen';
-import type { Kamus } from '@/lib/bahasa';
-
-type Rukun = { name: string; type: RukunType; note?: string };
-
-const RUKUN_SOLAT: Kamus<Rukun[]> = {
-  ms: [
-    { name: 'Berdiri bagi yang mampu', type: "fi'li" },
-    { name: 'Niat', type: 'qalbi' },
-    { name: 'Takbiratul Ihram (Allahu Akbar yang pertama)', type: 'qauli' },
-    { name: 'Membaca surah Al-Fatihah', type: 'qauli' },
-    { name: 'Rukuk dengan tama\'ninah', type: "fi'li", note: "tama'ninah" },
-    { name: 'Iktidal dengan tama\'ninah', type: "fi'li", note: "tama'ninah" },
-    { name: 'Sujud dengan tama\'ninah', type: "fi'li", note: "tama'ninah" },
-    { name: 'Duduk di antara dua sujud dengan tama\'ninah', type: "fi'li", note: "tama'ninah" },
-    { name: 'Duduk Tasyahhud Akhir', type: "fi'li" },
-    { name: 'Membaca bacaan Tasyahhud Akhir', type: 'qauli' },
-    { name: 'Selawat kepada Nabi Muhammad s.a.w. dalam Tasyahhud Akhir', type: 'qauli' },
-    { name: 'Mengucapkan salam yang pertama', type: 'qauli' },
-    { name: 'Tertib', type: 'qalbi' },
-  ],
-  en: [
-    { name: 'Standing, for those who are able', type: "fi'li" },
-    { name: 'Niat (intention)', type: 'qalbi' },
-    { name: 'Takbiratul Ihram (the first Allahu Akbar)', type: 'qauli' },
-    { name: 'Reciting Surah Al-Fatihah', type: 'qauli' },
-    { name: 'Rukuk (bowing) with tama\'ninah', type: "fi'li", note: "tama'ninah" },
-    { name: 'Iktidal (standing up from rukuk) with tama\'ninah', type: "fi'li", note: "tama'ninah" },
-    { name: 'Sujud (prostration) with tama\'ninah', type: "fi'li", note: "tama'ninah" },
-    { name: 'Sitting between the two sujud with tama\'ninah', type: "fi'li", note: "tama'ninah" },
-    { name: 'Sitting for the final Tasyahhud', type: "fi'li" },
-    { name: 'Reciting the final Tasyahhud', type: 'qauli' },
-    { name: 'Selawat upon Prophet Muhammad s.a.w. in the final Tasyahhud', type: 'qauli' },
-    { name: 'Saying the first salam', type: 'qauli' },
-    { name: 'Tertib (performing the pillars in their proper order)', type: 'qalbi' },
-  ],
-};
+import { ILMU } from '@/lib/ilmu';
 
 const FILTERS = [
   { id: 'all' },
@@ -52,27 +17,13 @@ const FILTERS = [
   { id: 'qalbi', label: 'Qalbi' },
 ] as const;
 
-const ms = {
-  tajuk: 'Rukun Solat',
-  lede: 'Tiga belas perkara yang wajib dilakukan dalam solat. Tidak seperti senarai lain, rukun ini satu urutan: ia dilakukan mengikut susunan.',
-  semua: 'Semua',
-  notaTamaninah: '* tama\u2019ninah: berhenti seketika, sekadar menyebut subhanallah.',
-};
-const en: typeof ms = {
-  tajuk: 'Pillars of Prayer',
-  lede: 'The pillars of prayer: thirteen things that must be performed in every prayer. Unlike the other lists, these pillars form a sequence: they are performed in order.',
-  semua: 'All',
-  notaTamaninah: '* tama\u2019ninah: pausing briefly, for as long as it takes to say subhanallah.',
-};
-const TEKS = { ms, en };
-
 type FilterId = typeof FILTERS[number]['id'];
 
 
 export default function RukunSolatPage() {
   const [filter, setFilter] = useState<FilterId>('all');
-  const t = useTeks(TEKS);
-  const rukun = useTeks(RUKUN_SOLAT);
+  const t = useTeks(ILMU.rukun);
+  const rukun = t.senarai;
 
   const visible = filter === 'all' ? rukun : rukun.filter(r => r.type === filter);
 

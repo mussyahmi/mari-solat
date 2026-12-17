@@ -4,67 +4,12 @@ import PageShell from '@/components/PageShell';
 import { SenaraiSkrol, ItemSkrol } from '@/components/SenaraiSkrol';
 import { useTeks } from '@/components/BahasaProvider';
 import { palet } from '@/lib/aksen';
-import type { Kamus } from '@/lib/bahasa';
+import { ILMU } from '@/lib/ilmu';
 
-
-type Syarat = { name: string; note?: string };
-
-const SYARAT_WAJIB: Kamus<Syarat[]> = {
-  ms: [
-    { name: 'Islam' },
-    { name: 'Baligh' },
-    {
-      name: 'Berakal',
-      note: 'Tidak wajib untuk orang bodoh (lemah akal), orang gila, dan orang nyanyuk.',
-    },
-    { name: 'Suci daripada haid dan nifas bagi perempuan' },
-    {
-      name: 'Ada pendengaran dan penglihatan',
-      note: 'Tidak wajib untuk orang pekak dan buta sejak lahir. Jika pekak atau buta sahaja, masih wajib solat.',
-    },
-    {
-      name: 'Terjaga dan teringat',
-      note: 'Tidak wajib untuk orang tertidur dan terlupa. Wajib qada selepas terjaga dan teringat.',
-    },
-    { name: 'Sampai seruan Islam' },
-  ],
-  en: [
-    { name: 'Islam (being a Muslim)' },
-    { name: 'Baligh (having reached puberty)' },
-    {
-      name: 'Berakal (being of sound mind)',
-      note: 'Not obligatory for those who are feeble-minded (weak of intellect), insane, or senile.',
-    },
-    { name: 'For women, being free from haid (menstruation) and nifas (post-natal bleeding)' },
-    {
-      name: 'Having hearing and sight',
-      note: 'Not obligatory for someone who has been both deaf and blind since birth. Someone who is only deaf or only blind must still pray.',
-    },
-    {
-      name: 'Being awake and not forgetful',
-      note: 'Not obligatory for someone who is asleep or has forgotten. Qada becomes obligatory once they wake up or remember.',
-    },
-    { name: 'The call of Islam has reached them' },
-  ],
-};
-
-const ms = {
-  tajuk: 'Syarat Wajib Solat',
-  lede: 'Tujuh syarat yang menjadikan solat wajib ke atas seseorang. Semuanya perlu dipenuhi serentak.',
-  tonton: 'Tonton penerangan',
-  tajukVideo: 'Penerangan syarat wajib solat',
-};
-const en: typeof ms = {
-  tajuk: 'Obligation Conditions',
-  lede: 'The conditions of obligation: seven conditions that make prayer obligatory upon a person. All of them must be met at the same time.',
-  tonton: 'Watch the explanation (in Malay)',
-  tajukVideo: 'Explanation of the conditions of obligation for prayer',
-};
-const TEKS = { ms, en };
 
 export default function SyaratWajibSolatPage() {
-  const t = useTeks(TEKS);
-  const senarai = useTeks(SYARAT_WAJIB);
+  const t = useTeks(ILMU.syaratWajib);
+  const senarai = t.senarai;
 
   return (
     <PageShell

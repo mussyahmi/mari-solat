@@ -5,51 +5,12 @@ import PageShell from '@/components/PageShell';
 import { SenaraiSkrol, ItemSkrol } from '@/components/SenaraiSkrol';
 import { useTeks } from '@/components/BahasaProvider';
 import { palet } from '@/lib/aksen';
-import type { Kamus } from '@/lib/bahasa';
+import { ILMU } from '@/lib/ilmu';
 
-
-const PEMBATAL_SOLAT: Kamus<string[]> = {
-  ms: [
-    'Keluar atau kedatangan hadas besar atau kecil.',
-    'Berkata-kata dengan sengaja walau sedikit yang memberi faham, atau ketawa.',
-    'Makan atau minum dengan sengaja.',
-    'Melakukan pergerakan di luar rukun solat tiga kali berturut-turut (mutawaliyat).',
-    'Berniat keluar dari solat (mufaraqah).',
-    'Terkena najis yang tidak dimaafkan pada badan, pakaian, dan tempat solat.',
-    'Beralih arah dari kiblat dengan sengaja (berpaling dada).',
-    'Terbuka aurat dengan sengaja, atau tidak sengaja tetapi tidak segera ditutup.',
-    'Berubah niat dari satu solat ke solat yang lain.',
-    'Meninggalkan rukun solat.',
-    'Murtad.',
-  ],
-  en: [
-    'Incurring major or minor hadas.',
-    'Speaking deliberately, even a little, in a way that conveys meaning, or laughing.',
-    'Eating or drinking deliberately.',
-    'Making movements outside the pillars of prayer three times in succession (mutawaliyat).',
-    'Intending to leave the prayer (mufaraqah).',
-    'Coming into contact with najis that is not pardoned, on the body, clothing or place of prayer.',
-    'Deliberately turning away from the kiblat (turning the chest away).',
-    'Exposing the aurat deliberately, or accidentally without covering it straight away.',
-    'Changing the intention from one prayer to another.',
-    'Leaving out a pillar (rukun) of prayer.',
-    'Apostasy (murtad).',
-  ],
-};
-
-const ms = {
-  tajuk: 'Pembatal Solat',
-  lede: 'Sebelas perkara yang membatalkan solat. Jika salah satu berlaku, solat perlu diulang dari awal.',
-};
-const en: typeof ms = {
-  tajuk: 'Prayer Invalidators',
-  lede: 'What invalidates prayer: eleven things that break a prayer. If any one of them happens, the prayer must be repeated from the beginning.',
-};
-const TEKS = { ms, en };
 
 export default function PembatalSolatPage() {
-  const t = useTeks(TEKS);
-  const senarai = useTeks(PEMBATAL_SOLAT);
+  const t = useTeks(ILMU.pembatal);
+  const senarai = t.senarai;
 
   return (
     <PageShell

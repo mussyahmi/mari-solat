@@ -7,6 +7,7 @@ import {
   nilai, bakiSebelum, tambahHari,
   type Amalan, type LogTahun, type Nilaian,
 } from '@/lib/amalan';
+import { ILMU } from '@/lib/ilmu';
 import {
   tamatLalai, sahUzur, bertindih, tamatAwal, hariSelepasUzur, type Uzur,
 } from '@/lib/uzur';
@@ -239,4 +240,15 @@ for (const folder of FOLDER) {
   writeFileSync(`${folder}/uzur.json`, isiUzur);
   const bil = fixturUzur.tamatLalai.length + fixturUzur.sah.length + fixturUzur.bertindih.length + fixturUzur.tamatAwal.length + fixturUzur.hariSelepasUzur.length;
   console.log(`Ditulis ${bil} kes ke ${folder}/uzur.json`);
+}
+
+// Kandungan ilmu: satu fail JSON dikongsi untuk iOS dan Android (bentuk di lib/ilmu.ts).
+const isiIlmu = JSON.stringify(ILMU, null, 2) + '\n';
+for (const fail of [
+  'ios/MariSolat/Resources/ilmu.json',
+  'android/app/src/main/assets/ilmu.json',
+]) {
+  mkdirSync(fail.slice(0, fail.lastIndexOf('/')), { recursive: true });
+  writeFileSync(fail, isiIlmu);
+  console.log(`Ditulis kandungan ilmu ke ${fail}`);
 }
