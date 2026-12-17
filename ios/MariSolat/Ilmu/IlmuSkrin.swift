@@ -203,7 +203,7 @@ struct SyaratSahSkrin: View {
                                     if let q = item.quote {
                                         // Dalil dalam blok berwarna lembut sepadan dengan nombornya.
                                         VStack(alignment: .leading, spacing: 6) {
-                                            Text(q.text).font(Fon.kecil.italic()).lineSpacing(4)
+                                            Text(q.text).font(Fon.jakartaCondong(14)).lineSpacing(4)
                                                 .foregroundStyle(tema.onSurface.opacity(0.8))
                                             Text(q.source).font(Fon.jakarta(12, 500)).foregroundStyle(Palet.w[i % 6])
                                         }

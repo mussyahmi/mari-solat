@@ -18,7 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -242,7 +242,7 @@ fun SyaratWajibSkrin(bahasa: String, onKembali: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Box(Modifier.size(40.dp).clip(RoundedCornerShape(16.dp)).background(p.lembut[4]), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.PlayArrow, null, tint = p.w[4], modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.PlayArrow, null, tint = p.w[4], modifier = Modifier.size(20.dp))
                 }
                 Column(Modifier.weight(1f)) {
                     Text(t.tajukVideo, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)

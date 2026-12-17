@@ -210,6 +210,14 @@ enum Fon {
         Font(fon(deskriptor.jakarta, saiz: skala(saiz), paksi: ["wght": berat]))
     }
 
+    /// Jakarta condong. Fon ini tiada muka italik, jadi pelayar mencondongkannya sendiri;
+    /// `.italic()` SwiftUI tidak berbuat begitu untuk fon tersuai, maka kita condongkan di sini.
+    static func jakartaCondong(_ saiz: CGFloat, _ berat: CGFloat = 400) -> Font {
+        let asal = fon(deskriptor.jakarta, saiz: skala(saiz), paksi: ["wght": berat]) as CTFont
+        var condong = CGAffineTransform(a: 1, b: 0, c: 0.2, d: 1, tx: 0, ty: 0)
+        return Font(CTFontCreateCopyWithAttributes(asal, skala(saiz), &condong, nil) as UIFont)
+    }
+
     /// `.paparan` di globals.css: wght 600, opsz 144, SOFT 60, WONK 1.
     static func paparan(_ saiz: CGFloat) -> Font {
         Font(fon(deskriptor.fraunces, saiz: skala(saiz), paksi: ["wght": 600, "opsz": 144, "SOFT": 60, "WONK": 1]))
