@@ -4,7 +4,7 @@ import Teras
 import UIKit
 
 /// Halaman asli yang dibuka di dalam tab Lagi (seperti Peringatan di dalam Hari ini).
-enum HalamanLagi { case tetapan, peringatan }
+enum HalamanLagi { case tetapan, peringatan, rukun, syaratWajib, syaratSah, pembatal }
 
 private enum TujuanLagi {
     /// Halaman web MariSolat (laluan tanpa garis condong), dibuka dalam Safari dalam aplikasi.
@@ -36,10 +36,10 @@ private let KUMPULAN_LAGI: [(kunci: String, item: [ItemLagi])] = [
         ItemLagi(kunci: "lagi_istighfar", ikon: "wind", i: 5, tujuan: .web("istighfar")),
     ]),
     ("lagi_kump_ilmu", [
-        ItemLagi(kunci: "lagi_rukun", ikon: "book", i: 0, tujuan: .web("rukun-solat")),
-        ItemLagi(kunci: "lagi_syarat_wajib", ikon: "scroll", i: 1, tujuan: .web("syarat-wajib-solat")),
-        ItemLagi(kunci: "lagi_syarat_sah", ikon: "checkmark.shield", i: 2, tujuan: .web("syarat-sah-solat")),
-        ItemLagi(kunci: "lagi_pembatal", ikon: "nosign", i: 3, tujuan: .web("pembatal-solat")),
+        ItemLagi(kunci: "lagi_rukun", ikon: "book", i: 0, tujuan: .asli(.rukun)),
+        ItemLagi(kunci: "lagi_syarat_wajib", ikon: "scroll", i: 1, tujuan: .asli(.syaratWajib)),
+        ItemLagi(kunci: "lagi_syarat_sah", ikon: "checkmark.shield", i: 2, tujuan: .asli(.syaratSah)),
+        ItemLagi(kunci: "lagi_pembatal", ikon: "nosign", i: 3, tujuan: .asli(.pembatal)),
     ]),
     ("lagi_kump_lain", [
         ItemLagi(kunci: "lagi_tetapan", ikon: "gearshape", i: 5, tujuan: .asli(.tetapan)),
@@ -81,8 +81,8 @@ final class CariMasjid {
 /**
  * Tab Lagi: laci navigasi web (components/Header.tsx) sebagai satu skrin. Kumpulan lib/nav.ts,
  * kemudian kaki laci: Cari masjid berdekatan, Beri maklum balas dan baris versi (Apa yang baru).
- * Tetapan dan Peringatan dibuka di dalam tab ini (tanpa animasi, DESIGN.md §9); halaman lain
- * kekal di laman web buat masa ini.
+ * Tetapan, Peringatan dan empat halaman Ilmu Solat dibuka di dalam tab ini (tanpa animasi,
+ * DESIGN.md §9); halaman lain kekal di laman web buat masa ini.
  */
 struct LagiSkrin: View {
     @Environment(Tema.self) private var tema
@@ -112,6 +112,14 @@ struct LagiSkrin: View {
                 TetapanSkrin(onKembali: tutup, onZon: onZon)
             case .peringatan:
                 PeringatanSkrin(onTutup: tutup, kembali: "tab_lagi")
+            case .rukun:
+                RukunSkrin(onTutup: tutup)
+            case .syaratWajib:
+                SyaratWajibSkrin(onTutup: tutup)
+            case .syaratSah:
+                SyaratSahSkrin(onTutup: tutup)
+            case .pembatal:
+                PembatalSkrin(onTutup: tutup)
             case nil:
                 EmptyView()
             }
