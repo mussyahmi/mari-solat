@@ -205,9 +205,11 @@ export default function SatuPertigaMalamPage() {
         const waktuEsok = binaWaktu(tm.prayerTime);
         // Selepas tengah malam tetapi sebelum fajar, malam yang sedang
         // berjalan ialah maghrib semalam hingga subuh hari ini.
-        const selepasTengahMalam = new Date() < parseTime(waktuHari.subuh);
+        // Jam dibaca sekali supaya label dan angka tidak berbeza di sempadan.
+        const kiniMuat = new Date();
+        const selepasTengahMalam = kiniMuat < parseTime(waktuHari.subuh);
 
-        const { maghrib: m, subuh: s, dari } = sepertigaMalam(waktuHari, new Date(), {
+        const { maghrib: m, subuh: s, dari } = sepertigaMalam(waktuHari, kiniMuat, {
           semalam: waktuSemalam,
           esok: waktuEsok,
         });
@@ -418,7 +420,7 @@ function KiraTurun({ ms, aktif, kelabu = false }: { ms: number; aktif: boolean; 
     <div className="flex items-start gap-3 lg:gap-4">
       {unit.map(({ nilai, label }) => (
         <div key={label} className="flex flex-col items-center gap-1.5">
-          <span className={`angka-paparan text-[14vw] leading-none lg:text-[8vw] ${kelabu ? 'text-muted-foreground' : aktif ? 'text-w1' : 'text-w6'}`}>
+          <span className={`angka-paparan text-[14vw] leading-none lg:text-[8vw] ${kelabu ? 'text-w6/40' : aktif ? 'text-w1' : 'text-w6'}`}>
             {nilai}
           </span>
           <span className="text-xs text-foreground/60">{label}</span>

@@ -89,14 +89,18 @@ fun rememberDataWaktu(kini: Instant): DataWaktu {
     return if (ada != null && ada.hari.tarikh != tarikh) DataWaktu.Memuat else data
 }
 
-/** Rangka bersama: pautan kembali ke Lagi, tajuk dan lede, kemudian isi dengan jarak 20dp (gap-5 web). */
+/** Rangka bersama: pautan kembali (Lagi atau Hari ini), tajuk dan lede, kemudian isi dengan jarak 20dp (gap-5 web). */
 @Composable
-fun RangkaWaktu(tajuk: String, lede: String, onKembali: () -> Unit, isi: @Composable ColumnScope.() -> Unit) {
+fun RangkaWaktu(
+    tajuk: String, lede: String, onKembali: () -> Unit,
+    labelKembali: Int = R.string.tab_lagi, keteranganKembali: Int = R.string.kembali_lagi,
+    isi: @Composable ColumnScope.() -> Unit,
+) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala())
             .padding(start = 16.dp, end = 16.dp, top = ruangAtas(), bottom = ruangBawah()),
     ) {
-        PautanKembali(stringResource(R.string.tab_lagi), stringResource(R.string.kembali_lagi), onKembali)
+        PautanKembali(stringResource(labelKembali), stringResource(keteranganKembali), onKembali)
         TajukHalaman(tajuk, lede)
         Column(Modifier.fillMaxWidth(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(20.dp), content = isi)
     }

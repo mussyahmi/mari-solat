@@ -413,11 +413,12 @@
 "kat_bermula" = "Begins";
 "kat_berakhir" = "Ends";
 "kat_kategori_ini" = "This category";
-"kat_huraian.fadhilat" = "Virtue: the earliest time, right after the azan. The greatest reward.";
-"kat_huraian.ikhtiar" = "Preferred: about 15 minutes after the azan. The time to aim for.";
-"kat_huraian.jawaz" = "Permissible: you may pray now, but it is not the best time.";
-"kat_huraian.karahah" = "Disliked (makruh): about 20 minutes before the next prayer time begins.";
-"kat_huraian.tahrim" = "Forbidden: the next prayer is about to begin. Deliberately delaying until now is haram, though the prayer is still valid.";
+"kat_huraian_fadhilat" = "Virtue: the earliest time, right after the azan. The greatest reward.";
+"kat_huraian_ikhtiar" = "Preferred: about 15 minutes after the azan. The time to aim for.";
+"kat_huraian_jawaz" = "Permissible: you may pray now, but it is not the best time.";
+"kat_huraian_karahah" = "Disliked (makruh): about 20 minutes before the next prayer time begins.";
+"kat_huraian_tahrim" = "Forbidden: the next prayer is about to begin. Deliberately delaying until now is haram, though the prayer is still valid.";
+/* Plural: iOS uses .one/.other suffixes, Android uses <plurals name="baki_jam">; every other key is shared. */
 "baki_jam.one" = "%1$ld hour";
 "baki_jam.other" = "%1$ld hours";
 "baki_minit.one" = "%1$ld minute";

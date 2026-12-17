@@ -646,6 +646,316 @@
       }
     },
     {
+      "nama": "tepat-subuh",
+      "kini": 1797457980,
+      "semalam": {
+        "subuh": 1797371460,
+        "syuruk": 1797375960,
+        "zohor": 1797397920,
+        "asar": 1797410100,
+        "maghrib": 1797419640,
+        "isyak": 1797424080
+      },
+      "hariIni": {
+        "subuh": 1797457980,
+        "syuruk": 1797462420,
+        "zohor": 1797484380,
+        "asar": 1797496620,
+        "maghrib": 1797506160,
+        "isyak": 1797510600
+      },
+      "esok": {
+        "subuh": 1797544440,
+        "syuruk": 1797548880,
+        "zohor": 1797570840,
+        "asar": 1797583080,
+        "maghrib": 1797592620,
+        "isyak": 1797597060
+      },
+      "jangka": {
+        "semasa": {
+          "nama": "subuh",
+          "mula": 1797457980,
+          "tamat": 1797462420
+        },
+        "kategori": "fadhilat",
+        "julat": {
+          "fadhilat": {
+            "dari": 1797457980,
+            "ke": 1797458880
+          },
+          "ikhtiar": {
+            "dari": 1797458880,
+            "ke": 1797459780
+          },
+          "jawaz": {
+            "dari": 1797459780,
+            "ke": 1797461220
+          },
+          "karahah": {
+            "dari": 1797461220,
+            "ke": 1797462120
+          },
+          "tahrim": {
+            "dari": 1797462120,
+            "ke": 1797462420
+          }
+        },
+        "seterusnya": {
+          "nama": "zohor",
+          "mula": 1797484380
+        },
+        "sepertiga": {
+          "maghrib": 1797506160,
+          "subuh": 1797544440,
+          "dari": 1797531680
+        }
+      }
+    },
+    {
+      "nama": "tepat-maghrib",
+      "kini": 1797419640,
+      "semalam": {
+        "subuh": 1797285000,
+        "syuruk": 1797289500,
+        "zohor": 1797311460,
+        "asar": 1797323640,
+        "maghrib": 1797333180,
+        "isyak": 1797337620
+      },
+      "hariIni": {
+        "subuh": 1797371460,
+        "syuruk": 1797375960,
+        "zohor": 1797397920,
+        "asar": 1797410100,
+        "maghrib": 1797419640,
+        "isyak": 1797424080
+      },
+      "esok": {
+        "subuh": 1797457980,
+        "syuruk": 1797462420,
+        "zohor": 1797484380,
+        "asar": 1797496620,
+        "maghrib": 1797506160,
+        "isyak": 1797510600
+      },
+      "jangka": {
+        "semasa": {
+          "nama": "maghrib",
+          "mula": 1797419640,
+          "tamat": 1797424080
+        },
+        "kategori": "fadhilat",
+        "julat": {
+          "fadhilat": {
+            "dari": 1797419640,
+            "ke": 1797420540
+          },
+          "ikhtiar": {
+            "dari": 1797420540,
+            "ke": 1797421440
+          },
+          "jawaz": {
+            "dari": 1797421440,
+            "ke": 1797422880
+          },
+          "karahah": {
+            "dari": 1797422880,
+            "ke": 1797423780
+          },
+          "tahrim": {
+            "dari": 1797423780,
+            "ke": 1797424080
+          }
+        },
+        "seterusnya": {
+          "nama": "isyak",
+          "mula": 1797424080
+        },
+        "sepertiga": {
+          "maghrib": 1797419640,
+          "subuh": 1797457980,
+          "dari": 1797445200
+        }
+      }
+    },
+    {
+      "nama": "tepat-ikhtiar",
+      "kini": 1797398820,
+      "semalam": {
+        "subuh": 1797285000,
+        "syuruk": 1797289500,
+        "zohor": 1797311460,
+        "asar": 1797323640,
+        "maghrib": 1797333180,
+        "isyak": 1797337620
+      },
+      "hariIni": {
+        "subuh": 1797371460,
+        "syuruk": 1797375960,
+        "zohor": 1797397920,
+        "asar": 1797410100,
+        "maghrib": 1797419640,
+        "isyak": 1797424080
+      },
+      "esok": {
+        "subuh": 1797457980,
+        "syuruk": 1797462420,
+        "zohor": 1797484380,
+        "asar": 1797496620,
+        "maghrib": 1797506160,
+        "isyak": 1797510600
+      },
+      "jangka": {
+        "semasa": {
+          "nama": "zohor",
+          "mula": 1797397920,
+          "tamat": 1797410100
+        },
+        "kategori": "ikhtiar",
+        "julat": {
+          "fadhilat": {
+            "dari": 1797397920,
+            "ke": 1797398820
+          },
+          "ikhtiar": {
+            "dari": 1797398820,
+            "ke": 1797399720
+          },
+          "jawaz": {
+            "dari": 1797399720,
+            "ke": 1797408900
+          },
+          "karahah": {
+            "dari": 1797408900,
+            "ke": 1797409800
+          },
+          "tahrim": {
+            "dari": 1797409800,
+            "ke": 1797410100
+          }
+        },
+        "seterusnya": {
+          "nama": "asar",
+          "mula": 1797410100
+        },
+        "sepertiga": {
+          "maghrib": 1797419640,
+          "subuh": 1797457980,
+          "dari": 1797445200
+        }
+      }
+    },
+    {
+      "nama": "tepat-syuruk",
+      "kini": 1797375960,
+      "semalam": {
+        "subuh": 1797285000,
+        "syuruk": 1797289500,
+        "zohor": 1797311460,
+        "asar": 1797323640,
+        "maghrib": 1797333180,
+        "isyak": 1797337620
+      },
+      "hariIni": {
+        "subuh": 1797371460,
+        "syuruk": 1797375960,
+        "zohor": 1797397920,
+        "asar": 1797410100,
+        "maghrib": 1797419640,
+        "isyak": 1797424080
+      },
+      "esok": {
+        "subuh": 1797457980,
+        "syuruk": 1797462420,
+        "zohor": 1797484380,
+        "asar": 1797496620,
+        "maghrib": 1797506160,
+        "isyak": 1797510600
+      },
+      "jangka": {
+        "semasa": null,
+        "kategori": null,
+        "julat": null,
+        "seterusnya": {
+          "nama": "zohor",
+          "mula": 1797397920
+        },
+        "sepertiga": {
+          "maghrib": 1797419640,
+          "subuh": 1797457980,
+          "dari": 1797445200
+        }
+      }
+    },
+    {
+      "nama": "tepat-mula-satu-pertiga",
+      "kini": 1797445200,
+      "semalam": {
+        "subuh": 1797371460,
+        "syuruk": 1797375960,
+        "zohor": 1797397920,
+        "asar": 1797410100,
+        "maghrib": 1797419640,
+        "isyak": 1797424080
+      },
+      "hariIni": {
+        "subuh": 1797457980,
+        "syuruk": 1797462420,
+        "zohor": 1797484380,
+        "asar": 1797496620,
+        "maghrib": 1797506160,
+        "isyak": 1797510600
+      },
+      "esok": {
+        "subuh": 1797544440,
+        "syuruk": 1797548880,
+        "zohor": 1797570840,
+        "asar": 1797583080,
+        "maghrib": 1797592620,
+        "isyak": 1797597060
+      },
+      "jangka": {
+        "semasa": {
+          "nama": "isyak",
+          "mula": 1797424080,
+          "tamat": 1797457980
+        },
+        "kategori": "jawaz",
+        "julat": {
+          "fadhilat": {
+            "dari": 1797424080,
+            "ke": 1797424980
+          },
+          "ikhtiar": {
+            "dari": 1797424980,
+            "ke": 1797425880
+          },
+          "jawaz": {
+            "dari": 1797425880,
+            "ke": 1797456780
+          },
+          "karahah": {
+            "dari": 1797456780,
+            "ke": 1797457680
+          },
+          "tahrim": {
+            "dari": 1797457680,
+            "ke": 1797457980
+          }
+        },
+        "seterusnya": {
+          "nama": "subuh",
+          "mula": 1797457980
+        },
+        "sepertiga": {
+          "maghrib": 1797419640,
+          "subuh": 1797457980,
+          "dari": 1797445200
+        }
+      }
+    },
+    {
       "nama": "tiada-jiran",
       "kini": 1797440400,
       "semalam": null,

@@ -160,9 +160,17 @@ private const val LALUAN_PEMBATAL = "lagi/pembatal-solat"
 private const val LALUAN_WAKTU_KATEGORI = "lagi/waktu-kategori"
 private const val LALUAN_WAKTU_SEPERTIGA = "lagi/waktu-sepertiga"
 
+/** Halaman waktu yang dibuka dari cip kad langit Hari ini, di atas tab Hari ini (seperti Peringatan). */
+private const val LALUAN_HARI_KATEGORI = "hari-ini/waktu-kategori"
+private const val LALUAN_HARI_SEPERTIGA = "hari-ini/waktu-sepertiga"
+
+/** Halaman yang ditolak di atas tab Hari ini (Peringatan dan dua halaman waktu). */
+private fun halamanHariIni(laluan: String?) =
+    laluan == LALUAN_PERINGATAN || laluan == LALUAN_HARI_KATEGORI || laluan == LALUAN_HARI_SEPERTIGA
+
 /** Tab yang memiliki [laluan], termasuk halaman yang ditolak di atasnya. */
 private fun tabUntuk(laluan: String?): Tab? = when {
-    laluan == LALUAN_PERINGATAN -> Tab.HARI_INI
+    halamanHariIni(laluan) -> Tab.HARI_INI
     laluan?.startsWith("lagi/") == true -> Tab.LAGI
     else -> Tab.entries.firstOrNull { it.laluan == laluan }
 }
@@ -249,12 +257,6 @@ fun Kerangka() {
             nav.popBackStack(Tab.LAGI.laluan, inclusive = false)
             nav.navigate(LALUAN_TETAPAN) { launchSingleTop = true }
         }
-        // Halaman waktu natif dibuka di dalam tab Lagi, juga dari cip kad langit Hari ini (seperti Tetapan).
-        val bukaDiLagi = { laluan: String ->
-            ke(Tab.LAGI)
-            nav.popBackStack(Tab.LAGI.laluan, inclusive = false)
-            nav.navigate(laluan) { launchSingleTop = true }
-        }
         val pengguna by bekas.akaun.pengguna.collectAsState()
         var lembaranAkaun by remember { mutableStateOf(false) }
         val gagalMasuk = stringResource(R.string.tetapan_log_masuk_gagal)
@@ -316,8 +318,8 @@ fun Kerangka() {
                                 HariIniSkrin(
                                     t.bahasa, onBukaJejak = { ke(Tab.JEJAK) }, onBukaTetapan = bukaTetapan,
                                     onBukaPeringatan = { nav.navigate(LALUAN_PERINGATAN) { launchSingleTop = true } },
-                                    onBukaKategori = { bukaDiLagi(LALUAN_WAKTU_KATEGORI) },
-                                    onBukaSepertiga = { bukaDiLagi(LALUAN_WAKTU_SEPERTIGA) },
+                                    onBukaKategori = { nav.navigate(LALUAN_HARI_KATEGORI) { launchSingleTop = true } },
+                                    onBukaSepertiga = { nav.navigate(LALUAN_HARI_SEPERTIGA) { launchSingleTop = true } },
                                 )
                             }
                             // Peringatan dibuka dari Hari ini, di atas tab itu (bar kekal pada Hari ini).
@@ -360,6 +362,19 @@ fun Kerangka() {
                             }
                             ilmu(LALUAN_WAKTU_SEPERTIGA) {
                                 SepertigaSkrin(onKembali = { nav.popBackStack() }, onTetapan = { nav.navigate(LALUAN_TETAPAN) { launchSingleTop = true } })
+                            }
+                            // Cip waktu di kad langit Hari ini: halaman yang sama, di atas tab Hari ini (kembali ke Hari ini).
+                            ilmu(LALUAN_HARI_KATEGORI) {
+                                KategoriSkrin(
+                                    onKembali = { nav.popBackStack() }, onTetapan = { nav.navigate(LALUAN_TETAPAN) { launchSingleTop = true } },
+                                    labelKembali = R.string.tab_hari_ini, keteranganKembali = R.string.peringatan_kembali,
+                                )
+                            }
+                            ilmu(LALUAN_HARI_SEPERTIGA) {
+                                SepertigaSkrin(
+                                    onKembali = { nav.popBackStack() }, onTetapan = { nav.navigate(LALUAN_TETAPAN) { launchSingleTop = true } },
+                                    labelKembali = R.string.tab_hari_ini, keteranganKembali = R.string.peringatan_kembali,
+                                )
                             }
                             // Tetapan dan Peringatan dari Lagi, di atas tab itu (bar kekal pada Lagi).
                             composable(LALUAN_TETAPAN) {
@@ -419,7 +434,7 @@ fun Kerangka() {
                         }
                     } else lembaranAkaun = true
                 },
-                onLogo = { if (laluanSemasa == LALUAN_PERINGATAN) nav.popBackStack() else ke(Tab.HARI_INI) },
+                onLogo = { if (halamanHariIni(laluanSemasa)) nav.popBackStack() else ke(Tab.HARI_INI) },
                 modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { ruangKepala = with(ketumpatan) { it.height.toDp() } },
             )
 
@@ -431,9 +446,9 @@ fun Kerangka() {
                 onPilih = {
                     val dipilih = Tab.entries[it]
                     val semula = dipilih == Tab.HARI_INI &&
-                        (laluanSemasa == LALUAN_PERINGATAN || laluanSemasa == Tab.HARI_INI.laluan)
+                        (halamanHariIni(laluanSemasa) || laluanSemasa == Tab.HARI_INI.laluan)
                     if (semula) {
-                        val tutup = laluanSemasa == LALUAN_PERINGATAN
+                        val tutup = halamanHariIni(laluanSemasa)
                         val lama = keadaanKepala.skrolUntuk(Tab.HARI_INI.laluan)
                         if (tutup) nav.popBackStack()
                         skop.launch {

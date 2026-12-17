@@ -15,6 +15,9 @@ struct DataWaktu {
     let kini: Date
 }
 
+/// Saiz nombor besar: 14% lebar skrin (14vw web, 14% lebar Android), dengan had untuk skrin lebar.
+func saizAngkaBesar() -> CGFloat { min(UIScreen.main.bounds.width * 0.14, 64) }
+
 struct RangkaWaktu<Isi: View>: View {
     @Environment(Tema.self) private var tema
     let tajuk: String
@@ -111,14 +114,24 @@ func formatJamRingkas(_ d: Date) -> String {
 }
 
 /// Teks dengan kata-kata tertentu diwarnakan dan ditebalkan (span berwarna dalam ayat web).
-func teksSorot(_ teks: String, _ sorot: [(kata: String, warna: Color)], tebal: Font.Weight = .medium) -> Text {
+func teksSorot(_ teks: String, _ sorot: [(kata: String, warna: Color)], tebal: Font.Weight = .medium, terakhir: Bool = false) -> Text {
     var a = AttributedString(teks)
     for (kata, warna) in sorot {
-        if let r = a.range(of: kata) {
+        // `terakhir`: ayat tengah malam bermula dengan "12:00", jadi warnakan kemunculan terakhir.
+        if let r = terakhir ? lastRange(a, kata) : a.range(of: kata) {
             a[r].foregroundColor = warna
             a[r].inlinePresentationIntent = nil
             a[r].font = Fon.jakarta(16, tebal == .semibold ? 600 : 500)
         }
     }
     return Text(a)
+}
+
+/// Julat kemunculan terakhir `kata` dalam `a` (AttributedString tiada carian ke belakang).
+private func lastRange(_ a: AttributedString, _ kata: String) -> Range<AttributedString.Index>? {
+    let s = String(a.characters)
+    guard let r = s.range(of: kata, options: .backwards),
+          let dari = AttributedString.Index(r.lowerBound, within: a),
+          let ke = AttributedString.Index(r.upperBound, within: a) else { return nil }
+    return dari..<ke
 }

@@ -13,6 +13,10 @@ struct SepertigaSkrin: View {
     var kembali = "tab_hari_ini"
     let onTetapan: () -> Void
 
+    // Malam dikira dengan saat skrin dibuka dan dibekukan; keadaan dan kiraan guna jam hidup.
+    @State private var dibukaPada = Date()
+    @State private var malamBeku: Malam?
+
     var body: some View {
         RangkaWaktu(tajuk: T.teks("sp_tajuk"), lede: T.teks("sp_lede"), awalan: "sp", kembali: kembali,
                     onTutup: onTutup, onTetapan: onTetapan) { d in
@@ -21,10 +25,11 @@ struct SepertigaSkrin: View {
     }
 
     @ViewBuilder private func isi(_ d: DataWaktu) -> some View {
-        let m = sepertigaMalam(d.hari, kini: d.kini, semalam: d.semalam, esok: d.esok)
+        let m = malamBeku ?? sepertigaMalam(d.hari, kini: dibukaPada, semalam: d.semalam, esok: d.esok)
         let keadaan: Keadaan = d.kini < m.dari ? .sebelum : d.kini < m.subuh ? .berlangsung : .tamat
         KadMalam(m: m, kini: d.kini, keadaan: keadaan)
         Butiran(m: m)
+            .task { if malamBeku == nil { malamBeku = m } }
     }
 }
 
@@ -55,7 +60,7 @@ private struct KadMalam: View {
                     .padding(.horizontal, 12).padding(.vertical, 4)
                     .background(tema.surfaceContainer.opacity(0.8), in: Capsule())
             }
-            KiraTurun(saat: baki, warna: keadaan == .tamat ? tema.onSurfaceVariant
+            KiraTurun(saat: baki, warna: keadaan == .tamat ? Palet.w[5].opacity(0.4)
                                           : keadaan == .berlangsung ? Palet.w[0] : Palet.w[5])
             Text(T.teks(ayat)).font(Fon.badan).lineSpacing(6).foregroundStyle(tema.onSurface.opacity(0.7))
             Jalur(m: m, kini: kini, keadaan: keadaan).padding(.top, 8)
@@ -81,7 +86,7 @@ private struct KiraTurun: View {
         HStack(alignment: .top, spacing: 12) {
             ForEach(unit, id: \.1) { nilai, label in
                 VStack(spacing: 6) {
-                    Text(nilai).angkaPaparan(52).foregroundStyle(warna).lineLimit(1)
+                    Text(nilai).angkaPaparan(saizAngkaBesar()).foregroundStyle(warna).lineLimit(1)
                     Text(label).font(Fon.jakarta(12)).foregroundStyle(tema.onSurface.opacity(0.6))
                 }
             }
@@ -149,7 +154,7 @@ private struct Butiran: View {
             jubin(T.teks("waktu_maghrib"), maghrib, warnaWaktu(.maghrib), warnaWaktuLembut(.maghrib))
             jubin(T.teks("waktu_subuh"), subuh, warnaWaktu(.subuh), warnaWaktuLembut(.subuh))
             jubin(T.teks("sp_tempoh_malam"), T.teks("sp_tempoh", mJ, mM), Palet.w[5], Palet.lembut[5])
-            jubin(T.teks("sp_satu_pertiga"), T.teks("sp_tempoh", pJ, pM), Palet.w[0], Palet.lembut[0])
+            jubin(T.teks("sp_satu_pertiga"), T.teks("sp_tempoh", pJ, pM), Palet.w[1], Palet.lembut[1])
         }
 
         Kad(padding: 20) {
@@ -188,7 +193,7 @@ private struct Butiran: View {
         }
 
         kadInfo(ikon: "clock", i: 5, tajuk: T.teks("sp_bukan_tengah_malam")) {
-            teksSorot(T.teks("sp_tengah_malam", formatJamRingkas(tengah)), [(formatJamRingkas(tengah), Palet.w[5])], tebal: .semibold)
+            teksSorot(T.teks("sp_tengah_malam", formatJamRingkas(tengah)), [(formatJamRingkas(tengah), Palet.w[5])], tebal: .semibold, terakhir: true)
         }
         kadInfo(ikon: "sparkles", i: 0, tajuk: T.teks("sp_kenapa_disebut")) {
             Text(T.teks("sp_sebab"))

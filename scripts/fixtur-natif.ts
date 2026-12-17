@@ -253,8 +253,10 @@ const pada = (tarikh: string, masa: string) => parseTime(masa, new Date(`${tarik
 const epochHari = (tarikh: string | null) =>
   tarikh === null ? null : Object.fromEntries(NAMA_WAKTU.map(n => [n, saat(pada(tarikh, HARI_WAKTU[tarikh][n]))]));
 
-function binaKesWaktu(nama: string, hariIni: string, masa: string, jiran = true) {
-  const kini = pada(hariIni, masa);
+function binaKesWaktu(nama: string, hariIni: string, masa: string | ((j: { semalam: WaktuSolat; esok: WaktuSolat }) => Date), jiran = true) {
+  const jk = { semalam: waktuHari(tambahHari(hariIni, -1)), esok: waktuHari(tambahHari(hariIni, 1)) };
+  // `masa` boleh fungsi supaya sempadan yang dikira (cth. mula satu pertiga) tepat.
+  const kini = typeof masa === 'string' ? pada(hariIni, masa) : masa(jk);
   const semalam = tambahHari(hariIni, -1);
   const esok = tambahHari(hariIni, 1);
   const j = jiran ? { semalam: waktuHari(semalam), esok: waktuHari(esok) } : undefined;
@@ -293,6 +295,12 @@ const fixturWaktu = {
     binaKesWaktu('malam-sebelum', '2026-12-16', '8:00 PM'),
     binaKesWaktu('malam-berlangsung', '2026-12-17', '3:30 AM'),
     binaKesWaktu('malam-selepas-tengah-malam', '2026-12-17', '12:20 AM'),
+    // Sempadan tepat: perbandingan >= dan < mesti sama di semua klien.
+    binaKesWaktu('tepat-subuh', '2026-12-17', '5:53 AM'),
+    binaKesWaktu('tepat-maghrib', '2026-12-16', '7:14 PM'),
+    binaKesWaktu('tepat-ikhtiar', '2026-12-16', '1:27 PM'),
+    binaKesWaktu('tepat-syuruk', '2026-12-16', '7:06 AM'),
+    binaKesWaktu('tepat-mula-satu-pertiga', '2026-12-17', (j) => new Date(sepertigaMalam(waktuHari('2026-12-17'), pada('2026-12-17', '1:00 AM'), j).dari.getTime())),
     binaKesWaktu('tiada-jiran', '2026-12-17', '1:00 AM', false),
     binaKesWaktu('tiada-jiran-petang', '2026-12-16', '9:00 PM', false),
   ],

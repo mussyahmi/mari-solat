@@ -23,7 +23,7 @@ private func ikonKategori(_ k: Kategori) -> String {
     }
 }
 
-private func huraian(_ k: Kategori) -> String { T.teks("kat_huraian.\(k.rawValue.lowercased())") }
+private func huraian(_ k: Kategori) -> String { T.teks("kat_huraian_\(k.rawValue.lowercased())") }
 
 /// "1 jam 8 minit 53 saat" (bakiMasaTeks web): jam dan minit hanya bila bukan sifar.
 private func bakiTeks(_ saat: TimeInterval) -> String {
@@ -93,7 +93,7 @@ private struct KadSemasa: View {
                     .frame(width: 56, height: 56)
                     .background(Palet.w[i], in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .accessibilityHidden(true)
-                Text(kat.nama).paparan(52).foregroundStyle(Palet.w[i])
+                Text(kat.nama).paparan(saizAngkaBesar()).foregroundStyle(Palet.w[i])
                     .lineLimit(1).minimumScaleFactor(0.6)
                     .accessibilityAddTraits(.isHeader)
             }

@@ -79,10 +79,15 @@ private fun anotasi(teks: String, gaya: Map<Char, SpanStyle>): AnnotatedString =
 
 /** Satu Pertiga Malam (app/satu-pertiga-malam web): kad kiraan detik bertema malam, kemudian cara ia dikira. */
 @Composable
-fun SepertigaSkrin(onKembali: () -> Unit, onTetapan: () -> Unit) {
+fun SepertigaSkrin(
+    onKembali: () -> Unit, onTetapan: () -> Unit,
+    labelKembali: Int = R.string.tab_lagi, keteranganKembali: Int = R.string.kembali_lagi,
+) {
     val kini = rememberKini()
     val data = rememberDataWaktu(kini)
-    RangkaWaktu(stringResource(R.string.sp_tajuk), stringResource(R.string.sp_lede), onKembali) {
+    val dibukaPada = remember { Instant.now() }
+    val beku = remember { arrayOfNulls<Malam>(1) }
+    RangkaWaktu(stringResource(R.string.sp_tajuk), stringResource(R.string.sp_lede), onKembali, labelKembali, keteranganKembali) {
         when (data) {
             DataWaktu.Memuat -> {}
             DataWaktu.TiadaZon -> KadPanduan(
@@ -93,7 +98,8 @@ fun SepertigaSkrin(onKembali: () -> Unit, onTetapan: () -> Unit) {
             is DataWaktu.Ada -> {
                 // Malam dikira sekali bila data tiba, seperti web: bila Subuh lalu semasa skrin terbuka,
                 // kad menunjukkan "Telah berlalu" dengan kiraan sifar, bukan terus beralih ke malam berikutnya.
-                val malam = remember(data) { sepertigaMalam(data.hari, kini, data.semalam, data.esok) }
+                // Dikira dengan saat skrin dibuka dan dibekukan: muatan semula data di latar tidak mengubahnya.
+                val malam = beku[0] ?: sepertigaMalam(data.hari, dibukaPada, data.semalam, data.esok).also { beku[0] = it }
                 val keadaan = when {
                     kini < malam.dari -> Keadaan.SEBELUM
                     kini < malam.subuh -> Keadaan.BERLANGSUNG
@@ -148,7 +154,7 @@ private fun KadKiraan(malam: Malam, keadaan: Keadaan, kini: Instant) {
             style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
         )
 
-        KiraTurun(baki, if (keadaan == Keadaan.TAMAT) skema.onSurfaceVariant else if (keadaan == Keadaan.BERLANGSUNG) p.w[0] else p.w[5])
+        KiraTurun(baki, if (keadaan == Keadaan.TAMAT) p.w[5].copy(alpha = 0.4f) else if (keadaan == Keadaan.BERLANGSUNG) p.w[0] else p.w[5])
 
         Text(
             stringResource(

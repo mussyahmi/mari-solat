@@ -91,10 +91,13 @@ private fun julatTeks(j: Julat) = "${formatJam(j.dari)} – ${formatJam(j.ke)}"
 /** Kategori Waktu (app/kategori-solat web): jawapannya ialah nama kategori; kiraan detik memberitahu bila ia bertukar. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun KategoriSkrin(onKembali: () -> Unit, onTetapan: () -> Unit) {
+fun KategoriSkrin(
+    onKembali: () -> Unit, onTetapan: () -> Unit,
+    labelKembali: Int = R.string.tab_lagi, keteranganKembali: Int = R.string.kembali_lagi,
+) {
     val kini = rememberKini()
     val data = rememberDataWaktu(kini)
-    RangkaWaktu(stringResource(R.string.kat_tajuk), stringResource(R.string.kat_lede), onKembali) {
+    RangkaWaktu(stringResource(R.string.kat_tajuk), stringResource(R.string.kat_lede), onKembali, labelKembali, keteranganKembali) {
         when (data) {
             DataWaktu.Memuat -> {}
             DataWaktu.TiadaZon -> KadPanduan(

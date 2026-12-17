@@ -413,11 +413,12 @@
 "kat_bermula" = "Bermula";
 "kat_berakhir" = "Berakhir";
 "kat_kategori_ini" = "Kategori ini";
-"kat_huraian.fadhilat" = "Waktu paling awal selepas azan. Paling banyak pahala.";
-"kat_huraian.ikhtiar" = "Kira-kira 15 minit selepas azan. Waktu yang diutamakan.";
-"kat_huraian.jawaz" = "Waktu yang harus. Boleh sembahyang tapi bukan waktu terbaik.";
-"kat_huraian.karahah" = "Kira-kira 20 minit sebelum masuk waktu solat seterusnya. Makruh.";
-"kat_huraian.tahrim" = "Hampir masuk waktu lain. Haram melambatkan hingga ke sini dengan sengaja, namun solat tetap sah.";
+"kat_huraian_fadhilat" = "Waktu paling awal selepas azan. Paling banyak pahala.";
+"kat_huraian_ikhtiar" = "Kira-kira 15 minit selepas azan. Waktu yang diutamakan.";
+"kat_huraian_jawaz" = "Waktu yang harus. Boleh sembahyang tapi bukan waktu terbaik.";
+"kat_huraian_karahah" = "Kira-kira 20 minit sebelum masuk waktu solat seterusnya. Makruh.";
+"kat_huraian_tahrim" = "Hampir masuk waktu lain. Haram melambatkan hingga ke sini dengan sengaja, namun solat tetap sah.";
+/* Jamak: iOS guna akhiran .one/.other, Android guna <plurals name="baki_jam">; kunci lain sama di kedua-dua. */
 "baki_jam.one" = "%1$ld jam";
 "baki_jam.other" = "%1$ld jam";
 "baki_minit.one" = "%1$ld minit";
