@@ -82,6 +82,8 @@ sealed interface Tuju {
     data object Tetapan : Tuju
     data object Peringatan : Tuju
     data class Ilmu(val halaman: HalamanIlmu) : Tuju
+    data object Kategori : Tuju
+    data object Sepertiga : Tuju
     data class Laman(val laluan: String) : Tuju
 }
 
@@ -98,8 +100,8 @@ val KUMPULAN_LAGI = listOf(
     KumpulanLagi(
         R.string.lagi_kump_waktu,
         listOf(
-            ItemLagi(R.string.lagi_kategori, Icons.Outlined.Layers, 0, Tuju.Laman("kategori-solat")),
-            ItemLagi(R.string.lagi_sepertiga, Icons.Outlined.NightsStay, 5, Tuju.Laman("satu-pertiga-malam")),
+            ItemLagi(R.string.lagi_kategori, Icons.Outlined.Layers, 0, Tuju.Kategori),
+            ItemLagi(R.string.lagi_sepertiga, Icons.Outlined.NightsStay, 5, Tuju.Sepertiga),
         ),
     ),
     KumpulanLagi(
@@ -138,7 +140,10 @@ private fun bukaLaman(k: Context, laluan: String) = bukaPautan(k, "$PANGKAL_WEB/
  * berdekatan, Beri maklum balas dan baris versi yang membuka Apa yang baru.
  */
 @Composable
-fun LagiSkrin(onTetapan: () -> Unit, onPeringatan: () -> Unit, onIlmu: (HalamanIlmu) -> Unit) {
+fun LagiSkrin(
+    onTetapan: () -> Unit, onPeringatan: () -> Unit, onIlmu: (HalamanIlmu) -> Unit,
+    onKategori: () -> Unit, onSepertiga: () -> Unit,
+) {
     val konteks = LocalContext.current
     val snack = LocalSnackKaca.current
     val skop = rememberCoroutineScope()
@@ -204,6 +209,8 @@ fun LagiSkrin(onTetapan: () -> Unit, onPeringatan: () -> Unit, onIlmu: (HalamanI
                                 Tuju.Tetapan -> onTetapan()
                                 Tuju.Peringatan -> onPeringatan()
                                 is Tuju.Ilmu -> onIlmu(t.halaman)
+                                Tuju.Kategori -> onKategori()
+                                Tuju.Sepertiga -> onSepertiga()
                                 is Tuju.Laman -> bukaLaman(konteks, t.laluan)
                             }
                         }

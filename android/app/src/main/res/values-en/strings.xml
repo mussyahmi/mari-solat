@@ -372,4 +372,64 @@
     <string name="ilmu_qauli_huraian">uttered with the tongue</string>
     <string name="ilmu_qalbi_huraian">held in the heart</string>
     <string name="ilmu_buka_video">Opens in YouTube</string>
+
+    <!-- Halaman natif Kategori Waktu dan Satu Pertiga Malam -->
+    <string name="kat_tajuk">Prayer Time Categories</string>
+    <string name="kat_lede">Every obligatory prayer time is divided into five categories, from the most virtuous to the one about to be missed.</string>
+    <string name="kat_tiada_zon_tajuk">Choose your zone first</string>
+    <string name="kat_tiada_zon_teks">The categories are calculated from your zone\'s prayer times.</string>
+    <string name="kat_ke_tetapan">Go to Settings</string>
+    <string name="kat_sekarang_dalam">Now in %1$s time</string>
+    <string name="kat_bertukar_kepada">Changes to %1$s in</string>
+    <string name="kat_tamat_dalam">%1$s time ends in</string>
+    <string name="kat_sekarang">Now</string>
+    <string name="kat_di_luar">Outside prayer time</string>
+    <string name="kat_bermula_pada">%1$s time begins at</string>
+    <string name="kat_waktu">Prayer</string>
+    <string name="kat_bermula">Begins</string>
+    <string name="kat_berakhir">Ends</string>
+    <string name="kat_kategori_ini">This category</string>
+    <string name="kat_huraian_fadhilat">Virtue: the earliest time, right after the azan. The greatest reward.</string>
+    <string name="kat_huraian_ikhtiar">Preferred: about 15 minutes after the azan. The time to aim for.</string>
+    <string name="kat_huraian_jawaz">Permissible: you may pray now, but it is not the best time.</string>
+    <string name="kat_huraian_karahah">Disliked (makruh): about 20 minutes before the next prayer time begins.</string>
+    <string name="kat_huraian_tahrim">Forbidden: the next prayer is about to begin. Deliberately delaying until now is haram, though the prayer is still valid.</string>
+    <string name="sp_tajuk">Last Third of the Night</string>
+    <string name="sp_lede">The last third of the night: the time for qiamullail and answered doa. It is counted from Maghrib to Subuh, not from midnight.</string>
+    <string name="sp_tiada_zon_tajuk">Choose your zone first</string>
+    <string name="sp_tiada_zon_teks">The last third of the night is calculated from your zone\'s Maghrib and Subuh times.</string>
+    <string name="sp_berakhir_dalam">Ends in</string>
+    <string name="sp_telah_berlalu">Has passed</string>
+    <string name="sp_bermula_dalam">Begins in</string>
+    <string name="sp_sedang_berjalan">The last third of the night is under way.</string>
+    <string name="sp_telah_berakhir">The last third of the night has ended for tonight.</string>
+    <string name="sp_sehingga_masuk">Until the last third of the night begins.</string>
+    <string name="sp_tempoh_malam">Length of night</string>
+    <string name="sp_satu_pertiga">One third of the night</string>
+    <string name="sp_tempoh">%1$dh %2$dm</string>
+    <string name="sp_terakhir_bermula">Last third begins %1$s</string>
+    <string name="sp_cara_dikira">How it is calculated</string>
+    <string name="sp_pengenalan">In this calculation the night begins at %1$s and ends at %2$s, not at midnight. That is why the last third shifts slightly every day, following the sun\'s path over your zone.</string>
+    <string name="sp_kata_maghrib">Maghrib</string>
+    <string name="sp_kata_subuh">Subuh</string>
+    <string name="sp_langkah_tajuk">Step by step</string>
+    <string name="sp_l1_tajuk">Take the Maghrib and Subuh times</string>
+    <string name="sp_l1_teks">Maghrib tonight is %1$s, and Subuh tomorrow is %2$s. We use the next day\'s Subuh, because the night runs past midnight.</string>
+    <string name="sp_l2_tajuk">Work out the length of the night</string>
+    <string name="sp_l2_teks">Subuh minus Maghrib. For tonight: %1$s − %2$s = %3$d hr %4$d min.</string>
+    <string name="sp_l3_tajuk">Divide by three</string>
+    <string name="sp_l3_teks">Each third is %1$d hr %2$d min. All three parts are the same length.</string>
+    <string name="sp_l4_tajuk">Subtract one third from Subuh</string>
+    <string name="sp_l4_teks">%1$s minus %2$d hr %3$d min = %4$s AM. That is when the last third begins, and it lasts until Subuh.</string>
+    <string name="sp_bukan_tengah_malam">Why not midnight?</string>
+    <string name="sp_tengah_malam">12:00 midnight is a division of the modern clock, not of the night. Because the length of the night changes through the year, the true middle of the night rarely falls exactly at 12. Tonight, the actual midpoint of the night is around %1$s.</string>
+    <string name="sp_kenapa_disebut">Why this time matters</string>
+    <string name="sp_sebab">The last third of the night is the recommended time for qiamullail and tahajud, and is mentioned in hadith as the time when doa is closest to being answered.</string>
+    <string name="sp_sumber">Times are calculated from JAKIM data for your zone. Imsak and Dhuha on other pages are calculated from the same times.</string>
+    <string name="sp_jam">hours</string>
+    <string name="sp_minit">minutes</string>
+    <string name="sp_saat">seconds</string>
+    <plurals name="baki_jam"><item quantity="one">%d hour</item><item quantity="other">%d hours</item></plurals>
+    <plurals name="baki_minit"><item quantity="one">%d minute</item><item quantity="other">%d minutes</item></plurals>
+    <plurals name="baki_saat"><item quantity="one">%d second</item><item quantity="other">%d seconds</item></plurals>
 </resources>

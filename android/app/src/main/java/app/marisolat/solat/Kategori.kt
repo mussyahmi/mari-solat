@@ -24,23 +24,35 @@ fun julatKategori(mula: Instant, tamat: Instant): Map<Kategori, Julat> {
     )
 }
 
+/** Satu julat waktu fardu: [waktu] bermula pada [dari] dan tamat pada [ke] (`JulatSolat` web). */
+data class JulatSolat(val waktu: Waktu, val dari: Instant, val ke: Instant)
+
 /**
- * Julat waktu fardu yang merangkumi [kini] (`julatSemasa`). Isyak melintasi tengah malam, jadi
- * hari jiran digunakan; jika tiada, waktu hari ini dianjak sehari (ralat beberapa saat).
+ * Setiap julat solat fardu di sekitar [kini], mengikut urutan (`senaraiJulat`). Isyak muncul dua
+ * kali (berakhir pada Subuh hari ini, dan bermula malam ini), jadi hari jiran diperlukan; jika
+ * tiada, waktu hari ini dianjak sehari (ralat beberapa saat, jauh di bawah sempadan 5 minit).
  */
-fun julatSemasa(hari: WaktuHari, kini: Instant, semalam: WaktuHari?, esok: WaktuHari?): Julat? {
+fun senaraiJulat(hari: WaktuHari, semalam: WaktuHari?, esok: WaktuHari?): List<JulatSolat> {
     val sehari = Duration.ofDays(1)
     val isyakSemalam = semalam?.pada(Waktu.ISYAK) ?: (hari.pada(Waktu.ISYAK) - sehari)
     val subuhEsok = esok?.pada(Waktu.SUBUH) ?: (hari.pada(Waktu.SUBUH) + sehari)
     return listOf(
-        Julat(isyakSemalam, hari.pada(Waktu.SUBUH)),
-        Julat(hari.pada(Waktu.SUBUH), hari.pada(Waktu.SYURUK)),
-        Julat(hari.pada(Waktu.ZOHOR), hari.pada(Waktu.ASAR)),
-        Julat(hari.pada(Waktu.ASAR), hari.pada(Waktu.MAGHRIB)),
-        Julat(hari.pada(Waktu.MAGHRIB), hari.pada(Waktu.ISYAK)),
-        Julat(hari.pada(Waktu.ISYAK), subuhEsok),
-    ).firstOrNull { kini >= it.dari && kini < it.ke }
+        JulatSolat(Waktu.ISYAK, isyakSemalam, hari.pada(Waktu.SUBUH)),
+        JulatSolat(Waktu.SUBUH, hari.pada(Waktu.SUBUH), hari.pada(Waktu.SYURUK)),
+        JulatSolat(Waktu.ZOHOR, hari.pada(Waktu.ZOHOR), hari.pada(Waktu.ASAR)),
+        JulatSolat(Waktu.ASAR, hari.pada(Waktu.ASAR), hari.pada(Waktu.MAGHRIB)),
+        JulatSolat(Waktu.MAGHRIB, hari.pada(Waktu.MAGHRIB), hari.pada(Waktu.ISYAK)),
+        JulatSolat(Waktu.ISYAK, hari.pada(Waktu.ISYAK), subuhEsok),
+    )
 }
+
+/** Julat waktu fardu yang merangkumi [kini] dan solat yang mana satu (`julatSemasa`), atau null di luar waktu. */
+fun julatSemasa(hari: WaktuHari, kini: Instant, semalam: WaktuHari?, esok: WaktuHari?): JulatSolat? =
+    senaraiJulat(hari, semalam, esok).firstOrNull { kini >= it.dari && kini < it.ke }
+
+/** Julat pertama yang bermula selepas [kini]: solat dan waktu mula. Null jika tiada lagi dalam senarai. */
+fun julatSeterusnya(hari: WaktuHari, kini: Instant, semalam: WaktuHari?, esok: WaktuHari?): Pair<Waktu, Instant>? =
+    senaraiJulat(hari, semalam, esok).firstOrNull { it.dari > kini }?.let { it.waktu to it.dari }
 
 /** Kategori semasa dan bila ia bertukar, atau null di luar waktu fardu. */
 fun kategoriSemasa(hari: WaktuHari, kini: Instant, semalam: WaktuHari?, esok: WaktuHari?): Pair<Kategori, Instant>? {
@@ -49,16 +61,23 @@ fun kategoriSemasa(hari: WaktuHari, kini: Instant, semalam: WaktuHari?, esok: Wa
         ?.let { it.key to it.value.ke }
 }
 
+/** Malam yang berkait dengan [kini]: Maghrib hingga Subuh, dan permulaan sepertiga terakhirnya. */
+data class Malam(val maghrib: Instant, val subuh: Instant, val dari: Instant)
+
 /**
- * Satu pertiga malam yang akan datang atau sedang berjalan (halaman utama web): dari Maghrib
- * hingga Subuh berikutnya; selepas tengah malam, malam yang bermula semalam.
+ * Sebelum Subuh hari ini, malam yang berjalan bermula pada Maghrib semalam; selain itu pada Maghrib
+ * hari ini hingga Subuh esok (`sepertigaMalam` web). Hari jiran tiada: waktu hari ini dianjak sehari.
+ * Dikongsi oleh skrin Satu Pertiga Malam dan cip kad langit supaya keduanya tidak berbeza.
  */
-fun sepertigaMalam(hari: WaktuHari, kini: Instant, esok: WaktuHari?): Julat? {
+fun sepertigaMalam(hari: WaktuHari, kini: Instant, semalam: WaktuHari?, esok: WaktuHari?): Malam {
+    val sehari = Duration.ofDays(1)
     val subuhIni = hari.pada(Waktu.SUBUH)
     val selepasTengahMalam = kini < subuhIni
-    val tamat = if (selepasTengahMalam) subuhIni else (esok?.pada(Waktu.SUBUH) ?: return null)
-    val mula = if (selepasTengahMalam) hari.pada(Waktu.MAGHRIB) - Duration.ofDays(1) else hari.pada(Waktu.MAGHRIB)
-    val jumlah = Duration.between(mula, tamat)
-    if (jumlah.isNegative || jumlah.isZero) return null
-    return Julat(tamat - jumlah.dividedBy(3), tamat)
+    val maghrib = if (selepasTengahMalam) (semalam ?: hari).pada(Waktu.MAGHRIB).let { if (semalam == null) it - sehari else it }
+    else hari.pada(Waktu.MAGHRIB)
+    val subuh = if (selepasTengahMalam) subuhIni
+    else (esok ?: hari).pada(Waktu.SUBUH).let { if (esok == null) it + sehari else it }
+    // Seperti Date web: milisaat pecahan dipotong, bukan dibundarkan.
+    val ms = subuh.toEpochMilli() - (subuh.toEpochMilli() - maghrib.toEpochMilli()) / 3.0
+    return Malam(maghrib, subuh, Instant.ofEpochMilli(ms.toLong()))
 }

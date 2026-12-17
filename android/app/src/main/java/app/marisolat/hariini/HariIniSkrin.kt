@@ -187,7 +187,10 @@ private fun bukaLaman(k: Context, laluan: String) {
 }
 
 @Composable
-fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> Unit, onBukaPeringatan: () -> Unit) {
+fun HariIniSkrin(
+    bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> Unit, onBukaPeringatan: () -> Unit,
+    onBukaKategori: () -> Unit, onBukaSepertiga: () -> Unit,
+) {
     val konteks = LocalContext.current
     val bekas = (konteks.applicationContext as MariSolatApp).container
     val vm: HariIniViewModel = viewModel(factory = HariIniViewModel.Kilang(bekas))
@@ -292,7 +295,8 @@ fun HariIniSkrin(bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> U
                         cincin = if (offset == 0 && uid != null && uzurHariIni == null) status?.solat?.size else null,
                         onCincin = onBukaJejak,
                         onTukar = onBukaTetapan,
-                        onLaman = { bukaLaman(konteks, it) },
+                        onBukaKategori = onBukaKategori,
+                        onBukaSepertiga = onBukaSepertiga,
                     )
                     BarisTarikh(hari)
                 }
@@ -497,7 +501,7 @@ private fun KadLangit(
     hari: WaktuHari, offset: Int, sterus: Seterusnya?, kini: Instant, t: Tetapan, bahasa: String,
     semalam: WaktuHari?, esok: WaktuHari?, ditunai: Set<String>,
     cincin: Int?, onCincin: () -> Unit,
-    onTukar: () -> Unit, onLaman: (String) -> Unit,
+    onTukar: () -> Unit, onBukaKategori: () -> Unit, onBukaSepertiga: () -> Unit,
 ) {
     val fasa = when (offset) {
         -1 -> Fasa.MAGHRIB
@@ -553,11 +557,11 @@ private fun KadLangit(
                     )
                 }
                 val kategori = remember(hari, semalam, esok, kini.epochSecond / 30) { kategoriSemasa(hari, kini, semalam, esok) }
-                val malam = remember(hari, esok, kini.epochSecond / 60) { sepertigaMalam(hari, kini, esok) }
-                if (kategori != null || malam != null) {
+                val malam = remember(hari, semalam, esok, kini.epochSecond / 60) { sepertigaMalam(hari, kini, semalam, esok) }
+                run {
                     FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         kategori?.let { (k, tamat) ->
-                            CipLangit(onClick = { onLaman("kategori-solat") }) {
+                            CipLangit(onClick = onBukaKategori) {
                                 Box(Modifier.size(8.dp).clip(CircleShape).background(Color.White))
                                 Text(k.nama, fontWeight = FontWeight.SemiBold)
                                 Text(
@@ -566,9 +570,9 @@ private fun KadLangit(
                                 )
                             }
                         }
-                        malam?.let { j ->
-                            val label = stringResource(R.string.langit_sepertiga_label, formatJam(j.dari), formatJam(j.ke))
-                            CipLangit(onClick = { onLaman("satu-pertiga-malam") }, modifier = Modifier.semantics { contentDescription = label }) {
+                        malam.let { j ->
+                            val label = stringResource(R.string.langit_sepertiga_label, formatJam(j.dari), formatJam(j.subuh))
+                            CipLangit(onClick = onBukaSepertiga, modifier = Modifier.semantics { contentDescription = label }) {
                                 Icon(Icons.Outlined.DarkMode, null, tint = Color.White, modifier = Modifier.size(12.dp))
                                 Text(stringResource(R.string.langit_sepertiga), fontWeight = FontWeight.SemiBold)
                                 Text(formatJam(j.dari), color = Color.White.copy(alpha = 0.9f), style = androidx.compose.material3.LocalTextStyle.current.merge(TABULAR))

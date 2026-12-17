@@ -41,9 +41,9 @@ class KategoriTest {
     fun sepertigaMalam_duaPertigaSelepasMaghrib() {
         val h = hari(2)
         val kini = LocalDateTime.of(2026, 12, 2, 21, 0).atZone(MYT).toInstant()
-        val j = sepertigaMalam(h, kini, hari(3))!!
+        val j = sepertigaMalam(h, kini, hari(1), hari(3))
         val jumlah = Duration.between(h.pada(Waktu.MAGHRIB), hari(3).pada(Waktu.SUBUH))
-        assertEquals(hari(3).pada(Waktu.SUBUH), j.ke)
+        assertEquals(hari(3).pada(Waktu.SUBUH), j.subuh)
         assertEquals(hari(3).pada(Waktu.SUBUH).minus(jumlah.dividedBy(3)), j.dari)
     }
 }

@@ -378,4 +378,64 @@
     <string name="ilmu_qauli_huraian">diucap dengan lidah</string>
     <string name="ilmu_qalbi_huraian">diingat dalam hati</string>
     <string name="ilmu_buka_video">Dibuka di YouTube</string>
+
+    <!-- Halaman natif Kategori Waktu dan Satu Pertiga Malam -->
+    <string name="kat_tajuk">Kategori Waktu</string>
+    <string name="kat_lede">Setiap waktu solat fardu terbahagi kepada lima kategori, dari yang paling afdal hingga yang hampir terlepas.</string>
+    <string name="kat_tiada_zon_tajuk">Pilih zon anda dahulu</string>
+    <string name="kat_tiada_zon_teks">Kategori waktu dikira daripada waktu solat zon anda.</string>
+    <string name="kat_ke_tetapan">Pergi ke Tetapan</string>
+    <string name="kat_sekarang_dalam">Sekarang dalam waktu %1$s</string>
+    <string name="kat_bertukar_kepada">Bertukar kepada %1$s dalam</string>
+    <string name="kat_tamat_dalam">Waktu %1$s tamat dalam</string>
+    <string name="kat_sekarang">Sekarang</string>
+    <string name="kat_di_luar">Di luar waktu solat</string>
+    <string name="kat_bermula_pada">Waktu %1$s bermula</string>
+    <string name="kat_waktu">Waktu</string>
+    <string name="kat_bermula">Bermula</string>
+    <string name="kat_berakhir">Berakhir</string>
+    <string name="kat_kategori_ini">Kategori ini</string>
+    <string name="kat_huraian_fadhilat">Waktu paling awal selepas azan. Paling banyak pahala.</string>
+    <string name="kat_huraian_ikhtiar">Kira-kira 15 minit selepas azan. Waktu yang diutamakan.</string>
+    <string name="kat_huraian_jawaz">Waktu yang harus. Boleh sembahyang tapi bukan waktu terbaik.</string>
+    <string name="kat_huraian_karahah">Kira-kira 20 minit sebelum masuk waktu solat seterusnya. Makruh.</string>
+    <string name="kat_huraian_tahrim">Hampir masuk waktu lain. Haram melambatkan hingga ke sini dengan sengaja, namun solat tetap sah.</string>
+    <string name="sp_tajuk">Satu Pertiga Malam</string>
+    <string name="sp_lede">Satu pertiga malam terakhir: waktu qiamullail dan doa mustajab. Ia dikira daripada maghrib hingga subuh, bukan daripada tengah malam.</string>
+    <string name="sp_tiada_zon_tajuk">Pilih zon anda dahulu</string>
+    <string name="sp_tiada_zon_teks">Waktu satu pertiga malam dikira daripada waktu maghrib dan subuh zon anda.</string>
+    <string name="sp_berakhir_dalam">Berakhir dalam</string>
+    <string name="sp_telah_berlalu">Telah berlalu</string>
+    <string name="sp_bermula_dalam">Bermula dalam</string>
+    <string name="sp_sedang_berjalan">Satu pertiga malam terakhir sedang berjalan.</string>
+    <string name="sp_telah_berakhir">Waktu satu pertiga malam telah berakhir untuk malam ini.</string>
+    <string name="sp_sehingga_masuk">Sehingga masuk satu pertiga malam terakhir.</string>
+    <string name="sp_tempoh_malam">Tempoh malam</string>
+    <string name="sp_satu_pertiga">Satu pertiga malam</string>
+    <string name="sp_tempoh">%1$dj %2$dm</string>
+    <string name="sp_terakhir_bermula">Satu pertiga terakhir bermula %1$s</string>
+    <string name="sp_cara_dikira">Cara ia dikira</string>
+    <string name="sp_pengenalan">Malam dalam kiraan ini bermula pada %1$s dan berakhir pada %2$s, bukan dari tengah malam. Sebab itu waktu satu pertiga terakhir berubah sedikit setiap hari, mengikut peredaran matahari di zon anda.</string>
+    <string name="sp_kata_maghrib">maghrib</string>
+    <string name="sp_kata_subuh">subuh</string>
+    <string name="sp_langkah_tajuk">Langkah demi langkah</string>
+    <string name="sp_l1_tajuk">Ambil waktu maghrib dan subuh</string>
+    <string name="sp_l1_teks">Maghrib malam ini %1$s, dan subuh esok %2$s. Subuh yang digunakan ialah subuh keesokan harinya, kerana malam melangkaui tengah malam.</string>
+    <string name="sp_l2_tajuk">Kira tempoh malam</string>
+    <string name="sp_l2_teks">Subuh tolak maghrib. Untuk malam ini: %1$s − %2$s = %3$d jam %4$d minit.</string>
+    <string name="sp_l3_tajuk">Bahagi kepada tiga</string>
+    <string name="sp_l3_teks">Setiap satu pertiga ialah %1$d jam %2$d minit. Ketiga-tiga bahagian sama panjang.</string>
+    <string name="sp_l4_tajuk">Tolak satu bahagian daripada subuh</string>
+    <string name="sp_l4_teks">%1$s tolak %2$d jam %3$d minit = %4$s AM. Itulah permulaan sepertiga terakhir, dan ia berterusan sehingga masuk subuh.</string>
+    <string name="sp_bukan_tengah_malam">Kenapa bukan tengah malam?</string>
+    <string name="sp_tengah_malam">Tengah malam jam 12:00 ialah pembahagian jam moden, bukan pembahagian malam. Kerana panjang malam berubah sepanjang tahun, titik tengah malam yang sebenar jarang jatuh tepat pada pukul 12. Untuk malam ini, pertengahan malam sebenarnya sekitar %1$s.</string>
+    <string name="sp_kenapa_disebut">Kenapa waktu ini disebut</string>
+    <string name="sp_sebab">Satu pertiga malam terakhir ialah waktu yang digalakkan untuk qiamullail dan tahajud, dan disebut dalam hadis sebagai waktu doa lebih hampir untuk dimakbulkan.</string>
+    <string name="sp_sumber">Waktu dikira daripada data JAKIM untuk zon anda. Imsak dan dhuha di halaman lain juga dikira daripada waktu yang sama.</string>
+    <string name="sp_jam">jam</string>
+    <string name="sp_minit">minit</string>
+    <string name="sp_saat">saat</string>
+    <plurals name="baki_jam"><item quantity="other">%d jam</item></plurals>
+    <plurals name="baki_minit"><item quantity="other">%d minit</item></plurals>
+    <plurals name="baki_saat"><item quantity="other">%d saat</item></plurals>
 </resources>

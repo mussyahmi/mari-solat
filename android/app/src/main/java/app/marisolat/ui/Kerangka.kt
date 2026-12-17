@@ -108,6 +108,8 @@ import app.marisolat.ilmu.SyaratSahSkrin
 import app.marisolat.ilmu.SyaratWajibSkrin
 import app.marisolat.lagi.HalamanIlmu
 import app.marisolat.lagi.LagiSkrin
+import app.marisolat.waktu.KategoriSkrin
+import app.marisolat.waktu.SepertigaSkrin
 import app.marisolat.qada.QadaSkrin
 import app.marisolat.peringatan.PeringatanSkrin
 import app.marisolat.solat.Fasa
@@ -155,6 +157,8 @@ private const val LALUAN_RUKUN = "lagi/rukun-solat"
 private const val LALUAN_SYARAT_WAJIB = "lagi/syarat-wajib-solat"
 private const val LALUAN_SYARAT_SAH = "lagi/syarat-sah-solat"
 private const val LALUAN_PEMBATAL = "lagi/pembatal-solat"
+private const val LALUAN_WAKTU_KATEGORI = "lagi/waktu-kategori"
+private const val LALUAN_WAKTU_SEPERTIGA = "lagi/waktu-sepertiga"
 
 /** Tab yang memiliki [laluan], termasuk halaman yang ditolak di atasnya. */
 private fun tabUntuk(laluan: String?): Tab? = when {
@@ -245,6 +249,12 @@ fun Kerangka() {
             nav.popBackStack(Tab.LAGI.laluan, inclusive = false)
             nav.navigate(LALUAN_TETAPAN) { launchSingleTop = true }
         }
+        // Halaman waktu natif dibuka di dalam tab Lagi, juga dari cip kad langit Hari ini (seperti Tetapan).
+        val bukaDiLagi = { laluan: String ->
+            ke(Tab.LAGI)
+            nav.popBackStack(Tab.LAGI.laluan, inclusive = false)
+            nav.navigate(laluan) { launchSingleTop = true }
+        }
         val pengguna by bekas.akaun.pengguna.collectAsState()
         var lembaranAkaun by remember { mutableStateOf(false) }
         val gagalMasuk = stringResource(R.string.tetapan_log_masuk_gagal)
@@ -306,6 +316,8 @@ fun Kerangka() {
                                 HariIniSkrin(
                                     t.bahasa, onBukaJejak = { ke(Tab.JEJAK) }, onBukaTetapan = bukaTetapan,
                                     onBukaPeringatan = { nav.navigate(LALUAN_PERINGATAN) { launchSingleTop = true } },
+                                    onBukaKategori = { bukaDiLagi(LALUAN_WAKTU_KATEGORI) },
+                                    onBukaSepertiga = { bukaDiLagi(LALUAN_WAKTU_SEPERTIGA) },
                                 )
                             }
                             // Peringatan dibuka dari Hari ini, di atas tab itu (bar kekal pada Hari ini).
@@ -330,6 +342,8 @@ fun Kerangka() {
                                         }
                                         nav.navigate(laluan) { launchSingleTop = true }
                                     },
+                                    onKategori = { nav.navigate(LALUAN_WAKTU_KATEGORI) { launchSingleTop = true } },
+                                    onSepertiga = { nav.navigate(LALUAN_WAKTU_SEPERTIGA) { launchSingleTop = true } },
                                 )
                             }
                             // Empat halaman ilmu natif dari Lagi, di atas tab itu (bar kekal pada Lagi).
@@ -340,6 +354,13 @@ fun Kerangka() {
                             ilmu(LALUAN_SYARAT_WAJIB) { SyaratWajibSkrin(t.bahasa) { nav.popBackStack() } }
                             ilmu(LALUAN_SYARAT_SAH) { SyaratSahSkrin(t.bahasa) { nav.popBackStack() } }
                             ilmu(LALUAN_PEMBATAL) { PembatalSkrin(t.bahasa) { nav.popBackStack() } }
+                            // Dua halaman waktu natif: Kategori Waktu dan Satu Pertiga Malam. Butang panduan ke Tetapan.
+                            ilmu(LALUAN_WAKTU_KATEGORI) {
+                                KategoriSkrin(onKembali = { nav.popBackStack() }, onTetapan = { nav.navigate(LALUAN_TETAPAN) { launchSingleTop = true } })
+                            }
+                            ilmu(LALUAN_WAKTU_SEPERTIGA) {
+                                SepertigaSkrin(onKembali = { nav.popBackStack() }, onTetapan = { nav.navigate(LALUAN_TETAPAN) { launchSingleTop = true } })
+                            }
                             // Tetapan dan Peringatan dari Lagi, di atas tab itu (bar kekal pada Lagi).
                             composable(LALUAN_TETAPAN) {
                                 CompositionLocalProvider(LocalLaluanSkrin provides LALUAN_TETAPAN) {
