@@ -1,0 +1,190 @@
+{
+  "hariIni": "2026-12-16",
+  "tamatLalai": [
+    {
+      "jenis": "haid",
+      "mula": "2026-12-16",
+      "jangka": "2026-12-22"
+    },
+    {
+      "jenis": "nifas",
+      "mula": "2026-12-16",
+      "jangka": "2027-01-24"
+    }
+  ],
+  "sah": [
+    {
+      "u": {
+        "jenis": "haid",
+        "mula": "2026-12-10",
+        "tamat": "2026-12-05"
+      },
+      "jangka": false
+    },
+    {
+      "u": {
+        "jenis": "haid",
+        "mula": "2026-12-17",
+        "tamat": "2026-12-20"
+      },
+      "jangka": false
+    },
+    {
+      "u": {
+        "jenis": "nifas",
+        "mula": "2026-10-01",
+        "tamat": "2026-11-30"
+      },
+      "jangka": false
+    },
+    {
+      "u": {
+        "jenis": "nifas",
+        "mula": "2026-10-01",
+        "tamat": "2026-11-29"
+      },
+      "jangka": true
+    },
+    {
+      "u": {
+        "jenis": "haid",
+        "mula": "2026-12-16",
+        "tamat": "2026-12-16"
+      },
+      "jangka": true
+    }
+  ],
+  "bertindih": [
+    {
+      "nama": "tiada-tindih",
+      "sedia": [
+        {
+          "id": "a",
+          "jenis": "haid",
+          "mula": "2026-11-01",
+          "tamat": "2026-11-07"
+        }
+      ],
+      "baru": {
+        "id": "b",
+        "jenis": "haid",
+        "mula": "2026-11-08",
+        "tamat": "2026-11-14"
+      },
+      "jangka": []
+    },
+    {
+      "nama": "tindih-separa",
+      "sedia": [
+        {
+          "id": "a",
+          "jenis": "haid",
+          "mula": "2026-11-01",
+          "tamat": "2026-11-07"
+        }
+      ],
+      "baru": {
+        "id": "b",
+        "jenis": "haid",
+        "mula": "2026-11-07",
+        "tamat": "2026-11-13"
+      },
+      "jangka": [
+        "a"
+      ]
+    },
+    {
+      "nama": "bertindih-diri-sendiri",
+      "sedia": [
+        {
+          "id": "a",
+          "jenis": "haid",
+          "mula": "2026-11-01",
+          "tamat": "2026-11-07"
+        }
+      ],
+      "baru": {
+        "id": "a",
+        "jenis": "haid",
+        "mula": "2026-11-03",
+        "tamat": "2026-11-10"
+      },
+      "jangka": []
+    },
+    {
+      "nama": "dua-ditindih",
+      "sedia": [
+        {
+          "id": "a",
+          "jenis": "haid",
+          "mula": "2026-11-01",
+          "tamat": "2026-11-07"
+        },
+        {
+          "id": "b",
+          "jenis": "haid",
+          "mula": "2026-11-15",
+          "tamat": "2026-11-20"
+        },
+        {
+          "id": "c",
+          "jenis": "nifas",
+          "mula": "2026-12-01",
+          "tamat": "2026-12-10"
+        }
+      ],
+      "baru": {
+        "id": "d",
+        "jenis": "nifas",
+        "mula": "2026-11-05",
+        "tamat": "2026-11-16"
+      },
+      "jangka": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "tamatAwal": [
+    {
+      "nama": "tamat-awal-biasa",
+      "u": {
+        "id": "a",
+        "jenis": "haid",
+        "mula": "2026-12-12",
+        "tamat": "2026-12-18"
+      },
+      "jangka": {
+        "id": "a",
+        "jenis": "haid",
+        "mula": "2026-12-12",
+        "tamat": "2026-12-16"
+      }
+    },
+    {
+      "nama": "tamat-awal-sebelum-mula",
+      "u": {
+        "id": "a",
+        "jenis": "haid",
+        "mula": "2026-12-20",
+        "tamat": "2026-12-26"
+      },
+      "jangka": null
+    },
+    {
+      "nama": "tamat-awal-sudah-tamat",
+      "u": {
+        "id": "a",
+        "jenis": "haid",
+        "mula": "2026-12-05",
+        "tamat": "2026-12-11"
+      },
+      "jangka": {
+        "id": "a",
+        "jenis": "haid",
+        "mula": "2026-12-05",
+        "tamat": "2026-12-11"
+      }
+    }
+  ]
+}

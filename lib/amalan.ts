@@ -1,6 +1,7 @@
 import { bacaCacheWaktu } from '@/lib/solat';
 import { localDateStr } from '@/lib/qada';
 import { HARI, type Bahasa } from '@/lib/bahasa';
+import { uzurPada, type Uzur } from '@/lib/uzur';
 
 /**
  * Jenis dan pengiraan tulen untuk Jejak Amalan.
@@ -144,8 +145,10 @@ export function hijri(s: string) {
 /* ── Penilaian ───────────────────────────────────────────────────────── */
 
 /** Adakah amalan ini perlu dibuat pada tarikh ini? */
-export function dijadualkan(a: Amalan, s: string) {
+export function dijadualkan(a: Amalan, s: string, uzur: Uzur[] = []) {
   if (s < a.mula) return false;
+  // Haid / nifas: hanya Solat digugurkan; zikir, Quran dan lain-lain kekal.
+  if (a.jenis === 'solat' && uzurPada(uzur, s)) return false;
   if (a.jenis !== 'jadual' || !a.jadual) return true;
   const j = a.jadual;
   if (j.jenis === 'harian') return true;
@@ -181,7 +184,7 @@ export type Nilaian = {
  * Bagi jenis sasaran, baki mesti dikira dari hari amalan bermula walaupun
  * grid hanya memaparkan sebahagian — kekurangan bulan lepas masih dibawa.
  */
-export function nilai(a: Amalan, log: LogTahun, dari: string, hingga: string, hariIni: string): Nilaian {
+export function nilai(a: Amalan, log: LogTahun, dari: string, hingga: string, hariIni: string, uzur: Uzur[] = []): Nilaian {
   const petak: Record<string, Petak> = {};
   const bakiMasuk: Record<string, number> = {};
   const mula = a.jenis === 'sasaran' && a.mula < dari ? a.mula : dari;
@@ -194,7 +197,7 @@ export function nilai(a: Amalan, log: LogTahun, dari: string, hingga: string, ha
     const lepas = s < hariIni;
     const hari = log[s];
 
-    if (!dijadualkan(a, s)) {
+    if (!dijadualkan(a, s, uzur)) {
       if (papar) petak[s] = { k: 'tiada' };
       continue;
     }

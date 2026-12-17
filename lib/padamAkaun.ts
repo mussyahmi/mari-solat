@@ -5,7 +5,7 @@ import { monthKey } from '@/lib/qada';
 
 /**
  * Padam akaun dari laman web: port `PadamAkaun.kt` / `PadamAkaun.swift` supaya ketiga-tiga
- * klien memadam perkara yang sama. Urutan: tahun amalan, amalan, qada, moderation, kemudian
+ * klien memadam perkara yang sama. Urutan: tahun amalan, amalan, uzur, qada, moderation, kemudian
  * nama samaran, peserta cabaran (24 bulan) dan token, dan users/{uid} paling akhir
  * dan berasingan supaya kegagalan awal tidak meninggalkan akaun separuh dipadam. Akhirnya akaun
  * Firebase; jika log masuk terlalu lama, Google diminta mengesahkan semula sekali.
@@ -38,6 +38,7 @@ export async function padamAkaun(user: User): Promise<HasilPadam> {
     for (const t of await idDokumen(`${u}/amalan/${id}/tahun`)) laluan.push(`${u}/amalan/${id}/tahun/${t}`);
   }
   for (const id of amalan) laluan.push(`${u}/amalan/${id}`);
+  for (const id of await idDokumen(`${u}/uzur`)) laluan.push(`${u}/uzur/${id}`);
   laluan.push(`${u}/qada/counts`, `${u}/moderation/daily`);
   laluan.push(...await idMilik('aliases', uid));
   const kini = new Date();

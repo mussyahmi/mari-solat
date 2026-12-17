@@ -3,9 +3,25 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Users can only read/write their own user data (subcollections)
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+    // Users can only read/write their own user data (subcollections),
+    // kecuali uzur yang ada peraturan sendiri di bawah.
+    match /users/{userId}/{koleksi}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId
+        && koleksi != 'uzur';
+    }
+
+    // Uzur (haid / nifas): pemilik sahaja; bentuk data disahkan semasa tulis.
+    match /users/{userId}/uzur/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['jenis', 'mula', 'tamat', 'dicipta'])
+        && request.resource.data.jenis in ['haid', 'nifas']
+        && request.resource.data.mula is string
+        && request.resource.data.tamat is string
+        && request.resource.data.mula.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.tamat.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.tamat >= request.resource.data.mula
+        && request.resource.data.dicipta is timestamp;
     }
 
     // Users top-level doc (alias storage)

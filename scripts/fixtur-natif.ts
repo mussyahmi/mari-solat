@@ -3,22 +3,25 @@
 process.env.TZ = 'Asia/Kuala_Lumpur';
 
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
 import {
   nilai, bakiSebelum, tambahHari,
   type Amalan, type LogTahun, type Nilaian,
 } from '@/lib/amalan';
+import {
+  tamatLalai, sahUzur, bertindih, tamatAwal, type Uzur,
+} from '@/lib/uzur';
 
 const HARI_INI = '2026-12-02';
-const KELUAR = [
-  'android/app/src/test/resources/fixtur/amalan.json',
-  'ios/Teras/Tests/TerasTests/Resources/fixtur/amalan.json',
+const FOLDER = [
+  'android/app/src/test/resources/fixtur',
+  'ios/Teras/Tests/TerasTests/Resources/fixtur',
 ];
 
 type Kes = {
   nama: string;
   amalan: Amalan;
   log: LogTahun;
+  uzur: Uzur[];
   dari: string;
   hingga: string;
   jangka: Nilaian & { bakiSebelumHariIni: number };
@@ -34,10 +37,10 @@ function susunKunci<T>(o: Record<string, T>): Record<string, T> {
   return Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
-function bina(nama: string, amalan: Amalan, log: LogTahun, dari: string, hingga: string): Kes {
-  const h = nilai(amalan, log, dari, hingga, HARI_INI);
+function bina(nama: string, amalan: Amalan, log: LogTahun, dari: string, hingga: string, uzur: Uzur[] = []): Kes {
+  const h = nilai(amalan, log, dari, hingga, HARI_INI, uzur);
   return {
-    nama, amalan, log, dari, hingga,
+    nama, amalan, log, uzur, dari, hingga,
     jangka: {
       petak: susunKunci(h.petak),
       bakiMasuk: susunKunci(h.bakiMasuk),
@@ -155,11 +158,81 @@ const masaDepan = bina('masa-depan', {
   '2026-12-02': jumlah(1),
 }), '2026-11-28', tambahHari(HARI_INI, 3));
 
-const kes = [quranBaki, quranRentas, sedekah, zikir, solat, jadualHari, jadualHijri, masaDepan];
+/* 9. Solat dengan uzur: hari uzur tiada walaupun log ada tanda */
+const solatUzurAmalan: Amalan = {
+  id: 'so2', nama: 'Solat 5 waktu', jenis: 'solat', warna: 2, mula: '2026-11-01', susunan: 0,
+};
+const logSolatUzur = gabung({
+  '2026-11-24': { solat: ['subuh', 'zohor'] },
+  '2026-11-26': { solat: ['subuh', 'zohor', 'asar'] },
+  '2026-11-28': { solat: ['subuh', 'zohor', 'asar', 'maghrib', 'isyak'] },
+  '2026-11-29': { solat: ['isyak'] },
+  '2026-12-01': { solat: ['subuh', 'zohor', 'asar', 'maghrib'] },
+});
+const uzurNov: Uzur[] = [{ id: 'u1', jenis: 'haid', mula: '2026-11-25', tamat: '2026-11-30' }];
+const solatUzur = bina('solat-uzur', solatUzurAmalan, logSolatUzur, '2026-11-01', '2026-11-30', uzurNov);
+
+/* 10. Uzur merentas tahun: Januari ialah masa depan, log tahun lain */
+const solatUzurRentas = bina('solat-uzur-rentas-tahun', solatUzurAmalan, gabung(
+  { '2026-12-27': { solat: ['subuh'] }, '2026-12-29': { solat: ['subuh', 'zohor'] } },
+  { '2027-01-02': { solat: ['isyak'] } },
+), '2026-12-20', '2027-01-10', [{ id: 'u2', jenis: 'nifas', mula: '2026-12-28', tamat: '2027-01-03' }]);
+
+/* 11. Zikir tidak terjejas oleh uzur: petak sama seperti tanpa uzur */
+const zikirAmalan: Amalan = {
+  id: 'z2', nama: 'Zikir selepas solat', jenis: 'zikir', item: item4,
+  warna: 1, mula: '2026-11-01', susunan: 1,
+};
+const logZikir = gabung({
+  '2026-11-26': { slot: { subuh: slotPenuh(4), zohor: slotPenuh(4), asar: slotPenuh(4), maghrib: slotPenuh(4), isyak: slotPenuh(4) } },
+  '2026-11-28': { slot: { subuh: slotPenuh(2) } },
+});
+const zikirUzur = bina('zikir-tak-terjejas', zikirAmalan, logZikir, '2026-11-01', '2026-11-30', uzurNov);
+
+const kes = [quranBaki, quranRentas, sedekah, zikir, solat, jadualHari, jadualHijri, masaDepan, solatUzur, solatUzurRentas, zikirUzur];
+
+/* ── uzur.json ─────────────────────────────────────────────────────── */
+const U = (id: string, jenis: 'haid' | 'nifas', mula: string, tamat: string): Uzur => ({ id, jenis, mula, tamat });
+const hariUzur = '2026-12-16';
+const hariTerus = (mula: string, n: number) => tambahHari(mula, n - 1);
+
+const fixturUzur = {
+  hariIni: hariUzur,
+  tamatLalai: [
+    { jenis: 'haid', mula: '2026-12-16', jangka: tamatLalai('haid', '2026-12-16') },
+    { jenis: 'nifas', mula: '2026-12-16', jangka: tamatLalai('nifas', '2026-12-16') },
+  ],
+  sah: [
+    { u: { jenis: 'haid', mula: '2026-12-10', tamat: '2026-12-05' } },
+    { u: { jenis: 'haid', mula: '2026-12-17', tamat: '2026-12-20' } },
+    { u: { jenis: 'nifas', mula: '2026-10-01', tamat: hariTerus('2026-10-01', 61) } },
+    { u: { jenis: 'nifas', mula: '2026-10-01', tamat: hariTerus('2026-10-01', 60) } },
+    { u: { jenis: 'haid', mula: '2026-12-16', tamat: '2026-12-16' } },
+  ].map(k => ({ ...k, jangka: sahUzur(k.u as Pick<Uzur, 'jenis' | 'mula' | 'tamat'>, hariUzur) })),
+  bertindih: [
+    { nama: 'tiada-tindih', sedia: [U('a', 'haid', '2026-11-01', '2026-11-07')], baru: U('b', 'haid', '2026-11-08', '2026-11-14') },
+    { nama: 'tindih-separa', sedia: [U('a', 'haid', '2026-11-01', '2026-11-07')], baru: U('b', 'haid', '2026-11-07', '2026-11-13') },
+    { nama: 'bertindih-diri-sendiri', sedia: [U('a', 'haid', '2026-11-01', '2026-11-07')], baru: U('a', 'haid', '2026-11-03', '2026-11-10') },
+    {
+      nama: 'dua-ditindih',
+      sedia: [U('a', 'haid', '2026-11-01', '2026-11-07'), U('b', 'haid', '2026-11-15', '2026-11-20'), U('c', 'nifas', '2026-12-01', '2026-12-10')],
+      baru: U('d', 'nifas', '2026-11-05', '2026-11-16'),
+    },
+  ].map(k => ({ ...k, jangka: bertindih(k.sedia, k.baru) })),
+  tamatAwal: [
+    { nama: 'tamat-awal-biasa', u: U('a', 'haid', '2026-12-12', '2026-12-18') },
+    { nama: 'tamat-awal-sebelum-mula', u: U('a', 'haid', '2026-12-20', '2026-12-26') },
+    { nama: 'tamat-awal-sudah-tamat', u: U('a', 'haid', '2026-12-05', '2026-12-11') },
+  ].map(k => ({ ...k, jangka: tamatAwal(k.u, hariUzur) })),
+};
 
 const isi = JSON.stringify({ hariIni: HARI_INI, kes }, null, 2) + '\n';
-for (const fail of KELUAR) {
-  mkdirSync(dirname(fail), { recursive: true });
-  writeFileSync(fail, isi);
-  console.log(`Ditulis ${kes.length} kes ke ${fail}`);
+const isiUzur = JSON.stringify(fixturUzur, null, 2) + '\n';
+for (const folder of FOLDER) {
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(`${folder}/amalan.json`, isi);
+  console.log(`Ditulis ${kes.length} kes ke ${folder}/amalan.json`);
+  writeFileSync(`${folder}/uzur.json`, isiUzur);
+  const bil = fixturUzur.tamatLalai.length + fixturUzur.sah.length + fixturUzur.bertindih.length + fixturUzur.tamatAwal.length;
+  console.log(`Ditulis ${bil} kes ke ${folder}/uzur.json`);
 }

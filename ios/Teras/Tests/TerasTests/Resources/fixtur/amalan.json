@@ -40,6 +40,7 @@
           "jumlah": 1
         }
       },
+      "uzur": [],
       "dari": "2026-11-20",
       "hingga": "2026-12-02",
       "jangka": {
@@ -129,6 +130,7 @@
           "jumlah": 3
         }
       },
+      "uzur": [],
       "dari": "2026-11-03",
       "hingga": "2026-12-02",
       "jangka": {
@@ -601,6 +603,7 @@
           "jumlah": 1
         }
       },
+      "uzur": [],
       "dari": "2026-11-20",
       "hingga": "2026-12-02",
       "jangka": {
@@ -845,6 +848,7 @@
           }
         }
       },
+      "uzur": [],
       "dari": "2026-11-20",
       "hingga": "2026-12-02",
       "jangka": {
@@ -940,6 +944,7 @@
           ]
         }
       },
+      "uzur": [],
       "dari": "2026-11-22",
       "hingga": "2026-12-02",
       "jangka": {
@@ -1016,6 +1021,7 @@
           "selesai": false
         }
       },
+      "uzur": [],
       "dari": "2026-11-08",
       "hingga": "2026-12-02",
       "jangka": {
@@ -1129,6 +1135,7 @@
           "selesai": true
         }
       },
+      "uzur": [],
       "dari": "2026-10-25",
       "hingga": "2026-12-02",
       "jangka": {
@@ -1282,6 +1289,7 @@
           "jumlah": 1
         }
       },
+      "uzur": [],
       "dari": "2026-11-28",
       "hingga": "2026-12-05",
       "jangka": {
@@ -1325,6 +1333,453 @@
           "2026-12-05": 4
         },
         "bakiSebelumHariIni": 4
+      }
+    },
+    {
+      "nama": "solat-uzur",
+      "amalan": {
+        "id": "so2",
+        "nama": "Solat 5 waktu",
+        "jenis": "solat",
+        "warna": 2,
+        "mula": "2026-11-01",
+        "susunan": 0
+      },
+      "log": {
+        "2026-11-24": {
+          "solat": [
+            "subuh",
+            "zohor"
+          ]
+        },
+        "2026-11-26": {
+          "solat": [
+            "subuh",
+            "zohor",
+            "asar"
+          ]
+        },
+        "2026-11-28": {
+          "solat": [
+            "subuh",
+            "zohor",
+            "asar",
+            "maghrib",
+            "isyak"
+          ]
+        },
+        "2026-11-29": {
+          "solat": [
+            "isyak"
+          ]
+        },
+        "2026-12-01": {
+          "solat": [
+            "subuh",
+            "zohor",
+            "asar",
+            "maghrib"
+          ]
+        }
+      },
+      "uzur": [
+        {
+          "id": "u1",
+          "jenis": "haid",
+          "mula": "2026-11-25",
+          "tamat": "2026-11-30"
+        }
+      ],
+      "dari": "2026-11-01",
+      "hingga": "2026-11-30",
+      "jangka": {
+        "petak": {
+          "2026-11-01": {
+            "k": "terlepas"
+          },
+          "2026-11-02": {
+            "k": "terlepas"
+          },
+          "2026-11-03": {
+            "k": "terlepas"
+          },
+          "2026-11-04": {
+            "k": "terlepas"
+          },
+          "2026-11-05": {
+            "k": "terlepas"
+          },
+          "2026-11-06": {
+            "k": "terlepas"
+          },
+          "2026-11-07": {
+            "k": "terlepas"
+          },
+          "2026-11-08": {
+            "k": "terlepas"
+          },
+          "2026-11-09": {
+            "k": "terlepas"
+          },
+          "2026-11-10": {
+            "k": "terlepas"
+          },
+          "2026-11-11": {
+            "k": "terlepas"
+          },
+          "2026-11-12": {
+            "k": "terlepas"
+          },
+          "2026-11-13": {
+            "k": "terlepas"
+          },
+          "2026-11-14": {
+            "k": "terlepas"
+          },
+          "2026-11-15": {
+            "k": "terlepas"
+          },
+          "2026-11-16": {
+            "k": "terlepas"
+          },
+          "2026-11-17": {
+            "k": "terlepas"
+          },
+          "2026-11-18": {
+            "k": "terlepas"
+          },
+          "2026-11-19": {
+            "k": "terlepas"
+          },
+          "2026-11-20": {
+            "k": "terlepas"
+          },
+          "2026-11-21": {
+            "k": "terlepas"
+          },
+          "2026-11-22": {
+            "k": "terlepas"
+          },
+          "2026-11-23": {
+            "k": "terlepas"
+          },
+          "2026-11-24": {
+            "k": "separa",
+            "kadar": 0.4
+          },
+          "2026-11-25": {
+            "k": "tiada"
+          },
+          "2026-11-26": {
+            "k": "tiada"
+          },
+          "2026-11-27": {
+            "k": "tiada"
+          },
+          "2026-11-28": {
+            "k": "tiada"
+          },
+          "2026-11-29": {
+            "k": "tiada"
+          },
+          "2026-11-30": {
+            "k": "tiada"
+          }
+        },
+        "bakiMasuk": {},
+        "bakiSebelumHariIni": 0
+      }
+    },
+    {
+      "nama": "solat-uzur-rentas-tahun",
+      "amalan": {
+        "id": "so2",
+        "nama": "Solat 5 waktu",
+        "jenis": "solat",
+        "warna": 2,
+        "mula": "2026-11-01",
+        "susunan": 0
+      },
+      "log": {
+        "2026-12-27": {
+          "solat": [
+            "subuh"
+          ]
+        },
+        "2026-12-29": {
+          "solat": [
+            "subuh",
+            "zohor"
+          ]
+        },
+        "2027-01-02": {
+          "solat": [
+            "isyak"
+          ]
+        }
+      },
+      "uzur": [
+        {
+          "id": "u2",
+          "jenis": "nifas",
+          "mula": "2026-12-28",
+          "tamat": "2027-01-03"
+        }
+      ],
+      "dari": "2026-12-20",
+      "hingga": "2027-01-10",
+      "jangka": {
+        "petak": {
+          "2026-12-20": {
+            "k": "kosong"
+          },
+          "2026-12-21": {
+            "k": "kosong"
+          },
+          "2026-12-22": {
+            "k": "kosong"
+          },
+          "2026-12-23": {
+            "k": "kosong"
+          },
+          "2026-12-24": {
+            "k": "kosong"
+          },
+          "2026-12-25": {
+            "k": "kosong"
+          },
+          "2026-12-26": {
+            "k": "kosong"
+          },
+          "2026-12-27": {
+            "k": "separa",
+            "kadar": 0.2
+          },
+          "2026-12-28": {
+            "k": "tiada"
+          },
+          "2026-12-29": {
+            "k": "tiada"
+          },
+          "2026-12-30": {
+            "k": "tiada"
+          },
+          "2026-12-31": {
+            "k": "tiada"
+          },
+          "2027-01-01": {
+            "k": "tiada"
+          },
+          "2027-01-02": {
+            "k": "tiada"
+          },
+          "2027-01-03": {
+            "k": "tiada"
+          },
+          "2027-01-04": {
+            "k": "kosong"
+          },
+          "2027-01-05": {
+            "k": "kosong"
+          },
+          "2027-01-06": {
+            "k": "kosong"
+          },
+          "2027-01-07": {
+            "k": "kosong"
+          },
+          "2027-01-08": {
+            "k": "kosong"
+          },
+          "2027-01-09": {
+            "k": "kosong"
+          },
+          "2027-01-10": {
+            "k": "kosong"
+          }
+        },
+        "bakiMasuk": {},
+        "bakiSebelumHariIni": 0
+      }
+    },
+    {
+      "nama": "zikir-tak-terjejas",
+      "amalan": {
+        "id": "z2",
+        "nama": "Zikir selepas solat",
+        "jenis": "zikir",
+        "item": [
+          {
+            "id": "z1",
+            "nama": "Subhanallah 33x"
+          },
+          {
+            "id": "z2",
+            "nama": "Alhamdulillah 33x"
+          },
+          {
+            "id": "z3",
+            "nama": "Allahu Akbar 33x"
+          },
+          {
+            "id": "z4",
+            "nama": "Ayatul Kursi"
+          }
+        ],
+        "warna": 1,
+        "mula": "2026-11-01",
+        "susunan": 1
+      },
+      "log": {
+        "2026-11-26": {
+          "slot": {
+            "subuh": [
+              "z1",
+              "z2",
+              "z3",
+              "z4"
+            ],
+            "zohor": [
+              "z1",
+              "z2",
+              "z3",
+              "z4"
+            ],
+            "asar": [
+              "z1",
+              "z2",
+              "z3",
+              "z4"
+            ],
+            "maghrib": [
+              "z1",
+              "z2",
+              "z3",
+              "z4"
+            ],
+            "isyak": [
+              "z1",
+              "z2",
+              "z3",
+              "z4"
+            ]
+          }
+        },
+        "2026-11-28": {
+          "slot": {
+            "subuh": [
+              "z1",
+              "z2"
+            ]
+          }
+        }
+      },
+      "uzur": [
+        {
+          "id": "u1",
+          "jenis": "haid",
+          "mula": "2026-11-25",
+          "tamat": "2026-11-30"
+        }
+      ],
+      "dari": "2026-11-01",
+      "hingga": "2026-11-30",
+      "jangka": {
+        "petak": {
+          "2026-11-01": {
+            "k": "terlepas"
+          },
+          "2026-11-02": {
+            "k": "terlepas"
+          },
+          "2026-11-03": {
+            "k": "terlepas"
+          },
+          "2026-11-04": {
+            "k": "terlepas"
+          },
+          "2026-11-05": {
+            "k": "terlepas"
+          },
+          "2026-11-06": {
+            "k": "terlepas"
+          },
+          "2026-11-07": {
+            "k": "terlepas"
+          },
+          "2026-11-08": {
+            "k": "terlepas"
+          },
+          "2026-11-09": {
+            "k": "terlepas"
+          },
+          "2026-11-10": {
+            "k": "terlepas"
+          },
+          "2026-11-11": {
+            "k": "terlepas"
+          },
+          "2026-11-12": {
+            "k": "terlepas"
+          },
+          "2026-11-13": {
+            "k": "terlepas"
+          },
+          "2026-11-14": {
+            "k": "terlepas"
+          },
+          "2026-11-15": {
+            "k": "terlepas"
+          },
+          "2026-11-16": {
+            "k": "terlepas"
+          },
+          "2026-11-17": {
+            "k": "terlepas"
+          },
+          "2026-11-18": {
+            "k": "terlepas"
+          },
+          "2026-11-19": {
+            "k": "terlepas"
+          },
+          "2026-11-20": {
+            "k": "terlepas"
+          },
+          "2026-11-21": {
+            "k": "terlepas"
+          },
+          "2026-11-22": {
+            "k": "terlepas"
+          },
+          "2026-11-23": {
+            "k": "terlepas"
+          },
+          "2026-11-24": {
+            "k": "terlepas"
+          },
+          "2026-11-25": {
+            "k": "terlepas"
+          },
+          "2026-11-26": {
+            "k": "penuh"
+          },
+          "2026-11-27": {
+            "k": "terlepas"
+          },
+          "2026-11-28": {
+            "k": "separa",
+            "kadar": 0.1
+          },
+          "2026-11-29": {
+            "k": "terlepas"
+          },
+          "2026-11-30": {
+            "k": "terlepas"
+          }
+        },
+        "bakiMasuk": {},
+        "bakiSebelumHariIni": 0
       }
     }
   ]
