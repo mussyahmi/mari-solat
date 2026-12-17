@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { Moon } from 'lucide-react';
 import { useTeks } from '@/components/BahasaProvider';
 import { useAmalanHariIni } from '@/components/useAmalanHariIni';
+import { useUzur } from '@/components/useUzur';
+import { uzurPada } from '@/lib/uzur';
+import { todayStr } from '@/lib/qada';
 import { LABEL_SLOT, SLOT, type Slot } from '@/lib/amalan';
 import { fasaPada, parseTime, type Fasa, type Waktu, type WaktuSolat } from '@/lib/solat';
 import { palet, WARNA_WAKTU } from '@/lib/aksen';
@@ -104,6 +107,7 @@ export default function HeroLangit({
 }) {
   const t = useTeks(TEKS);
   const { amalan, log, adaAkaun } = useAmalanHariIni();
+  const { senarai: senaraiUzur } = useUzur();
 
   const statik = !!paparan || !seterusnya || !masa;
   // Lengkung hanya memerlukan jarak relatif antara waktu, jadi tarikh asas
@@ -151,11 +155,13 @@ export default function HeroLangit({
 
   // Tanda solat yang sudah ditunaikan — hari ini sahaja.
   const amalanSolat = statik ? undefined : amalan.find(a => a.jenis === 'solat');
-  const ditunai = (amalanSolat && log[amalanSolat.id]?.solat) ?? [];
+  // Hari uzur (haid / nifas): tiada solat ditanda siap dan tiada cincin.
+  const uzurHariIni = !!uzurPada(senaraiUzur, todayStr());
+  const ditunai = uzurHariIni ? [] : (amalanSolat && log[amalanSolat.id]?.solat) ?? [];
   // Cincin kemajuan: hari ini sahaja (bukan semalam atau esok) dan hanya bila log masuk.
   const solatHariIni = amalan.find(a => a.jenis === 'solat');
   const nSolat = (solatHariIni && log[solatHariIni.id]?.solat)?.filter(sl => LIMA.includes(sl)).length ?? 0;
-  const tunjukCincin = !paparan && adaAkaun;
+  const tunjukCincin = !paparan && adaAkaun && !uzurHariIni;
 
 
   const namaZon = zon?.split(' · ').slice(1).join(' · ') || zon;

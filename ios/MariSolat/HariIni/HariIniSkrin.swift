@@ -160,6 +160,8 @@ struct HariIniSkrin: View {
         let kunci = "\(zon)|\(tarikh)"
         let m = kunciMuatan == kunci ? muatan : nil
         let uid = akaun.pengguna?.uid
+        // Hari uzur: tiada cincin dan tiada solat ditanda siap di langit.
+        let uzurHariIni = uid != nil && uzurPada(uzurStor.senarai, hariIni) != nil
         PilSegmen(pilihan: [(-1, T.teks("hari_semalam")), (0, T.teks("hari_ini")), (1, T.teks("hari_esok"))],
                   terpilih: offset, padatMenegak: 6) { offset = $0 }
             .task(id: "\(kunci)|\(model.versi)") {
@@ -174,8 +176,8 @@ struct HariIniSkrin: View {
             VStack(spacing: 12) {
                 KadLangit(hari: hari, offset: offset, sterus: sterus, kini: kini, namaZon: t.namaZon,
                           semalam: m.semalam, esok: m.esok,
-                          ditunai: offset == 0 ? model.status?.solat ?? [] : [],
-                          cincin: offset == 0 && uid != nil ? model.status?.solat.count : nil,
+                          ditunai: offset == 0 && !uzurHariIni ? model.status?.solat ?? [] : [],
+                          cincin: offset == 0 && uid != nil && !uzurHariIni ? model.status?.solat.count : nil,
                           onTukar: onBukaTetapan, onCincin: onBukaJejak)
                 BarisTarikh(hari: hari)
             }
