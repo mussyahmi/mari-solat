@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Check, Pencil } from 'lucide-react';
 import { useTeks } from '@/components/BahasaProvider';
 import { GRADIEN_UTAMA, palet, PALET_UTAMA, WARNA_WAKTU } from '@/lib/aksen';
+import type { JenisUzur } from '@/lib/uzur';
 import { LABEL_SLOT, SLOT, type Amalan, type LogHari, type Slot } from '@/lib/amalan';
 import { parseTime, type WaktuSolat } from '@/lib/solat';
 import { cn } from '@/lib/utils';
@@ -25,6 +26,7 @@ const ms = {
   tajukZikir: (w: string) => `Zikir selepas ${w}`,
   huraianZikir: (a: number, n: number) => `${a} daripada ${n} selesai`,
   siap: 'Siap',
+  uzur: (j: string) => `Uzur (${j})`,
 };
 const en: typeof ms = {
   sekarang: 'now',
@@ -41,6 +43,7 @@ const en: typeof ms = {
   tajukZikir: w => `Zikir after ${w}`,
   huraianZikir: (a, n) => `${a} of ${n} done`,
   siap: 'Done',
+  uzur: j => `Excused (${j})`,
 };
 const TEKS = { ms, en };
 
@@ -79,7 +82,7 @@ function Cincin({ kadar, warna }: { kadar: number; warna: string }) {
  * (mana-mana hari) supaya kedua-duanya menulis rekod yang sama.
  */
 export default function SenaraiSolat({
-  waktu, kini, hariLepas, solat, zikir, logSolat, logZikir, onTulis, onUbahZikir, ciptaSolat, tanpaNotaWaktu, seragam, ringkas,
+  waktu, kini, hariLepas, solat, zikir, logSolat, logZikir, onTulis, onUbahZikir, ciptaSolat, tanpaNotaWaktu, seragam, ringkas, uzur,
 }: {
   waktu: WaktuSolat | null;
   /** Masa sekarang jika tarikh dipaparkan ialah hari ini, selainnya null. */
@@ -100,6 +103,8 @@ export default function SenaraiSolat({
   seragam?: boolean;
   /** Paparan ringkas (halaman utama): tiada butang tanda atau pil zikir — hanya titik apabila solat sudah ditunaikan. */
   ringkas?: boolean;
+  /** Hari uzur (haid / nifas): baris tidak boleh ditanda dan dipaparkan kelabu. */
+  uzur?: JenisUzur;
 }) {
   const t = useTeks(TEKS);
   const [buka, setBuka] = useState<Slot | null>(null);
@@ -112,6 +117,7 @@ export default function SenaraiSolat({
   const sudahMasuk = (sl: Slot) => hariLepas || !waktu || !kini || parseTime(waktu[sl], kini) <= kini;
 
   const togolSolat = async (sl: Slot) => {
+    if (uzur) return;
     if (!sudahMasuk(sl)) { toast(t.belumMasuk(LABEL_SLOT[sl])); return; }
     // Tiada amalan solat lagi: cipta dahulu, kemudian rekod waktu ini.
     const a = solat ?? await ciptaSolat?.();
@@ -131,6 +137,9 @@ export default function SenaraiSolat({
   // kad tidak tersepit apabila diletakkan dalam lajur yang sempit.
   return (
     <div className="@container">
+    {uzur && (
+      <p className="mb-2 inline-flex rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">{t.uzur(uzur)}</p>
+    )}
     <div className="grid gap-2 @md:grid-cols-2 @xl:grid-cols-3 @4xl:grid-cols-5">
       {SLOT.map(sl => {
         const w = seragam ? PALET_UTAMA : palet(WARNA_WAKTU[sl]);
@@ -167,9 +176,11 @@ export default function SenaraiSolat({
                 )}
               </div>
 
-              {!ringkas && (solat || ciptaSolat) && (
+              {!ringkas && (solat || ciptaSolat || uzur) && (
                 <button
                   type="button"
+                  disabled={!!uzur}
+                  aria-disabled={!!uzur}
                   onClick={() => togolSolat(sl)}
                   aria-label={t.tanda(LABEL_SLOT[sl])}
                   aria-pressed={sudah}

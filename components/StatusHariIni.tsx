@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { ArrowRight, BookOpen, Check, ListChecks, Sparkles } from 'lucide-react';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { useAmalanHariIni } from '@/components/useAmalanHariIni';
+import { useUzur } from '@/components/useUzur';
+import { uzurPada } from '@/lib/uzur';
+import { todayStr } from '@/lib/qada';
 import { palet, WARNA_WAKTU } from '@/lib/aksen';
 import { adalahQuran, LABEL_SLOT, SLOT, slotLengkap, unitPapar, type Slot } from '@/lib/amalan';
 import { parseTime, type WaktuSolat } from '@/lib/solat';
@@ -21,6 +24,7 @@ const ms = {
   kemasKini: 'Kemas kini di Jejak Ibadah',
   logMasuk: 'Log masuk untuk menjejak solat, zikir dan bacaan Al-Quran anda.',
   mula: 'Buka Jejak Ibadah',
+  uzur: (j: string) => `Uzur (${j})`,
 };
 const en: typeof ms = {
   tajuk: "Today's status",
@@ -33,6 +37,7 @@ const en: typeof ms = {
   kemasKini: 'Update in Ibadah Tracker',
   logMasuk: 'Sign in to track your solat, zikir and Quran reading.',
   mula: 'Open Ibadah Tracker',
+  uzur: j => `Excused (${j})`,
 };
 const TEKS = { ms, en };
 
@@ -57,6 +62,8 @@ export default function StatusHariIni({ waktu, kini, sembunyiLogMasuk = false }:
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
   const { amalan, log, adaAkaun } = useAmalanHariIni();
+  const { senarai: senaraiUzur } = useUzur();
+  const uzur = uzurPada(senaraiUzur, todayStr());
 
   const solat = amalan.find(a => a.jenis === 'solat');
   const zikir = amalan.find(a => a.jenis === 'zikir');
@@ -67,7 +74,7 @@ export default function StatusHariIni({ waktu, kini, sembunyiLogMasuk = false }:
   const zikirSiap = SLOT.filter(sl => slotLengkap(logZikir ? { ...logZikir, n: nZikir } : logZikir, sl, nZikir));
   const halaman = quran ? log[quran.id]?.jumlah ?? 0 : 0;
   const quranSiap = !!quran && halaman >= (quran.sasaran ?? 1);
-  const kiniSlot = semasa(waktu, kini);
+  const kiniSlot = uzur ? null : semasa(waktu, kini);
 
   const kepala = (
     <h2 className="mb-4 flex items-center gap-3">
@@ -110,17 +117,18 @@ export default function StatusHariIni({ waktu, kini, sembunyiLogMasuk = false }:
       <div className="kad divide-y divide-border/50 p-5">
         {baris(
           t.solat,
-          `${ditunai.length}/${SLOT.length}`,
+          uzur ? t.uzur(uzur.jenis) : `${ditunai.length}/${SLOT.length}`,
           // Lima lencana sebaris, sama lebar — tidak terbalut ke baris kedua.
           <div className="grid grid-cols-5 gap-1">
             {SLOT.map(sl => {
               const w = palet(WARNA_WAKTU[sl]);
-              const sudah = ditunai.includes(sl);
+              const sudah = !uzur && ditunai.includes(sl);
               return (
                 <span
                   key={sl}
                   className={cn(
                     'flex min-w-0 items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[11px] font-medium sm:gap-1 sm:text-xs',
+                    uzur && 'opacity-55',
                     sudah ? cn(w.lembut, w.teks) : 'border border-dashed border-border text-muted-foreground',
                     kiniSlot === sl && !sudah && 'border-solid'
                   )}

@@ -28,6 +28,10 @@ import BorangAmalan from './BorangAmalan';
 import { adalahLalai, pastikanLalai } from '@/lib/amalan-lalai';
 import KadQuran from '@/components/KadQuran';
 import SenaraiSolat from '@/components/SenaraiSolat';
+import ButangUzur from '@/components/ButangUzur';
+import { useUzur } from '@/components/useUzur';
+import { hariTerakhir, uzurPada, type Uzur } from '@/lib/uzur';
+import Link from 'next/link';
 import { useWaktuTarikh } from '@/components/useWaktuTarikh';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 
@@ -147,6 +151,8 @@ const ms = {
   buatAsal: 'Buat asal',
   solatBelum: 'Solat 5 waktu belum dijejak. Tambahkannya untuk menanda setiap waktu dan melihatnya dalam jadual pencapaian.',
   tambahSolat: 'Tambah Solat 5 waktu',
+  notaHariTerakhir: 'Jika uzur anda tamat dalam waktu sesuatu solat, solat itu masih perlu ditunaikan.',
+  qadaSolat: 'Qada Solat',
 };
 const en: typeof ms = {
   hariIni: 'Today',
@@ -242,6 +248,8 @@ const en: typeof ms = {
   buatAsal: 'Undo',
   solatBelum: "Your five daily prayers aren't tracked yet. Add them to tick each prayer and see them in your progress table.",
   tambahSolat: 'Add five daily prayers',
+  notaHariTerakhir: "If your period ended within a prayer's time, that prayer is still due.",
+  qadaSolat: 'Qada Solat',
 };
 const TEKS = { ms, en };
 type Teks = typeof ms;
@@ -277,9 +285,9 @@ const lengkap = (p?: Petak) => p?.k === 'penuh' || p?.k === 'qada';
 
 /** Hari berturut-turut yang lengkap, berakhir hari ini (atau semalam jika
     hari ini belum selesai — hari yang belum berakhir tidak memutuskannya). */
-function berturut(a: Amalan, log: LogTahun, hariIni: string) {
+function berturut(a: Amalan, log: LogTahun, hariIni: string, uzur: Uzur[]) {
   const dari = tambahHari(hariIni, -400) < a.mula ? a.mula : tambahHari(hariIni, -400);
-  const { petak } = nilai(a, log, dari, hariIni, hariIni);
+  const { petak } = nilai(a, log, dari, hariIni, hariIni, uzur);
   let n = 0;
   for (let s = hariIni; s >= dari; s = tambahHari(s, -1)) {
     const p = petak[s];
@@ -293,6 +301,7 @@ function berturut(a: Amalan, log: LogTahun, hariIni: string) {
 
 export default function AmalanPage() {
   const { user, memuat, masuk } = useAkaun();
+  const { senarai: uzur } = useUzur();
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
   const [hariIni, setHariIni] = useState(todayStr);
@@ -495,12 +504,15 @@ export default function AmalanPage() {
   }
 
   const senarai = susunAmalan(amalan ?? []);
-  const perluHariIni = senarai.filter(a => dijadualkan(a, dipilih));
-  const amalanSolat = perluHariIni.find(a => a.jenis === 'solat');
+  const perluHariIni = senarai.filter(a => dijadualkan(a, dipilih, uzur));
+  const uzurHari = uzurPada(uzur, dipilih);
+  // Pada hari uzur Solat tidak dijadualkan, tetapi bahagiannya tetap dipaparkan (kelabu).
+  const amalanSolat = uzurHari ? senarai.find(a => a.jenis === 'solat') : perluHariIni.find(a => a.jenis === 'solat');
+  const hariAkhirUzur = hariTerakhir(uzur, dipilih);
   const awalRekod = senarai.reduce((m, a) => (a.mula < m ? a.mula : m), hariIni);
 
   // Penilaian setiap amalan untuk julat yang dipaparkan.
-  const nilaian = senarai.map(a => ({ a, ...nilai(a, log[a.id] ?? {}, dari, hingga, hariIni) }));
+  const nilaian = senarai.map(a => ({ a, ...nilai(a, log[a.id] ?? {}, dari, hingga, hariIni, uzur) }));
 
   // Grid keseluruhan: purata semua amalan yang perlu pada hari itu.
   const keseluruhan: Record<string, Petak> = {};
@@ -612,9 +624,9 @@ export default function AmalanPage() {
               dipilih={dipilih}
               onPilih={setDipilih}
               status={s => {
-                const perlu = senarai.filter(a => dijadualkan(a, s));
+                const perlu = senarai.filter(a => dijadualkan(a, s, uzur));
                 if (perlu.length === 0) return null;
-                const siap = perlu.filter(a => lengkap(nilai(a, log[a.id] ?? {}, s, s, hariIni).petak[s])).length;
+                const siap = perlu.filter(a => lengkap(nilai(a, log[a.id] ?? {}, s, s, hariIni, uzur).petak[s])).length;
                 return siap / perlu.length;
               }}
             />
@@ -627,7 +639,7 @@ export default function AmalanPage() {
 
             {/* Ringkasan hari: berapa amalan sudah lengkap, dalam jalur kecerunan tema. */}
             {perluHariIni.length > 0 && (() => {
-              const siapHari = perluHariIni.filter(a => lengkap(nilai(a, log[a.id] ?? {}, dipilih, dipilih, hariIni).petak[dipilih])).length;
+              const siapHari = perluHariIni.filter(a => lengkap(nilai(a, log[a.id] ?? {}, dipilih, dipilih, hariIni, uzur).petak[dipilih])).length;
               const semua = siapHari === perluHariIni.length;
               return (
                 <div className="relative mt-5 overflow-hidden rounded-3xl p-5 text-foreground shadow-[var(--bayang-kad)]" style={{ background: GRADIEN_PELANGI }}>
@@ -652,7 +664,13 @@ export default function AmalanPage() {
               {/* Setiap amalan ialah bahagian bertajuk dalam satu senarai — amalan
                   baharu sentiasa mendapat tajuk dan tempatnya sendiri. */}
               <section>
-                <TajukBahagian Ikon={Clock3} lalai>{amalanSolat?.nama ?? t.tajukSolat}</TajukBahagian>
+                <div className="flex flex-wrap items-start justify-between gap-x-3">
+                  <div className="min-w-0 flex-1">
+                    <TajukBahagian Ikon={Clock3} lalai>{amalanSolat?.nama ?? t.tajukSolat}</TajukBahagian>
+                  </div>
+                  {user && <div className="mb-3"><ButangUzur hariIni={hariIni} /></div>}
+                </div>
+                <div className={cn(uzurHari && 'opacity-55')}>
                 <SenaraiSolat
                   waktu={waktuDipilih}
                   kini={dipilih === hariIni ? new Date() : null}
@@ -660,13 +678,21 @@ export default function AmalanPage() {
                   solat={amalanSolat}
                   logSolat={amalanSolat ? log[amalanSolat.id]?.[dipilih] : undefined}
                   onTulis={(a, isi) => tulis(a, dipilih, isi)}
-                  ciptaSolat={senarai.some(a => a.jenis === 'solat') ? undefined : ciptaSolat}
+                  ciptaSolat={uzurHari || senarai.some(a => a.jenis === 'solat') ? undefined : ciptaSolat}
+                  uzur={uzurHari?.jenis}
                   seragam
                 />
+                </div>
+                {hariAkhirUzur && (
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    {t.notaHariTerakhir}{' '}
+                    <Link href="/qada-solat" className="font-semibold text-primary underline underline-offset-4">{t.qadaSolat}</Link>
+                  </p>
+                )}
               </section>
               {/* Semua amalan, mengikut susunan — amalan baharu sentiasa di hujung.
                   Yang tidak dijadualkan hari ini tetap kelihatan, dipudarkan. */}
-              {senarai.filter(a => a.jenis !== 'solat').map(a => !dijadualkan(a, dipilih) ? (
+              {senarai.filter(a => a.jenis !== 'solat').map(a => !dijadualkan(a, dipilih, uzur) ? (
                 <section key={`${a.id}-${dipilih}`} className="opacity-55">
                   <TajukBahagian a={a} Ikon={IKON_JENIS[a.jenis]} lalai={adalahLalai(a)} onBuang={adalahLalai(a) ? undefined : () => setSahPadam(a)} labelBuang={t.padamAmalan(a.nama)}>{a.nama}</TajukBahagian>
                   <BingkaiAmalan a={a}>
@@ -761,7 +787,7 @@ export default function AmalanPage() {
               const pilih = (d: string) => { setDipilih(d); setTab('hariIni'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
               const ringkasan = (baris: (typeof semuaBaris)[number]) => {
                 const { perlu, siap } = kira(baris.petak);
-                const streak = baris.amalan ? berturut(baris.amalan, log[baris.amalan.id] ?? {}, hariIni) : 0;
+                const streak = baris.amalan ? berturut(baris.amalan, log[baris.amalan.id] ?? {}, hariIni, uzur) : 0;
                 return (
                   <>
                     {perlu > 0 ? t.ringkas(siap, perlu) : t.belumRekod}
