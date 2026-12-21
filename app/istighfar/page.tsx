@@ -104,6 +104,13 @@ export default function IstighfarPage() {
     setKeadaan('jalan');
   };
 
+  const ketikBulatan = () => {
+    if (keadaan === 'sedia' || keadaan === 'siap') mula();
+    else setKeadaan(keadaan === 'jalan' ? 'jeda' : 'jalan');
+  };
+  const labelBulatan =
+    keadaan === 'jalan' ? t.jeda : keadaan === 'jeda' ? t.sambung : keadaan === 'siap' ? t.ulang : t.mula;
+
   const jumlah = tempoh / NAFAS;
   const dalamNafas = berlalu % NAFAS;
   const fasa: 'masuk' | 'keluar' = dalamNafas < MASUK ? 'masuk' : 'keluar';
@@ -141,8 +148,19 @@ export default function IstighfarPage() {
           </div>
         )}
 
-        {/* Bulatan nafas */}
-        <div className="relative my-10 flex size-72 items-center justify-center sm:size-80">
+        {/* Bulatan nafas. Saiznya mengikut tinggi skrin supaya butang Mula
+            sentiasa kelihatan di atas bar bawah tanpa menatal, dan bulatan
+            itu sendiri juga butang utama (mula, jeda, sambung, ulang). */}
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label={labelBulatan}
+          onClick={ketikBulatan}
+          onKeyDown={e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ketikBulatan(); }
+          }}
+          className="relative my-6 flex size-[clamp(12.5rem,calc(100svh-38rem),18rem)] cursor-pointer select-none items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:size-[clamp(12.5rem,calc(100svh-38rem),20rem)]"
+        >
           <div
             className="absolute inset-0 rounded-full bg-w2-lembut"
             style={{ transform: `scale(${Math.min(skala + 0.12, 1)})`, opacity: 0.6 }}
