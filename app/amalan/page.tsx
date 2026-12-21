@@ -15,7 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { spring } from '@/lib/motion';
 import { isInAppBrowser, cn } from '@/lib/utils';
 import { todayStr } from '@/lib/qada';
-import { BULAN, BULAN_PENDEK, HARI, HARI_PENDEK, bahasaSemasa, teksSemasa, type Bahasa } from '@/lib/bahasa';
+import { BULAN, HARI, HARI_PENDEK, bahasaSemasa, teksSemasa, type Bahasa } from '@/lib/bahasa';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { bacaCacheWaktu, parseTime } from '@/lib/solat';
 import {
@@ -23,14 +23,17 @@ import {
   SLOT, slotLengkap, tambahHari, tarikhKe, teksJadual,
   adalahQuran, idBaru, susunAmalan, solatBaru, unitPapar, warnaAmalan, type Amalan, type ItemZikir, type LogHari, type LogTahun, type Petak, type Slot,
 } from '@/lib/amalan';
-import GridAmalan, { gayaPetak, julat, kelasPetak, MatriksAmalan, type Paparan } from './GridAmalan';
+import GridAmalan, { gayaPetak, kelasPetak, MatriksAmalan } from './GridAmalan';
+import {
+  berturut, julat, kadarSimpan, keseluruhan as ringkasanKeseluruhan, kira, lengkap, tajukJulat, type Paparan,
+} from '@/lib/ringkasan';
 import BorangAmalan from './BorangAmalan';
 import { adalahLalai, pastikanLalai } from '@/lib/amalan-lalai';
 import KadQuran from '@/components/KadQuran';
 import SenaraiSolat from '@/components/SenaraiSolat';
 import ButangUzur from '@/components/ButangUzur';
 import { useUzur } from '@/components/useUzur';
-import { hariSelepasUzur, uzurPada, type Uzur } from '@/lib/uzur';
+import { hariSelepasUzur, uzurPada } from '@/lib/uzur';
 import Link from 'next/link';
 import { useWaktuTarikh } from '@/components/useWaktuTarikh';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -272,33 +275,6 @@ function teksTarikh(s: string, hariIni: string, bahasa: Bahasa, t: Teks) {
   return { label, tarikh };
 }
 
-function tajukJulat(paparan: Paparan, dari: string, hingga: string, bahasa: Bahasa) {
-  const a = tarikhKe(dari);
-  const b = tarikhKe(hingga);
-  const pendek = BULAN_PENDEK[bahasa];
-  if (paparan === 'tahun') return String(a.getFullYear());
-  if (paparan === 'bulan') return `${BULAN[bahasa][a.getMonth()]} ${a.getFullYear()}`;
-  return `${a.getDate()} ${pendek[a.getMonth()]} – ${b.getDate()} ${pendek[b.getMonth()]}`;
-}
-
-const lengkap = (p?: Petak) => p?.k === 'penuh' || p?.k === 'qada';
-
-/** Hari berturut-turut yang lengkap, berakhir hari ini (atau semalam jika
-    hari ini belum selesai — hari yang belum berakhir tidak memutuskannya). */
-function berturut(a: Amalan, log: LogTahun, hariIni: string, uzur: Uzur[]) {
-  const dari = tambahHari(hariIni, -400) < a.mula ? a.mula : tambahHari(hariIni, -400);
-  const { petak } = nilai(a, log, dari, hariIni, hariIni, uzur);
-  let n = 0;
-  for (let s = hariIni; s >= dari; s = tambahHari(s, -1)) {
-    const p = petak[s];
-    if (!p || p.k === 'tiada') continue;
-    if (lengkap(p)) n++;
-    else if (s === hariIni) continue;
-    else break;
-  }
-  return n;
-}
-
 export default function AmalanPage() {
   const { user, memuat, masuk } = useAkaun();
   const { senarai: uzur } = useUzur();
@@ -520,28 +496,7 @@ export default function AmalanPage() {
   // Penilaian setiap amalan untuk julat yang dipaparkan.
   const nilaian = senarai.map(a => ({ a, ...nilai(a, log[a.id] ?? {}, dari, hingga, hariIni, uzur) }));
 
-  // Grid keseluruhan: purata semua amalan yang perlu pada hari itu.
-  const keseluruhan: Record<string, Petak> = {};
-  for (let s = dari; s <= hingga; s = tambahHari(s, 1)) {
-    const hari = nilaian.map(n => n.petak[s]).filter(p => p && p.k !== 'tiada') as Petak[];
-    if (hari.length === 0) { keseluruhan[s] = { k: 'tiada' }; continue; }
-    const skor = hari.reduce((t, p) => t + (lengkap(p) ? 1 : p.k === 'separa' ? p.kadar : 0), 0) / hari.length;
-    if (skor >= 1) keseluruhan[s] = hari.some(p => p.k === 'qada') ? { k: 'qada', dilunas: 0 } : { k: 'penuh' };
-    else if (skor > 0) keseluruhan[s] = { k: 'separa', kadar: skor };
-    else keseluruhan[s] = s < hariIni ? { k: 'terlepas' } : { k: 'kosong' };
-  }
-
-  const kira = (petak: Record<string, Petak>) => {
-    let perlu = 0, siap = 0;
-    for (const [s, p] of Object.entries(petak)) {
-      if (p.k === 'tiada' || s > hariIni) continue;
-      // Hari ini hanya dikira apabila sudah lengkap — ia belum berakhir.
-      if (s === hariIni && !lengkap(p)) continue;
-      perlu++;
-      if (lengkap(p)) siap++;
-    }
-    return { perlu, siap };
-  };
+  const keseluruhan = ringkasanKeseluruhan(nilaian.map(n => n.petak), dari, hingga, hariIni);
 
   return (
     <motion.main className="mx-auto w-full max-w-7xl px-5 pb-16 pt-4 lg:px-10">
@@ -755,16 +710,13 @@ export default function AmalanPage() {
             </div>
 
             {(() => {
-              const semua = kira(keseluruhan);
-              const jumlah = nilaian.reduce((acc, n) => {
-                const k = kira(n.petak);
-                return { perlu: acc.perlu + k.perlu, siap: acc.siap + k.siap };
-              }, { perlu: 0, siap: 0 });
+              const semua = kira(keseluruhan, hariIni);
+              const kadar = kadarSimpan(nilaian.map(n => kira(n.petak, hariIni)));
               const sasaran = senarai.find(adalahQuran);
               const baki = sasaran ? bakiSebelum(sasaran, log[sasaran.id] ?? {}, tambahHari(hariIni, 1), hariIni) : null;
               const stat: [React.ReactNode, string, number][] = [
                 [<>{semua.siap}<span className="opacity-50"> / {semua.perlu}</span></>, t.statHariLengkap, 0],
-                [`${jumlah.perlu ? Math.round((jumlah.siap / jumlah.perlu) * 100) : 0}%`, t.statKadar, 1],
+                [`${kadar}%`, t.statKadar, 1],
               ];
               if (sasaran && baki !== null) stat.push([baki, t.statBaki(unitPapar(sasaran.unit, bahasa, baki)), 4]);
               return (
@@ -793,7 +745,7 @@ export default function AmalanPage() {
               // Menekan hari dalam ringkasan membuka tab Hari ini pada tarikh itu.
               const pilih = (d: string) => { setDipilih(d); setTab('hariIni'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
               const ringkasan = (baris: (typeof semuaBaris)[number]) => {
-                const { perlu, siap } = kira(baris.petak);
+                const { perlu, siap } = kira(baris.petak, hariIni);
                 const streak = baris.amalan ? berturut(baris.amalan, log[baris.amalan.id] ?? {}, hariIni, uzur) : 0;
                 return (
                   <>

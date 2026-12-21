@@ -6,9 +6,12 @@ process.env.TZ = 'Asia/Kuala_Lumpur';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import {
   nilai, bakiSebelum, tambahHari, teksJadual, TEKS_JADUAL, SASARAN_SYAWAL,
-  type Amalan, type Jadual, type LogTahun, type Nilaian,
+  type Amalan, type Jadual, type LogTahun, type Nilaian, type Petak, type Slot,
 } from '@/lib/amalan';
 import { HARI } from '@/lib/bahasa';
+import {
+  berturut, julat, kadarSimpan, keseluruhan, kira, tajukJulat, type Paparan,
+} from '@/lib/ringkasan';
 import { ILMU } from '@/lib/ilmu';
 import { PRESETS } from '@/lib/tasbih';
 import { CHANGELOG } from '@/lib/changelog';
@@ -338,6 +341,245 @@ const fixturJadual = {
   }))),
 };
 
+/* ── ringkasan.json ────────────────────────────────────────────────── */
+// Pembantu Pencapaian (lib/ringkasan.ts). Kes keseluruhan dan berturut bermula
+// dari data mentah (amalan, log, uzur) dan menjalankan `nilai` dahulu, jadi
+// Hijri (ofset 0, seperti amalan.json), uzur dan jadual semuanya diuji.
+const RINGKASAN_JULAT: [Paparan, number, string][] = [
+  ['minggu', 0, HARI_INI], // Isn 30 Nov - Ahd 6 Dis: merentas bulan
+  ['minggu', 1, HARI_INI],
+  ['minggu', 5, HARI_INI],
+  ['minggu', 0, '2027-01-02'], // Isn 28 Dis - Ahd 3 Jan: merentas tahun
+  ['minggu', 1, '2027-01-02'],
+  ['minggu', 0, '2026-12-06'], // hari ini Ahad: minggu berakhir hari ini
+  ['bulan', 0, HARI_INI],
+  ['bulan', 1, HARI_INI],
+  ['bulan', 10, HARI_INI], // Februari 2026
+  ['bulan', 0, '2027-01-02'],
+  ['bulan', 1, '2027-03-31'], // Februari 2027
+  ['tahun', 0, HARI_INI],
+  ['tahun', 1, HARI_INI],
+  ['tahun', 0, '2027-01-02'],
+];
+const RINGKASAN_TAJUK: [Paparan, string, string][] = [
+  ['minggu', '2026-11-30', '2026-12-06'],
+  ['minggu', '2026-12-28', '2027-01-03'],
+  ['bulan', '2026-12-01', '2026-12-31'],
+  ['bulan', '2026-02-01', '2026-02-28'],
+  ['tahun', '2026-01-01', '2026-12-31'],
+  ['tahun', '2025-01-01', '2025-12-31'],
+];
+
+const LOG_SEDEKAH = (nama: string, mula: string, sasaran: number): Amalan =>
+  ({ id: nama, nama: 'Sedekah', jenis: 'sasaran', sasaran, unit: 'kali', warna: 3, mula, susunan: 3 });
+const S = (id: string, jenis: Uzur['jenis'], mula: string, tamat: string): Uzur => ({ id, jenis, mula, tamat });
+
+type KesBerturut = { nama: string; amalan: Amalan; log: LogTahun; uzur: Uzur[]; hariIni: string };
+const kesBerturut: KesBerturut[] = [
+  {
+    // hari ini baru separuh: dikira dari semalam (3 hari)
+    nama: 'hari-ini-belum-lengkap',
+    amalan: LOG_SEDEKAH('b1', '2026-11-20', 2),
+    log: gabung({ '2026-11-28': jumlah(0), '2026-11-29': jumlah(2), '2026-11-30': jumlah(3), '2026-12-01': jumlah(2), '2026-12-02': jumlah(1) }),
+    uzur: [], hariIni: HARI_INI,
+  },
+  {
+    // hari ini kosong langsung: tetap tidak memutuskan
+    nama: 'hari-ini-tiada-log',
+    amalan: LOG_SEDEKAH('b2', '2026-11-20', 2),
+    log: gabung({ '2026-11-29': jumlah(2), '2026-11-30': jumlah(2), '2026-12-01': jumlah(2) }),
+    uzur: [], hariIni: HARI_INI,
+  },
+  {
+    // 28 Nov tiada log memutuskan: hanya 4 hari terakhir (hari ini lengkap)
+    nama: 'jurang-memutuskan',
+    amalan: LOG_SEDEKAH('b3', '2026-11-20', 2),
+    log: gabung({ '2026-11-25': jumlah(2), '2026-11-26': jumlah(2), '2026-11-27': jumlah(2), '2026-11-29': jumlah(2), '2026-11-30': jumlah(2), '2026-12-01': jumlah(2), '2026-12-02': jumlah(2) }),
+    uzur: [], hariIni: HARI_INI,
+  },
+  {
+    // sebahagian (separa) semalam memutuskan
+    nama: 'separa-memutuskan',
+    amalan: LOG_SEDEKAH('b4', '2026-11-20', 2),
+    log: gabung({ '2026-11-29': jumlah(2), '2026-11-30': jumlah(1), '2026-12-01': jumlah(2), '2026-12-02': jumlah(2) }),
+    uzur: [], hariIni: HARI_INI,
+  },
+  {
+    // Isnin dan Khamis: hari lain tiada dan dilangkau; Isnin 16 Nov terlepas memutuskan
+    nama: 'jadual-hari-langkau-tiada',
+    amalan: { id: 'b5', nama: 'Puasa Isnin Khamis', jenis: 'jadual', jadual: { jenis: 'hari', hari: [1, 4] }, warna: 4, mula: '2026-11-10', susunan: 4 },
+    log: gabung({ '2026-11-19': { selesai: true }, '2026-11-23': { selesai: true }, '2026-11-26': { selesai: true }, '2026-11-30': { selesai: true } }),
+    uzur: [], hariIni: HARI_INI,
+  },
+  {
+    // jadual Hijri: hari lain tiada. Hari ini (25 Nov) ialah hari jadual dan lengkap.
+    nama: 'jadual-hijri',
+    amalan: { id: 'b6', nama: 'Puasa Ayyamul Bidh', jenis: 'jadual', jadual: { jenis: 'hijri', tarikh: [13, 14, 15] }, warna: 5, mula: '2026-10-01', susunan: 5 },
+    log: gabung({ '2026-11-23': { selesai: true }, '2026-11-24': { selesai: true }, '2026-11-25': { selesai: true } }),
+    uzur: [], hariIni: '2026-11-25',
+  },
+  {
+    // Quran: hari melunaskan baki (qada) dikira lengkap
+    nama: 'hari-qada-dikira',
+    amalan: { id: 'b7', nama: 'Membaca Al-Quran', jenis: 'sasaran', sasaran: 2, unit: 'muka surat', quran: true, warna: 0, mula: '2026-11-20', susunan: 2 },
+    log: gabung({ '2026-11-20': jumlah(1), '2026-11-21': jumlah(2), '2026-11-22': jumlah(2), '2026-11-23': jumlah(4), '2026-11-24': jumlah(2), '2026-11-25': jumlah(3) }),
+    uzur: [], hariIni: '2026-11-25',
+  },
+  {
+    // mula 28 Nov di dalam tetingkap 400 hari: tidak mengira sebelum mula
+    nama: 'mula-dalam-tetingkap',
+    amalan: LOG_SEDEKAH('b8', '2026-11-28', 1),
+    log: gabung({ '2026-11-26': jumlah(5), '2026-11-27': jumlah(5), '2026-11-28': jumlah(1), '2026-11-29': jumlah(1), '2026-11-30': jumlah(1), '2026-12-01': jumlah(1), '2026-12-02': jumlah(1) }),
+    uzur: [], hariIni: HARI_INI,
+  },
+  {
+    // mula lebih 400 hari ke belakang: tetingkap dihadkan 400 hari
+    nama: 'tetingkap-400-hari',
+    amalan: LOG_SEDEKAH('b9', '2025-01-01', 1),
+    log: gabung(
+      Object.fromEntries(Array.from({ length: 450 }, (_, i) => [tambahHari(HARI_INI, -i), jumlah(1)])),
+    ),
+    uzur: [], hariIni: HARI_INI,
+  },
+  {
+    // Solat dengan uzur 25-30 Nov (tiada) dilangkau: 2 Dis, 1 Dis dan 24 Nov
+    nama: 'uzur-dilangkau',
+    amalan: { id: 'b10', nama: 'Solat 5 waktu', jenis: 'solat', warna: 2, mula: '2026-11-22', susunan: 0 },
+    log: gabung({
+      '2026-11-22': { solat: ['subuh', 'zohor', 'asar', 'maghrib', 'isyak'] },
+      '2026-11-23': { solat: ['subuh'] },
+      '2026-11-24': { solat: ['subuh', 'zohor', 'asar', 'maghrib', 'isyak'] },
+      '2026-11-27': { solat: ['subuh', 'zohor', 'asar', 'maghrib', 'isyak'] },
+      '2026-12-01': { solat: ['subuh', 'zohor', 'asar', 'maghrib', 'isyak'] },
+      '2026-12-02': { solat: ['subuh', 'zohor', 'asar', 'maghrib', 'isyak'] },
+    }),
+    uzur: [S('u1', 'haid', '2026-11-25', '2026-11-30')], hariIni: HARI_INI,
+  },
+  { nama: 'tiada-rekod', amalan: LOG_SEDEKAH('b11', HARI_INI, 2), log: {}, uzur: [], hariIni: HARI_INI },
+].map(k => k as KesBerturut);
+
+type KesKeseluruhan = {
+  nama: string; amalan: Amalan[]; log: Record<string, LogTahun>; uzur: Uzur[];
+  dari: string; hingga: string; hariIni: string;
+};
+const aSedekah: Amalan = { id: 'k1', nama: 'Sedekah', jenis: 'sasaran', sasaran: 2, unit: 'kali', warna: 3, mula: '2026-11-20', susunan: 3 };
+const aSolat: Amalan = { id: 'k2', nama: 'Solat 5 waktu', jenis: 'solat', warna: 2, mula: '2026-11-20', susunan: 0 };
+const aZikir: Amalan = { id: 'k3', nama: 'Zikir selepas solat', jenis: 'zikir', item: item4, warna: 1, mula: '2026-11-20', susunan: 1 };
+const aQuran: Amalan = { id: 'k4', nama: 'Membaca Al-Quran', jenis: 'sasaran', sasaran: 2, unit: 'muka surat', quran: true, warna: 0, mula: '2026-11-20', susunan: 2 };
+const aIsnKhamis: Amalan = { id: 'k5', nama: 'Puasa Isnin Khamis', jenis: 'jadual', jadual: { jenis: 'hari', hari: [1, 4] }, warna: 4, mula: '2026-11-20', susunan: 4 };
+const aHijri: Amalan = { id: 'k6', nama: 'Puasa Ayyamul Bidh', jenis: 'jadual', jadual: { jenis: 'hijri', tarikh: [13, 14, 15] }, warna: 5, mula: '2026-11-20', susunan: 5 };
+const semuaSolat: Slot[] = ['subuh', 'zohor', 'asar', 'maghrib', 'isyak'];
+const zikirPenuh = { slot: { subuh: slotPenuh(4), zohor: slotPenuh(4), asar: slotPenuh(4), maghrib: slotPenuh(4), isyak: slotPenuh(4) } };
+const kesKeseluruhan: KesKeseluruhan[] = [
+  {
+    // sasaran + solat + zikir: penuh, separa pelbagai kadar, terlepas, hari ini separa, masa depan kosong
+    nama: 'campuran-sasaran-solat-zikir',
+    amalan: [aSedekah, aSolat, aZikir],
+    log: {
+      k1: gabung({ '2026-11-28': jumlah(2), '2026-11-29': jumlah(1), '2026-11-30': jumlah(2), '2026-12-01': jumlah(2), '2026-12-02': jumlah(1) }),
+      k2: gabung({
+        '2026-11-28': { solat: semuaSolat }, '2026-11-29': { solat: ['subuh', 'zohor'] },
+        '2026-11-30': { solat: semuaSolat }, '2026-12-01': { solat: ['subuh', 'zohor', 'asar', 'maghrib'] },
+      }),
+      k3: gabung({ '2026-11-28': zikirPenuh, '2026-11-30': zikirPenuh, '2026-12-02': { slot: { subuh: slotPenuh(4) } } }),
+    },
+    uzur: [], dari: '2026-11-26', hingga: '2026-12-05', hariIni: HARI_INI,
+  },
+  {
+    // hari melunaskan baki Quran menjadikan baris keseluruhan qada
+    nama: 'hari-qada',
+    amalan: [aQuran, aSedekah],
+    log: {
+      k4: gabung({ '2026-11-20': jumlah(1), '2026-11-21': jumlah(2), '2026-11-22': jumlah(2), '2026-11-23': jumlah(4), '2026-11-24': jumlah(2) }),
+      k1: gabung({ '2026-11-20': jumlah(2), '2026-11-21': jumlah(2), '2026-11-22': jumlah(2), '2026-11-23': jumlah(2), '2026-11-24': jumlah(1) }),
+    },
+    uzur: [], dari: '2026-11-20', hingga: '2026-11-26', hariIni: HARI_INI,
+  },
+  {
+    // uzur 25-30 Nov: Solat tiada; dengan Sedekah, hari itu ikut Sedekah sahaja
+    nama: 'uzur-bersama-sedekah',
+    amalan: [aSolat, aSedekah],
+    log: {
+      k2: gabung({ '2026-11-24': { solat: semuaSolat }, '2026-11-26': { solat: ['subuh'] }, '2026-12-01': { solat: semuaSolat } }),
+      k1: gabung({ '2026-11-24': jumlah(2), '2026-11-27': jumlah(2), '2026-11-28': jumlah(1) }),
+    },
+    uzur: [S('u1', 'haid', '2026-11-25', '2026-11-30')], dari: '2026-11-22', hingga: '2026-12-02', hariIni: HARI_INI,
+  },
+  {
+    // Solat sahaja semasa uzur: tiada penuh, bukan terlepas
+    nama: 'uzur-solat-sahaja',
+    amalan: [aSolat],
+    log: { k2: gabung({ '2026-11-24': { solat: semuaSolat }, '2026-11-26': { solat: ['subuh'] } }) },
+    uzur: [S('u1', 'haid', '2026-11-25', '2026-11-30')], dari: '2026-11-22', hingga: '2026-12-02', hariIni: HARI_INI,
+  },
+  {
+    // jadual Isnin/Khamis dan Hijri sahaja: hari yang tiada kedua-duanya menjadi tiada
+    nama: 'jadual-sahaja-hari-lain-tiada',
+    amalan: [aIsnKhamis, aHijri],
+    log: {
+      k5: gabung({ '2026-11-23': { selesai: true }, '2026-11-26': { selesai: true } }),
+      k6: gabung({ '2026-11-24': { selesai: true } }),
+    },
+    uzur: [], dari: '2026-11-20', hingga: '2026-12-02', hariIni: HARI_INI,
+  },
+  {
+    // semua tiada hari ini dan masa depan; hari lepas yang belum ditanda ialah terlepas
+    nama: 'masa-depan-kosong',
+    amalan: [aSedekah, aSolat],
+    log: { k1: gabung({ '2026-12-01': jumlah(2) }), k2: gabung({ '2026-12-01': { solat: semuaSolat } }) },
+    uzur: [], dari: '2026-11-29', hingga: '2026-12-08', hariIni: HARI_INI,
+  },
+  { nama: 'tiada-amalan', amalan: [], log: {}, uzur: [], dari: '2026-11-30', hingga: '2026-12-06', hariIni: HARI_INI },
+];
+
+const PETAK_KIRA: { nama: string; petak: Record<string, Petak>; hariIni: string }[] = [
+  {
+    nama: 'hari-ini-lengkap-dikira',
+    petak: { '2026-11-30': { k: 'penuh' }, '2026-12-01': { k: 'terlepas' }, '2026-12-02': { k: 'penuh' }, '2026-12-03': { k: 'kosong' } },
+    hariIni: HARI_INI,
+  },
+  {
+    nama: 'hari-ini-separa-dilangkau',
+    petak: { '2026-11-30': { k: 'penuh' }, '2026-12-01': { k: 'separa', kadar: 0.5 }, '2026-12-02': { k: 'separa', kadar: 0.5 } },
+    hariIni: HARI_INI,
+  },
+  {
+    nama: 'hari-ini-kosong-dan-qada-dan-tiada',
+    petak: {
+      '2026-11-29': { k: 'tiada' }, '2026-11-30': { k: 'qada', dilunas: 3 }, '2026-12-01': { k: 'terlepas' },
+      '2026-12-02': { k: 'kosong' }, '2026-12-03': { k: 'penuh' }, '2026-12-04': { k: 'tiada' },
+    },
+    hariIni: HARI_INI,
+  },
+  { nama: 'hari-ini-qada-dikira', petak: { '2026-12-02': { k: 'qada', dilunas: 1 } }, hariIni: HARI_INI },
+  { nama: 'peta-kosong', petak: {}, hariIni: HARI_INI },
+];
+
+const fixturRingkasan = {
+  hariIni: HARI_INI,
+  julat: RINGKASAN_JULAT.map(([paparan, anjakan, hariIni]) => ({ paparan, anjakan, hariIni, ...julat(paparan, anjakan, hariIni) })),
+  tajuk: RINGKASAN_TAJUK.flatMap(([paparan, dari, hingga]) =>
+    (['ms', 'en'] as const).map(bahasa => ({ paparan, dari, hingga, bahasa, teks: tajukJulat(paparan, dari, hingga, bahasa) }))),
+  berturut: kesBerturut.map(k => ({ ...k, jangka: berturut(k.amalan, k.log, k.hariIni, k.uzur) })),
+  keseluruhan: kesKeseluruhan.map(k => ({
+    ...k,
+    jangka: susunKunci(keseluruhan(
+      k.amalan.map(a => nilai(a, k.log[a.id] ?? {}, k.dari, k.hingga, k.hariIni, k.uzur).petak),
+      k.dari, k.hingga, k.hariIni,
+    )),
+  })),
+  kira: PETAK_KIRA.map(k => ({ ...k, jangka: kira(k.petak, k.hariIni) })),
+  kadarSimpan: ([
+    ['kosong', []],
+    ['perlu-sifar', [{ perlu: 0, siap: 0 }, { perlu: 0, siap: 0 }]],
+    ['satu-baris', [{ perlu: 10, siap: 7 }]],
+    ['bulat-naik', [{ perlu: 3, siap: 2 }, { perlu: 4, siap: 2 }]],
+    ['separuh-naik', [{ perlu: 8, siap: 1 }]],
+    ['semua-siap', [{ perlu: 5, siap: 5 }, { perlu: 2, siap: 2 }]],
+    ['tiada-siap', [{ perlu: 5, siap: 0 }]],
+  ] as [string, { perlu: number; siap: number }[]][]).map(([nama, baris]) => ({ nama, baris, jangka: kadarSimpan(baris) })),
+};
+
 const SEMAK = process.argv.includes('--semak');
 const lapuk: string[] = [];
 
@@ -355,12 +597,14 @@ function tulis(fail: string, isi: string) {
 const isi = JSON.stringify({ hariIni: HARI_INI, kes }, null, 2) + '\n';
 const isiWaktu = JSON.stringify(fixturWaktu, null, 2) + '\n';
 const isiJadual = JSON.stringify(fixturJadual, null, 2) + '\n';
+const isiRingkasan = JSON.stringify(fixturRingkasan, null, 2) + '\n';
 const isiUzur = JSON.stringify(fixturUzur, null, 2) + '\n';
 for (const folder of FOLDER) {
   tulis(`${folder}/amalan.json`, isi);
   tulis(`${folder}/uzur.json`, isiUzur);
   tulis(`${folder}/jadual.json`, isiJadual);
   tulis(`${folder}/waktu.json`, isiWaktu);
+  tulis(`${folder}/ringkasan.json`, isiRingkasan);
 }
 
 // Kandungan ilmu: satu fail JSON dikongsi untuk iOS dan Android (bentuk di lib/ilmu.ts).
