@@ -170,6 +170,43 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
         }
     }
 
+    /**
+     * Cipta (asal null) atau ubah amalan; `susunan` kekal bagi amalan sedia ada, selepas yang
+     * terakhir bagi yang baru. Benar jika berjaya.
+     */
+    suspend fun simpanAmalan(asal: Amalan?, draf: DrafAmalan, unitGanti: String): Boolean {
+        val r = repo ?: return false
+        val d = terkini ?: return false
+        return cuba("simpan amalan") {
+            val id = asal?.id ?: r.idBaruDokumen()
+            r.simpan(binaAmalan(draf, id, asal?.susunan ?: susunanBaru(d.amalan), unitGanti, asal))
+        }
+    }
+
+    /** Padam amalan beserta semua log tahunnya. Benar jika berjaya. */
+    suspend fun padamAmalan(a: Amalan): Boolean {
+        val r = repo ?: return false
+        if (!bolehPadam(a)) return false
+        return cuba("padam amalan") { r.padam(a.id) }
+    }
+
+    /** Naik/turun satu langkah dalam senarai yang dipaparkan (sudah disusun). Benar jika berjaya atau tiada apa dibuat. */
+    suspend fun alihAmalan(i: Int, arah: Int): Boolean {
+        val r = repo ?: return false
+        val d = terkini ?: return false
+        val baru = tukarSusunan(susunAmalan(d.amalan), i, arah)
+        return cuba("susun amalan") { r.tukarSusunan(baru) }
+    }
+
+    private suspend fun cuba(apa: String, kerja: suspend () -> Unit): Boolean = try {
+        kerja(); true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "$apa gagal", e)
+        false
+    }
+
     fun simpanPenanda(id: String, surah: Int, ayat: Int) {
         val r = repo ?: return
         viewModelScope.launch {

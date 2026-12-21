@@ -72,6 +72,30 @@ class RepoAmalan(private val db: FirebaseFirestore, private val uid: String) {
             .set(mapOf(tarikh to isi.kePeta()), SetOptions.merge()).await()
     }
 
+    /** Id dokumen baharu, dijana tempatan seperti `doc(collection(...)).id` web. */
+    fun idBaruDokumen(): String = amalanKoleksi.document().id
+
+    /** Cipta atau ubah: tulis seluruh dokumen (web `setDoc`), sama untuk cipta dan kemas. */
+    suspend fun simpan(a: Amalan) {
+        amalanKoleksi.document(a.id).set(a.kePeta()).await()
+    }
+
+    /** Padam semua dokumen `tahun` amalan, kemudian amalan itu (urutan web `padamAmalan`). */
+    suspend fun padam(id: String) {
+        val doc = amalanKoleksi.document(id)
+        val tahun = doc.collection("tahun").get().await()
+        tahun.documents.forEach { it.reference.delete().await() }
+        doc.delete().await()
+    }
+
+    /** Tulis `susunan` baharu dalam satu batch. */
+    suspend fun tukarSusunan(baru: Map<String, Int>) {
+        if (baru.isEmpty()) return
+        val b = db.batch()
+        baru.forEach { (id, n) -> b.update(amalanKoleksi.document(id), "susunan", n) }
+        b.commit().await()
+    }
+
     suspend fun kemasPenanda(id: String, surah: Int, ayat: Int) {
         amalanKoleksi.document(id).update("penanda", mapOf("surah" to surah, "ayat" to ayat)).await()
     }

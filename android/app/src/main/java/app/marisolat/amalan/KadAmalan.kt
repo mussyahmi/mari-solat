@@ -89,7 +89,7 @@ fun labelWaktuFardu(w: Waktu): Int = when (w) {
     else -> error("Bukan waktu fardu")
 }
 
-private fun ikonAmalan(a: Amalan): ImageVector = when {
+internal fun ikonAmalan(a: Amalan): ImageVector = when {
     a.jenis == "solat" -> Icons.Filled.WbTwilight
     a.jenis == "zikir" -> Icons.Filled.Spa
     adalahQuran(a) -> Icons.AutoMirrored.Filled.MenuBook
