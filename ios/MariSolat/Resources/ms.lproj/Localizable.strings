@@ -571,3 +571,18 @@
 "borang_padam" = "Padam";
 "borang_batal" = "Batal";
 "borang_simpan" = "Simpan";
+
+"jejak_zikir_ubah_senarai" = "Ubah senarai zikir";
+"jejak_zikir_siap" = "Siap";
+"jejak_zikir_baru" = "Tambah zikir, cth. Selawat 10x";
+"jejak_zikir_tambah" = "Tambah zikir";
+"jejak_zikir_buang" = "Buang";
+"jejak_zikir_buang_n" = "Buang %@";
+"jejak_zikir_dibuang" = "%@ dibuang";
+"jejak_buat_asal" = "Buat asal";
+"jejak_zikir_bil_waktu" = "%ld / 5 waktu";
+"jejak_sekarang" = "sekarang";
+"jejak_kosongkan" = "Kosongkan";
+"jejak_tanda_semua" = "Tandakan semua";
+"jejak_tanda_waktu" = "Tandakan semua zikir %@";
+"jejak_gagal_ubah_senarai" = "Perubahan tidak disimpan. Senarai kekal seperti tadi. Semak sambungan dan cuba lagi.";

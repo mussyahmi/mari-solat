@@ -48,6 +48,11 @@ final class RepoAmalan: @unchecked Sendable {
         try await koleksi(uid).document(id).updateData(["penanda": ["surah": surah, "ayat": ayat]])
     }
 
+    /// Tulis senarai zikir sahaja (`updateDoc({ item })` web).
+    func kemasItem(uid: String, id: String, item: [ItemZikir]) async throws {
+        try await koleksi(uid).document(id).updateData(["item": item.map { ["id": $0.id, "nama": $0.nama] }])
+    }
+
     /// Id baharu (Firestore) untuk amalan yang belum disimpan.
     func idBaharu(uid: String) -> String { koleksi(uid).document().documentID }
 

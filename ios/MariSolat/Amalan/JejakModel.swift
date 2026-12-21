@@ -39,6 +39,10 @@ final class JejakModel {
     private(set) var hariIni = tarikhMyt()
     private var dipilihMentah: String?
     private(set) var hijri = Hijri(ofset: 0)
+    /// Waktu solat hari ini (untuk label "sekarang" pada kad zikir); kosong tanpa data di cakera.
+    private(set) var masaHariIni: [Waktu: Date] = [:]
+    /// Toast dengan butang Buat asal selepas zikir dibuang.
+    var tostBuatAsal: Tost?
     private(set) var data: DataJejak?
     private(set) var lokal: [KunciLog: LogHari] = [:]
     /// Bertambah setiap kali tulisan gagal (paparan menunjukkan mesej sebentar).
@@ -77,9 +81,12 @@ final class JejakModel {
     func muatHijri(zon: String?) async {
         let h = hariIni
         var baru = Hijri(ofset: 0)
+        var masa: [Waktu: Date] = [:]
         if let zon, let w = await Bekas.kongsi.waktu.hari(zon: zon, tarikh: h) {
             baru = Hijri.dariApi(w.hijri, hariIni: h)
+            masa = w.masa
         }
+        if masa != masaHariIni { masaHariIni = masa }
         if baru.ofset != hijri.ofset { hijri = baru }
     }
 
@@ -235,6 +242,46 @@ final class JejakModel {
                 self?.beritahu("jejak_gagal_susun")
             }
         }
+    }
+
+    /// Tulis senarai zikir; jika hari ini sudah ditanda, tanda hari ini disesuaikan juga (seperti web `simpanSenarai`).
+    func simpanSenarai(_ a: Amalan, _ senarai: [ItemZikir], hariDipilih: String) {
+        guard let uid, let d = data, !d.memuat, !d.gagal else { return }
+        let repo = repo
+        let id = a.id
+        Task { [weak self] in
+            do { try await repo.kemasItem(uid: uid, id: id, item: senarai) } catch {
+                print("JejakModel: senarai zikir gagal: \(error)")
+                self?.beritahu("jejak_gagal_ubah_senarai")
+            }
+        }
+        guard hariDipilih == hariIni else { return }
+        let tanda = logEfektifAmalan(id)[hariIni]
+        if let baru = logSelepasSenarai(tanda, senarai) { ubah(id, hariIni) { _ in baru } }
+    }
+
+    /// Buang satu zikir terus, dengan Buat asal dalam toast: senarai dan tanda hari ini dipulihkan tepat.
+    /// Apabila toast tamat atau skrin ditutup, pembuangan kekal.
+    func buangZikir(_ a: Amalan, _ it: ItemZikir, hariDipilih: String) {
+        let item = a.item ?? []
+        guard item.count > 1 else { return }
+        let petikan = petikanBuang(item, logEfektifAmalan(a.id)[hariIni], hariIni: hariDipilih == hariIni)
+        simpanSenarai(a, buangItemZikir(item, it.id), hariDipilih: hariDipilih)
+        tostBuatAsal = Tost(T.teks("jejak_zikir_dibuang", it.nama), tindakan: (T.teks("jejak_buat_asal"), { [weak self] in
+            self?.pulihZikir(a.id, petikan)
+        }))
+    }
+
+    private func pulihZikir(_ id: String, _ p: PetikanBuang) {
+        guard let uid else { return }
+        let repo = repo
+        Task { [weak self] in
+            do { try await repo.kemasItem(uid: uid, id: id, item: p.item) } catch {
+                print("JejakModel: pulih zikir gagal: \(error)")
+                self?.beritahu("jejak_gagal_ubah_senarai")
+            }
+        }
+        if let log = logPulih(p) { ubah(id, hariIni) { _ in log } }
     }
 
     private func beritahu(_ kunci: String, arg: String? = nil) {

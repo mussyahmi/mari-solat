@@ -108,6 +108,7 @@ struct JejakSkrin: View {
         } message: { _ in
             Text(T.teks("jejak_pasti_padam_teks") + "\n" + T.teks("jejak_pasti_padam_kekal"))
         }
+        .tost(Binding(get: { model.tostBuatAsal }, set: { model.tostBuatAsal = $0 }), saat: 5)
         .onAppear { model.segarkanHari() }
         .onChange(of: fasaApl) { _, f in if f == .active { model.segarkanHari() } }
         .onChange(of: model.gagalSimpan) { _, _ in
@@ -248,7 +249,11 @@ private struct Kandungan: View {
                     if hariSelepasUzur(uzur, dipilih) != nil { NotaUzur(onBukaQada: onBukaQada) }
                 } else if a.jenis == "zikir" {
                     let ids = (a.item ?? []).map(\.id)
-                    KadZikir(a: a, log: l) { w, id in ubah { try togolZikir($0, w, id, ids) } }
+                    KadZikir(a: a, log: l, sekarang: dipilih == hariIni ? slotSekarang(model.masaHariIni, kini: Date()) : nil,
+                             onTogol: { w, id in ubah { try togolZikir($0, w, id, ids) } },
+                             onTandaWaktu: { w, penuh in ubah { tulisSlotZikir($0, w.rawValue, penuh ? ids : [], ids) } },
+                             onSimpanSenarai: { model.simpanSenarai(a, $0, hariDipilih: dipilih) },
+                             onBuang: { model.buangZikir(a, $0, hariDipilih: dipilih) })
                 } else if adalahQuran(a) {
                     let baki = dipilih <= hariIni ? bakiSebelum(a, log[a.id] ?? [:], dipilih, hariIni: hariIni, hijri: hijri) : 0
                     let dilunas: Int = { if case .qada(let n) = nilaian[a.id]?.petak[dipilih] { return n }; return 0 }()
