@@ -194,6 +194,7 @@ struct KadZikir: View {
     /// Satu waktu terbuka pada satu masa; hari ini bermula pada waktu semasa, hari lepas tertutup (sama seperti web).
     @State private var buka: String?
     @State private var sudahBuka = false
+    @FocusState private var fokusBaru: Bool
 
     private var warna: Color { adalahLalai(a) ? tema.primary : Palet.w[indeksWarna(a)] }
 
@@ -310,6 +311,12 @@ struct KadZikir: View {
                             }
                         }
                     }
+                    Button { onTandaWaktu(w, !lengkap) } label: {
+                        Text(T.teks(lengkap ? "jejak_kosongkan" : "jejak_tanda_semua"))
+                            .font(Fon.jakarta(14, 500)).foregroundStyle(warna)
+                            .frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
                 .padding(.leading, 36).padding(.bottom, 8)
             }
@@ -340,14 +347,14 @@ struct KadZikir: View {
     }
 
     private var butangTambah: some View {
-        Button { withAnimation(.easeOut(duration: 0.2)) { ubah = true } } label: {
+        Button { withAnimation(.easeOut(duration: 0.2)) { ubah = true }; fokusBaru = true } label: {
             HStack(spacing: 6) {
                 Image(systemName: "plus").font(.system(size: 13, weight: .bold))
                 Text(T.teks("jejak_zikir_tambah")).font(Fon.jakarta(14, 600))
             }
-            .foregroundStyle(tema.primary)
+            .foregroundStyle(warna)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .overlay { Capsule().strokeBorder(tema.primary.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [4, 3])) }
+            .overlay { Capsule().strokeBorder(warna.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [4, 3])) }
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -372,6 +379,7 @@ struct KadZikir: View {
             HStack(spacing: 8) {
                 TextField(T.teks("jejak_zikir_baru"), text: $baru)
                     .font(Fon.jakarta(16))
+                    .focused($fokusBaru)
                     .submitLabel(.done)
                     .onSubmit(tambah)
                     .padding(.horizontal, 16).frame(minHeight: 44)
