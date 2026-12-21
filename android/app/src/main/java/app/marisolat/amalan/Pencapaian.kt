@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -122,7 +125,8 @@ internal fun Pencapaian(
         }
 
         // Kad statistik: 2, atau 3 bila ada amalan Quran.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Tinggi sama untuk semua kad, seperti grid web (item diregang).
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             val stat = buildList {
                 add(Triple(0, stringResource(R.string.jejak_stat_hari_lengkap), buildAnnotatedString {
                     append("${kiraSemua.siap}")
@@ -135,7 +139,7 @@ internal fun Pencapaian(
                 }
             }
             stat.forEach { (w, label, nilaiTeks) ->
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(p.lembut[w]).padding(16.dp)) {
+                Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(24.dp)).background(p.lembut[w]).padding(16.dp)) {
                     Text(nilaiTeks, style = angkaPaparan(30.sp), color = p.w[w])
                     Text(label, Modifier.padding(top = 8.dp), fontSize = 12.sp, lineHeight = 16.sp, color = p.w[w])
                 }

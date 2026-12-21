@@ -94,6 +94,8 @@ struct Pencapaian: View {
                 jubin(4, label: T.teks("jejak_stat_baki", unitPapar(quran.unit, bahasa: bahasa, n: baki))) { Text(verbatim: "\(baki)") }
             }
         }
+        // Tinggi sama untuk semua jubin, seperti grid web: HStack mengambil tinggi jubin tertinggi.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func jubin(_ w: Int, label: String, @ViewBuilder nilai: () -> some View) -> some View {
