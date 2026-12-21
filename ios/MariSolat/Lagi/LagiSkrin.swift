@@ -4,7 +4,7 @@ import Teras
 import UIKit
 
 /// Halaman asli yang dibuka di dalam tab Lagi (seperti Peringatan di dalam Hari ini).
-enum HalamanLagi { case tetapan, peringatan, kategori, sepertiga, rukun, syaratWajib, syaratSah, pembatal }
+enum HalamanLagi { case tetapan, peringatan, kategori, sepertiga, tasbih, istighfar, rukun, syaratWajib, syaratSah, pembatal }
 
 private enum TujuanLagi {
     /// Halaman web MariSolat (laluan tanpa garis condong), dibuka dalam Safari dalam aplikasi.
@@ -32,8 +32,8 @@ private let KUMPULAN_LAGI: [(kunci: String, item: [ItemLagi])] = [
     ]),
     ("lagi_kump_amalan", [
         ItemLagi(kunci: "lagi_peringatan", ikon: "heart", i: 2, tujuan: .asli(.peringatan)),
-        ItemLagi(kunci: "lagi_tasbih", ikon: "sparkles", i: 4, tujuan: .web("tasbih")),
-        ItemLagi(kunci: "lagi_istighfar", ikon: "wind", i: 5, tujuan: .web("istighfar")),
+        ItemLagi(kunci: "lagi_tasbih", ikon: "sparkles", i: 4, tujuan: .asli(.tasbih)),
+        ItemLagi(kunci: "lagi_istighfar", ikon: "wind", i: 5, tujuan: .asli(.istighfar)),
     ]),
     ("lagi_kump_ilmu", [
         ItemLagi(kunci: "lagi_rukun", ikon: "book", i: 0, tujuan: .asli(.rukun)),
@@ -81,7 +81,7 @@ final class CariMasjid {
 /**
  * Tab Lagi: laci navigasi web (components/Header.tsx) sebagai satu skrin. Kumpulan lib/nav.ts,
  * kemudian kaki laci: Cari masjid berdekatan, Beri maklum balas dan baris versi (Apa yang baru).
- * Tetapan, Peringatan dan empat halaman Ilmu Solat dibuka di dalam tab ini (tanpa animasi,
+ * Tetapan, Peringatan, Tasbih, Nafas Istighfar dan empat halaman Ilmu Solat dibuka di dalam tab ini (tanpa animasi,
  * DESIGN.md §9); halaman lain kekal di laman web buat masa ini.
  */
 struct LagiSkrin: View {
@@ -116,6 +116,10 @@ struct LagiSkrin: View {
                 KategoriSkrin(onTutup: tutup, kembali: "tab_lagi", onTetapan: { halaman = .tetapan })
             case .sepertiga:
                 SepertigaSkrin(onTutup: tutup, kembali: "tab_lagi", onTetapan: { halaman = .tetapan })
+            case .tasbih:
+                TasbihSkrin(onTutup: tutup, kembali: "tab_lagi")
+            case .istighfar:
+                IstighfarSkrin(onTutup: tutup, kembali: "tab_lagi")
             case .rukun:
                 RukunSkrin(onTutup: tutup)
             case .syaratWajib:

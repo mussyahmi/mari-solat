@@ -54,7 +54,8 @@ private func labelWaktu(_ w: Waktu) -> String { T.teks("waktu_\(w.rawValue)") }
 }
 
 /// Skrin asli yang dibuka di atas Hari ini.
-private enum HalamanHariIni { case peringatan, kategori, sepertiga }
+/// `istighfar` membawa panjang awal sesi dalam saat (30 atau 60).
+private enum HalamanHariIni: Equatable { case peringatan, kategori, sepertiga, istighfar(Double) }
 
 struct HariIniSkrin: View {
     @Environment(Tema.self) private var tema
@@ -99,6 +100,7 @@ struct HariIniSkrin: View {
             case .peringatan: PeringatanSkrin(onTutup: tutupPeringatan)
             case .kategori: KategoriSkrin(onTutup: tutupPeringatan, kembali: "tab_hari_ini", onTetapan: bukaTetapanDariHalaman)
             case .sepertiga: SepertigaSkrin(onTutup: tutupPeringatan, kembali: "tab_hari_ini", onTetapan: bukaTetapanDariHalaman)
+            case .istighfar(let tempoh): IstighfarSkrin(onTutup: tutupPeringatan, kembali: "tab_hari_ini", tempoh: tempoh)
             case nil: EmptyView()
             }
         }
@@ -213,6 +215,7 @@ struct HariIniSkrin: View {
         }
         // Seperti web: hanya untuk hari ini, semasa memuat atau selepas data tiba (bukan bila gagal).
         if offset == 0 && !(m != nil && m?.hari == nil) {
+            BahagianIstighfar(aktif: halaman == nil) { bukaHalaman(.istighfar($0)) }
             PeringatanHariIni(tarikh: hariIni, onSemua: { bukaHalaman(.peringatan) })
         }
     }

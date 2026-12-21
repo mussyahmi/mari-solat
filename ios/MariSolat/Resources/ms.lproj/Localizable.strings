@@ -460,3 +460,48 @@
 "sp_jam" = "jam";
 "sp_minit" = "minit";
 "sp_saat" = "saat";
+
+/* Tasbih (app/tasbih/page.tsx web). */
+"tasbih_tajuk" = "Tasbih";
+"tasbih_lede" = "Tekan untuk kira selawat, zikir, atau tasbih harian.";
+"tasbih_bebas" = "Bebas";
+"tasbih_kiraan_bebas" = "Kiraan bebas";
+"tasbih_tambah" = "Tambah kiraan";
+"tasbih_tolak_satu" = "Tolak satu";
+"tasbih_tolak" = "Tolak";
+"tasbih_sahkan" = "Tekan sekali lagi untuk sahkan";
+"tasbih_kosongkan_kiraan" = "Kosongkan kiraan";
+"tasbih_pasti" = "Kosongkan kiraan?";
+"tasbih_kosongkan" = "Kosongkan";
+"tasbih_sasaran" = "Sasaran";
+"tasbih_baki" = "Baki";
+"tasbih_pusingan" = "Pusingan";
+"tasbih_tersimpan" = "Kiraan tersimpan";
+"tasbih_bil_pusingan" = "%d pusingan";
+"tasbih_bil_pusingan_satu" = "%d pusingan";
+"tasbih_lengkap" = "Tasbih lengkap, Alhamdulillah";
+"tasbih_lengkap_huraian" = "%1$@ · pusingan %2$d";
+"tasbih_dikosongkan" = "Kiraan dikosongkan";
+
+/* Nafas Istighfar (app/istighfar/page.tsx dan components/KadIstighfar.tsx web). */
+"istighfar_tajuk" = "Nafas Istighfar";
+"istighfar_lede" = "Tarik nafas perlahan-lahan, kemudian hembus sambil beristighfar. Seminit untuk menenangkan hati.";
+"istighfar_masuk" = "Tarik nafas";
+"istighfar_keluar" = "Hembus · Astaghfirullah";
+"istighfar_makna" = "Aku memohon ampun kepada Allah";
+"istighfar_mula" = "Mula";
+"istighfar_jeda" = "Jeda";
+"istighfar_sambung" = "Sambung";
+"istighfar_henti" = "Henti";
+"istighfar_ulang" = "Ulang";
+"istighfar_saat" = "%d saat";
+"istighfar_minit" = "1 minit";
+"istighfar_tempoh" = "Tempoh";
+"istighfar_kiraan" = "%1$d / %2$d istighfar";
+"istighfar_siap" = "Selesai. Alhamdulillah.";
+"istighfar_siap_nota" = "%d kali istighfar dengan nafas yang tenang.";
+"istighfar_sedia" = "Tekan Mula, kemudian ikut bulatan.";
+"istighfar_irama" = "Tarik 4 saat · hembus 6 saat";
+"istighfar_seksyen" = "Nafas Istighfar";
+"istighfar_s30" = "30 saat";
+"istighfar_m1" = "1 minit";

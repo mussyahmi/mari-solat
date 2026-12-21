@@ -460,3 +460,48 @@
 "sp_jam" = "hours";
 "sp_minit" = "minutes";
 "sp_saat" = "seconds";
+
+/* Tasbih (app/tasbih/page.tsx on the web). */
+"tasbih_tajuk" = "Tasbih";
+"tasbih_lede" = "Tap to count selawat, zikir, or your daily tasbih.";
+"tasbih_bebas" = "Free";
+"tasbih_kiraan_bebas" = "Free count";
+"tasbih_tambah" = "Add to count";
+"tasbih_tolak_satu" = "Subtract one";
+"tasbih_tolak" = "Subtract";
+"tasbih_sahkan" = "Tap again to confirm";
+"tasbih_kosongkan_kiraan" = "Reset count";
+"tasbih_pasti" = "Reset count?";
+"tasbih_kosongkan" = "Reset";
+"tasbih_sasaran" = "Target";
+"tasbih_baki" = "Remaining";
+"tasbih_pusingan" = "Rounds";
+"tasbih_tersimpan" = "Saved counts";
+"tasbih_bil_pusingan" = "%d rounds";
+"tasbih_bil_pusingan_satu" = "%d round";
+"tasbih_lengkap" = "Tasbih complete, Alhamdulillah";
+"tasbih_lengkap_huraian" = "%1$@ · round %2$d";
+"tasbih_dikosongkan" = "Count cleared";
+
+/* Istighfar Breathing (app/istighfar/page.tsx and components/KadIstighfar.tsx on the web). */
+"istighfar_tajuk" = "Istighfar Breathing";
+"istighfar_lede" = "Breathe in slowly, then breathe out while seeking forgiveness. A minute to settle the heart.";
+"istighfar_masuk" = "Breathe in";
+"istighfar_keluar" = "Breathe out · Astaghfirullah";
+"istighfar_makna" = "I seek forgiveness from Allah";
+"istighfar_mula" = "Start";
+"istighfar_jeda" = "Pause";
+"istighfar_sambung" = "Resume";
+"istighfar_henti" = "Stop";
+"istighfar_ulang" = "Again";
+"istighfar_saat" = "%d sec";
+"istighfar_minit" = "1 min";
+"istighfar_tempoh" = "Length";
+"istighfar_kiraan" = "%1$d / %2$d istighfar";
+"istighfar_siap" = "Done. Alhamdulillah.";
+"istighfar_siap_nota" = "%d istighfar with calm breathing.";
+"istighfar_sedia" = "Tap Start, then follow the circle.";
+"istighfar_irama" = "In 4 sec · out 6 sec";
+"istighfar_seksyen" = "Istighfar Breathing";
+"istighfar_s30" = "30 sec";
+"istighfar_m1" = "1 min";
