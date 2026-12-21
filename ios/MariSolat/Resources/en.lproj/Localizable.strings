@@ -103,7 +103,7 @@
 "jejak_hari" = "Select %1$@";
 "jejak_solat_siap" = "%1$ld / 5 prayers";
 "jejak_tanda_solat" = "Mark %1$@ prayer";
-"jejak_selepas_setiap" = "After every fard prayer";
+"jejak_selepas_setiap" = "After each obligatory prayer";
 "jejak_zikir_waktu" = "%1$ld zikir × 5 prayers";
 "jejak_waktu_kira" = "%1$ld / %2$ld";
 "jejak_perlu" = "Need %1$ld %2$@ · target %3$ld + backlog %4$ld";
