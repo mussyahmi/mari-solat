@@ -109,11 +109,20 @@ struct LagiSkrin: View {
                 .allowsHitTesting(halaman == nil)
                 .accessibilityHidden(halaman != nil)
                 .transformPreference(KepalaDitatal.self) { if halaman != nil { $0 = false } }
-            switch halaman {
-            case .tetapan:
+            // Tetapan kekal hidup di bawah Apa yang baru / Dasar privasi yang dibuka dari situ,
+            // supaya kedudukan tatal dipulihkan bila kembali (seperti Android).
+            if halaman == .tetapan || tetapanDibawah {
                 TetapanSkrin(onKembali: tutup, onZon: onZon,
                              onApaBaru: { dariTetapan = true; halaman = .apaBaru },
                              onPrivasi: { dariTetapan = true; halaman = .privasi })
+                    .opacity(halaman == .tetapan ? 1 : 0)
+                    .allowsHitTesting(halaman == .tetapan)
+                    .accessibilityHidden(halaman != .tetapan)
+                    .transformPreference(KepalaDitatal.self) { if halaman != .tetapan { $0 = false } }
+            }
+            switch halaman {
+            case .tetapan:
+                EmptyView()
             case .peringatan:
                 PeringatanSkrin(onTutup: tutup, kembali: "tab_lagi")
             case .kategori:
@@ -157,6 +166,8 @@ struct LagiSkrin: View {
             }
         }
     }
+
+    private var tetapanDibawah: Bool { dariTetapan && (halaman == .apaBaru || halaman == .privasi) }
 
     private func tutup() { halaman = nil }
 

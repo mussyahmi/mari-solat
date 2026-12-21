@@ -188,10 +188,7 @@
 "dhuha_kaedah_lain" = "This is one of several methods. Some calculate dhuha from the sun's height above the horizon, so times you see elsewhere may differ by a few minutes. Check with the authorities in your area if in doubt.";
 "dhuha_minit.one" = "%1$ld minute";
 "dhuha_minit.other" = "%1$ld minutes";
-"kepala_ke_cerah" = "Switch to light theme";
-"kepala_ke_gelap" = "Switch to dark theme";
 "kepala_akaun" = "Account";
-"kepala_tukar_bahasa" = "Tukar ke Bahasa Melayu";
 "tetapan_lede" = "Your zone sets every prayer time shown in this app.";
 "tetapan_zon_anda" = "Your zone";
 "tetapan_mengesan" = "Detecting…";

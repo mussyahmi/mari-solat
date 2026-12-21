@@ -11,40 +11,6 @@ enum MuatIlmu {
     }()
 }
 
-/// Rangka bersama empat halaman Ilmu: butang kembali, tajuk dan lede, kandungan; leret dari
-/// tepi kiri untuk kembali (seperti PeringatanSkrin).
-private struct RangkaIlmu<Isi: View>: View {
-    @Environment(Tema.self) private var tema
-    let tajuk: String
-    let lede: String
-    let onTutup: () -> Void
-    @ViewBuilder var isi: () -> Isi
-
-    var body: some View {
-        SkrolTab {
-            VStack(alignment: .leading, spacing: 16) {
-                Button(action: onTutup) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "chevron.left").font(.system(size: 14, weight: .semibold))
-                        Text(T.teks("tab_lagi")).font(Fon.jakarta(14, 600))
-                    }
-                    .foregroundStyle(tema.primary)
-                    .kawasanSentuh()
-                }
-                .buttonStyle(.plain)
-                TajukHalaman(tajuk: tajuk, lede: lede)
-                    .padding(.bottom, -16)
-                isi()
-            }
-        }
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 20).onEnded { g in
-                if g.startLocation.x < 32 && g.translation.width > 80 && abs(g.translation.height) < 60 { onTutup() }
-            }
-        )
-    }
-}
-
 /// Cip nombor berwarna (`angka-paparan` web, size-10, rounded-2xl) dengan warna palet ke-`i`.
 private struct CipNombor: View {
     let n: Int
@@ -83,7 +49,7 @@ struct RukunSkrin: View {
 
     var body: some View {
         if let h = MuatIlmu.kongsi?.rukun.untuk(T.bahasa) {
-            RangkaIlmu(tajuk: h.tajuk, lede: h.lede, onTutup: onTutup) {
+            RangkaKandungan(tajuk: h.tajuk, lede: h.lede, kembali: "tab_lagi", onTutup: onTutup) {
                 PilSegmen(pilihan: [("all", h.semua), ("fi'li", "Fi'li"), ("qauli", "Qauli"), ("qalbi", "Qalbi")],
                           terpilih: tapis) { tapis = $0 }
                 let nampak = h.senarai.enumerated().filter { tapis == "all" || $0.element.type == tapis }
@@ -108,7 +74,7 @@ struct RukunSkrin: View {
             }
         } else {
             // ilmu.json gagal dimuat: kekalkan butang kembali dan leret kembali.
-            RangkaIlmu(tajuk: "", lede: "", onTutup: onTutup) { EmptyView() }
+            RangkaKandungan(tajuk: "", lede: "", kembali: "tab_lagi", onTutup: onTutup) { EmptyView() }
         }
     }
 
@@ -139,7 +105,7 @@ struct SyaratWajibSkrin: View {
 
     var body: some View {
         if let h = MuatIlmu.kongsi?.syaratWajib.untuk(T.bahasa) {
-            RangkaIlmu(tajuk: h.tajuk, lede: h.lede, onTutup: onTutup) {
+            RangkaKandungan(tajuk: h.tajuk, lede: h.lede, kembali: "tab_lagi", onTutup: onTutup) {
                 SenaraiBerbaris(bilangan: h.senarai.count) { k in
                     let item = h.senarai[k]
                     HStack(alignment: .top, spacing: 16) {
@@ -178,7 +144,7 @@ struct SyaratWajibSkrin: View {
             }
         } else {
             // ilmu.json gagal dimuat: kekalkan butang kembali dan leret kembali.
-            RangkaIlmu(tajuk: "", lede: "", onTutup: onTutup) { EmptyView() }
+            RangkaKandungan(tajuk: "", lede: "", kembali: "tab_lagi", onTutup: onTutup) { EmptyView() }
         }
     }
 }
@@ -191,7 +157,7 @@ struct SyaratSahSkrin: View {
 
     var body: some View {
         if let h = MuatIlmu.kongsi?.syaratSah.untuk(T.bahasa) {
-            RangkaIlmu(tajuk: h.tajuk, lede: h.lede, onTutup: onTutup) {
+            RangkaKandungan(tajuk: h.tajuk, lede: h.lede, kembali: "tab_lagi", onTutup: onTutup) {
                 VStack(spacing: 16) {
                     ForEach(Array(h.senarai.enumerated()), id: \.offset) { i, item in
                         Kad {
@@ -233,7 +199,7 @@ struct SyaratSahSkrin: View {
             }
         } else {
             // ilmu.json gagal dimuat: kekalkan butang kembali dan leret kembali.
-            RangkaIlmu(tajuk: "", lede: "", onTutup: onTutup) { EmptyView() }
+            RangkaKandungan(tajuk: "", lede: "", kembali: "tab_lagi", onTutup: onTutup) { EmptyView() }
         }
     }
 }
@@ -246,7 +212,7 @@ struct PembatalSkrin: View {
 
     var body: some View {
         if let h = MuatIlmu.kongsi?.pembatal.untuk(T.bahasa) {
-            RangkaIlmu(tajuk: h.tajuk, lede: h.lede, onTutup: onTutup) {
+            RangkaKandungan(tajuk: h.tajuk, lede: h.lede, kembali: "tab_lagi", onTutup: onTutup) {
                 // Senarai perkara, bukan urutan: tanda silang, bukan nombor (seperti web).
                 SenaraiBerbaris(bilangan: h.senarai.count) { k in
                     HStack(alignment: .top, spacing: 16) {
@@ -264,7 +230,7 @@ struct PembatalSkrin: View {
             }
         } else {
             // ilmu.json gagal dimuat: kekalkan butang kembali dan leret kembali.
-            RangkaIlmu(tajuk: "", lede: "", onTutup: onTutup) { EmptyView() }
+            RangkaKandungan(tajuk: "", lede: "", kembali: "tab_lagi", onTutup: onTutup) { EmptyView() }
         }
     }
 }

@@ -188,10 +188,7 @@
 "dhuha_kaedah_lain" = "Ini satu daripada beberapa kaedah. Ada yang mengira dhuha berdasarkan ketinggian matahari di ufuk, jadi waktu yang anda lihat di tempat lain mungkin berbeza beberapa minit. Rujuk pihak berautoriti di kawasan anda jika ragu.";
 "dhuha_minit.one" = "%1$ld minit";
 "dhuha_minit.other" = "%1$ld minit";
-"kepala_ke_cerah" = "Tukar ke tema cerah";
-"kepala_ke_gelap" = "Tukar ke tema gelap";
 "kepala_akaun" = "Akaun";
-"kepala_tukar_bahasa" = "Switch to English";
 "tetapan_lede" = "Zon menentukan setiap waktu yang dipaparkan dalam aplikasi ini.";
 "tetapan_zon_anda" = "Zon anda";
 "tetapan_mengesan" = "Mengesan…";

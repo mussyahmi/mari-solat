@@ -44,20 +44,34 @@ struct RangkaKandungan<Isi: View>: View {
 @MainActor @Observable
 final class ModelApaBaru {
     private(set) var entri: [EntriApaBaru]
+    /// Senarai terkini yang sudah diambil tetapi belum dipaparkan (pembaca bukan di halaman 1).
+    private var tertunda: [EntriApaBaru]?
 
     @ObservationIgnored private static let url = URL(string: "https://marisolat.web.app/changelog.json")!
     @ObservationIgnored private static var failSimpanan: URL? {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("changelog.json")
     }
 
-    init() {
-        entri = Self.muatSimpanan() ?? Self.muatTerbina() ?? []
+    /// Murah: hanya salinan terbina dalam (dinyahkod sekali). Salinan simpanan dibaca dalam `muat()`.
+    init() { entri = Self.terbina }
+
+    private static let terbina: [EntriApaBaru] = {
+        guard let u = Bundle.main.url(forResource: "changelog", withExtension: "json"),
+              let d = try? Data(contentsOf: u), let e = try? muatApaBaru(d) else { return [] }
+        return e
+    }()
+
+    /// Yang lebih baharu antara salinan simpanan dan terbina dalam: aplikasi yang baru dikemas kini
+    /// mungkin membawa senarai lebih baharu daripada yang disimpan dahulu.
+    func muat() {
+        guard let s = Self.muatSimpanan(), let ds = s.first else { return }
+        guard let db = Self.terbina.first else { entri = s; return }
+        if (ds.tarikh, ds.versi) > (db.tarikh, db.versi), s != entri { entri = s }
     }
 
-    private static func muatTerbina() -> [EntriApaBaru]? {
-        guard let u = Bundle.main.url(forResource: "changelog", withExtension: "json"),
-              let d = try? Data(contentsOf: u), let e = try? muatApaBaru(d), !e.isEmpty else { return nil }
-        return e
+    /// Paparkan senarai yang tertunda (dipanggil bila pembaca di halaman 1).
+    func terapkan() {
+        if let t = tertunda { tertunda = nil; if t != entri { entri = t } }
     }
 
     private static func muatSimpanan() -> [EntriApaBaru]? {
@@ -71,7 +85,7 @@ final class ModelApaBaru {
         guard let (data, resp) = try? await URLSession.shared.data(for: minta),
               (resp as? HTTPURLResponse)?.statusCode == 200,
               let baru = try? muatApaBaru(data), !baru.isEmpty else { return }
-        if baru != entri { entri = baru }
+        tertunda = baru
         if let u = Self.failSimpanan { try? data.write(to: u, options: .atomic) }
     }
 }
@@ -106,7 +120,11 @@ struct ApaBaruSkrin: View {
                 .font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
                 .padding(.horizontal, 4)
         }
-        .task { await model.segarkan() }
+        .task {
+            model.muat()
+            await model.segarkan()
+            if halamanSemasa == 1 { model.terapkan() }
+        }
     }
 
     private func kadEntri(_ e: EntriApaBaru, terkini: Bool, bahasa: String) -> some View {
@@ -151,11 +169,10 @@ struct ApaBaruSkrin: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .topLeading) {
             // Titik garis masa: tengah pada garis, tepi seluas latar (web: border-[3px] border-background).
-            ZStack {
-                Circle().fill(tema.background).frame(width: 16, height: 16)
-                Circle().fill(terkini ? tema.primary : tema.onSurfaceVariant.opacity(0.4)).frame(width: 10, height: 10)
-            }
-            .offset(x: -32, y: 4)
+            // Pepejal tanpa cincin: cincin warna latar kelihatan sebagai halo di atas basuhan.
+            // Garis ialah x 0..2 (tengah 1); titik 12pt berpusat di situ.
+            Circle().fill(terkini ? tema.primary : tema.onSurfaceVariant).frame(width: 12, height: 12)
+            .offset(x: -29, y: 6)
             .accessibilityHidden(true)
         }
     }
@@ -192,6 +209,7 @@ struct ApaBaruSkrin: View {
 
     private func pergi(_ h: Int) {
         halamanSemasa = h
+        if h == 1 { model.terapkan() }
         keAtas += 1
     }
 }

@@ -55,11 +55,13 @@ struct PrivasiSkrin: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(t.hubungi).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface)
                                 .accessibilityAddTraits(.isHeader)
-                            Text(t.hubungiIsi).font(Fon.jakarta(14)).foregroundStyle(tema.onSurfaceVariant)
                             Button {
                                 if let u = URL(string: "mailto:\(p.emel)") { UIApplication.shared.open(u) }
                             } label: {
-                                Text(p.emel).font(Fon.jakarta(14, 500)).foregroundStyle(tema.primary)
+                                (Text(t.hubungiIsi + " ").foregroundColor(tema.onSurfaceVariant)
+                                 + Text(p.emel).foregroundColor(tema.primary).underline())
+                                    .font(Fon.jakarta(14)).lineSpacing(4)
+                                    .multilineTextAlignment(.leading)
                                     .kawasanSentuh()
                             }
                             .buttonStyle(.plain)
@@ -70,8 +72,10 @@ struct PrivasiSkrin: View {
                 }
             }
         } else {
-            // privasi.json gagal dimuat: kekalkan butang kembali dan leret kembali.
-            RangkaKandungan(tajuk: "", lede: "", kembali: kembali, onTutup: onTutup) { EmptyView() }
+            // privasi.json gagal dimuat: tawarkan halaman di laman web.
+            RangkaKandungan(tajuk: T.teks("tetapan_privasi"), lede: "", kembali: kembali, onTutup: onTutup) {
+                ButangPil(label: T.teks("privasi_baca"), utama: false) { bukaPautan(laluan: "privasi") }
+            }
         }
     }
 }
