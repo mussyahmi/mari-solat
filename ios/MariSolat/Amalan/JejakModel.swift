@@ -45,6 +45,8 @@ final class JejakModel {
     private(set) var gagalSimpan = 0
     /// Kunci teks untuk mesej gagal terakhir (tanda dibatalkan, atau penanda tidak disimpan).
     private(set) var kunciGagal = "jejak_gagal_simpan"
+    /// Argumen teks bagi mesej (cth. nama amalan yang dipadam).
+    private(set) var argToast: String?
     private(set) var ralatMasuk = false
     private(set) var sedangMasuk = false
     /// Bertambah apabila pengguna menekan "Cuba lagi" selepas gagal dimuatkan.
@@ -176,8 +178,7 @@ final class JejakModel {
                 print("JejakModel: tulis gagal: \(error)")
                 guard let self, self.uid == uid else { return }
                 if self.lokal[kunci] == baru { self.lokal[kunci] = nil }
-                self.kunciGagal = "jejak_gagal_simpan"
-                self.gagalSimpan += 1
+                self.beritahu("jejak_gagal_simpan")
             }
         }
     }
@@ -188,10 +189,58 @@ final class JejakModel {
         Task { [weak self] in
             do { try await repo.kemasPenanda(uid: uid, id: id, surah: surah, ayat: ayat) } catch {
                 print("JejakModel: penanda gagal: \(error)")
-                self?.kunciGagal = "jejak_gagal_penanda"
-                self?.gagalSimpan += 1
+                self?.beritahu("jejak_gagal_penanda")
             }
         }
+    }
+
+    /// Simpan amalan (baru jika `asal` nil). Benar jika berjaya; jika gagal, mesej ditunjukkan dan borang kekal.
+    func simpanAmalan(_ d: DrafAmalan, asal: Amalan?) async -> Bool {
+        guard let uid, let sedia = data?.amalan else { return false }
+        let id = asal?.id ?? repo.idBaharu(uid: uid)
+        let susunan = asal?.susunan ?? susunanBaru(sedia)
+        let a = amalanDariDraf(d, id: id, susunan: susunan, unitGanti: T.teks("borang_unit_ganti"), asal: asal)
+        do {
+            try await repo.simpan(uid: uid, amalan: a)
+            return true
+        } catch {
+            print("JejakModel: simpan amalan gagal: \(error)")
+            beritahu("jejak_gagal_simpan_amalan")
+            return false
+        }
+    }
+
+    /// Padam amalan dan semua log tahunnya. Benar jika berjaya.
+    func padamAmalan(_ a: Amalan) async -> Bool {
+        guard let uid else { return false }
+        do {
+            try await repo.padam(uid: uid, id: a.id)
+            beritahu("jejak_dipadam", arg: a.nama)
+            return true
+        } catch {
+            print("JejakModel: padam amalan gagal: \(error)")
+            beritahu("jejak_gagal_padam")
+            return false
+        }
+    }
+
+    /// Alih amalan ke-`i` (dalam senarai tersusun) ke atas (-1) atau bawah (+1).
+    func alihAmalan(_ i: Int, _ arah: Int) {
+        guard let uid, let sedia = data?.amalan,
+              let baru = tukarSusunan(susunAmalan(sedia), i, arah) else { return }
+        let repo = repo
+        Task { [weak self] in
+            do { try await repo.tukarSusunan(uid: uid, susunan: baru) } catch {
+                print("JejakModel: susun gagal: \(error)")
+                self?.beritahu("jejak_gagal_susun")
+            }
+        }
+    }
+
+    private func beritahu(_ kunci: String, arg: String? = nil) {
+        kunciGagal = kunci
+        argToast = arg
+        gagalSimpan += 1
     }
 
     func masukGoogle(_ akaun: Akaun) {

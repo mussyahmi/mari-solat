@@ -48,6 +48,29 @@ final class RepoAmalan: @unchecked Sendable {
         try await koleksi(uid).document(id).updateData(["penanda": ["surah": surah, "ayat": ayat]])
     }
 
+    /// Id baharu (Firestore) untuk amalan yang belum disimpan.
+    func idBaharu(uid: String) -> String { koleksi(uid).document().documentID }
+
+    /// Cipta atau ganti dokumen amalan penuh (`setDoc` web, tanpa merge).
+    func simpan(uid: String, amalan a: Amalan) async throws {
+        try await koleksi(uid).document(a.id).setData(a.kePeta())
+    }
+
+    /// Padam semua dokumen `tahun` dahulu, kemudian amalan itu (susunan web).
+    func padam(uid: String, id: String) async throws {
+        let rujuk = koleksi(uid).document(id)
+        let tahun = try await rujuk.collection("tahun").getDocuments()
+        for d in tahun.documents { try await d.reference.delete() }
+        try await rujuk.delete()
+    }
+
+    /// Kemas kini `susunan` beberapa amalan dalam satu batch.
+    func tukarSusunan(uid: String, susunan: [String: Int]) async throws {
+        let b = db.batch()
+        for (id, n) in susunan { b.updateData(["susunan": n], forDocument: koleksi(uid).document(id)) }
+        try await b.commit()
+    }
+
     /// Sekali setiap uid setiap proses; dilepaskan jika gagal.
     /// Dibaca terus dari pelayan: cache kosong semasa luar talian akan menambah lalai berganda
     /// apabila talian pulih. Luar talian = ralat, kunci dilepaskan dan pemanggil cuba lagi kemudian.

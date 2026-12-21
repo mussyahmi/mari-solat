@@ -50,6 +50,9 @@ struct JejakSkrin: View {
     @State private var model = JejakModel()
     @State private var tunjukGagal = false
     @State private var tugasGagal: Task<Void, Never>?
+    @State private var tab = "hariIni"
+    @State private var borang: TargetBorang?
+    @State private var sahPadam: Amalan?
 
     var body: some View {
         let t = tema.tetapan
@@ -57,7 +60,7 @@ struct JejakSkrin: View {
             if akaun.pengguna == nil {
                 KadMasuk(sedang: model.sedangMasuk, ralat: model.ralatMasuk) { model.masukGoogle(akaun) }
             } else {
-                TajukHalaman(tajuk: T.teks("jejak_tajuk"), lede: T.teks("jejak_subtajuk")) { butangUrus }
+                TajukHalaman(tajuk: T.teks("jejak_tajuk"), lede: T.teks("jejak_subtajuk")) { butangTambah }
                 if let d = model.data, !d.memuat {
                     if d.gagal {
                         VStack(alignment: .leading, spacing: 16) {
@@ -65,7 +68,9 @@ struct JejakSkrin: View {
                             ButangPil(label: T.teks("data_cuba_lagi")) { model.cubaLagi() }
                         }
                     } else {
-                        Kandungan(model: model, d: d, bahasa: t.bahasa, uzur: uzur.senarai, onBukaQada: onBukaQada)
+                        Kandungan(model: model, d: d, bahasa: t.bahasa, uzur: uzur.senarai, tab: $tab,
+                                  onUbah: { borang = TargetBorang(asal: $0) }, onPadam: { sahPadam = $0 },
+                                  onBukaQada: onBukaQada)
                     }
                 } else {
                     ProgressView().tint(tema.primary).frame(maxWidth: .infinity).padding(32)
@@ -74,7 +79,7 @@ struct JejakSkrin: View {
         }
         .overlay(alignment: .bottom) {
             if tunjukGagal {
-                Text(T.teks(model.kunciGagal))
+                Text(model.argToast.map { T.teks(model.kunciGagal, $0) } ?? T.teks(model.kunciGagal))
                     .font(Fon.jakarta(14, 500))
                     .foregroundStyle(tema.onSurface)
                     .padding(.horizontal, 20).padding(.vertical, 12)
@@ -87,6 +92,22 @@ struct JejakSkrin: View {
             await model.pantau(uid: akaun.pengguna?.uid, bahasa: t.bahasa)
         }
         .task(id: "\(t.zon ?? "")|\(model.hariIni)") { await model.muatHijri(zon: t.zon) }
+        .sheet(item: $borang) { b in
+            BorangAmalan(
+                asal: b.asal, hariIni: model.hariIni,
+                onSimpan: { await model.simpanAmalan($0, asal: b.asal) },
+                onPadam: b.asal.flatMap { bolehPadam($0) ? $0 : nil }.map { a in { await model.padamAmalan(a) } }
+            )
+        }
+        // Padam amalan dengan rekodnya tidak boleh dibuat asal, jadi minta pengesahan (DESIGN section 11).
+        .alert(sahPadam.map { T.teks("jejak_pasti_padam_tajuk", $0.nama) } ?? "",
+               isPresented: Binding(get: { sahPadam != nil }, set: { if !$0 { sahPadam = nil } }),
+               presenting: sahPadam) { a in
+            Button(T.teks("borang_batal"), role: .cancel) {}
+            Button(T.teks("jejak_padam"), role: .destructive) { Task { _ = await model.padamAmalan(a) } }
+        } message: { _ in
+            Text(T.teks("jejak_pasti_padam_teks") + "\n" + T.teks("jejak_pasti_padam_kekal"))
+        }
         .onAppear { model.segarkanHari() }
         .onChange(of: fasaApl) { _, f in if f == .active { model.segarkanHari() } }
         .onChange(of: model.gagalSimpan) { _, _ in
@@ -99,13 +120,12 @@ struct JejakSkrin: View {
         }
     }
 
-    private var butangUrus: some View {
-        Button {
-            if let url = URL(string: "https://marisolat.web.app/amalan") { bukaPautan(url) }
-        } label: {
+    /// "+ Amalan": satu-satunya butang untuk menambah amalan (seperti web).
+    private var butangTambah: some View {
+        Button { borang = TargetBorang(asal: nil) } label: {
             HStack(spacing: 6) {
-                Text(T.teks("jejak_urus")).font(Fon.jakarta(14, 600))
-                Image(systemName: "arrow.up.right.square").font(.system(size: 13, weight: .semibold))
+                Image(systemName: "plus").font(.system(size: 13, weight: .bold))
+                Text(T.teks("jejak_amalan")).font(Fon.jakarta(14, 600))
             }
             .foregroundStyle(tema.onPrimary)
             .padding(.horizontal, 16).frame(minHeight: 44)
@@ -113,6 +133,7 @@ struct JejakSkrin: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .disabled(model.data.map { $0.memuat || $0.gagal } ?? true)
         .fixedSize()
     }
 }
@@ -143,6 +164,9 @@ private struct Kandungan: View {
     let d: DataJejak
     let bahasa: String
     let uzur: [Uzur]
+    @Binding var tab: String
+    let onUbah: (Amalan) -> Void
+    let onPadam: (Amalan) -> Void
     let onBukaQada: () -> Void
 
     var body: some View {
@@ -165,16 +189,23 @@ private struct Kandungan: View {
         if susun.isEmpty && uzurPada(uzur, dipilih) == nil {
             Text(T.teks("jejak_kosong")).foregroundStyle(tema.onSurfaceVariant)
         } else {
-            TajukHari(dipilih: dipilih, hariIni: hariIni, awal: dari, onPilih: model.pilih)
-            JalurHari(hari: hari, ringkas: ringkas, hariIni: hariIni, dipilih: dipilih, bahasa: bahasa, onPilih: model.pilih)
-            if dipilih != hariIni {
-                Button { model.pilih(hariIni) } label: {
-                    Text(T.teks("jejak_kembali")).font(Fon.kecil).foregroundStyle(tema.primary)
-                        .frame(minHeight: 44).contentShape(Rectangle())
+            PilSegmen(pilihan: [("hariIni", T.teks("tab_hari_ini")), ("ringkasan", T.teks("jejak_tab_ringkasan"))],
+                      terpilih: tab) { tab = $0 }
+            if tab == "ringkasan" {
+                AmalanSaya(susun: susun, bahasa: bahasa, onAlih: model.alihAmalan, onUbah: onUbah, onPadam: onPadam)
+                    .padding(.top, 8)
+            } else {
+                TajukHari(dipilih: dipilih, hariIni: hariIni, awal: dari, onPilih: model.pilih)
+                JalurHari(hari: hari, ringkas: ringkas, hariIni: hariIni, dipilih: dipilih, bahasa: bahasa, onPilih: model.pilih)
+                if dipilih != hariIni {
+                    Button { model.pilih(hariIni) } label: {
+                        Text(T.teks("jejak_kembali")).font(Fon.kecil).foregroundStyle(tema.primary)
+                            .frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
+                kad(susun: susun, log: log, nilaian: nilaian, dipilih: dipilih, hariIni: hariIni, dari: dari, hijri: hijri)
             }
-            kad(susun: susun, log: log, nilaian: nilaian, dipilih: dipilih, hariIni: hariIni, dari: dari, hijri: hijri)
         }
     }
 

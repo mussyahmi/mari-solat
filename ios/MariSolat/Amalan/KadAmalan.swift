@@ -9,7 +9,7 @@ func indeksWarna(_ a: Amalan) -> Int {
 
 private func labelFardu(_ w: Waktu) -> String { T.teks("waktu_\(w.rawValue)") }
 
-private func ikonAmalan(_ a: Amalan) -> String {
+func ikonAmalan(_ a: Amalan) -> String {
     if a.jenis == "solat" { return "sun.horizon.fill" }
     if a.jenis == "zikir" { return "leaf.fill" }
     if adalahQuran(a) { return "book.fill" }

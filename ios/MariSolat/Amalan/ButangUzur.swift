@@ -2,13 +2,13 @@ import SwiftUI
 import Teras
 
 /// "yyyy-MM-dd" ke tengah hari MYT (untuk DatePicker) dan sebaliknya.
-private func keDate(_ s: String) -> Date {
+func keDate(_ s: String) -> Date {
     let p = s.split(separator: "-").compactMap { Int($0) }
     guard p.count == 3 else { return Date() }
     return kalendarMYT.date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: 12)) ?? Date()
 }
 
-private func keTarikh(_ d: Date) -> String {
+func keTarikh(_ d: Date) -> String {
     let c = kalendarMYT.dateComponents([.year, .month, .day], from: d)
     return String(format: "%04d-%02d-%02d", c.year ?? 1970, c.month ?? 1, c.day ?? 1)
 }
