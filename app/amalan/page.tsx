@@ -419,7 +419,13 @@ export default function AmalanPage() {
     const id = asal?.id ?? doc(collection(db, 'users', user.uid, 'amalan')).id;
     const susunan = asal?.susunan ?? amalan.reduce((m, a) => Math.max(m, a.susunan + 1), 0);
     try {
-      await setDoc(doc(db, 'users', user.uid, 'amalan', id), { ...d, susunan });
+      // Borang tidak memegang `quran` dan `penanda`: kekalkan daripada asal supaya
+      // mengubah amalan Quran tidak menjadikannya sasaran biasa atau membuang penandanya.
+      const kekal = {
+        ...(asal?.quran ? { quran: true } : {}),
+        ...(asal?.penanda ? { penanda: asal.penanda } : {}),
+      };
+      await setDoc(doc(db, 'users', user.uid, 'amalan', id), { ...d, ...kekal, susunan });
       setBorang(null);
     } catch {
       toast.error(t.gagalSimpan);
