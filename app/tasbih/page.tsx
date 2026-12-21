@@ -258,12 +258,15 @@ export default function TasbihPage() {
             <p className="paparan text-2xl">{t.kiraanBebas}</p>
           )}
 
+          {/* Gelang mengecil mengikut tinggi skrin supaya Tolak dan Kosongkan
+              sentiasa kelihatan di atas bar bawah tanpa menatal; angka di
+              dalamnya mengikut saiz gelang (cqw). */}
           <motion.button
             type="button"
             onClick={increment}
             whileTap={{ scale: 0.955 }}
             transition={spring.ketik}
-            className="group relative mt-10 w-[min(74vw,320px)] rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+            className="group @container relative mt-10 w-[clamp(12.5rem,min(74vw,320px,calc(100svh-38rem)),320px)] rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
             aria-label={t.tambah}
           >
             <span
@@ -316,9 +319,9 @@ export default function TasbihPage() {
                 className="angka-paparan leading-none"
                 style={{
                   fontSize:
-                    count >= 1000 ? 'clamp(3rem, 12vw, 5rem)'
-                      : count >= 100 ? 'clamp(3.5rem, 15vw, 6rem)'
-                        : 'clamp(4rem, 18vw, 7rem)',
+                    count >= 1000 ? 'clamp(3rem, 16cqw, 5rem)'
+                      : count >= 100 ? 'clamp(3.5rem, 20cqw, 6rem)'
+                        : 'clamp(4rem, 24cqw, 7rem)',
                   animation: pulseKey > 0 ? 'digitIn 180ms cubic-bezier(0.34, 1.56, 0.64, 1)' : undefined,
                 }}
               >
