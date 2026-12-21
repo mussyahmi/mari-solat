@@ -7,8 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +25,10 @@ import app.marisolat.ui.warnaPembahagi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -315,10 +317,10 @@ private fun BarKemajuan(kadar: Double, warna: Color) {
 }
 
 /**
- * Kad Zikir: lima segmen, tanda per zikir (cip), "Tandakan semua" per waktu, dan senarai boleh
+ * Kad Zikir: lima segmen, satu baris bagi setiap waktu (bulatan tanda semua, kiraan, anak panah) yang
+ * membuka senarai zikir, dan senarai boleh
  * diubah terus di sini (web `BarisZikir`). Setiap perubahan disimpan serta-merta.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun KadZikir(
     a: Amalan, log: LogHari?, hariIni: Boolean, sekarang: String?,
@@ -332,6 +334,10 @@ fun KadZikir(
     val skema = MaterialTheme.colorScheme
     val warna = if (adalahLalai(a)) skema.primary else LocalPalet.current.w[indeksWarna(a)]
     var ubah by remember { mutableStateOf(false) }
+    // Satu waktu terbuka pada satu masa; hari ini bermula dengan waktu semasa terbuka (web `buka`).
+    var buka by remember(hariIni) { mutableStateOf(sekarang) }
+    val bukaLabel = stringResource(R.string.jejak_zikir_terbuka)
+    val tutupLabel = stringResource(R.string.jejak_zikir_tertutup)
     // Nama yang sedang ditaip (belum dikemas), supaya Siap menyimpannya walau medan masih berfokus.
     val draf = remember { mutableStateMapOf<String, String>() }
     val fokusUtama = LocalFocusManager.current
@@ -382,51 +388,69 @@ fun KadZikir(
                 )
             }
         }
-        Text(stringResource(R.string.jejak_selepas_setiap), style = MaterialTheme.typography.bodySmall, color = skema.onSurfaceVariant)
         if (item.isEmpty()) return@KadDasar
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column {
             WAKTU_FARDU.forEach { w ->
                 val kunci = w.name.lowercase()
                 val slot = papar?.slot?.get(kunci).orEmpty()
                 val lengkap = slotLengkap(papar, kunci, n)
+                val terbuka = buka == kunci
                 val namaWaktu = stringResource(labelWaktuFardu(w))
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Box(Modifier.size(10.dp).clip(CircleShape).background(warnaWaktu(w)))
-                        Text(namaWaktu, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                        if (kunci == sekarang) {
-                            Text(stringResource(R.string.jejak_sekarang), style = MaterialTheme.typography.bodySmall, color = skema.primary)
-                        }
-                        Text(
-                            stringResource(R.string.jejak_waktu_kira, minOf(slot.size, n), n),
-                            style = MaterialTheme.typography.bodySmall.merge(TABULAR), fontWeight = FontWeight.Medium,
-                            color = if (lengkap) warnaWaktu(w) else skema.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.weight(1f))
-                        val labelSemua = stringResource(R.string.jejak_tanda_waktu, namaWaktu)
+                val labelSemua = stringResource(R.string.jejak_tanda_waktu, namaWaktu)
+                Column(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        // Bulatan menanda semua zikir waktu itu sekali gus (web tulisSlot); selebihnya baris membuka senarai.
                         Box(
-                            Modifier.heightIn(min = 48.dp).clip(CircleShape)
-                                .clickable(role = Role.Button) { onTulisSlot(w, if (lengkap) emptyList() else item.map { it.id }) }
-                                .semantics { contentDescription = labelSemua }
-                                .padding(horizontal = 10.dp),
+                            Modifier.size(48.dp).clip(CircleShape)
+                                .clickable(role = Role.Checkbox) { onTulisSlot(w, if (lengkap) emptyList() else item.map { it.id }) }
+                                .semantics { contentDescription = labelSemua; selected = lengkap },
                             contentAlignment = Alignment.Center,
+                        ) { TandaBulat(lengkap, separa = !lengkap && slot.isNotEmpty(), warna = warna) }
+                        Row(
+                            Modifier.weight(1f).heightIn(min = 48.dp)
+                                .clickable(role = Role.Button) { buka = if (terbuka) null else kunci }
+                                .semantics { stateDescription = if (terbuka) bukaLabel else tutupLabel },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
+                            Text(namaWaktu, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
+                            if (kunci == sekarang) {
+                                Text(stringResource(R.string.jejak_sekarang), style = MaterialTheme.typography.bodySmall, color = skema.primary)
+                            }
+                            Spacer(Modifier.weight(1f))
                             Text(
-                                stringResource(if (lengkap) R.string.jejak_kosongkan else R.string.jejak_tanda_semua),
-                                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = skema.primary,
+                                stringResource(R.string.jejak_waktu_kira, minOf(slot.size, n), n),
+                                style = MaterialTheme.typography.bodyMedium.merge(TABULAR), color = skema.onSurfaceVariant,
                             )
+                            Icon(
+                                Icons.Filled.KeyboardArrowDown, null,
+                                Modifier.size(20.dp).rotate(if (terbuka) 180f else 0f), tint = skema.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.width(4.dp))
                         }
                     }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        item.forEach { z ->
-                            CipTogol(
-                                z.nama, aktif = z.id in slot,
-                                latarAktif = warnaWaktuLembut(w), teksAktif = skema.onSurface,
-                                ikonAktif = warnaWaktu(w), sempadan = skema.outlineVariant,
-                                sempadanAktif = warnaWaktu(w),
-                            ) { onTogol(w, z.id) }
+                    if (terbuka) {
+                        Column(Modifier.fillMaxWidth().padding(start = 36.dp, bottom = 8.dp)) {
+                            item.forEach { z ->
+                                val ada = z.id in slot
+                                Row(
+                                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                        .clickable(role = Role.Checkbox) { onTogol(w, z.id) }
+                                        .semantics(mergeDescendants = true) { selected = ada },
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    TandaKotak(ada, warna)
+                                    Text(
+                                        z.nama, style = MaterialTheme.typography.bodyMedium,
+                                        color = if (ada) skema.onSurfaceVariant else skema.onSurface,
+                                        textDecoration = if (ada) TextDecoration.LineThrough else null,
+                                    )
+                                }
+                            }
                         }
                     }
+                    if (w != WAKTU_FARDU.last()) Box(Modifier.fillMaxWidth().height1().background(warnaPembahagi()))
                 }
             }
         }
@@ -442,6 +466,34 @@ fun KadZikir(
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.jejak_zikir_tambah), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = warna)
         }
+    }
+}
+
+/** Bulatan tanda waktu (web `TandaBulat`): penuh bila lengkap, sempadan warna separa bila sebahagian. */
+@Composable
+private fun TandaBulat(aktif: Boolean, separa: Boolean, warna: Color) {
+    Box(
+        Modifier.size(24.dp).clip(CircleShape)
+            .then(
+                if (aktif) Modifier.background(warna)
+                else Modifier.border(2.dp, if (separa) warna.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outlineVariant, CircleShape),
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (aktif) Icon(Icons.Filled.Check, null, Modifier.size(14.dp), tint = inkAtas(warna))
+    }
+}
+
+/** Kotak tanda zikir (web `TandaKotak`): segi empat bulat 20dp. */
+@Composable
+private fun TandaKotak(aktif: Boolean, warna: Color) {
+    val bentuk = RoundedCornerShape(6.dp)
+    Box(
+        Modifier.size(20.dp).clip(bentuk)
+            .then(if (aktif) Modifier.background(warna) else Modifier.border(2.dp, MaterialTheme.colorScheme.outlineVariant, bentuk)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (aktif) Icon(Icons.Filled.Check, null, Modifier.size(12.dp), tint = inkAtas(warna))
     }
 }
 

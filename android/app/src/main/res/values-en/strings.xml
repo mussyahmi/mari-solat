@@ -83,7 +83,6 @@
     <string name="jejak_hari">Select %1$s</string>
     <string name="jejak_solat_siap">%1$d / 5 prayers</string>
     <string name="jejak_tanda_solat">Mark %1$s prayer</string>
-    <string name="jejak_selepas_setiap">After every fard prayer</string>
     <string name="jejak_zikir_waktu">%1$d zikir × 5 prayers</string>
     <string name="jejak_waktu_kira">%1$d / %2$d</string>
     <string name="jejak_perlu">Need %1$d %2$s · target %3$d + backlog %4$d</string>
@@ -548,14 +547,14 @@
     <string name="jejak_belum_bermula">Not tracked on this date yet</string>
     <string name="jejak_syawal_ini">%1$d / %2$d days this Syawal</string>
     <string name="jejak_sekarang">now</string>
-    <string name="jejak_kosongkan">Clear</string>
-    <string name="jejak_tanda_semua">Mark all</string>
     <string name="jejak_zikir_ubah_senarai">Edit zikir list</string>
     <string name="jejak_zikir_siap">Done</string>
     <string name="jejak_zikir_baru">Add a zikir, e.g. Selawat 10x</string>
     <string name="jejak_zikir_tambah">Add zikir</string>
     <string name="jejak_zikir_buang_n">Remove %1$s</string>
     <string name="jejak_zikir_buang">Remove</string>
+    <string name="jejak_zikir_terbuka">Expanded</string>
+    <string name="jejak_zikir_tertutup">Collapsed</string>
     <string name="jejak_tanda_waktu">Mark all zikir for %1$s</string>
     <string name="jejak_gagal_ubah_senarai">Your change wasn\'t saved. The list stays as it was. Check your connection and try again.</string>
     <string name="jejak_zikir_dibuang">%1$s removed</string>

@@ -88,7 +88,6 @@
     <string name="jejak_hari">Pilih %1$s</string>
     <string name="jejak_solat_siap">%1$d / 5 solat</string>
     <string name="jejak_tanda_solat">Tandakan solat %1$s</string>
-    <string name="jejak_selepas_setiap">Selepas setiap solat fardu</string>
     <string name="jejak_zikir_waktu">%1$d zikir × 5 waktu</string>
     <string name="jejak_waktu_kira">%1$d / %2$d</string>
     <string name="jejak_perlu">Perlu %1$d %2$s · sasaran %3$d + baki %4$d</string>
@@ -554,14 +553,14 @@
     <string name="jejak_belum_bermula">Belum dijejak pada tarikh ini</string>
     <string name="jejak_syawal_ini">%1$d / %2$d hari Syawal ini</string>
     <string name="jejak_sekarang">sekarang</string>
-    <string name="jejak_kosongkan">Kosongkan</string>
-    <string name="jejak_tanda_semua">Tandakan semua</string>
     <string name="jejak_zikir_ubah_senarai">Ubah senarai zikir</string>
     <string name="jejak_zikir_siap">Siap</string>
     <string name="jejak_zikir_baru">Tambah zikir, cth. Selawat 10x</string>
     <string name="jejak_zikir_tambah">Tambah zikir</string>
     <string name="jejak_zikir_buang_n">Buang %1$s</string>
     <string name="jejak_zikir_buang">Buang</string>
+    <string name="jejak_zikir_terbuka">Terbuka</string>
+    <string name="jejak_zikir_tertutup">Tertutup</string>
     <string name="jejak_tanda_waktu">Tandakan semua zikir %1$s</string>
     <string name="jejak_gagal_ubah_senarai">Perubahan tidak disimpan. Senarai kekal seperti tadi. Semak sambungan dan cuba lagi.</string>
     <string name="jejak_zikir_dibuang">%1$s dibuang</string>
