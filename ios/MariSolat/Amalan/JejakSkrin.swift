@@ -2,20 +2,20 @@ import SwiftUI
 import Teras
 
 /// (tahun, bulan, hari) bagi "yyyy-MM-dd".
-private func bahagian(_ s: String) -> (Int, Int, Int) {
+func bahagian(_ s: String) -> (Int, Int, Int) {
     let p = s.split(separator: "-").compactMap { Int($0) }
     return p.count == 3 ? (p[0], p[1], p[2]) : (1970, 1, 1)
 }
 
 /// Hari dalam minggu: 0 = Ahad.
-private func hariMinggu(_ s: String) -> Int {
+func hariMinggu(_ s: String) -> Int {
     let (y, m, d) = bahagian(s)
     guard let t = kalendarMYT.date(from: DateComponents(year: y, month: m, day: d, hour: 12)) else { return 0 }
     return kalendarMYT.component(.weekday, from: t) - 1
 }
 
 /// Huruf hari (TextStyle.NARROW Android) mengikut bahasa aplikasi.
-private func hurufHari(_ s: String, bahasa: String) -> String {
+func hurufHari(_ s: String, bahasa: String) -> String {
     let f = DateFormatter()
     f.locale = Locale(identifier: bahasa)
     let simbol = f.veryShortStandaloneWeekdaySymbols ?? []
@@ -24,7 +24,7 @@ private func hurufHari(_ s: String, bahasa: String) -> String {
 }
 
 /// Senarai tarikh dari `dari` hingga `hingga` (inklusif).
-private func senaraiHari(_ dari: String, _ hingga: String) -> [String] {
+func senaraiHari(_ dari: String, _ hingga: String) -> [String] {
     var hasil: [String] = []
     var s = dari
     while s <= hingga { hasil.append(s); s = tambahHari(s, 1) }
@@ -53,10 +53,12 @@ struct JejakSkrin: View {
     @State private var tab = "hariIni"
     @State private var borang: TargetBorang?
     @State private var sahPadam: Amalan?
+    /// Bertambah apabila hari dipilih dari Ringkasan, supaya Hari ini dibuka tatal ke atas.
+    @State private var keAtas = 0
 
     var body: some View {
         let t = tema.tetapan
-        SkrolTab {
+        SkrolTab(keAtas: keAtas) {
             if akaun.pengguna == nil {
                 KadMasuk(sedang: model.sedangMasuk, ralat: model.ralatMasuk) { model.masukGoogle(akaun) }
             } else {
@@ -70,7 +72,7 @@ struct JejakSkrin: View {
                     } else {
                         Kandungan(model: model, d: d, bahasa: t.bahasa, uzur: uzur.senarai, tab: $tab,
                                   onUbah: { borang = TargetBorang(asal: $0) }, onPadam: { sahPadam = $0 },
-                                  onBukaQada: onBukaQada)
+                                  onBukaQada: onBukaQada, onKeAtas: { keAtas += 1 })
                     }
                 } else {
                     ProgressView().tint(tema.primary).frame(maxWidth: .infinity).padding(32)
@@ -170,6 +172,10 @@ private struct Kandungan: View {
     let onUbah: (Amalan) -> Void
     let onPadam: (Amalan) -> Void
     let onBukaQada: () -> Void
+    let onKeAtas: () -> Void
+    // Paparan dan anjakan Pencapaian kekal apabila bertukar tab (seperti web).
+    @State private var paparan: Paparan = .bulan
+    @State private var anjakan = 0
 
     var body: some View {
         let hariIni = model.hariIni
@@ -194,8 +200,19 @@ private struct Kandungan: View {
             PilSegmen(pilihan: [("hariIni", T.teks("tab_hari_ini")), ("ringkasan", T.teks("jejak_tab_ringkasan"))],
                       terpilih: tab) { tab = $0 }
             if tab == "ringkasan" {
-                AmalanSaya(susun: susun, bahasa: bahasa, onAlih: model.alihAmalan, onUbah: onUbah, onPadam: onPadam)
+                Pencapaian(susun: susun, log: log, uzur: uzur, hijri: hijri, hariIni: hariIni, dipilih: dipilih,
+                           bahasa: bahasa, paparan: $paparan, anjakan: $anjakan,
+                           onPilih: { s in
+                               // Hanya hari hingga hari ini; buka tab Hari ini pada tarikh itu, tatal ke atas.
+                               guard s <= hariIni else { return }
+                               model.pilih(s)
+                               tab = "hariIni"
+                               onKeAtas()
+                           },
+                           onUbah: onUbah, onPadam: onPadam)
                     .padding(.top, 8)
+                AmalanSaya(susun: susun, bahasa: bahasa, onAlih: model.alihAmalan, onUbah: onUbah, onPadam: onPadam)
+                    .padding(.top, 40)
             } else {
                 TajukHari(dipilih: dipilih, hariIni: hariIni, awal: model.awalNav, onPilih: model.pilih)
                 JalurHari(hari: hari, ringkas: ringkas, hariIni: hariIni, dipilih: dipilih, bahasa: bahasa, onPilih: model.pilih)
@@ -384,7 +401,12 @@ private struct JalurHari: View {
                     ForEach(hari, id: \.self) { s in pil(s).id(s) }
                 }
             }
-            .onAppear { proksi.scrollTo(dipilih, anchor: .trailing) }
+            // Hari dipilih dalam jalur: tatal ke situ (tengah, atau hujung kanan bagi hari ini); jika
+            // lebih lama daripada jalur, kekal di hari ini.
+            .onAppear {
+                if hari.contains(dipilih), dipilih != hariIni { proksi.scrollTo(dipilih, anchor: .center) }
+                else { proksi.scrollTo(hariIni, anchor: .trailing) }
+            }
             .onChange(of: dipilih) { _, s in withAnimation { proksi.scrollTo(s, anchor: .center) } }
         }
     }

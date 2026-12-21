@@ -25,13 +25,6 @@ func formatJamMinit(_ saat: TimeInterval, jam: String) -> String {
     return m == 60 ? "\(j + 1)\(jam)" : (j > 0 ? "\(j)\(jam) " : "") + "\(m)m"
 }
 
-/// Hari dalam minggu bagi "yyyy-MM-dd": 0 = Ahad.
-private func hariMinggu(_ tarikh: String) -> Int {
-    let p = tarikh.split(separator: "-").compactMap { Int($0) }
-    guard p.count == 3, let d = kalendarMYT.date(from: DateComponents(year: p[0], month: p[1], day: p[2])) else { return 0 }
-    return kalendarMYT.component(.weekday, from: d) - 1
-}
-
 /// Tarikh Masihi dan Hijri sebagai teks: "3 Disember 2026", "12 Jamadilakhir 1448".
 private func teksTarikh(_ h: WaktuHari) -> (masihi: String, hijri: String) {
     let d = h.tarikh.split(separator: "-").compactMap { Int($0) }
