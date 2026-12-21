@@ -165,7 +165,7 @@
 "tetapan_padam_gagal" = "Akaun tidak dapat dipadam. Semak sambungan internet anda, kemudian cuba lagi.";
 "tetapan_padam_cuba" = "Cuba padam lagi";
 "tetapan_padam_siap" = "Akaun dan semua rekod anda telah dipadam.";
-"tetapan_versi" = "Versi %1$@";
+"tetapan_apa_baru_huraian" = "Perubahan terkini MariSolat";
 "tetapan_apa_baru" = "Apa yang baru";
 "tetapan_privasi" = "Dasar privasi";
 "privasi_tajuk" = "Dasar privasi dikemas kini";
@@ -368,7 +368,7 @@
 "lagi_buka_laman" = "Dibuka di laman web";
 "lagi_buka_peta" = "Dibuka di Google Maps";
 "lagi_buka_pelayar" = "Dibuka di pelayar";
-"lagi_versi" = "v%1$@ · Apa yang baru";
+"lagi_apa_baru_kaki" = "Apa yang baru";
 "zon_ditetapkan" = "Zon ditetapkan ke %1$@.";
 "zon_dikesan" = "Zon dikesan: %1$@.";
 
@@ -503,3 +503,14 @@
 "istighfar_seksyen" = "Nafas Istighfar";
 "istighfar_s30" = "30 saat";
 "istighfar_m1" = "1 minit";
+
+"apa_baru_tajuk" = "Apa yang baru";
+"apa_baru_lede" = "Perubahan dalam setiap versi MariSolat, yang terbaru dahulu.";
+"apa_baru_terkini" = "Terkini";
+"apa_baru_baharu" = "Baharu";
+"apa_baru_baiki" = "Pembaikan";
+"apa_baru_lebih_baharu" = "Lebih baharu";
+"apa_baru_lebih_lama" = "Lebih lama";
+"apa_baru_halaman" = "Halaman %1$d daripada %2$d";
+"apa_baru_versi_apl" = "Versi aplikasi %1$@ (%2$@)";
+"privasi_kemaskini" = "Dikemas kini %1$@";

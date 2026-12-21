@@ -49,13 +49,9 @@ private func waktuSlot(_ s: String) -> Waktu { Waktu(rawValue: s) ?? .subuh }
 
 private func labelWaktu(_ w: Waktu) -> String { T.teks("waktu_\(w.rawValue)") }
 
-@MainActor private func bukaLaman(_ laluan: String) {
-    if let url = URL(string: "https://marisolat.web.app/\(laluan)") { bukaPautan(url) }
-}
-
 /// Skrin asli yang dibuka di atas Hari ini.
 /// `istighfar` membawa panjang awal sesi dalam saat (30 atau 60).
-private enum HalamanHariIni: Equatable { case peringatan, kategori, sepertiga, istighfar(Double) }
+private enum HalamanHariIni: Equatable { case peringatan, kategori, sepertiga, istighfar(Double), privasi }
 
 struct HariIniSkrin: View {
     @Environment(Tema.self) private var tema
@@ -101,6 +97,7 @@ struct HariIniSkrin: View {
             case .kategori: KategoriSkrin(onTutup: tutupPeringatan, kembali: "tab_hari_ini", onTetapan: bukaTetapanDariHalaman)
             case .sepertiga: SepertigaSkrin(onTutup: tutupPeringatan, kembali: "tab_hari_ini", onTetapan: bukaTetapanDariHalaman)
             case .istighfar(let tempoh): IstighfarSkrin(onTutup: tutupPeringatan, kembali: "tab_hari_ini", tempoh: tempoh)
+            case .privasi: PrivasiSkrin(onTutup: tutupPeringatan, kembali: "tab_hari_ini")
             case nil: EmptyView()
             }
         }
@@ -142,7 +139,7 @@ struct HariIniSkrin: View {
         SkrolTab(keAtas: keAtas) {
             if privasi {
                 NotisPrivasi(
-                    onBaca: { model.tandaPrivasiDilihat(); bukaLaman("privasi") },
+                    onBaca: { model.tandaPrivasiDilihat(); bukaHalaman(.privasi) },
                     onTutup: { model.tandaPrivasiDilihat() })
             }
             if let zon = t.zon {

@@ -165,7 +165,7 @@
 "tetapan_padam_gagal" = "The account could not be deleted. Check your internet connection, then try again.";
 "tetapan_padam_cuba" = "Try deleting again";
 "tetapan_padam_siap" = "Your account and all your records have been deleted.";
-"tetapan_versi" = "Version %1$@";
+"tetapan_apa_baru_huraian" = "The latest changes to MariSolat";
 "tetapan_apa_baru" = "What's new";
 "tetapan_privasi" = "Privacy policy";
 "privasi_tajuk" = "Privacy policy updated";
@@ -368,7 +368,7 @@
 "lagi_buka_laman" = "Opens on the website";
 "lagi_buka_peta" = "Opens in Google Maps";
 "lagi_buka_pelayar" = "Opens in the browser";
-"lagi_versi" = "v%1$@ · What's new";
+"lagi_apa_baru_kaki" = "What's new";
 "zon_ditetapkan" = "Zone set to %1$@.";
 "zon_dikesan" = "Zone detected: %1$@.";
 
@@ -503,3 +503,14 @@
 "istighfar_seksyen" = "Istighfar Breathing";
 "istighfar_s30" = "30 sec";
 "istighfar_m1" = "1 min";
+
+"apa_baru_tajuk" = "What's new";
+"apa_baru_lede" = "Changes in every version of MariSolat, newest first.";
+"apa_baru_terkini" = "Latest";
+"apa_baru_baharu" = "New";
+"apa_baru_baiki" = "Fixes";
+"apa_baru_lebih_baharu" = "Newer";
+"apa_baru_lebih_lama" = "Older";
+"apa_baru_halaman" = "Page %1$d of %2$d";
+"apa_baru_versi_apl" = "App version %1$@ (%2$@)";
+"privasi_kemaskini" = "Last updated %1$@";

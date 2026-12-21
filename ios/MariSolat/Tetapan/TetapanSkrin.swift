@@ -2,13 +2,6 @@ import SwiftUI
 import Teras
 import UserNotifications
 
-private let PANGKAL_WEB = "https://marisolat.web.app"
-
-@MainActor
-private func bukaLaman(_ laluan: String) {
-    if let url = URL(string: "\(PANGKAL_WEB)/\(laluan)") { bukaPautan(url) }
-}
-
 private func labelWaktu(_ w: Waktu) -> String { T.teks("waktu_\(w.rawValue)") }
 
 /// Versi aplikasi (CFBundleShortVersionString).
@@ -31,6 +24,9 @@ struct TetapanSkrin: View {
     let onKembali: () -> Void
     /// Zon dipilih atau dikesan: teks pengesahan web ("Zon ditetapkan ke ..."); kerangka pergi ke Hari ini.
     let onZon: (String) -> Void
+    /// Apa yang baru dan Dasar privasi dibuka sebagai skrin asli oleh tab Lagi.
+    let onApaBaru: () -> Void
+    let onPrivasi: () -> Void
 
     var body: some View {
         let t = tema.tetapan
@@ -52,9 +48,9 @@ struct TetapanSkrin: View {
             kadRupa(t)
             kadAkaun
             KadPautan(ikon: "gift", i: 2, tajuk: T.teks("tetapan_apa_baru"),
-                      huraian: T.teks("tetapan_versi", versiApl)) { bukaLaman("apa-baru") }
+                      huraian: T.teks("tetapan_apa_baru_huraian")) { onApaBaru() }
             KadPautan(ikon: "checkmark.shield", i: 4, tajuk: T.teks("tetapan_privasi"),
-                      huraian: T.teks("tetapan_privasi_huraian")) { bukaLaman("privasi") }
+                      huraian: T.teks("tetapan_privasi_huraian")) { onPrivasi() }
             kadAplikasiLain
         }
         // Leret dari tepi kiri untuk kembali, seperti Peringatan.

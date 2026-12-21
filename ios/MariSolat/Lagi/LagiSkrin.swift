@@ -4,7 +4,7 @@ import Teras
 import UIKit
 
 /// Halaman asli yang dibuka di dalam tab Lagi (seperti Peringatan di dalam Hari ini).
-enum HalamanLagi { case tetapan, peringatan, kategori, sepertiga, tasbih, istighfar, rukun, syaratWajib, syaratSah, pembatal }
+enum HalamanLagi { case tetapan, peringatan, kategori, sepertiga, tasbih, istighfar, rukun, syaratWajib, syaratSah, pembatal, apaBaru, privasi }
 
 private enum TujuanLagi {
     /// Halaman web MariSolat (laluan tanpa garis condong), dibuka dalam Safari dalam aplikasi.
@@ -43,7 +43,7 @@ private let KUMPULAN_LAGI: [(kunci: String, item: [ItemLagi])] = [
     ]),
     ("lagi_kump_lain", [
         ItemLagi(kunci: "lagi_tetapan", ikon: "gearshape", i: 5, tujuan: .asli(.tetapan)),
-        ItemLagi(kunci: "lagi_apa_baru", ikon: "gift", i: 3, tujuan: .web("apa-baru")),
+        ItemLagi(kunci: "lagi_apa_baru", ikon: "gift", i: 3, tujuan: .asli(.apaBaru)),
     ]),
 ]
 
@@ -94,6 +94,8 @@ struct LagiSkrin: View {
     @State private var keAtas = 0
     @State private var segar = 0
     @State private var tatalSenarai: CGFloat = 0
+    /// Apa yang baru atau Privasi dibuka dari Tetapan: kembali ke Tetapan, bukan senarai.
+    @State private var dariTetapan = false
     @State private var masjid = CariMasjid()
     @State private var tost: Tost?
     @Environment(TatalBasuh.self) private var tatalBasuh: TatalBasuh?
@@ -109,7 +111,9 @@ struct LagiSkrin: View {
                 .transformPreference(KepalaDitatal.self) { if halaman != nil { $0 = false } }
             switch halaman {
             case .tetapan:
-                TetapanSkrin(onKembali: tutup, onZon: onZon)
+                TetapanSkrin(onKembali: tutup, onZon: onZon,
+                             onApaBaru: { dariTetapan = true; halaman = .apaBaru },
+                             onPrivasi: { dariTetapan = true; halaman = .privasi })
             case .peringatan:
                 PeringatanSkrin(onTutup: tutup, kembali: "tab_lagi")
             case .kategori:
@@ -128,6 +132,10 @@ struct LagiSkrin: View {
                 SyaratSahSkrin(onTutup: tutup)
             case .pembatal:
                 PembatalSkrin(onTutup: tutup)
+            case .apaBaru:
+                ApaBaruSkrin(onTutup: tutupKandungan, kembali: dariTetapan ? "tab_tetapan" : "tab_lagi")
+            case .privasi:
+                PrivasiSkrin(onTutup: tutupKandungan, kembali: dariTetapan ? "tab_tetapan" : "tab_lagi")
             case nil:
                 EmptyView()
             }
@@ -141,6 +149,7 @@ struct LagiSkrin: View {
             if halaman != nil {
                 // Bina semula dari atas, seperti Hari ini selepas Peringatan ditutup oleh tab.
                 tatalSenarai = 0
+                dariTetapan = false
                 halaman = nil
                 segar += 1
             } else {
@@ -150,6 +159,13 @@ struct LagiSkrin: View {
     }
 
     private func tutup() { halaman = nil }
+
+    /// Apa yang baru dan Privasi: kembali ke Tetapan jika dibuka dari sana, selain itu ke senarai.
+    private func tutupKandungan() {
+        let ke: HalamanLagi? = dariTetapan ? .tetapan : nil
+        dariTetapan = false
+        halaman = ke
+    }
 
     private var senarai: some View {
         SkrolTab(keAtas: keAtas) {
@@ -198,8 +214,8 @@ struct LagiSkrin: View {
                     if let url = URL(string: "https://insigh.to/b/marisolat") { bukaPautan(url) }
                 }
             }
-            Button { bukaPautan(laluan: "apa-baru") } label: {
-                Text(T.teks("lagi_versi", versiApl))
+            Button { halaman = .apaBaru } label: {
+                Text(T.teks("lagi_apa_baru_kaki"))
                     .font(Fon.jakarta(12))
                     .foregroundStyle(tema.onSurfaceVariant)
                     .kawasanSentuh()
@@ -207,7 +223,7 @@ struct LagiSkrin: View {
             .buttonStyle(.plain)
             .padding(.leading, 12)
             .padding(.top, 4)
-            .accessibilityAddTraits(.isLink)
+            .accessibilityAddTraits(.isButton)
         }
         .padding(.top, 8)
     }
