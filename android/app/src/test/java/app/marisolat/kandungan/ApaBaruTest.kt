@@ -36,6 +36,12 @@ class ApaBaruTest {
         assertEquals("U", e.tajuk?.untuk("en"))
     }
 
+    @Test fun entriRosakDilangkauSahaja() {
+        val s = muatApaBaru("""{"entri":[{"versi":1,"tarikh":"2026-01-02"},{"versi":"","tarikh":"2026-01-02"},
+            {"versi":"2.0.0","tarikh":"2026-01-03","perubahan":{"ms":["a"],"en":["b"]}}]}""")
+        assertEquals(listOf("2.0.0"), s.map { it.versi })
+    }
+
     @Test(expected = Exception::class) fun failRosakMelontar() { muatApaBaru("bukan json") }
 
     @Test fun halamanLima() {
@@ -51,9 +57,9 @@ class ApaBaruTest {
     }
 
     @Test fun tarikhDenganNamaBulan() {
-        val bulan = listOf("Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogs", "Sep", "Okt", "Nov", "Dis")
-        assertEquals("21 Dis 2026", formatTarikh("2026-12-21", bulan))
-        assertEquals("2 Jan 2026", formatTarikh("2026-01-02", bulan))
+        val bulan = listOf("Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember")
+        assertEquals("21 Disember 2026", formatTarikh("2026-12-21", bulan))
+        assertEquals("2 Januari 2026", formatTarikh("2026-01-02", bulan))
         assertEquals("rosak", formatTarikh("rosak", bulan))
     }
 }

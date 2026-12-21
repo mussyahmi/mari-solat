@@ -1,7 +1,6 @@
 package app.marisolat.lagi
 
 import android.Manifest
-import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -75,7 +74,7 @@ private const val URL_MAKLUM_BALAS = "https://insigh.to/b/marisolat"
 /** Empat halaman ilmu solat yang dibina natif (kandungan dari ilmu.json). */
 enum class HalamanIlmu { RUKUN, SYARAT_WAJIB, SYARAT_SAH, PEMBATAL }
 
-/** Ke mana item pergi: skrin dalam aplikasi, atau halaman web (sehingga dibina natif, fasa 2). */
+/** Ke mana item pergi: skrin dalam aplikasi. */
 sealed interface Tuju {
     data object Tetapan : Tuju
     data object Peringatan : Tuju
@@ -135,7 +134,7 @@ fun urlCariMasjid(lat: Double, lng: Double) = "https://www.google.com/maps/searc
 
 /**
  * Tab Lagi: cermin laci web (Header.tsx). Kumpulan nav dalam kad, kemudian kaki laci: Cari masjid
- * berdekatan, Beri maklum balas dan baris versi yang membuka Apa yang baru.
+ * berdekatan, Beri maklum balas dan baris kaki yang membuka Apa yang baru.
  */
 @Composable
 fun LagiSkrin(

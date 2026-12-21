@@ -29,6 +29,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.HorizontalDivider
+import app.marisolat.ui.warnaPembahagi
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,18 +72,17 @@ fun ApaBaruSkrin(
     labelKembali: Int = R.string.tab_lagi, keteranganKembali: Int = R.string.kembali_lagi,
 ) {
     val konteks = LocalContext.current
-    var senarai by remember { mutableStateOf<List<Entri>>(emptyList()) }
+    // Cache atau bundle dibaca serta-merta (fail kecil) supaya bingkai pertama sudah ada isi.
+    var senarai by remember { mutableStateOf(StoranApaBaru.segera(konteks)) }
     var halamanKini by rememberSaveable { mutableStateOf(1) }
     val skrol = rememberSkrolKepala()
-    LaunchedEffect(Unit) {
-        senarai = StoranApaBaru.sedia(konteks)
-        StoranApaBaru.ambilTerkini(konteks)?.let { senarai = it }
-    }
+    val skop = rememberCoroutineScope()
+    LaunchedEffect(Unit) { StoranApaBaru.ambilTerkini(konteks)?.let { senarai = it } }
     val jumlah = jumlahHalaman(senarai.size)
     val h = halamanKini.coerceIn(1, jumlah)
-    // Halaman baharu bermula di atas, bukan di tempat halaman lepas ditatal.
-    LaunchedEffect(h) { skrol.scrollTo(0) }
-    val bulan = stringArrayResource(R.array.nama_bulan_pendek).toList()
+    // Halaman baharu bermula di atas, bukan di tempat halaman lepas ditatal (hanya bila pengguna menyelak).
+    val pergi = { ke: Int -> halamanKini = ke; skop.launch { skrol.scrollTo(0) }; Unit }
+    val bulan = stringArrayResource(R.array.nama_bulan).toList()
     val skema = MaterialTheme.colorScheme
 
     Column(
@@ -89,7 +92,7 @@ fun ApaBaruSkrin(
         PautanKembali(stringResource(labelKembali), stringResource(keteranganKembali), onKembali)
         TajukHalaman(stringResource(R.string.apa_baru_tajuk), stringResource(R.string.apa_baru_lede))
 
-        Column(Modifier.padding(start = 8.dp, top = 8.dp).fillMaxWidth()) {
+        Column(Modifier.padding(start = 8.dp, top = 8.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(32.dp)) {
             halaman(senarai, h).forEachIndexed { i, e ->
                 val pertama = h == 1 && i == 0
                 // Garis kiri berterusan; titik di atasnya (web: border-l-2 dan titik -33px).
@@ -100,22 +103,23 @@ fun ApaBaruSkrin(
                             .background(skema.background).padding(3.dp).clip(CircleShape)
                             .background(if (pertama) skema.primary else skema.onSurfaceVariant.copy(alpha = 0.4f)),
                     )
-                    Column(Modifier.padding(start = 24.dp, bottom = 32.dp)) { KadVersi(e, pertama, bahasa, bulan) }
+                    Column(Modifier.padding(start = 24.dp)) { KadVersi(e, pertama, bahasa, bulan) }
                 }
             }
         }
 
         if (jumlah > 1) {
+            HorizontalDivider(Modifier.padding(top = 32.dp), color = warnaPembahagi())
             Row(
-                Modifier.fillMaxWidth().padding(top = 8.dp),
+                Modifier.fillMaxWidth().padding(top = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically,
             ) {
-                ButangHalaman(stringResource(R.string.apa_baru_lebih_baharu), kiri = true, aktif = h > 1) { halamanKini = h - 1 }
+                ButangHalaman(stringResource(R.string.apa_baru_lebih_baharu), kiri = true, aktif = h > 1) { pergi(h - 1) }
                 Text(
                     stringResource(R.string.apa_baru_halaman, h, jumlah),
                     style = MaterialTheme.typography.bodyMedium, color = skema.onSurfaceVariant,
                 )
-                ButangHalaman(stringResource(R.string.apa_baru_lebih_lama), kiri = false, aktif = h < jumlah) { halamanKini = h + 1 }
+                ButangHalaman(stringResource(R.string.apa_baru_lebih_lama), kiri = false, aktif = h < jumlah) { pergi(h + 1) }
             }
         }
 
@@ -159,7 +163,7 @@ private fun KadVersi(e: Entri, pertama: Boolean, bahasa: String, bulan: List<Str
     ).filter { it.second.isNotEmpty() }
     Kad(Modifier.fillMaxWidth().padding(top = 12.dp), padding = 16.dp, jarak = 16.dp) {
         kumpulan.forEachIndexed { gi, (label, item, warna) ->
-            Column(Modifier.padding(top = if (gi > 0) 16.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     stringResource(label).uppercase(),
                     style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, letterSpacing = 0.8.sp),

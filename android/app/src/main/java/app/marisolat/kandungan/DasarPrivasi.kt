@@ -19,9 +19,15 @@ class DasarPrivasi(val berkuat: String, val emel: String, val ms: TeksPrivasi, v
     fun untuk(bahasa: String): TeksPrivasi = if (bahasa == "en") en else ms
 
     companion object {
-        fun cuba(k: Context): DasarPrivasi? = runCatching {
+        @Volatile private var simpanan: DasarPrivasi? = null
+
+        /** Salinan dalam ingatan jika sudah dimuat, tanpa membaca cakera. */
+        fun disimpan(): DasarPrivasi? = simpanan
+
+        /** Baca aset sekali; null jika hilang atau rosak. Panggil di luar thread utama. */
+        fun cuba(k: Context): DasarPrivasi? = simpanan ?: runCatching {
             muatDasarPrivasi(k.assets.open("privasi.json").bufferedReader().use { it.readText() })
-        }.getOrNull()
+        }.getOrNull()?.also { simpanan = it }
     }
 }
 

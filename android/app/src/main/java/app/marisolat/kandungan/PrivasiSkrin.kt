@@ -1,6 +1,5 @@
 package app.marisolat.kandungan
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -25,7 +24,10 @@ import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -36,7 +38,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,6 +47,7 @@ import app.marisolat.ui.CipIkon
 import app.marisolat.ui.PautanKembali
 import app.marisolat.ui.TajukHalaman
 import app.marisolat.ui.ketikLuas
+import app.marisolat.ui.mulaAktiviti
 import app.marisolat.ui.rememberSkrolKepala
 import app.marisolat.ui.ruangAtas
 import app.marisolat.ui.ruangBawah
@@ -59,10 +61,7 @@ private val IKON_BAHAGIAN: List<ImageVector> = listOf(
 
 /** Buka aplikasi mel dengan `mailto:`; senyap jika tiada aplikasi mel. */
 private fun bukaMel(k: Context, emel: String) {
-    try {
-        k.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$emel")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    } catch (_: ActivityNotFoundException) {
-    }
+    mulaAktiviti(k, Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$emel")))
 }
 
 /**
@@ -75,8 +74,8 @@ fun PrivasiSkrin(
     labelKembali: Int = R.string.tab_lagi, keteranganKembali: Int = R.string.kembali_lagi,
 ) {
     val konteks = LocalContext.current
-    val dasar = remember { DasarPrivasi.cuba(konteks) }
-    val bulan = stringArrayResource(R.array.nama_bulan_pendek).toList()
+    val dasar by produceState(DasarPrivasi.disimpan()) { value = value ?: withContext(Dispatchers.IO) { DasarPrivasi.cuba(konteks) } }
+    val bulan = stringArrayResource(R.array.nama_bulan).toList()
     val p = LocalPalet.current
     val skema = MaterialTheme.colorScheme
 
@@ -86,12 +85,12 @@ fun PrivasiSkrin(
     ) {
         PautanKembali(stringResource(labelKembali), stringResource(keteranganKembali), onKembali)
         // Gagal memuat privasi.json: kerangka kosong dengan pautan kembali, bukan ranap.
-        if (dasar == null) return@Column
-        val t = dasar.untuk(bahasa)
+        val d = dasar ?: return@Column
+        val t = d.untuk(bahasa)
         TajukHalaman(t.tajuk, t.lede)
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(
-                stringResource(R.string.privasi_kemaskini, formatTarikh(dasar.berkuat, bulan)),
+                stringResource(R.string.privasi_kemaskini, formatTarikh(d.berkuat, bulan)),
                 style = MaterialTheme.typography.bodyMedium, color = skema.onSurfaceVariant,
             )
             Text(t.pengenalan, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp))
@@ -121,11 +120,11 @@ fun PrivasiSkrin(
                         Text(
                             buildAnnotatedString {
                                 append(t.hubungiIsi + " ")
-                                withStyle(SpanStyle(color = skema.primary, fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline)) {
-                                    append(dasar.emel)
+                                withStyle(SpanStyle(color = skema.primary, fontWeight = FontWeight.Medium)) {
+                                    append(d.emel)
                                 }
                             },
-                            Modifier.ketikLuas(menegak = 12.dp, mendatar = 0.dp) { bukaMel(konteks, dasar.emel) },
+                            Modifier.ketikLuas(menegak = 12.dp, mendatar = 0.dp) { bukaMel(konteks, d.emel) },
                             style = MaterialTheme.typography.bodyMedium, color = skema.onSurfaceVariant,
                         )
                     }

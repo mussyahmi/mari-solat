@@ -5,6 +5,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -30,16 +36,16 @@ class Entri(
     val baiki: Senarai = Senarai(),
 )
 
-@Serializable
-private class Bungkus(val entri: List<Entri> = emptyList())
-
 const val SEHALAMAN = 5
 const val URL_APA_BARU = "https://marisolat.web.app/changelog.json"
 
 private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
 /** Huraikan fail; melontar jika bukan JSON yang sah (pemanggil jatuh balik ke salinan lain). */
-fun muatApaBaru(teks: String): List<Entri> = json.decodeFromString<Bungkus>(teks).entri
+fun muatApaBaru(teks: String): List<Entri> =
+    json.parseToJsonElement(teks).jsonObject.getValue("entri").jsonArray
+        .mapNotNull { runCatching { json.decodeFromJsonElement<Entri>(it) }.getOrNull() }
+        .filter { it.versi.isNotBlank() && it.tarikh.isNotBlank() }
 
 fun jumlahHalaman(bilangan: Int): Int = maxOf(1, (bilangan + SEHALAMAN - 1) / SEHALAMAN)
 
@@ -50,7 +56,7 @@ fun halaman(entri: List<Entri>, ke: Int, saiz: Int = SEHALAMAN): List<Entri> {
     return entri.drop((h - 1) * saiz).take(saiz)
 }
 
-/** "2026-12-21" kepada "21 Dis 2026" mengikut [bulan] (dua belas nama). Rosak: dipulangkan apa adanya. */
+/** "2026-12-21" kepada "21 Disember 2026" mengikut [bulan] (dua belas nama). Rosak: dipulangkan apa adanya. */
 fun formatTarikh(iso: String, bulan: List<String>): String {
     val b = iso.split("-").map { it.toIntOrNull() }
     if (b.size != 3 || b.any { it == null }) return iso
@@ -66,29 +72,35 @@ object StoranApaBaru {
     private fun daripada(teks: () -> String): List<Entri>? =
         runCatching { muatApaBaru(teks()) }.getOrNull()?.takeIf { it.isNotEmpty() }
 
-    /** Segera, tanpa rangkaian: cache, kemudian bundle. Dipanggil di luar thread utama. */
-    suspend fun sedia(k: Context): List<Entri> = withContext(Dispatchers.IO) {
+    /** Segera, tanpa rangkaian: cache, kemudian bundle (fail kecil, boleh dibaca serta-merta). */
+    fun segera(k: Context): List<Entri> =
         daripada { fail(k).readText() }
             ?: daripada { k.assets.open("changelog.json").bufferedReader().use { it.readText() } }
             ?: emptyList()
-    }
 
     /** Ambil senarai terkini dan simpan; null jika luar talian, tamat masa atau isi rosak. */
     suspend fun ambilTerkini(k: Context, url: String = URL_APA_BARU): List<Entri>? = withContext(Dispatchers.IO) {
         runCatching {
             val sambung = URL(url).openConnection() as HttpURLConnection
-            try {
-                sambung.connectTimeout = 4_000
-                sambung.readTimeout = 4_000
-                if (sambung.responseCode != 200) return@runCatching null
-                val teks = sambung.inputStream.bufferedReader().use { it.readText() }
-                val senarai = muatApaBaru(teks).takeIf { it.isNotEmpty() } ?: return@runCatching null
-                val sementara = File(k.filesDir, "changelog-cache.tmp")
-                sementara.writeText(teks)
-                sementara.renameTo(fail(k))
-                senarai
-            } finally {
-                sambung.disconnect()
+            // Pengawal: hadkan jumlah masa (termasuk DNS) dan putuskan sambungan bila skrin ditinggalkan.
+            coroutineScope {
+                val pengawal = launch {
+                    try { delay(5_000) } finally { sambung.disconnect() }
+                }
+                try {
+                    sambung.connectTimeout = 4_000
+                    sambung.readTimeout = 4_000
+                    sambung.useCaches = false
+                    if (sambung.responseCode != 200) return@coroutineScope null
+                    val teks = sambung.inputStream.bufferedReader().use { it.readText() }
+                    val senarai = muatApaBaru(teks).takeIf { it.isNotEmpty() } ?: return@coroutineScope null
+                    val sementara = File(k.filesDir, "changelog-cache.tmp")
+                    sementara.writeText(teks)
+                    sementara.renameTo(fail(k))
+                    senarai
+                } finally {
+                    pengawal.cancel()
+                }
             }
         }.getOrNull()
     }
