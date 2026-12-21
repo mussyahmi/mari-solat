@@ -25,8 +25,8 @@ export const CHANGELOG: Entri[] = [
     tarikh: '2026-12-21',
     perubahan: { ms: [], en: [] },
     baiki: {
-      ms: ['Nafas Istighfar: butang Mula kini kelihatan tanpa menatal, dan anda boleh ketik bulatan untuk mula atau jeda', 'Nafas Istighfar: teks pada bulatan lebih mudah dibaca dalam mod gelap'],
-      en: ['Istighfar Breathing: the Start button is now visible without scrolling, and you can tap the circle to start or pause', 'Istighfar Breathing: the text on the circle is easier to read in dark mode'],
+      ms: ['Nafas Istighfar: butang Mula kini kelihatan tanpa menatal, dan anda boleh ketik bulatan untuk mula atau jeda', 'Nafas Istighfar: teks pada bulatan lebih mudah dibaca dalam mod gelap', 'Tasbih: butang Tolak dan Kosongkan kini kelihatan tanpa menatal'],
+      en: ['Istighfar Breathing: the Start button is now visible without scrolling, and you can tap the circle to start or pause', 'Istighfar Breathing: the text on the circle is easier to read in dark mode', 'Tasbih: the Subtract and Reset buttons are now visible without scrolling'],
     },
   },
   {
