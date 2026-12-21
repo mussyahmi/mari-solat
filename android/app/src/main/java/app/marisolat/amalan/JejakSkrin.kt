@@ -17,6 +17,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarVisuals
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -291,17 +292,25 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
  */
 internal suspend fun tunjukToast(snack: SnackbarHostState, mesej: String, ms: Long = 3000, aksi: String? = null): SnackbarResult =
     coroutineScope {
+        // Objek visual sendiri bagi setiap panggilan: dua mesej sama teks tetap dibezakan.
+        val visual = VisualToast(mesej, aksi)
         val tamat = launch {
-            snapshotFlow { snack.currentSnackbarData?.visuals?.message }.first { it == mesej }
+            snapshotFlow { snack.currentSnackbarData?.visuals }.first { it === visual }
             delay(ms)
-            snack.currentSnackbarData?.takeIf { it.visuals.message == mesej }?.dismiss()
+            snack.currentSnackbarData?.takeIf { it.visuals === visual }?.dismiss()
         }
         try {
-            snack.showSnackbar(mesej, aksi, duration = SnackbarDuration.Indefinite)
+            snack.showSnackbar(visual)
         } finally {
             tamat.cancel()
         }
     }
+
+/** Visual snackbar dengan identiti sendiri (bukan data class), supaya [tunjukToast] memadankan contoh, bukan teks. */
+private class VisualToast(override val message: String, override val actionLabel: String?) : SnackbarVisuals {
+    override val withDismissAction = false
+    override val duration = SnackbarDuration.Indefinite
+}
 
 /** Belum log masuk: sama dengan halaman /amalan web (tajuk, pengenalan, butang Google, nota peribadi). */
 @Composable
