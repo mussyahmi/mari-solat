@@ -9,8 +9,25 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import app.marisolat.ui.ButangPil
+import app.marisolat.ui.PilSegmen
+import app.marisolat.ui.AlertKaca
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarVisuals
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +35,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.em
@@ -101,6 +118,12 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 
+/** Dua paparan Jejak Ibadah, seperti web: tanda harian, atau ringkasan dan urus amalan. */
+enum class TabJejak { HariIni, Ringkasan }
+
+/** Lembaran borang terbuka; [asal] null = amalan baru. */
+private class BorangBuka(val asal: Amalan?)
+
 private fun Context.aktiviti(): Activity? {
     var c = this
     while (c is ContextWrapper) {
@@ -132,13 +155,46 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
     val sedangMasuk by vm.sedangMasuk.collectAsState()
 
     val snack = LocalSnackKaca.current
+    val skop = rememberCoroutineScope()
+    var tab by rememberSaveable { mutableStateOf(TabJejak.HariIni) }
+    var borang by remember { mutableStateOf<BorangBuka?>(null) }
+    var sahPadam by remember { mutableStateOf<Amalan?>(null) }
+    // Toast kaca 3 saat; mesej baharu memulakan semula pemasa.
+    val toast: (String) -> Unit = { m -> skop.launch { tunjukToast(snack, m) } }
+    val mesejGagalSimpanAmalan = stringResource(R.string.jejak_gagal_simpan_amalan)
+    val mesejGagalSusun = stringResource(R.string.jejak_gagal_susun)
+    val mesejGagalPadam = stringResource(R.string.jejak_gagal_padam)
     val mesejGagal = stringResource(R.string.jejak_gagal_simpan)
+    val mesejGagalUbah = stringResource(R.string.jejak_gagal_ubah_senarai)
+    val labelBuatAsal = stringResource(R.string.jejak_buat_asal)
     val mesejGagalPenanda = stringResource(R.string.jejak_gagal_penanda)
     // Toast kaca 3 saat seperti iOS; kegagalan baharu memulakan semula pemasa.
     LaunchedEffect(Unit) {
         vm.gagalSimpan.collectLatest { penanda ->
             val mesej = if (penanda) mesejGagalPenanda else mesejGagal
-            withTimeoutOrNull(3000) { snack.showSnackbar(mesej, duration = SnackbarDuration.Indefinite) }
+            tunjukToast(snack, mesej)
+        }
+    }
+    LaunchedEffect(Unit) {
+        vm.gagalPadam.collect { tunjukToast(snack, mesejGagalPadam) }
+    }
+
+    LaunchedEffect(Unit) {
+        vm.gagalUbahSenarai.collectLatest {
+            tunjukToast(snack, mesejGagalUbah)
+        }
+    }
+    // Buang zikir terus, dengan Buat asal dalam toast 5 saat (web `buang`). Apabila toast tamat atau
+    // skrin ditutup, pembuangan kekal.
+    val buangZikir: (Amalan, ItemZikir) -> Unit = { a, z ->
+        val tarikh = dipilih
+        vm.buangZikir(a, z.id, tarikh)?.let { potret ->
+            val mesej = konteks.getString(R.string.jejak_zikir_dibuang, z.nama)
+            snack.currentSnackbarData?.dismiss()
+            skop.launch {
+                val hasil = tunjukToast(snack, mesej, 5000, labelBuatAsal)
+                if (hasil == SnackbarResult.ActionPerformed) vm.buatAsalBuang(a, potret, tarikh)
+            }
         }
     }
 
@@ -149,17 +205,17 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
         ) {
             if (pengguna != null) {
                 TajukHalaman(stringResource(R.string.jejak_tajuk), stringResource(R.string.jejak_subtajuk)) {
-                    // Butang Urus iOS: pil primary, teks 14/600, ikon 13, tinggi minimum 48 (sasaran sentuh Android).
+                    // Butang "+ Amalan" seperti web: pil primary, teks 14/600, ikon 16, tinggi minimum 48 (sasaran sentuh Android).
                     Row(
                         Modifier.heightIn(min = 48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
-                            .clickable(role = Role.Button) { bukaPautan(konteks, "https://marisolat.web.app/amalan") }
+                            .clickable(role = Role.Button) { borang = BorangBuka(null) }
                             .padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         val warna = MaterialTheme.colorScheme.onPrimary
-                        Text(stringResource(R.string.jejak_urus), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = warna)
-                        Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(13.dp), tint = warna)
+                        Icon(Icons.Filled.Add, null, Modifier.size(16.dp), tint = warna)
+                        Text(stringResource(R.string.jejak_amalan), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = warna)
                     }
                 }
             }
@@ -174,10 +230,86 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
                     ButangPil(stringResource(R.string.data_cuba_lagi), onClick = vm::cubaLagi)
                 }
             } else {
-                Kandungan(vm, d, lokal, hariIni, dipilih, hijri, bahasa, konteks, uzur, bekas.uzur, onBukaQada)
+                Kandungan(
+                    vm, d, lokal, hariIni, dipilih, hijri, bahasa, konteks, uzur, bekas.uzur, onBukaQada,
+                    tab, { tab = it },
+                    onAlih = { i, arah -> skop.launch { if (!vm.alihAmalan(i, arah)) toast(mesejGagalSusun) } },
+                    onUbah = { borang = BorangBuka(it) },
+                    onPadam = { sahPadam = it },
+                    onBuangZikir = buangZikir,
+                    onToast = toast,
+                )
             }
         }
+        borang?.let { b ->
+            LembaranBorang(
+                asal = b.asal,
+                hariIni = hariIni,
+                onTutup = { borang = null },
+                onSimpan = { draf, unitGanti -> vm.simpanAmalan(b.asal, draf, unitGanti) },
+                onPadam = b.asal?.takeIf { bolehPadam(it) }?.let { a ->
+                    { vm.padamAmalan(a).also { ok -> if (ok) toast(konteks.getString(R.string.jejak_dipadam, a.nama)) } }
+                },
+            )
+        }
+        sahPadam?.let { a ->
+            AlertKaca(
+                onTutup = { sahPadam = null },
+                tajuk = { Text(stringResource(R.string.jejak_pasti_padam_tajuk, a.nama)) },
+                isi = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.jejak_pasti_padam_teks), color = MaterialTheme.colorScheme.onSurface)
+                        Text(stringResource(R.string.jejak_pasti_padam_kekal), style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                sahkan = {
+                    Button(
+                        onClick = {
+                            sahPadam = null
+                            skop.launch {
+                                if (vm.padamAmalan(a)) toast(konteks.getString(R.string.jejak_dipadam, a.nama)) else toast(mesejGagalPadam)
+                            }
+                        },
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+                    ) { Text(stringResource(R.string.jejak_padam)) }
+                },
+                batal = {
+                    OutlinedButton(
+                        onClick = { sahPadam = null },
+                        shape = CircleShape,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                    ) { Text(stringResource(R.string.jejak_batal)) }
+                },
+            )
+        }
     }
+}
+
+/**
+ * Toast kaca: pemasa bermula apabila ia benar-benar kelihatan, jadi mesej yang beratur di belakang
+ * toast Buat asal tidak luput sebelum dipaparkan.
+ */
+internal suspend fun tunjukToast(snack: SnackbarHostState, mesej: String, ms: Long = 3000, aksi: String? = null): SnackbarResult =
+    coroutineScope {
+        // Objek visual sendiri bagi setiap panggilan: dua mesej sama teks tetap dibezakan.
+        val visual = VisualToast(mesej, aksi)
+        val tamat = launch {
+            snapshotFlow { snack.currentSnackbarData?.visuals }.first { it === visual }
+            delay(ms)
+            snack.currentSnackbarData?.takeIf { it.visuals === visual }?.dismiss()
+        }
+        try {
+            snack.showSnackbar(visual)
+        } finally {
+            tamat.cancel()
+        }
+    }
+
+/** Visual snackbar dengan identiti sendiri (bukan data class), supaya [tunjukToast] memadankan contoh, bukan teks. */
+private class VisualToast(override val message: String, override val actionLabel: String?) : SnackbarVisuals {
+    override val withDismissAction = false
+    override val duration = SnackbarDuration.Indefinite
 }
 
 /** Belum log masuk: sama dengan halaman /amalan web (tajuk, pengenalan, butang Google, nota peribadi). */
@@ -202,9 +334,27 @@ private fun Kandungan(
     vm: JejakViewModel, d: DataJejak, lokal: Map<Pair<String, String>, LogHari>,
     hariIni: String, dipilih: String, hijri: Hijri, bahasa: String, konteks: Context,
     uzur: List<Uzur>, storUzur: StorUzur, onBukaQada: () -> Unit,
+    tab: TabJejak, onTab: (TabJejak) -> Unit,
+    onAlih: (Int, Int) -> Unit, onUbah: (Amalan) -> Unit, onPadam: (Amalan) -> Unit,
+    onBuangZikir: (Amalan, ItemZikir) -> Unit,
+    onToast: (String) -> Unit,
 ) {
+    // Waktu semasa untuk tag "sekarang" pada kad Zikir; hanya hari ini.
     val susun = remember(d.amalan) { susunAmalan(d.amalan) }
     val dari = remember(hariIni) { tambahHari(hariIni, -29) }
+    // Anak panah dan leret sampai `mula` terawal (web `awalRekod`); jalur 30 hari kekal.
+    val awal = remember(susun, hariIni) { awalNavigasi(susun, hariIni) }
+    // Waktu tersimpan bagi hari dipilih; tanpa data, kad Solat dipaparkan tanpa masa.
+    // Dipadankan dengan tarikhnya supaya bertukar hari terus mengosongkan waktu hari lama (tanpa menunggu cakera).
+    val masaDimuat by produceState<Pair<String, Map<app.marisolat.solat.Waktu, java.time.Instant>?>?>(null, dipilih) { value = dipilih to vm.masaHari(dipilih) }
+    val masa = masaDimuat?.takeIf { it.first == dipilih }?.second
+    // Waktu hari ini untuk tag "sekarang" pada kad Zikir.
+    val masaIni by produceState<Pair<String, Map<app.marisolat.solat.Waktu, java.time.Instant>?>?>(null, hariIni) { value = hariIni to vm.masaHari(hariIni) }
+    // Tag "sekarang" dikemas kini setiap 30 saat.
+    val kini by produceState(java.time.Instant.now()) {
+        while (true) { value = java.time.Instant.now(); kotlinx.coroutines.delay(30_000) }
+    }
+    val slotKini = remember(masaIni, kini, hariIni) { slotSemasa(masaIni?.takeIf { it.first == hariIni }?.second, kini) }
 
     // Log efektif: data Firestore ditindih tulisan optimis.
     val log = remember(d, lokal) {
@@ -227,7 +377,20 @@ private fun Kandungan(
         return
     }
 
-    TajukHari(dipilih, hariIni, dari, vm::pilih)
+    PilSegmen(
+        listOf(
+            TabJejak.HariIni to stringResource(R.string.tab_hari_ini),
+            TabJejak.Ringkasan to stringResource(R.string.jejak_tab_ringkasan),
+        ),
+        terpilih = tab, teksAksenGelap = true, onPilih = onTab,
+    )
+    // Tab Ringkasan: senarai "Amalan saya" (kisi dan statistik menyusul).
+    if (tab == TabJejak.Ringkasan) {
+        AmalanSaya(susun, bahasa, onAlih, onUbah, onPadam)
+        return
+    }
+
+    TajukHari(dipilih, hariIni, awal, vm::pilih)
     JalurHari(ringkas, dari, hariIni, dipilih, bahasa, vm::pilih)
     if (dipilih != hariIni) {
         Box(
@@ -239,7 +402,7 @@ private fun Kandungan(
     }
 
     Column(
-        Modifier.fillMaxWidth().pointerInput(dipilih, hariIni) {
+        Modifier.fillMaxWidth().pointerInput(dipilih, hariIni, awal) {
             // Seperti iOS: sekurang-kurangnya 50dp mendatar, dan mendatar >= 1.5 x menegak.
             val ambang = 50.dp.toPx()
             var mula = Offset.Zero
@@ -252,7 +415,7 @@ private fun Kandungan(
                     val dy = akhir.y - mula.y
                     if (abs(dx) > ambang && abs(dx) >= abs(dy) * 1.5f) {
                         // Seret ke kanan = hari sebelum; ke kiri = hari selepas.
-                        if (dx > 0 && dipilih > dari) vm.pilih(tambahHari(dipilih, -1))
+                        if (dx > 0 && dipilih > awal) vm.pilih(tambahHari(dipilih, -1))
                         else if (dx < 0 && dipilih < hariIni) vm.pilih(tambahHari(dipilih, 1))
                     }
                 },
@@ -266,9 +429,8 @@ private fun Kandungan(
         // Solat (akaun baharu), kad sementara dipaparkan; tiada jalan mencipta Solat pada hari uzur.
         val solatAda = susun.firstOrNull { it.jenis == "solat" }
         val solatSementara = Amalan(id = "solat-uzur", nama = stringResource(R.string.status_solat), jenis = "solat", mula = hariIni, susunan = -1)
-        val papar = if (uzurHari == null) nampak
-        else listOfNotNull(solatSementara.takeIf { solatAda == null }) +
-            susun.filter { it.jenis == "solat" || dijadualkan(it, dipilih, hijri, uzur) }
+        // Semua amalan dipaparkan mengikut susunan; yang tidak dijadualkan hari ini dipudarkan, bukan disembunyikan.
+        val papar = listOfNotNull(solatSementara.takeIf { uzurHari != null && solatAda == null }) + susun
         if (nampak.isNotEmpty()) {
             val siapHari = nampak.count { a ->
                 val p = nilai(a, log[a.id] ?: emptyMap(), dipilih, dipilih, hariIni, hijri, uzur).petak[dipilih]
@@ -277,7 +439,7 @@ private fun Kandungan(
             KadRingkasHari(siapHari, nampak.size)
         }
         // Solat yang dikelabukan bukan sebab mesej "tiada jadual" dipaparkan.
-        if (papar.isEmpty()) {
+        if (nampak.isEmpty() && uzurHari == null) {
             Text(stringResource(R.string.jejak_tiada_jadual), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (papar.none { it.jenis == "solat" }) {
@@ -289,15 +451,34 @@ private fun Kandungan(
             val l = log[a.id]?.get(dipilih)
             val ubah = { r: (LogHari?) -> LogHari -> vm.ubah(a.id, dipilih, r) }
             when {
+                pudarPada(a, dipilih, hijri, uzur) -> KadPudar(a)
                 a.jenis == "solat" -> {
                     ButangUzur(storUzur, hariIni, dipilih)
-                    KadSolat(a, l, uzurHari?.jenis) { w -> ubah { togolSolat(it, w) } }
+                    KadSolat(
+                        a, l, uzurHari?.jenis, masa, kini.takeIf { dipilih == hariIni }, boleh = dipilih >= a.mula || uzurHari != null,
+                    ) { w ->
+                        // Web `togolSolat`: waktu yang belum masuk hari ini ditolak dengan mesej; hari lepas dibenarkan.
+                        if (solatBelumMasuk(w, masa, java.time.Instant.now(), dipilih, hariIni)) {
+                            onToast(konteks.getString(R.string.jejak_belum_masuk, konteks.getString(labelWaktuFardu(w))))
+                        } else ubah { togolSolat(it, w) }
+                    }
                     if (hariSelepasUzur(uzur, dipilih) != null) NotaUzur(onBukaQada)
                 }
-                a.jenis == "zikir" -> KadZikir(a, l) { w, id -> ubah { togolZikir(it, w, id, a.item.orEmpty().map { z -> z.id }) } }
+                a.jenis == "zikir" -> {
+                    val idItem = a.item.orEmpty().map { z -> z.id }
+                    KadZikir(
+                        a, l, hariIni = dipilih == hariIni, sekarang = slotKini.takeIf { dipilih == hariIni },
+                        onTogol = { w, id -> ubah { togolZikir(it, w, id, idItem) } },
+                        onTulisSlot = { w, ids -> ubah { tulisSlotZikir(it, w.name.lowercase(), ids, idItem) } },
+                        onSimpanSenarai = { vm.simpanSenarai(a, it, dipilih) },
+                        onBuang = { z -> onBuangZikir(a, z) },
+                    )
+                }
                 adalahQuran(a) -> {
                     val baki = if (dipilih <= hariIni) bakiSebelum(a, log[a.id] ?: emptyMap(), dipilih, hariIni, hijri) else 0
-                    val dilunas = (nilaian[a.id]?.petak?.get(dipilih) as? Petak.Qada)?.dilunas ?: 0
+                    val dilunas = (
+                        nilai(a, log[a.id] ?: emptyMap(), dipilih, dipilih, hariIni, hijri, uzur).petak[dipilih] as? Petak.Qada
+                    )?.dilunas ?: 0
                     KadQuran(
                         a, l, bahasa, baki, dilunas,
                         onUbah = { dlt -> ubah { ubahJumlah(it, dlt) } },
@@ -305,7 +486,7 @@ private fun Kandungan(
                         onSimpanPenanda = { s, y -> vm.simpanPenanda(a.id, s, y) },
                     )
                 }
-                a.jenis == "jadual" -> KadJadual(a, l) { ubah { togolSelesai(it) } }
+                a.jenis == "jadual" -> KadJadual(a, l, syawal = barisSyawal(a, log[a.id] ?: emptyMap(), dipilih, hijri)) { ubah { togolSelesai(it) } }
                 else -> KadSasaran(a, l, bahasa) { dlt -> ubah { ubahJumlah(it, dlt) } }
             }
         }

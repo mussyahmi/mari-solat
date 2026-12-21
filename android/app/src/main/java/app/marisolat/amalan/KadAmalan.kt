@@ -7,15 +7,28 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.runtime.key
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import app.marisolat.ui.warnaPembahagi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -39,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -89,7 +103,7 @@ fun labelWaktuFardu(w: Waktu): Int = when (w) {
     else -> error("Bukan waktu fardu")
 }
 
-private fun ikonAmalan(a: Amalan): ImageVector = when {
+internal fun ikonAmalan(a: Amalan): ImageVector = when {
     a.jenis == "solat" -> Icons.Filled.WbTwilight
     a.jenis == "zikir" -> Icons.Filled.Spa
     adalahQuran(a) -> Icons.AutoMirrored.Filled.MenuBook
@@ -99,7 +113,7 @@ private fun ikonAmalan(a: Amalan): ImageVector = when {
 
 /** Kad putih dengan cip ikon berwarna dan tajuk; setiap amalan ada warnanya sendiri. */
 @Composable
-private fun KadDasar(a: Amalan, subtajuk: String?, content: @Composable () -> Unit) {
+private fun KadDasar(a: Amalan, subtajuk: String?, kanan: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
     val p = LocalPalet.current
     val i = indeksWarna(a)
     app.marisolat.ui.Kad(Modifier.fillMaxWidth(), jarak = 16.dp) {
@@ -116,6 +130,7 @@ private fun KadDasar(a: Amalan, subtajuk: String?, content: @Composable () -> Un
                     Text(subtajuk, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            kanan?.invoke()
         }
         content()
     }
@@ -166,10 +181,26 @@ private fun CipTogol(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+private val FORMAT_JAM: java.time.format.DateTimeFormatter =
+    java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.ENGLISH).withZone(app.marisolat.solat.MYT)
+
+private fun jam(m: Map<Waktu, java.time.Instant>?, w: Waktu): String? = m?.get(w)?.let(FORMAT_JAM::format)
+
+/**
+ * Lima baris waktu (web `SenaraiSolat`): nama, masa (Subuh disertai Syuruk), tag "sekarang" pada
+ * waktu berjalan, dan bulatan tanda. [masa] kosong = baris tanpa masa. [boleh] false = tiada bulatan
+ * (tarikh sebelum amalan bermula, seperti web).
+ */
 @Composable
-fun KadSolat(a: Amalan, log: LogHari?, uzur: String? = null, onTogol: (Waktu) -> Unit) {
+fun KadSolat(
+    a: Amalan, log: LogHari?, uzur: String? = null,
+    masa: Map<Waktu, java.time.Instant>? = null, kini: java.time.Instant? = null, boleh: Boolean = true,
+    onTogol: (Waktu) -> Unit,
+) {
     val dibuat = log?.solat.orEmpty()
+    val skema = MaterialTheme.colorScheme
+    val semasa = if (kini != null) waktuSemasa(masa, kini) else null
+    val syuruk = stringResource(R.string.waktu_syuruk)
     // Gaya "tidak dijadualkan hari ini" yang sama (opacity-55 web): kad dipudarkan dan tidak boleh ditanda.
     Box(Modifier.alpha(if (uzur != null) 0.55f else 1f)) {
         // Hari uzur: tiada kiraan "n daripada 5", label uzur sudah cukup.
@@ -178,59 +209,406 @@ fun KadSolat(a: Amalan, log: LogHari?, uzur: String? = null, onTogol: (Waktu) ->
                 Text(
                     stringResource(if (uzur == "haid") R.string.uzur_label_haid else R.string.uzur_label_nifas),
                     style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
+                    color = skema.onSurfaceVariant,
+                    modifier = Modifier.clip(CircleShape).background(skema.surfaceVariant)
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                 )
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 WAKTU_FARDU.forEach { w ->
                     val nama = stringResource(labelWaktuFardu(w))
-                    CipTogol(
-                        nama, aktif = w.name.lowercase() in dibuat,
-                        latarAktif = warnaWaktu(w), teksAktif = Color.White, ikonAktif = Color.White,
-                        sempadan = warnaWaktu(w).copy(alpha = 0.5f), sempadanAktif = Color.Transparent,
-                        labelAksesibiliti = stringResource(R.string.jejak_tanda_solat, nama),
-                        enabled = uzur == null,
-                    ) { onTogol(w) }
+                    val ada = w.name.lowercase() in dibuat
+                    val sekarang = semasa == w
+                    val warna = warnaWaktu(w)
+                    val masaTeks = jam(masa, w)?.let { m ->
+                        if (w == Waktu.SUBUH) jam(masa, Waktu.SYURUK)?.let { "$m · $syuruk $it" } ?: m else m
+                    }
+                    val bentuk = RoundedCornerShape(16.dp)
+                    val label = stringResource(R.string.jejak_tanda_solat, nama)
+                    Row(
+                        Modifier.fillMaxWidth().clip(bentuk)
+                            .background(if (sekarang) warnaWaktuLembut(w) else skema.surfaceVariant.copy(alpha = 0.5f))
+                            .border(1.dp, if (sekarang) warna.copy(alpha = 0.45f) else skema.outlineVariant.copy(alpha = 0.5f), bentuk)
+                            .padding(start = 14.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(nama, fontWeight = FontWeight.Bold)
+                                if (sekarang) {
+                                    Text(
+                                        stringResource(R.string.jejak_sekarang), style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.SemiBold, color = skema.onSurface,
+                                        modifier = Modifier.clip(CircleShape).background(skema.surface.copy(alpha = 0.7f))
+                                            .padding(horizontal = 6.dp, vertical = 1.dp),
+                                    )
+                                }
+                            }
+                            if (masaTeks != null) {
+                                Text(
+                                    masaTeks, style = MaterialTheme.typography.bodySmall.merge(TABULAR),
+                                    color = if (sekarang) skema.onSurface else skema.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        if (boleh) {
+                            // Sasaran sentuh 48, bulatan kelihatan 36 seperti web (size-9).
+                            Box(
+                                Modifier.size(48.dp).clip(CircleShape)
+                                    .clickable(enabled = uzur == null, role = Role.Checkbox) { onTogol(w) }
+                                    .semantics { contentDescription = label; selected = ada },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Box(
+                                    Modifier.size(36.dp).clip(CircleShape)
+                                        .then(if (ada) Modifier.background(warna) else Modifier.border(2.5.dp, warna.copy(alpha = 0.55f), CircleShape)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    if (ada) Icon(Icons.Filled.Check, null, Modifier.size(20.dp), tint = inkAtas(warna))
+                                }
+                            }
+                        }
+                    }
                 }
+            }
+            val im = jam(masa, Waktu.IMSAK)
+            val sy = jam(masa, Waktu.SYURUK)
+            val dh = jam(masa, Waktu.DHUHA)
+            if (im != null && sy != null && dh != null) {
+                Text(
+                    "${stringResource(R.string.waktu_imsak)} $im · $syuruk $sy · ${stringResource(R.string.waktu_dhuha)} $dh",
+                    style = MaterialTheme.typography.bodySmall.merge(TABULAR), color = skema.onSurfaceVariant,
+                )
             }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Warna teks/ikon di atas isian [warna]: onPrimary bagi primary; selainnya dakwat gelap pada mod gelap (palet terang). */
 @Composable
-fun KadZikir(a: Amalan, log: LogHari?, onTogol: (Waktu, String) -> Unit) {
+fun inkAtas(warna: Color): Color {
+    val skema = MaterialTheme.colorScheme
+    return when {
+        warna == skema.primary -> skema.onPrimary
+        LocalGelap.current -> Color(0xFF1B1B1F)
+        else -> Color.White
+    }
+}
+
+/** Amalan yang tidak dijadualkan pada hari dipilih: kad dipudarkan (opacity-55 web) dengan tajuk "Tiada jadual hari ini". */
+@Composable
+fun KadPudar(a: Amalan) {
+    Box(Modifier.alpha(0.55f)) {
+        KadDasar(a, stringResource(R.string.jejak_tiada_jadual_hari)) {
+            Text(
+                if (a.jenis == "jadual") teksJadual(a.jadual) else stringResource(R.string.jejak_belum_bermula),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** Bar kemajuan 8dp ke arah jumlah perlu hari ini (web `h-2`); [amaran] mewarnakannya dengan warna amaran. */
+@Composable
+private fun BarKemajuan(kadar: Double, warna: Color) {
+    Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
+        Box(Modifier.fillMaxWidth(kadar.toFloat().coerceIn(0f, 1f)).height(8.dp).clip(CircleShape).background(warna))
+    }
+}
+
+/**
+ * Kad Zikir: lima segmen, satu baris bagi setiap waktu (bulatan tanda semua, kiraan, anak panah) yang
+ * membuka senarai zikir, dan senarai boleh
+ * diubah terus di sini (web `BarisZikir`). Setiap perubahan disimpan serta-merta.
+ */
+@Composable
+fun KadZikir(
+    a: Amalan, log: LogHari?, hariIni: Boolean, sekarang: String?,
+    onTogol: (Waktu, String) -> Unit,
+    onTulisSlot: (Waktu, List<String>) -> Unit,
+    onSimpanSenarai: (List<ItemZikir>) -> Unit,
+    onBuang: (ItemZikir) -> Unit,
+) {
     val item = a.item.orEmpty()
-    val n = log?.n ?: item.size
-    KadDasar(a, stringResource(R.string.jejak_selepas_setiap)) {
-        if (item.isEmpty()) return@KadDasar
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            WAKTU_FARDU.forEach { w ->
-                val slot = log?.slot?.get(w.name.lowercase()).orEmpty()
-                val lengkap = slotLengkap(log, w.name.lowercase(), item.size)
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Box(Modifier.size(10.dp).clip(CircleShape).background(warnaWaktu(w)))
-                        Text(stringResource(labelWaktuFardu(w)), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            stringResource(R.string.jejak_waktu_kira, minOf(slot.size, n), n),
-                            style = MaterialTheme.typography.bodySmall.merge(TABULAR), fontWeight = FontWeight.Medium,
-                            color = if (lengkap) warnaWaktu(w) else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+    val n = item.size
+    val skema = MaterialTheme.colorScheme
+    val warna = if (adalahLalai(a)) skema.primary else LocalPalet.current.w[indeksWarna(a)]
+    var ubah by remember { mutableStateOf(false) }
+    // Satu waktu terbuka pada satu masa; hari ini bermula dengan waktu semasa terbuka (web `buka`).
+    // Kunci pada `sekarang != null`: waktu solat dimuat selepas kad muncul, jadi buka sekali lagi apabila ia tiba.
+    var buka by remember(hariIni, sekarang != null) { mutableStateOf(if (hariIni) sekarang else null) }
+    val bukaLabel = stringResource(R.string.jejak_zikir_terbuka)
+    val tutupLabel = stringResource(R.string.jejak_zikir_tertutup)
+    // Nama yang sedang ditaip (belum dikemas), supaya Siap menyimpannya walau medan masih berfokus.
+    val draf = remember { mutableStateMapOf<String, String>() }
+    val fokusUtama = LocalFocusManager.current
+    val papar = logPapar(log, n, hariIni)
+    val siap = bilWaktuSiap(log, n, hariIni)
+    val labelUbah = stringResource(R.string.jejak_zikir_ubah_senarai)
+    KadDasar(
+        a, stringResource(R.string.jejak_zikir_bil_waktu, siap) + " · " + stringResource(R.string.jejak_selepas_setiap),
+        kanan = {
+            Row(
+                Modifier.heightIn(min = 48.dp).clip(CircleShape)
+                    .background(if (ubah) warna else skema.surfaceVariant)
+                    .clickable(role = Role.Button) {
+                        if (ubah) {
+                            fokusUtama.clearFocus()
+                            val baru = terapkanNama(item, draf)
+                            if (baru != item) onSimpanSenarai(baru)
+                            draf.clear()
+                        }
+                        ubah = !ubah
                     }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        item.forEach { z ->
-                            CipTogol(
-                                z.nama, aktif = z.id in slot,
-                                latarAktif = warnaWaktuLembut(w), teksAktif = MaterialTheme.colorScheme.onSurface,
-                                ikonAktif = warnaWaktu(w), sempadan = MaterialTheme.colorScheme.outlineVariant,
-                                sempadanAktif = warnaWaktu(w),
-                            ) { onTogol(w, z.id) }
+                    .semantics { contentDescription = labelUbah; selected = ubah }
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                val teks = if (ubah) inkAtas(warna) else skema.primary
+                Icon(if (ubah) Icons.Filled.Check else Icons.Filled.Edit, null, Modifier.size(16.dp), tint = teks)
+                if (ubah) Text(stringResource(R.string.jejak_zikir_siap), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = teks)
+            }
+        },
+    ) {
+        if (ubah) {
+            SenaraiUbah(item, warna, draf, onSimpanSenarai, onBuang)
+            return@KadDasar
+        }
+        // Lima segmen, satu bagi setiap waktu: sekali pandang berapa yang tinggal.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            segmenWaktu(papar, n).forEach { sg ->
+                Box(
+                    Modifier.weight(1f).height(8.dp).clip(CircleShape).background(
+                        when (sg) {
+                            Segmen.PENUH -> warna
+                            Segmen.SEPARA -> warna.copy(alpha = 0.4f)
+                            Segmen.KOSONG -> skema.outlineVariant
+                        },
+                    ),
+                )
+            }
+        }
+        if (item.isEmpty()) return@KadDasar
+        Column {
+            WAKTU_FARDU.forEach { w ->
+                val kunci = w.name.lowercase()
+                val slot = papar?.slot?.get(kunci).orEmpty()
+                val lengkap = slotLengkap(papar, kunci, n)
+                val terbuka = buka == kunci
+                val namaWaktu = stringResource(labelWaktuFardu(w))
+                val labelSemua = stringResource(R.string.jejak_tanda_waktu, namaWaktu)
+                Column(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        // Bulatan menanda semua zikir waktu itu sekali gus (web tulisSlot); selebihnya baris membuka senarai.
+                        Box(
+                            Modifier.size(48.dp).clip(CircleShape)
+                                .clickable(role = Role.Checkbox) { onTulisSlot(w, if (lengkap) emptyList() else item.map { it.id }) }
+                                .semantics { contentDescription = labelSemua; selected = lengkap },
+                            contentAlignment = Alignment.Center,
+                        ) { TandaBulat(lengkap, separa = !lengkap && slot.isNotEmpty(), warna = warna) }
+                        Row(
+                            Modifier.weight(1f).heightIn(min = 48.dp)
+                                .clickable(role = Role.Button) { buka = if (terbuka) null else kunci }
+                                .semantics { stateDescription = if (terbuka) bukaLabel else tutupLabel },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(namaWaktu, style = MaterialTheme.typography.bodyMedium)
+                            if (kunci == sekarang) {
+                                Text(stringResource(R.string.jejak_sekarang), style = MaterialTheme.typography.bodySmall, color = skema.primary)
+                            }
+                            Spacer(Modifier.weight(1f))
+                            Text(
+                                stringResource(R.string.jejak_waktu_kira, minOf(slot.size, n), n),
+                                style = MaterialTheme.typography.bodyMedium.merge(TABULAR), color = skema.onSurfaceVariant,
+                            )
+                            Icon(
+                                Icons.Filled.KeyboardArrowDown, null,
+                                Modifier.size(20.dp).rotate(if (terbuka) 180f else 0f), tint = skema.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.width(4.dp))
                         }
                     }
+                    if (terbuka) {
+                        Column(Modifier.fillMaxWidth().padding(start = 36.dp, bottom = 8.dp)) {
+                            item.forEach { z ->
+                                val ada = z.id in slot
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Row(
+                                        Modifier.weight(1f).heightIn(min = 48.dp)
+                                            .clickable(role = Role.Checkbox) { onTogol(w, z.id) }
+                                            .semantics(mergeDescendants = true) { selected = ada },
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        TandaKotak(ada, warna)
+                                        Text(
+                                            z.nama, style = MaterialTheme.typography.bodyMedium,
+                                            color = if (ada) skema.onSurfaceVariant else skema.onSurface,
+                                            textDecoration = if (ada) TextDecoration.LineThrough else null,
+                                        )
+                                    }
+                                    // Buang terus; tersasar dibetulkan dengan Buat asal pada toast.
+                                    if (item.size > 1) {
+                                        val labelBuang = stringResource(R.string.jejak_zikir_buang_n, z.nama)
+                                        Box(
+                                            Modifier.heightIn(min = 48.dp).clip(CircleShape)
+                                                .clickable(role = Role.Button) { onBuang(z) }
+                                                .semantics { contentDescription = labelBuang }
+                                                .padding(horizontal = 12.dp),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Text(stringResource(R.string.jejak_zikir_buang), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = skema.error)
+                                        }
+                                    }
+                                }
+                            }
+                            Box(
+                                Modifier.heightIn(min = 48.dp).clip(CircleShape)
+                                    .clickable(role = Role.Button) { onTulisSlot(w, if (lengkap) emptyList() else item.map { it.id }) }
+                                    .padding(end = 12.dp),
+                                contentAlignment = Alignment.CenterStart,
+                            ) {
+                                Text(
+                                    stringResource(if (lengkap) R.string.jejak_kosongkan else R.string.jejak_tanda_semua),
+                                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = warna,
+                                )
+                            }
+                        }
+                    }
+                    if (w != WAKTU_FARDU.last()) Box(Modifier.fillMaxWidth().height1().background(warnaPembahagi()))
                 }
+            }
+        }
+        // Jalan pintas untuk menambah zikir: membuka mod ubah terus pada medan tambah.
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape)
+                .border(1.dp, warna.copy(alpha = 0.4f), CircleShape)
+                .clickable(role = Role.Button) { ubah = true },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Icon(Icons.Filled.Add, null, Modifier.size(16.dp), tint = warna)
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.jejak_zikir_tambah), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = warna)
+        }
+    }
+}
+
+/** Bulatan tanda waktu (web `TandaBulat`): penuh bila lengkap, sempadan warna separa bila sebahagian. */
+@Composable
+private fun TandaBulat(aktif: Boolean, separa: Boolean, warna: Color) {
+    Box(
+        Modifier.size(24.dp).clip(CircleShape)
+            .then(
+                if (aktif) Modifier.background(warna)
+                else Modifier.border(2.dp, if (separa) warna.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outlineVariant, CircleShape),
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (aktif) Icon(Icons.Filled.Check, null, Modifier.size(14.dp), tint = inkAtas(warna))
+    }
+}
+
+/** Kotak tanda zikir (web `TandaKotak`): segi empat bulat 20dp. */
+@Composable
+private fun TandaKotak(aktif: Boolean, warna: Color) {
+    val bentuk = RoundedCornerShape(6.dp)
+    Box(
+        Modifier.size(20.dp).clip(bentuk)
+            .then(if (aktif) Modifier.background(warna) else Modifier.border(2.dp, MaterialTheme.colorScheme.outlineVariant, bentuk)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (aktif) Icon(Icons.Filled.Check, null, Modifier.size(12.dp), tint = inkAtas(warna))
+    }
+}
+
+/** Mod ubah senarai zikir (web): nama dikemas apabila hilang fokus atau Selesai, naik/turun, buang, tambah. */
+@Composable
+private fun SenaraiUbah(item: List<ItemZikir>, warna: Color, draf: MutableMap<String, String>, onSimpan: (List<ItemZikir>) -> Unit, onBuang: (ItemZikir) -> Unit) {
+    val skema = MaterialTheme.colorScheme
+    var baru by remember { mutableStateOf("") }
+    val tambah = {
+        val senarai = tambahItem(item, baru)
+        if (senarai !== item) { onSimpan(senarai); baru = "" }
+    }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(skema.surfaceVariant.copy(alpha = 0.5f)).padding(horizontal = 12.dp)) {
+        item.forEachIndexed { i, z ->
+            if (i > 0) Box(Modifier.fillMaxWidth().height1().background(warnaPembahagi()))
+            key(z.id) {
+                var teks by remember(z.nama) { mutableStateOf(z.nama) }
+                val simpanNama = {
+                    // Sudah dikemas oleh Siap/naik/turun jika tiada draf lagi: jangan tulis semula senarai lama.
+                    if (draf.remove(z.id) != null) {
+                        val nama = teks.trim()
+                        if (nama.isNotEmpty() && nama != z.nama) onSimpan(namaItem(item, z.id, nama)) else teks = z.nama
+                    }
+                }
+                val fokus = LocalFocusManager.current
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    var sudahFokus by remember { mutableStateOf(false) }
+                    BasicTextField(
+                        value = teks,
+                        onValueChange = { teks = it.take(60); draf[z.id] = teks },
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = skema.onSurface),
+                        cursorBrush = SolidColor(skema.primary),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { fokus.clearFocus() }),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).wrapContentHeight(Alignment.CenterVertically)
+                            .onFocusChanged { f -> if (f.isFocused) sudahFokus = true else if (sudahFokus) { sudahFokus = false; simpanNama() } }
+                            .semantics { contentDescription = z.nama },
+                    )
+                    IkonTindakan(Icons.Filled.ArrowUpward, stringResource(R.string.jejak_naik), aktif = i > 0) { fokus.clearFocus(); onSimpan(alihItem(terapkanNama(item, draf), i, -1)); draf.clear() }
+                    IkonTindakan(Icons.Filled.ArrowDownward, stringResource(R.string.jejak_turun), aktif = i < item.size - 1) { fokus.clearFocus(); onSimpan(alihItem(terapkanNama(item, draf), i, 1)); draf.clear() }
+                    val boleh = bolehBuangItem(item)
+                    val labelBuang = stringResource(R.string.jejak_zikir_buang_n, z.nama)
+                    Box(
+                        Modifier.alpha(if (boleh) 1f else 0.25f).heightIn(min = 48.dp).clip(CircleShape)
+                            .clickable(enabled = boleh, role = Role.Button) { onBuang(z) }
+                            .semantics { contentDescription = labelBuang }
+                            .padding(horizontal = 10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(stringResource(R.string.jejak_zikir_buang), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = skema.error)
+                    }
+                }
+            }
+        }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        val petunjuk = stringResource(R.string.jejak_zikir_baru)
+        val labelTambah = stringResource(R.string.jejak_zikir_tambah)
+        BasicTextField(
+            value = baru,
+            onValueChange = { baru = it.take(60) },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = skema.onSurface),
+            cursorBrush = SolidColor(skema.primary),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { tambah() }),
+            modifier = Modifier.weight(1f).semantics { contentDescription = labelTambah },
+            decorationBox = { medan ->
+                Box(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape).background(skema.surfaceVariant).padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (baru.isEmpty()) Text(petunjuk, style = MaterialTheme.typography.bodyMedium, color = skema.onSurfaceVariant.copy(alpha = 0.7f))
+                    medan()
+                }
+            },
+        )
+        val boleh = baru.trim().isNotEmpty()
+        val labelTambah2 = stringResource(R.string.jejak_zikir_tambah)
+        Box(
+            Modifier.size(48.dp).alpha(if (boleh) 1f else 0.4f).clip(CircleShape)
+                .clickable(enabled = boleh, role = Role.Button) { tambah() }
+                .semantics { contentDescription = labelTambah2 },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(warna), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Add, null, Modifier.size(20.dp), tint = inkAtas(warna))
             }
         }
     }
@@ -255,7 +633,7 @@ private fun Pengira(a: Amalan, jumlah: Int, sasaran: Int, unit: String, onUbah: 
             color = if (jumlah >= sasaran) warna else skema.onSurface,
         )
         Spacer(Modifier.width(8.dp).weight(1f))
-        BulatPengira(Icons.Filled.Add, stringResource(R.string.jejak_tambah), warna, Color.White, aktif = true) { onUbah(1) }
+        BulatPengira(Icons.Filled.Add, stringResource(R.string.jejak_tambah), warna, inkAtas(warna), aktif = true) { onUbah(1) }
     }
 }
 
@@ -291,10 +669,12 @@ fun KadQuran(
     val unit = unitPapar(a.unit, bahasa, sasaran)
     val nama = stringArrayResource(R.array.surah_nama)
     var dialog by remember { mutableStateOf(false) }
-    val sub = if (baki > 0) stringResource(R.string.jejak_perlu, sasaran + baki, unit, sasaran, baki)
+    val k = kemajuanSasaran(sasaran, baki, log?.jumlah ?: 0)
+    val sub = if (k.tunjukPerlu) stringResource(R.string.jejak_perlu, k.perlu, unitPapar(a.unit, bahasa, k.perlu), sasaran, baki)
     else stringResource(R.string.jejak_sasaran, sasaran, unit)
     KadDasar(a, sub) {
         Pengira(a, log?.jumlah ?: 0, sasaran, unit, onUbah)
+        BarKemajuan(k.kadar, if (k.amaran) warnaAmaran() else LocalPalet.current.w[indeksWarna(a)])
         if (dilunas > 0) {
             Text(
                 stringResource(R.string.jejak_dilunas, dilunas),
@@ -418,20 +798,24 @@ private fun DialogPenanda(asal: Penanda?, onSimpan: (Int, Int) -> Unit, onTutup:
 fun KadSasaran(a: Amalan, log: LogHari?, bahasa: String, onUbah: (Int) -> Unit) {
     val sasaran = maxOf(a.sasaran ?: 1, 1)
     val unit = unitPapar(a.unit, bahasa, sasaran)
+    val k = kemajuanSasaran(sasaran, 0, log?.jumlah ?: 0)
     KadDasar(a, stringResource(R.string.jejak_sasaran, sasaran, unit)) {
         Pengira(a, log?.jumlah ?: 0, sasaran, unit, onUbah)
+        BarKemajuan(k.kadar, LocalPalet.current.w[indeksWarna(a)])
     }
 }
 
 /** Amalan berjadual (puasa sunat dsb.): satu togol selesai, dipaparkan pada hari yang dijadualkan sahaja. */
 @Composable
-fun KadJadual(a: Amalan, log: LogHari?, onTogol: () -> Unit) {
+fun KadJadual(a: Amalan, log: LogHari?, syawal: Int? = null, onTogol: () -> Unit) {
     val siap = log?.selesai == true
     val warna = LocalPalet.current.w[indeksWarna(a)]
-    KadDasar(a, null) {
+    // Web: baris "n / 6 hari Syawal ini" bagi Syawal, selainnya teks jadual.
+    val sub = if (syawal != null) stringResource(R.string.jejak_syawal_ini, syawal, SASARAN_SYAWAL) else teksJadual(a.jadual)
+    KadDasar(a, sub) {
         CipTogol(
             stringResource(if (siap) R.string.jejak_selesai else R.string.jejak_belum_selesai), aktif = siap,
-            latarAktif = warna, teksAktif = Color.White, ikonAktif = Color.White,
+            latarAktif = warna, teksAktif = inkAtas(warna), ikonAktif = inkAtas(warna),
             sempadan = warna.copy(alpha = 0.5f), sempadanAktif = Color.Transparent, aksi = onTogol,
         )
     }

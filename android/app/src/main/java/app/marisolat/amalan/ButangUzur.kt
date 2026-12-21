@@ -45,6 +45,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -222,19 +223,20 @@ private fun Box48(label: String, warna: androidx.compose.ui.graphics.Color, enab
 /** Medan tarikh: kapsul bersempadan yang membuka pemilih tarikh Material 3; [dari] / [hingga] inklusif. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MedanTarikh(
+internal fun MedanTarikh(
     label: String, nilai: String, modifier: Modifier = Modifier,
-    dari: String? = null, hingga: String? = null, onUbah: (String) -> Unit,
+    dari: String? = null, hingga: String? = null, tanpaLabel: Boolean = false, onUbah: (String) -> Unit,
 ) {
     val skema = MaterialTheme.colorScheme
     val bulan = stringArrayResource(R.array.nama_bulan_pendek)
     var buka by remember { mutableStateOf(false) }
     val d = LocalDate.parse(nilai)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        if (!tanpaLabel) Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape).border(1.dp, skema.outline, CircleShape)
-                .clickable(role = Role.Button) { buka = true }.padding(horizontal = 16.dp),
+                .clickable(role = Role.Button) { buka = true }.padding(horizontal = 16.dp)
+                .semantics { contentDescription = label },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(

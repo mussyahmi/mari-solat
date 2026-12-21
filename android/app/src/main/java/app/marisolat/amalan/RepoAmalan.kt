@@ -4,6 +4,9 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -70,6 +73,35 @@ class RepoAmalan(private val db: FirebaseFirestore, private val uid: String) {
     suspend fun tulis(id: String, tarikh: String, isi: LogHari) {
         amalanKoleksi.document(id).collection("tahun").document(tarikh.take(4))
             .set(mapOf(tarikh to isi.kePeta()), SetOptions.merge()).await()
+    }
+
+    /** Id dokumen baharu, dijana tempatan seperti `doc(collection(...)).id` web. */
+    fun idBaruDokumen(): String = amalanKoleksi.document().id
+
+    /** Cipta atau ubah: tulis seluruh dokumen (web `setDoc`), sama untuk cipta dan kemas. */
+    suspend fun simpan(a: Amalan) {
+        amalanKoleksi.document(a.id).set(a.kePeta()).await()
+    }
+
+    /** Padam semua dokumen `tahun` amalan, kemudian amalan itu (urutan web `padamAmalan`). */
+    suspend fun padam(id: String) {
+        val doc = amalanKoleksi.document(id)
+        val tahun = doc.collection("tahun").get().await()
+        coroutineScope { tahun.documents.map { d -> async { d.reference.delete().await() } }.awaitAll() }
+        doc.delete().await()
+    }
+
+    /** Tulis `susunan` baharu dalam satu batch. */
+    suspend fun tukarSusunan(baru: Map<String, Int>) {
+        if (baru.isEmpty()) return
+        val b = db.batch()
+        baru.forEach { (id, n) -> b.update(amalanKoleksi.document(id), "susunan", n) }
+        b.commit().await()
+    }
+
+    /** Web `onUbah({ item })`: hanya medan `item` dikemas, medan lain tidak disentuh. */
+    suspend fun kemasItem(id: String, item: List<ItemZikir>) {
+        amalanKoleksi.document(id).update("item", item.map { mapOf("id" to it.id, "nama" to it.nama) }).await()
     }
 
     suspend fun kemasPenanda(id: String, surah: Int, ayat: Int) {

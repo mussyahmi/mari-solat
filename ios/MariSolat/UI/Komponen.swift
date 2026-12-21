@@ -347,7 +347,12 @@ extension View {
 struct Tost: Equatable {
     let id = UUID()
     let teks: String
-    init(_ teks: String) { self.teks = teks }
+    /// Butang tindakan pilihan (cth. Buat asal); menekannya menutup toast.
+    let tindakan: (label: String, jalan: () -> Void)?
+    init(_ teks: String, tindakan: (label: String, jalan: () -> Void)? = nil) {
+        self.teks = teks; self.tindakan = tindakan
+    }
+    static func == (a: Tost, b: Tost) -> Bool { a.id == b.id }
 }
 
 /// Toast kaca di bawah kandungan, hilang sendiri selepas `saat` dan dibaca oleh VoiceOver.
@@ -361,11 +366,20 @@ private struct PengubahTost: ViewModifier {
         content
             .overlay(alignment: .bottom) {
                 if let tost {
-                    Text(tost.teks)
-                        .font(Fon.jakarta(14, 500))
-                        .foregroundStyle(tema.onSurface)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 20).padding(.vertical, 12)
+                    HStack(spacing: 12) {
+                        Text(tost.teks)
+                            .font(Fon.jakarta(14, 500))
+                            .foregroundStyle(tema.onSurface)
+                            .multilineTextAlignment(.center)
+                        if let t = tost.tindakan {
+                            Button { t.jalan(); self.tost = nil } label: {
+                                Text(t.label).font(Fon.jakarta(14, 600)).foregroundStyle(tema.primary)
+                                    .frame(minHeight: 44).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                        .padding(.horizontal, 20).padding(.vertical, tost.tindakan == nil ? 12 : 0)
                         .permukaanKaca(RoundedRectangle(cornerRadius: 24, style: .continuous))
                         .padding(.horizontal, 16)
                         .padding(.bottom, 16)

@@ -20,6 +20,23 @@ sealed class Jadual {
     data object Syawal : Jadual()
 }
 
+/**
+ * Teks jadual seperti `teksJadual` web; kata setiap bahasa dihantar masuk. Hari disusun
+ * Isnin hingga Ahad, tarikh Hijri menaik.
+ */
+fun jadualKeTeks(
+    j: Jadual?,
+    setiapHari: String,
+    namaHari: (Int) -> String,
+    hijri: (String) -> String,
+    syawal: (Int) -> String,
+): String = when (j) {
+    null, Jadual.Harian -> setiapHari
+    is Jadual.Hari -> j.hari.sortedBy { (it + 6) % 7 }.joinToString(", ") { namaHari(it) }
+    is Jadual.HijriTarikh -> hijri(j.tarikh.sorted().joinToString(", "))
+    Jadual.Syawal -> syawal(SASARAN_SYAWAL)
+}
+
 data class Penanda(val surah: Int, val ayat: Int)
 
 data class Amalan(

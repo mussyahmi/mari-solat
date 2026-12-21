@@ -10,6 +10,7 @@ import app.marisolat.AppContainer
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -62,8 +63,11 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
     val hariIni: StateFlow<String> = _hariIni.asStateFlow()
 
     private val _dipilih = MutableStateFlow<String?>(null)
-    /** Tarikh dipilih; lalai hari ini. */
-    val dipilih: StateFlow<String> = combine(_dipilih, _hariIni) { d, h -> d?.takeIf { it <= h && it >= tambahHari(h, -29) } ?: h }
+    /** `mula` terawal antara amalan (web `awalRekod`); null sehingga data tiba. */
+    private val _awal = MutableStateFlow<String?>(null)
+
+    /** Tarikh dipilih, sehingga `mula` terawal (bukan 30 hari sahaja); lalai hari ini. */
+    val dipilih: StateFlow<String> = combine(_dipilih, _hariIni, _awal) { d, h, a -> d?.takeIf { it <= h && it >= (a ?: tambahHari(h, -29)) } ?: h }
         .stateIn(viewModelScope, SharingStarted.Eagerly, _hariIni.value)
 
     fun pilih(tarikh: String) { _dipilih.value = tarikh }
@@ -77,6 +81,10 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
     /** Gagal menyimpan: `true` bagi penanda bacaan (tiada ubah optimis), `false` bagi tanda yang dibatalkan. */
     private val _gagalSimpan = MutableSharedFlow<Boolean>(extraBufferCapacity = 4)
     val gagalSimpan: SharedFlow<Boolean> = _gagalSimpan.asSharedFlow()
+
+    /** Senarai zikir tidak disimpan (web `gagalUbah`). */
+    private val _gagalUbahSenarai = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
+    val gagalUbahSenarai: SharedFlow<Unit> = _gagalUbahSenarai.asSharedFlow()
 
     private val _ralatMasuk = MutableStateFlow(false)
     val ralatMasuk: StateFlow<Boolean> = _ralatMasuk.asStateFlow()
@@ -144,7 +152,10 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
             lokal.value = emptyMap()
             if (uid == null) { repo = null; terkini = null; flowOf(null) }
             // Memuat dahulu supaya percubaan semula menunjukkan penunjuk, bukan ralat lama.
-            else kuncian(uid).onStart { emit(DataJejak()) }.onEach { terkini = it }
+            else kuncian(uid).onStart { emit(DataJejak()) }.onEach {
+                terkini = it
+                if (!it.memuat && !it.gagal) _awal.value = awalNavigasi(it.amalan, _hariIni.value)
+            }
         }
 
     val tulisanLokal: StateFlow<Map<Pair<String, String>, LogHari>> get() = lokal.asStateFlow()
@@ -167,6 +178,113 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
                 if (lokal.value[kunci] == baru) lokal.value = lokal.value - kunci
                 _gagalSimpan.tryEmit(false)
             }
+        }
+    }
+
+    /**
+     * Cipta (asal null) atau ubah amalan; `susunan` kekal bagi amalan sedia ada, selepas yang
+     * terakhir bagi yang baru. Benar jika berjaya.
+     */
+    suspend fun simpanAmalan(asal: Amalan?, draf: DrafAmalan, unitGanti: String): Boolean {
+        val r = repo ?: return false
+        val d = terkini ?: return false
+        return cuba("simpan amalan") {
+            val id = asal?.id ?: r.idBaruDokumen()
+            r.simpan(binaAmalan(draf, id, asal?.susunan ?: susunanBaru(d.amalan), unitGanti, asal))
+        }
+    }
+
+    private val _gagalPadam = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    /** Padam gagal selepas UI yang memintanya ditutup. */
+    val gagalPadam: SharedFlow<Unit> = _gagalPadam.asSharedFlow()
+
+    /** Padam amalan beserta semua log tahunnya. Benar jika berjaya. */
+    suspend fun padamAmalan(a: Amalan): Boolean {
+        val r = repo ?: return false
+        if (!bolehPadam(a)) return false
+        // Berjalan dalam skop ViewModel supaya menutup lembaran atau skrin tidak membatalkannya separuh jalan.
+        val kerja = viewModelScope.async { cuba("padam amalan") { r.padam(a.id) } }
+        return try {
+            kerja.await()
+        } catch (e: CancellationException) {
+            // Pemanggil sudah pergi: kegagalan tetap dilaporkan melalui [gagalPadam].
+            viewModelScope.launch { if (!kerja.await()) _gagalPadam.emit(Unit) }
+            throw e
+        }
+    }
+
+    /** Naik/turun satu langkah dalam senarai yang dipaparkan (sudah disusun). Benar jika berjaya atau tiada apa dibuat. */
+    suspend fun alihAmalan(i: Int, arah: Int): Boolean {
+        val r = repo ?: return false
+        val d = terkini ?: return false
+        val baru = tukarSusunan(susunAmalan(d.amalan), i, arah)
+        return cuba("susun amalan") { r.tukarSusunan(baru) }
+    }
+
+    private suspend fun cuba(apa: String, kerja: suspend () -> Unit): Boolean = try {
+        kerja(); true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "$apa gagal", e)
+        false
+    }
+
+    /** Log sebenar [id] pada [tarikh]: tulisan tempatan menindih snapshot pelayan. */
+    private fun logSemasa(id: String, tarikh: String): LogHari? =
+        logEfektif(terkini?.log?.get(id)?.get(tarikh), lokal.value[id to tarikh])
+
+    /**
+     * Web `simpanSenarai`: tulis senarai item pada dokumen amalan; jika [tarikh] ialah hari ini,
+     * rekod hari ini mengikut senarai baharu juga (id yang tinggal, `n` baharu).
+     */
+    fun simpanSenarai(a: Amalan, senarai: List<ItemZikir>, tarikh: String) {
+        val r = repo ?: return
+        viewModelScope.launch {
+            try {
+                r.kemasItem(a.id, senarai)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "senarai zikir gagal", e)
+                _gagalUbahSenarai.tryEmit(Unit)
+                return@launch
+            }
+        }
+        if (tarikh == _hariIni.value) logSelepasSenarai(logSemasa(a.id, tarikh), senarai)?.let { baru -> ubah(a.id, tarikh) { baru } }
+    }
+
+    /** Buang item; pulangkan potret untuk Buat asal. Item terakhir tidak boleh dibuang. */
+    fun buangZikir(a: Amalan, id: String, tarikh: String): PotretBuang? {
+        val senarai = a.item.orEmpty()
+        if (!bolehBuangItem(senarai)) return null
+        val hariIni = tarikh == _hariIni.value
+        val h = buangDenganPotret(senarai, id, logSemasa(a.id, tarikh), hariIni)
+        simpanSenarai(a, h.baru, tarikh)
+        return h.potret
+    }
+
+    /** Buat asal: pulihkan senarai dan tanda hari ini tepat seperti sebelum dibuang. */
+    fun buatAsalBuang(a: Amalan, p: PotretBuang, tarikh: String) {
+        val r = repo ?: return
+        viewModelScope.launch {
+            try {
+                r.kemasItem(a.id, p.senarai)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "buat asal gagal", e)
+                _gagalUbahSenarai.tryEmit(Unit)
+            }
+        }
+        logPulih(p, logSemasa(a.id, tarikh))?.let { baru -> ubah(a.id, tarikh) { baru } }
+    }
+
+    /** Waktu tersimpan bagi [tarikh] untuk zon semasa; null jika tiada data (kad dipaparkan tanpa waktu). */
+    suspend fun masaHari(tarikh: String): Map<app.marisolat.solat.Waktu, java.time.Instant>? {
+        val zon = tetapan.first().zon ?: return null
+        return withContext(Dispatchers.IO) {
+            runCatching { c.storWaktu.hari(zon, LocalDate.parse(tarikh)) }.getOrNull()?.masa
         }
     }
 

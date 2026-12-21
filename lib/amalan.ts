@@ -269,7 +269,7 @@ export function kiraSyawal(log: LogTahun, s: string) {
   }).length;
 }
 
-const TEKS_JADUAL = {
+export const TEKS_JADUAL = {
   ms: {
     setiapHari: 'Setiap hari',
     hijri: (t: string) => `${t} setiap bulan Hijri`,

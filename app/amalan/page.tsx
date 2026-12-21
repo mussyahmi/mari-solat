@@ -419,7 +419,13 @@ export default function AmalanPage() {
     const id = asal?.id ?? doc(collection(db, 'users', user.uid, 'amalan')).id;
     const susunan = asal?.susunan ?? amalan.reduce((m, a) => Math.max(m, a.susunan + 1), 0);
     try {
-      await setDoc(doc(db, 'users', user.uid, 'amalan', id), { ...d, susunan });
+      // Borang tidak memegang `quran` dan `penanda`: kekalkan daripada asal supaya
+      // mengubah amalan Quran tidak menjadikannya sasaran biasa atau membuang penandanya.
+      const kekal = {
+        ...(asal?.quran ? { quran: true } : {}),
+        ...(asal?.penanda ? { penanda: asal.penanda } : {}),
+      };
+      await setDoc(doc(db, 'users', user.uid, 'amalan', id), { ...d, ...kekal, susunan });
       setBorang(null);
     } catch {
       toast.error(t.gagalSimpan);
@@ -1423,7 +1429,7 @@ function BarisZikir({
           {/* Lima segmen, satu bagi setiap waktu — sekali pandang berapa yang tinggal. */}
           <div className="mt-4 flex gap-1.5">
             {SLOT.map(sl => (
-              <span key={sl} className="h-2 flex-1 rounded-full bg-muted" style={slotLengkap(hari, sl, n) ? { background: p.css } : (hari?.slot?.[sl]?.length ?? 0) > 0 ? { background: `oklch(from ${p.css} l c h / 0.4)` } : undefined} />
+              <span key={sl} className="h-2 flex-1 rounded-full bg-border" style={slotLengkap(hari, sl, n) ? { background: p.css } : (hari?.slot?.[sl]?.length ?? 0) > 0 ? { background: `oklch(from ${p.css} l c h / 0.4)` } : undefined} />
             ))}
           </div>
           <ul className="mt-3 divide-y divide-border/40">

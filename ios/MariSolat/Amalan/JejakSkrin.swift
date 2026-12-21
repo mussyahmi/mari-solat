@@ -50,6 +50,9 @@ struct JejakSkrin: View {
     @State private var model = JejakModel()
     @State private var tunjukGagal = false
     @State private var tugasGagal: Task<Void, Never>?
+    @State private var tab = "hariIni"
+    @State private var borang: TargetBorang?
+    @State private var sahPadam: Amalan?
 
     var body: some View {
         let t = tema.tetapan
@@ -57,7 +60,7 @@ struct JejakSkrin: View {
             if akaun.pengguna == nil {
                 KadMasuk(sedang: model.sedangMasuk, ralat: model.ralatMasuk) { model.masukGoogle(akaun) }
             } else {
-                TajukHalaman(tajuk: T.teks("jejak_tajuk"), lede: T.teks("jejak_subtajuk")) { butangUrus }
+                TajukHalaman(tajuk: T.teks("jejak_tajuk"), lede: T.teks("jejak_subtajuk")) { butangTambah }
                 if let d = model.data, !d.memuat {
                     if d.gagal {
                         VStack(alignment: .leading, spacing: 16) {
@@ -65,7 +68,9 @@ struct JejakSkrin: View {
                             ButangPil(label: T.teks("data_cuba_lagi")) { model.cubaLagi() }
                         }
                     } else {
-                        Kandungan(model: model, d: d, bahasa: t.bahasa, uzur: uzur.senarai, onBukaQada: onBukaQada)
+                        Kandungan(model: model, d: d, bahasa: t.bahasa, uzur: uzur.senarai, tab: $tab,
+                                  onUbah: { borang = TargetBorang(asal: $0) }, onPadam: { sahPadam = $0 },
+                                  onBukaQada: onBukaQada)
                     }
                 } else {
                     ProgressView().tint(tema.primary).frame(maxWidth: .infinity).padding(32)
@@ -74,12 +79,12 @@ struct JejakSkrin: View {
         }
         .overlay(alignment: .bottom) {
             if tunjukGagal {
-                Text(T.teks(model.kunciGagal))
+                Text(model.argToast.map { T.teks(model.kunciGagal, $0) } ?? T.teks(model.kunciGagal))
                     .font(Fon.jakarta(14, 500))
                     .foregroundStyle(tema.onSurface)
                     .padding(.horizontal, 20).padding(.vertical, 12)
                     .permukaanKaca(Capsule())
-                    .padding(.bottom, 16)
+                    .padding(.bottom, model.tostBuatAsal == nil ? 16 : 84)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
@@ -87,6 +92,24 @@ struct JejakSkrin: View {
             await model.pantau(uid: akaun.pengguna?.uid, bahasa: t.bahasa)
         }
         .task(id: "\(t.zon ?? "")|\(model.hariIni)") { await model.muatHijri(zon: t.zon) }
+        .task(id: "\(t.zon ?? "")|\(model.dipilih)") { await model.muatMasa(zon: t.zon) }
+        .sheet(item: $borang) { b in
+            BorangAmalan(
+                asal: b.asal, hariIni: model.hariIni,
+                onSimpan: { await model.simpanAmalan($0, asal: b.asal) },
+                onPadam: b.asal.flatMap { bolehPadam($0) ? $0 : nil }.map { a in { await model.padamAmalan(a) } }
+            )
+        }
+        // Padam amalan dengan rekodnya tidak boleh dibuat asal, jadi minta pengesahan (DESIGN section 11).
+        .alert(sahPadam.map { T.teks("jejak_pasti_padam_tajuk", $0.nama) } ?? "",
+               isPresented: Binding(get: { sahPadam != nil }, set: { if !$0 { sahPadam = nil } }),
+               presenting: sahPadam) { a in
+            Button(T.teks("borang_batal"), role: .cancel) {}
+            Button(T.teks("jejak_padam"), role: .destructive) { Task { _ = await model.padamAmalan(a) } }
+        } message: { _ in
+            Text(T.teks("jejak_pasti_padam_teks") + "\n" + T.teks("jejak_pasti_padam_kekal"))
+        }
+        .tost(Binding(get: { model.tostBuatAsal }, set: { model.tostBuatAsal = $0 }), saat: 5)
         .onAppear { model.segarkanHari() }
         .onChange(of: fasaApl) { _, f in if f == .active { model.segarkanHari() } }
         .onChange(of: model.gagalSimpan) { _, _ in
@@ -99,13 +122,12 @@ struct JejakSkrin: View {
         }
     }
 
-    private var butangUrus: some View {
-        Button {
-            if let url = URL(string: "https://marisolat.web.app/amalan") { bukaPautan(url) }
-        } label: {
+    /// "+ Amalan": satu-satunya butang untuk menambah amalan (seperti web).
+    private var butangTambah: some View {
+        Button { borang = TargetBorang(asal: nil) } label: {
             HStack(spacing: 6) {
-                Text(T.teks("jejak_urus")).font(Fon.jakarta(14, 600))
-                Image(systemName: "arrow.up.right.square").font(.system(size: 13, weight: .semibold))
+                Image(systemName: "plus").font(.system(size: 13, weight: .bold))
+                Text(T.teks("jejak_amalan")).font(Fon.jakarta(14, 600))
             }
             .foregroundStyle(tema.onPrimary)
             .padding(.horizontal, 16).frame(minHeight: 44)
@@ -113,6 +135,7 @@ struct JejakSkrin: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .disabled(model.data.map { $0.memuat || $0.gagal } ?? true)
         .fixedSize()
     }
 }
@@ -143,6 +166,9 @@ private struct Kandungan: View {
     let d: DataJejak
     let bahasa: String
     let uzur: [Uzur]
+    @Binding var tab: String
+    let onUbah: (Amalan) -> Void
+    let onPadam: (Amalan) -> Void
     let onBukaQada: () -> Void
 
     var body: some View {
@@ -165,16 +191,23 @@ private struct Kandungan: View {
         if susun.isEmpty && uzurPada(uzur, dipilih) == nil {
             Text(T.teks("jejak_kosong")).foregroundStyle(tema.onSurfaceVariant)
         } else {
-            TajukHari(dipilih: dipilih, hariIni: hariIni, awal: dari, onPilih: model.pilih)
-            JalurHari(hari: hari, ringkas: ringkas, hariIni: hariIni, dipilih: dipilih, bahasa: bahasa, onPilih: model.pilih)
-            if dipilih != hariIni {
-                Button { model.pilih(hariIni) } label: {
-                    Text(T.teks("jejak_kembali")).font(Fon.kecil).foregroundStyle(tema.primary)
-                        .frame(minHeight: 44).contentShape(Rectangle())
+            PilSegmen(pilihan: [("hariIni", T.teks("tab_hari_ini")), ("ringkasan", T.teks("jejak_tab_ringkasan"))],
+                      terpilih: tab) { tab = $0 }
+            if tab == "ringkasan" {
+                AmalanSaya(susun: susun, bahasa: bahasa, onAlih: model.alihAmalan, onUbah: onUbah, onPadam: onPadam)
+                    .padding(.top, 8)
+            } else {
+                TajukHari(dipilih: dipilih, hariIni: hariIni, awal: model.awalNav, onPilih: model.pilih)
+                JalurHari(hari: hari, ringkas: ringkas, hariIni: hariIni, dipilih: dipilih, bahasa: bahasa, onPilih: model.pilih)
+                if dipilih != hariIni {
+                    Button { model.pilih(hariIni) } label: {
+                        Text(T.teks("jejak_kembali")).font(Fon.kecil).foregroundStyle(tema.primary)
+                            .frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
+                kad(susun: susun, log: log, nilaian: nilaian, dipilih: dipilih, hariIni: hariIni, dari: dari, hijri: hijri)
             }
-            kad(susun: susun, log: log, nilaian: nilaian, dipilih: dipilih, hariIni: hariIni, dari: dari, hijri: hijri)
         }
     }
 
@@ -188,13 +221,14 @@ private struct Kandungan: View {
         let solatAda = susun.first { $0.jenis == "solat" }
         let solatUzur: Amalan? = uzurHari == nil ? nil
             : (solatAda ?? Amalan(id: "solat-uzur", nama: T.teks("status_solat"), jenis: "solat", mula: hariIni, susunan: -1))
-        let papar: [Amalan] = uzurHari == nil ? nampak
-            : (solatAda == nil ? [solatUzur!] : []) + susun.filter { $0.jenis == "solat" || dijadualkan($0, dipilih, hijri, uzur: uzur) }
+        // Amalan yang tidak dijadualkan hari ini tetap dipaparkan, dipudarkan (seperti web).
+        let papar: [Amalan] = (solatUzur.flatMap { solatAda == nil ? [$0] : nil } ?? []) + susun
         let ada = papar.contains { $0.jenis == "solat" }
         VStack(alignment: .leading, spacing: 12) {
-            if papar.isEmpty {
+            if nampak.isEmpty && uzurHari == nil {
                 Text(T.teks("jejak_tiada_jadual")).foregroundStyle(tema.onSurfaceVariant)
-            } else if !nampak.isEmpty {
+            }
+            if !nampak.isEmpty {
                 let siap = nampak.filter { a in
                     switch nilai(a, log[a.id] ?? [:], dari: dipilih, hingga: dipilih, hariIni: hariIni, hijri: hijri, uzur: uzur).petak[dipilih] {
                     case .penuh, .qada: return true
@@ -211,13 +245,29 @@ private struct Kandungan: View {
             ForEach(papar, id: \.id) { a in
                 let l = log[a.id]?[dipilih]
                 let ubah = { (r: (LogHari?) throws -> LogHari) in model.ubah(a.id, dipilih, r) }
-                if a.jenis == "solat" {
+                if pudarPada(a, dipilih, hijri, uzur: uzur) {
+                    KadPudar(a: a)
+                } else if a.jenis == "solat" {
                     ButangUzur(hariIni: hariIni, dipilih: dipilih)
-                    KadSolat(a: a, log: l, uzur: uzurHari?.jenis) { w in ubah { try togolSolat($0, w) } }
+                    KadSolat(a: a, log: l, uzur: uzurHari?.jenis, masa: model.masaDipilih,
+                             sekarang: dipilih == hariIni ? waktuSemasa(model.masaDipilih, kini: Date()) : nil,
+                             belumMasuk: { solatBelumMasuk($0, masa: model.masaDipilih, kini: Date(), dipilih: dipilih, hariIni: hariIni) },
+                             bolehTanda: !(uzurHari == nil && dipilih < a.mula),
+                             onTogol: { w in
+                        if uzurHari == nil, solatBelumMasuk(w, masa: model.masaDipilih, kini: Date(), dipilih: dipilih, hariIni: hariIni) {
+                            model.tolakBelumMasuk(T.teks("waktu_\(w.rawValue)"))
+                            return
+                        }
+                        ubah { try togolSolat($0, w) }
+                    })
                     if hariSelepasUzur(uzur, dipilih) != nil { NotaUzur(onBukaQada: onBukaQada) }
                 } else if a.jenis == "zikir" {
                     let ids = (a.item ?? []).map(\.id)
-                    KadZikir(a: a, log: l) { w, id in ubah { try togolZikir($0, w, id, ids) } }
+                    KadZikir(a: a, log: dipilih == hariIni ? logHariIniMengikut(l, ids.count) : l, sekarang: dipilih == hariIni ? slotSekarang(model.masaHariIni, kini: Date()) : nil,
+                             onTogol: { w, id in ubah { try togolZikir($0, w, id, ids) } },
+                             onTandaWaktu: { w, penuh in ubah { tulisSlotZikir($0, w.rawValue, penuh ? ids : [], ids) } },
+                             onSimpanSenarai: { model.simpanSenarai(a, $0, hariDipilih: dipilih) },
+                             onBuang: { model.buangZikir(a, $0, hariDipilih: dipilih) })
                 } else if adalahQuran(a) {
                     let baki = dipilih <= hariIni ? bakiSebelum(a, log[a.id] ?? [:], dipilih, hariIni: hariIni, hijri: hijri) : 0
                     let dilunas: Int = { if case .qada(let n) = nilaian[a.id]?.petak[dipilih] { return n }; return 0 }()
@@ -225,7 +275,7 @@ private struct Kandungan: View {
                              onUbah: { dlt in ubah { ubahJumlah($0, dlt) } },
                              onSimpanPenanda: { s, y in model.simpanPenanda(a.id, surah: s, ayat: y) })
                 } else if a.jenis == "jadual" {
-                    KadJadual(a: a, log: l) { ubah { togolSelesai($0) } }
+                    KadJadual(a: a, log: l, syawal: barisSyawal(a, log[a.id] ?? [:], dipilih, hijri)) { ubah { togolSelesai($0) } }
                 } else {
                     KadSasaran(a: a, log: l, bahasa: bahasa) { dlt in ubah { ubahJumlah($0, dlt) } }
                 }
@@ -238,7 +288,7 @@ private struct Kandungan: View {
                 let dx = g.translation.width, dy = g.translation.height
                 guard abs(dx) > 50, abs(dx) > abs(dy) * 1.5 else { return }
                 withAnimation(.easeOut(duration: 0.2)) {
-                    if dx > 0, dipilih > dari { model.pilih(tambahHari(dipilih, -1)) }
+                    if dx > 0, dipilih > model.awalNav { model.pilih(tambahHari(dipilih, -1)) }
                     else if dx < 0, dipilih < hariIni { model.pilih(tambahHari(dipilih, 1)) }
                 }
             }

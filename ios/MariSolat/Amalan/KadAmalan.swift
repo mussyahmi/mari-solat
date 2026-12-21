@@ -9,7 +9,7 @@ func indeksWarna(_ a: Amalan) -> Int {
 
 private func labelFardu(_ w: Waktu) -> String { T.teks("waktu_\(w.rawValue)") }
 
-private func ikonAmalan(_ a: Amalan) -> String {
+func ikonAmalan(_ a: Amalan) -> String {
     if a.jenis == "solat" { return "sun.horizon.fill" }
     if a.jenis == "zikir" { return "leaf.fill" }
     if adalahQuran(a) { return "book.fill" }
@@ -22,6 +22,7 @@ private struct KadDasar<Isi: View>: View {
     @Environment(Tema.self) private var tema
     let a: Amalan
     let subtajuk: String?
+    var kanan: AnyView? = nil
     @ViewBuilder var isi: () -> Isi
 
     var body: some View {
@@ -41,6 +42,7 @@ private struct KadDasar<Isi: View>: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                if let kanan { kanan }
             }
             isi()
         }
@@ -88,6 +90,14 @@ struct KadSolat: View {
     let log: LogHari?
     /// Jenis uzur hari ini ("haid" / "nifas"): kad dipudarkan dan tidak boleh ditanda.
     var uzur: String?
+    /// Waktu hari dipilih; kosong = kad tanpa masa.
+    var masa: [Waktu: Date] = [:]
+    /// Waktu fardu yang sedang berjalan (hari ini sahaja).
+    var sekarang: Waktu?
+    /// Waktu yang belum masuk hari ini (belum boleh ditanda).
+    var belumMasuk: (Waktu) -> Bool = { _ in false }
+    /// Sebelum `mula` amalan Solat: waktu dipaparkan tetapi tanpa butang tanda (seperti web).
+    var bolehTanda = true
     let onTogol: (Waktu) -> Void
 
     var body: some View {
@@ -100,19 +110,71 @@ struct KadSolat: View {
                     .padding(.horizontal, 12).padding(.vertical, 4)
                     .background(tema.surfaceVariant, in: Capsule())
             }
-            Alir(jarak: 8, jarakBaris: 8) {
-                ForEach(Waktu.fardu, id: \.self) { w in
-                    let nama = labelFardu(w)
-                    CipTogol(label: nama, aktif: dibuat.contains(w.rawValue),
-                             latarAktif: warnaWaktu(w), teksAktif: .white, ikonAktif: .white,
-                             sempadan: warnaWaktu(w).opacity(0.5), sempadanAktif: .clear,
-                             labelAksesibiliti: T.teks("jejak_tanda_solat", nama)) { onTogol(w) }
-                }
+            VStack(spacing: 8) {
+                ForEach(Waktu.fardu, id: \.self) { w in baris(w, sudah: dibuat.contains(w.rawValue)) }
             }
-            .disabled(uzur != nil)
+            if let nota = notaWaktu {
+                Text(nota).font(Fon.kecil).monospacedDigit().foregroundStyle(tema.onSurfaceVariant)
+            }
         }
         // Gaya "tidak dijadualkan hari ini" yang sama (opacity-55 web).
         .opacity(uzur != nil ? 0.55 : 1)
+    }
+
+    /// "Imsak 5:44 AM · Syuruk 7:04 AM · Dhuha 7:27 AM"; kosong tanpa ketiga-tiganya.
+    private var notaWaktu: String? {
+        guard let im = masa[.imsak], let sy = masa[.syuruk], let dh = masa[.dhuha] else { return nil }
+        return "\(T.teks("waktu_imsak")) \(formatJam(im)) · \(T.teks("waktu_syuruk")) \(formatJam(sy)) · \(T.teks("waktu_dhuha")) \(formatJam(dh))"
+    }
+
+    private func baris(_ w: Waktu, sudah: Bool) -> some View {
+        let nama = labelFardu(w)
+        let kini = sekarang == w
+        let belum = belumMasuk(w) && !sudah
+        let warna = warnaWaktu(w)
+        var masaTeks = masa[w].map(formatJam)
+        if w == .subuh, let sy = masa[.syuruk], masaTeks != nil { masaTeks! += " · \(T.teks("waktu_syuruk")) \(formatJam(sy))" }
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 8) {
+                    Text(nama).font(Fon.jakarta(16, 700)).foregroundStyle(tema.onSurface)
+                    if kini {
+                        Text(T.teks("jejak_sekarang")).font(Fon.jakarta(11, 600)).foregroundStyle(warna)
+                            .padding(.horizontal, 6).padding(.vertical, 1)
+                            .background(tema.surface.opacity(0.7), in: Capsule())
+                    }
+                }
+                if let masaTeks {
+                    Text(masaTeks).font(Fon.jakarta(12)).monospacedDigit()
+                        .foregroundStyle(kini ? warna : tema.onSurfaceVariant)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if bolehTanda { Button { onTogol(w) } label: {
+                ZStack {
+                    if sudah {
+                        Circle().fill(warna)
+                        Image(systemName: "checkmark").font(.system(size: 14, weight: .heavy)).foregroundStyle(.white)
+                    } else {
+                        Circle().strokeBorder(warna.opacity(0.55), lineWidth: 2.5)
+                    }
+                }
+                .frame(width: 36, height: 36)
+                .opacity(belum ? 0.5 : 1)
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(uzur != nil)
+            .accessibilityLabel(T.teks("jejak_tanda_solat", nama))
+            .accessibilityAddTraits(sudah ? .isSelected : [])
+            }
+        }
+        .padding(.leading, 14).padding(.trailing, 4).padding(.vertical, 4)
+        .background(kini ? warnaWaktuLembut(w) : tema.surfaceVariant.opacity(0.5),
+                    in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay {
+            if kini { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(warna.opacity(0.45), lineWidth: 1) }
+        }
     }
 }
 
@@ -120,38 +182,290 @@ struct KadZikir: View {
     @Environment(Tema.self) private var tema
     let a: Amalan
     let log: LogHari?
+    /// Waktu fardu semasa (label "sekarang"); nil pada hari lepas atau tanpa data waktu.
+    let sekarang: String?
     let onTogol: (Waktu, String) -> Void
+    /// Tanda semua (benar) atau kosongkan (palsu) satu waktu.
+    let onTandaWaktu: (Waktu, Bool) -> Void
+    let onSimpanSenarai: ([ItemZikir]) -> Void
+    let onBuang: (ItemZikir) -> Void
+    @State private var ubah = false
+    @State private var baru = ""
+    /// Satu waktu terbuka pada satu masa; hari ini bermula pada waktu semasa, hari lepas tertutup (sama seperti web).
+    @State private var buka: String?
+    @State private var sudahBuka = false
+    @FocusState private var fokusBaru: Bool
+
+    private var warna: Color { adalahLalai(a) ? tema.primary : Palet.w[indeksWarna(a)] }
 
     var body: some View {
         let item = a.item ?? []
         let n = log?.n ?? item.count
-        KadDasar(a: a, subtajuk: T.teks("jejak_selepas_setiap")) {
-            if !item.isEmpty {
+        let siap = bilWaktuSiap(log, item.count)
+        KadDasar(a: a, subtajuk: T.teks("jejak_selepas_setiap"), kanan: AnyView(butangUbah)) {
+            if ubah {
+                suntingan(item)
+            } else {
                 VStack(alignment: .leading, spacing: 12) {
-                    ForEach(Waktu.fardu, id: \.self) { w in
-                        let slot = log?.slot?[w.rawValue] ?? []
-                        let lengkap = slotLengkap(log, w.rawValue, item.count)
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack(spacing: 8) {
-                                Circle().fill(warnaWaktu(w)).frame(width: 10, height: 10)
-                                Text(labelFardu(w)).font(Fon.jakarta(14, 600))
-                                Text(T.teks("jejak_waktu_kira", min(slot.count, n), n))
-                                    .font(Fon.jakarta(12, 500)).monospacedDigit()
-                                    .foregroundStyle(lengkap ? warnaWaktu(w) : tema.onSurfaceVariant)
-                            }
-                            Alir(jarak: 8, jarakBaris: 6) {
-                                ForEach(item, id: \.id) { z in
-                                    CipTogol(label: z.nama, aktif: slot.contains(z.id),
-                                             latarAktif: warnaWaktuLembut(w), teksAktif: tema.onSurface,
-                                             ikonAktif: warnaWaktu(w), sempadan: tema.outlineVariant,
-                                             sempadanAktif: warnaWaktu(w)) { onTogol(w, z.id) }
-                                }
+                    HStack(spacing: 10) {
+                        HStack(spacing: 6) {
+                            ForEach(Waktu.fardu, id: \.self) { w in
+                                Capsule().fill(segmen(w, item.count)).frame(height: 8)
                             }
                         }
+                        Text(T.teks("jejak_zikir_bil_waktu", siap)).font(Fon.jakarta(12, 600)).monospacedDigit()
+                            .foregroundStyle(tema.onSurfaceVariant).fixedSize()
                     }
+                    .accessibilityElement(children: .combine)
+                    VStack(spacing: 0) {
+                        ForEach(Array(Waktu.fardu.enumerated()), id: \.element) { i, w in
+                            if i > 0 { Divider().opacity(0.4) }
+                            barisSlot(w, item, n)
+                        }
+                    }
+                    butangTambah
                 }
             }
         }
+        .onAppear {
+            if !sudahBuka { sudahBuka = true; buka = sekarang }
+        }
+        // Hari bertukar (sekarang hanya ada pada hari ini): buka waktu semasa, atau tutup semua.
+        .onChange(of: sekarang == nil) { _, _ in buka = sekarang }
+    }
+
+    /// Satu baris waktu: bulatan menanda semua, selebihnya baris membuka senarai zikirnya.
+    private func barisSlot(_ w: Waktu, _ item: [ItemZikir], _ n: Int) -> some View {
+        let slot = log?.slot?[w.rawValue] ?? []
+        let lengkap = slotLengkap(log, w.rawValue, item.count)
+        let terbuka = buka == w.rawValue
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 0) {
+                Button { onTandaWaktu(w, !lengkap) } label: {
+                    ZStack {
+                        if lengkap {
+                            Circle().fill(warna)
+                            Image(systemName: "checkmark").font(.system(size: 12, weight: .heavy)).foregroundStyle(.white)
+                        } else {
+                            Circle().strokeBorder(slot.isEmpty ? tema.outlineVariant : warna.opacity(0.6), lineWidth: 2)
+                        }
+                    }
+                    .frame(width: 24, height: 24)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T.teks("jejak_tanda_waktu", labelFardu(w)))
+                .accessibilityAddTraits(lengkap ? .isSelected : [])
+                Button { withAnimation(.easeOut(duration: 0.2)) { buka = terbuka ? nil : w.rawValue } } label: {
+                    HStack(spacing: 8) {
+                        Text(labelFardu(w)).font(Fon.jakarta(14, 500)).foregroundStyle(tema.onSurface)
+                        if sekarang == w.rawValue {
+                            Text(T.teks("jejak_sekarang")).font(Fon.jakarta(12, 500)).foregroundStyle(tema.primary)
+                        }
+                        Spacer(minLength: 0)
+                        Text(T.teks("jejak_waktu_kira", min(slot.count, n), n))
+                            .font(Fon.jakarta(14)).monospacedDigit().foregroundStyle(tema.onSurfaceVariant)
+                        Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(tema.onSurfaceVariant)
+                            .rotationEffect(.degrees(terbuka ? 180 : 0))
+                    }
+                    .padding(.leading, 8).frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityValue(T.teks(terbuka ? "jejak_zikir_terbuka" : "jejak_zikir_tertutup"))
+            }
+            if terbuka {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(item, id: \.id) { z in
+                        let ada = slot.contains(z.id)
+                        HStack(spacing: 0) {
+                            Button { onTogol(w, z.id) } label: {
+                                HStack(spacing: 12) {
+                                    ZStack {
+                                        if ada {
+                                            RoundedRectangle(cornerRadius: 6, style: .continuous).fill(warna)
+                                            Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)).foregroundStyle(.white)
+                                        } else {
+                                            RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(tema.outlineVariant, lineWidth: 2)
+                                        }
+                                    }
+                                    .frame(width: 20, height: 20)
+                                    Text(z.nama).font(Fon.jakarta(14))
+                                        .foregroundStyle(ada ? tema.onSurfaceVariant : tema.onSurface)
+                                        .strikethrough(ada, color: tema.onSurfaceVariant.opacity(0.4))
+                                        .multilineTextAlignment(.leading)
+                                    Spacer(minLength: 0)
+                                }
+                                .frame(minHeight: 44).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(ada ? .isSelected : [])
+                            if item.count > 1 {
+                                Button { onBuang(z) } label: {
+                                    Text(T.teks("jejak_zikir_buang")).font(Fon.jakarta(12, 600)).foregroundStyle(tema.error)
+                                        .padding(.horizontal, 10).frame(minHeight: 44).contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(T.teks("jejak_zikir_buang_n", z.nama))
+                            }
+                        }
+                    }
+                    Button { onTandaWaktu(w, !lengkap) } label: {
+                        Text(T.teks(lengkap ? "jejak_kosongkan" : "jejak_tanda_semua"))
+                            .font(Fon.jakarta(14, 500)).foregroundStyle(warna)
+                            .frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.leading, 36).padding(.bottom, 8)
+            }
+        }
+    }
+
+    /// Lima segmen, satu bagi setiap waktu: penuh, separa (40%) atau kosong.
+    private func segmen(_ w: Waktu, _ n: Int) -> Color {
+        if slotLengkap(log, w.rawValue, n) { return warna }
+        if (log?.slot?[w.rawValue]?.count ?? 0) > 0 { return warna.opacity(0.4) }
+        return tema.outlineVariant
+    }
+
+    private var butangUbah: some View {
+        Button { withAnimation(.easeOut(duration: 0.2)) { ubah.toggle() } } label: {
+            HStack(spacing: 6) {
+                Image(systemName: ubah ? "checkmark" : "pencil").font(.system(size: 13, weight: .semibold))
+                if ubah { Text(T.teks("jejak_zikir_siap")).font(Fon.jakarta(14, 600)) }
+            }
+            .foregroundStyle(ubah ? tema.onPrimary : tema.primary)
+            .padding(.horizontal, 14).frame(minHeight: 44)
+            .background(ubah ? tema.primary : tema.surfaceVariant, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T.teks(ubah ? "jejak_zikir_siap" : "jejak_zikir_ubah_senarai"))
+        .accessibilityAddTraits(ubah ? .isSelected : [])
+    }
+
+    private var butangTambah: some View {
+        Button { withAnimation(.easeOut(duration: 0.2)) { ubah = true }; fokusBaru = true } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "plus").font(.system(size: 13, weight: .bold))
+                Text(T.teks("jejak_zikir_tambah")).font(Fon.jakarta(14, 600))
+            }
+            .foregroundStyle(warna)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .overlay { Capsule().strokeBorder(warna.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [4, 3])) }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Senarai diubah terus di sini; setiap perubahan disimpan serta-merta.
+    private func suntingan(_ item: [ItemZikir]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(spacing: 0) {
+                ForEach(Array(item.enumerated()), id: \.element.id) { i, z in
+                    BarisSunting(nama: z.nama,
+                                 bolehNaik: i > 0, bolehTurun: i < item.count - 1, bolehBuang: item.count > 1,
+                                 onNama: { onSimpanSenarai(namaSemulaItemZikir(item, z.id, $0)) },
+                                 onNaik: { onSimpanSenarai(alihItemZikir(item, i, -1)) },
+                                 onTurun: { onSimpanSenarai(alihItemZikir(item, i, 1)) },
+                                 onBuang: { onBuang(z) })
+                    if i < item.count - 1 { Divider().opacity(0.4) }
+                }
+            }
+            .padding(.horizontal, 12)
+            .background(tema.surfaceVariant.opacity(0.6), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            HStack(spacing: 8) {
+                TextField(T.teks("jejak_zikir_baru"), text: $baru)
+                    .font(Fon.jakarta(16))
+                    .focused($fokusBaru)
+                    .submitLabel(.done)
+                    .onSubmit(tambah)
+                    .padding(.horizontal, 16).frame(minHeight: 44)
+                    .background(tema.surfaceVariant, in: Capsule())
+                    .onChange(of: baru) { _, v in if v.count > 60 { baru = String(v.prefix(60)) } }
+                Button(action: tambah) {
+                    Image(systemName: "plus").font(.system(size: 16, weight: .bold)).foregroundStyle(tema.onPrimary)
+                        .frame(width: 44, height: 44).background(tema.primary, in: Circle())
+                        .opacity(baru.trimmingCharacters(in: .whitespaces).isEmpty ? 0.4 : 1)
+                }
+                .buttonStyle(.plain)
+                .disabled(baru.trimmingCharacters(in: .whitespaces).isEmpty)
+                .accessibilityLabel(T.teks("jejak_zikir_tambah"))
+            }
+        }
+    }
+
+    private func tambah() {
+        let senarai = tambahItemZikir(a.item ?? [], nama: baru)
+        guard senarai.count != (a.item ?? []).count else { return }
+        onSimpanSenarai(senarai)
+        baru = ""
+    }
+}
+
+/// Satu baris senarai zikir: nama boleh diubah (disimpan apabila selesai), naik, turun, buang.
+private struct BarisSunting: View {
+    @Environment(Tema.self) private var tema
+    let nama: String
+    let bolehNaik: Bool
+    let bolehTurun: Bool
+    let bolehBuang: Bool
+    let onNama: (String) -> Void
+    let onNaik: () -> Void
+    let onTurun: () -> Void
+    let onBuang: () -> Void
+    @State private var teks: String
+    @FocusState private var fokus: Bool
+
+    init(nama: String, bolehNaik: Bool, bolehTurun: Bool, bolehBuang: Bool,
+         onNama: @escaping (String) -> Void, onNaik: @escaping () -> Void,
+         onTurun: @escaping () -> Void, onBuang: @escaping () -> Void) {
+        self.nama = nama; self.bolehNaik = bolehNaik; self.bolehTurun = bolehTurun; self.bolehBuang = bolehBuang
+        self.onNama = onNama; self.onNaik = onNaik; self.onTurun = onTurun; self.onBuang = onBuang
+        _teks = State(initialValue: nama)
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            TextField(String(), text: $teks)
+                .font(Fon.jakarta(14))
+                .focused($fokus)
+                .submitLabel(.done)
+                .onSubmit { selesai() }
+                .onChange(of: fokus) { _, f in if !f { selesai() } }
+                .onChange(of: nama) { _, n in if !fokus { teks = n } }
+                .onChange(of: teks) { _, v in if v.count > 60 { teks = String(v.prefix(60)) } }
+                .accessibilityLabel(nama)
+                .frame(minHeight: 44)
+            ikon("arrow.up", "jejak_naik", bolehNaik, onNaik)
+            ikon("arrow.down", "jejak_turun", bolehTurun, onTurun)
+            Button(action: onBuang) {
+                Text(T.teks("jejak_zikir_buang")).font(Fon.jakarta(14, 600)).foregroundStyle(tema.error)
+                    .padding(.horizontal, 8).frame(minHeight: 44).contentShape(Rectangle())
+                    .opacity(bolehBuang ? 1 : 0.25)
+            }
+            .buttonStyle(.plain)
+            .disabled(!bolehBuang)
+            .accessibilityLabel(T.teks("jejak_zikir_buang_n", nama))
+        }
+    }
+
+    /// Nama kosong atau tidak berubah dipulihkan, seperti web.
+    private func selesai() {
+        let n = teks.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !n.isEmpty, n != nama { onNama(n) } else { teks = nama }
+    }
+
+    private func ikon(_ nama: String, _ kunci: String, _ aktif: Bool, _ aksi: @escaping () -> Void) -> some View {
+        Button(action: aksi) {
+            Image(systemName: nama).font(.system(size: 14, weight: .semibold)).foregroundStyle(tema.onSurfaceVariant)
+                .frame(width: 40, height: 44).contentShape(Rectangle()).opacity(aktif ? 1 : 0.25)
+        }
+        .buttonStyle(.plain)
+        .disabled(!aktif)
+        .accessibilityLabel(T.teks(kunci))
     }
 }
 
@@ -194,6 +508,24 @@ private struct Pengira: View {
     }
 }
 
+/// Bar kemajuan ke arah jumlah perlu hari ini (termasuk baki); amaran apabila baki belum langsai.
+private struct BarKemajuan: View {
+    @Environment(Tema.self) private var tema
+    let k: KemajuanSasaran
+    let warna: Color
+
+    var body: some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(tema.surfaceVariant)
+                Capsule().fill(k.amaran ? WarnaAmaran.teks : warna).frame(width: g.size.width * CGFloat(k.kadar))
+            }
+        }
+        .frame(height: 8)
+        .accessibilityHidden(true)
+    }
+}
+
 /**
  * Pengira muka surat, sasaran hari ini beserta baki (Quran sahaja) dan penanda bacaan terakhir.
  * `baki` ialah baki terkumpul sebelum hari dipilih; `dilunas` > 0 jika hari itu melunaskan baki.
@@ -212,9 +544,11 @@ struct KadQuran: View {
     var body: some View {
         let sasaran = max(a.sasaran ?? 1, 1)
         let unit = unitPapar(a.unit, bahasa: bahasa, n: sasaran)
-        let sub = baki > 0 ? T.teks("jejak_perlu", sasaran + baki, unit, sasaran, baki) : T.teks("jejak_sasaran", sasaran, unit)
+        let k = kemajuanSasaran(sasaran: sasaran, baki: baki, dibuat: log?.jumlah ?? 0)
+        let sub = k.tunjukPerlu ? T.teks("jejak_perlu", k.perlu, unitPapar(a.unit, bahasa: bahasa, n: k.perlu), sasaran, baki) : T.teks("jejak_sasaran", sasaran, unit)
         KadDasar(a: a, subtajuk: sub) {
             Pengira(a: a, jumlah: log?.jumlah ?? 0, sasaran: sasaran, unit: unit, onUbah: onUbah)
+            BarKemajuan(k: k, warna: Palet.w[indeksWarna(a)])
             if dilunas > 0 {
                 Text(T.teks("jejak_dilunas", dilunas)).font(Fon.jakarta(14, 600)).foregroundStyle(WarnaAmaran.teks)
             }
@@ -340,8 +674,10 @@ struct KadSasaran: View {
     var body: some View {
         let sasaran = max(a.sasaran ?? 1, 1)
         let unit = unitPapar(a.unit, bahasa: bahasa, n: sasaran)
+        let k = kemajuanSasaran(sasaran: sasaran, baki: 0, dibuat: log?.jumlah ?? 0)
         KadDasar(a: a, subtajuk: T.teks("jejak_sasaran", sasaran, unit)) {
             Pengira(a: a, jumlah: log?.jumlah ?? 0, sasaran: sasaran, unit: unit, onUbah: onUbah)
+            BarKemajuan(k: k, warna: Palet.w[indeksWarna(a)])
         }
     }
 }
@@ -350,15 +686,32 @@ struct KadSasaran: View {
 struct KadJadual: View {
     let a: Amalan
     let log: LogHari?
+    /// Hari Syawal yang sudah berpuasa tahun ini (amalan Syawal sahaja).
+    var syawal: Int?
     let onTogol: () -> Void
 
     var body: some View {
         let siap = log?.selesai == true
         let warna = Palet.w[indeksWarna(a)]
-        KadDasar(a: a, subtajuk: nil) {
+        KadDasar(a: a, subtajuk: syawal.map { T.teks("jejak_syawal_ini", $0, SASARAN_SYAWAL) } ?? teksJadualAmalan(a.jadual)) {
             CipTogol(label: T.teks(siap ? "jejak_selesai" : "jejak_belum_selesai"), aktif: siap,
                      latarAktif: warna, teksAktif: .white, ikonAktif: .white,
                      sempadan: warna.opacity(0.5), sempadanAktif: .clear, aksi: onTogol)
         }
+    }
+}
+
+/// Amalan yang tidak dijadualkan pada hari dipilih: kad dipudarkan, seperti web (opacity-55).
+struct KadPudar: View {
+    @Environment(Tema.self) private var tema
+    let a: Amalan
+
+    var body: some View {
+        KadDasar(a: a, subtajuk: T.teks("jejak_tiada_jadual_hari")) {
+            Text(a.jenis == "jadual" ? teksJadualAmalan(a.jadual) : T.teks("jejak_belum_bermula"))
+                .font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+        }
+        .opacity(0.55)
+        .accessibilityElement(children: .combine)
     }
 }

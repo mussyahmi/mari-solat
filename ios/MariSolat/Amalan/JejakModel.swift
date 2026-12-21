@@ -39,12 +39,20 @@ final class JejakModel {
     private(set) var hariIni = tarikhMyt()
     private var dipilihMentah: String?
     private(set) var hijri = Hijri(ofset: 0)
+    /// Waktu solat hari ini (untuk label "sekarang" pada kad zikir); kosong tanpa data di cakera.
+    private(set) var masaHariIni: [Waktu: Date] = [:]
+    /// Waktu solat bagi hari dipilih (masa kad Solat, label "sekarang", pengawal belum masuk); kosong tanpa data di cakera.
+    private(set) var masaDipilih: [Waktu: Date] = [:]
+    /// Toast dengan butang Buat asal selepas zikir dibuang.
+    var tostBuatAsal: Tost?
     private(set) var data: DataJejak?
     private(set) var lokal: [KunciLog: LogHari] = [:]
     /// Bertambah setiap kali tulisan gagal (paparan menunjukkan mesej sebentar).
     private(set) var gagalSimpan = 0
     /// Kunci teks untuk mesej gagal terakhir (tanda dibatalkan, atau penanda tidak disimpan).
     private(set) var kunciGagal = "jejak_gagal_simpan"
+    /// Argumen teks bagi mesej (cth. nama amalan yang dipadam).
+    private(set) var argToast: String?
     private(set) var ralatMasuk = false
     private(set) var sedangMasuk = false
     /// Bertambah apabila pengguna menekan "Cuba lagi" selepas gagal dimuatkan.
@@ -53,15 +61,21 @@ final class JejakModel {
     @ObservationIgnored private let repo = RepoAmalan()
     @ObservationIgnored private var uid: String?
 
-    /// Tarikh dipilih; lalai hari ini, dan sentiasa dalam 30 hari terakhir.
+    /// Tarikh dipilih; lalai hari ini, dan sentiasa antara `mula` amalan terawal dan hari ini (seperti web).
     var dipilih: String {
-        if let d = dipilihMentah, d <= hariIni, d >= tambahHari(hariIni, -29) { return d }
+        if let d = dipilihMentah, d <= hariIni, d >= awalNav { return d }
         return hariIni
     }
 
+    /// Hari paling awal yang boleh dilayari anak panah: `mula` terawal antara amalan.
+    var awalNav: String { awalNavigasi(data?.amalan ?? [], hariIni: hariIni) }
+
     var awal: String { tambahHari(hariIni, -29) }
 
-    func pilih(_ tarikh: String) { dipilihMentah = tarikh }
+    func pilih(_ tarikh: String) {
+        if tarikh != dipilih { masaDipilih = [:] }
+        dipilihMentah = tarikh
+    }
 
     /// Panggil setiap kali skrin disambung: hari MYT mungkin sudah bertukar.
     func segarkanHari() {
@@ -75,11 +89,26 @@ final class JejakModel {
     func muatHijri(zon: String?) async {
         let h = hariIni
         var baru = Hijri(ofset: 0)
+        var masa: [Waktu: Date] = [:]
         if let zon, let w = await Bekas.kongsi.waktu.hari(zon: zon, tarikh: h) {
             baru = Hijri.dariApi(w.hijri, hariIni: h)
+            masa = w.masa
         }
+        if masa != masaHariIni { masaHariIni = masa }
         if baru.ofset != hijri.ofset { hijri = baru }
     }
+
+    /// Waktu solat hari dipilih dari data zon di cakera.
+    func muatMasa(zon: String?) async {
+        let d = dipilih
+        var masa: [Waktu: Date] = [:]
+        if let zon, let w = await Bekas.kongsi.waktu.hari(zon: zon, tarikh: d) { masa = w.masa }
+        guard !Task.isCancelled else { return }
+        if masa != masaDipilih { masaDipilih = masa }
+    }
+
+    /// Tanda solat yang waktunya belum masuk ditolak dengan mesej (`belumMasuk` web).
+    func tolakBelumMasuk(_ nama: String) { beritahu("jejak_belum_masuk", arg: nama) }
 
     /// Dengar data `uid` sehingga tugas dibatalkan (uid, tahun atau cubaan bertukar).
     func pantau(uid: String?, bahasa: String) async {
@@ -176,8 +205,7 @@ final class JejakModel {
                 print("JejakModel: tulis gagal: \(error)")
                 guard let self, self.uid == uid else { return }
                 if self.lokal[kunci] == baru { self.lokal[kunci] = nil }
-                self.kunciGagal = "jejak_gagal_simpan"
-                self.gagalSimpan += 1
+                self.beritahu("jejak_gagal_simpan")
             }
         }
     }
@@ -188,10 +216,98 @@ final class JejakModel {
         Task { [weak self] in
             do { try await repo.kemasPenanda(uid: uid, id: id, surah: surah, ayat: ayat) } catch {
                 print("JejakModel: penanda gagal: \(error)")
-                self?.kunciGagal = "jejak_gagal_penanda"
-                self?.gagalSimpan += 1
+                self?.beritahu("jejak_gagal_penanda")
             }
         }
+    }
+
+    /// Simpan amalan (baru jika `asal` nil). Benar jika berjaya; jika gagal, mesej ditunjukkan dan borang kekal.
+    func simpanAmalan(_ d: DrafAmalan, asal: Amalan?) async -> Bool {
+        guard let uid, let sedia = data?.amalan else { return false }
+        let id = asal?.id ?? repo.idBaharu(uid: uid)
+        let susunan = asal?.susunan ?? susunanBaru(sedia)
+        let a = amalanDariDraf(d, id: id, susunan: susunan, unitGanti: T.teks("borang_unit_ganti"), asal: asal)
+        do {
+            try await repo.simpan(uid: uid, amalan: a)
+            return true
+        } catch {
+            print("JejakModel: simpan amalan gagal: \(error)")
+            beritahu("jejak_gagal_simpan_amalan")
+            return false
+        }
+    }
+
+    /// Padam amalan dan semua log tahunnya. Benar jika berjaya.
+    func padamAmalan(_ a: Amalan) async -> Bool {
+        guard let uid else { return false }
+        do {
+            try await repo.padam(uid: uid, id: a.id)
+            beritahu("jejak_dipadam", arg: a.nama)
+            return true
+        } catch {
+            print("JejakModel: padam amalan gagal: \(error)")
+            beritahu("jejak_gagal_padam")
+            return false
+        }
+    }
+
+    /// Alih amalan ke-`i` (dalam senarai tersusun) ke atas (-1) atau bawah (+1).
+    func alihAmalan(_ i: Int, _ arah: Int) {
+        guard let uid, let sedia = data?.amalan,
+              let baru = tukarSusunan(susunAmalan(sedia), i, arah) else { return }
+        let repo = repo
+        Task { [weak self] in
+            do { try await repo.tukarSusunan(uid: uid, susunan: baru) } catch {
+                print("JejakModel: susun gagal: \(error)")
+                self?.beritahu("jejak_gagal_susun")
+            }
+        }
+    }
+
+    /// Tulis senarai zikir; jika hari ini sudah ditanda, tanda hari ini disesuaikan juga (seperti web `simpanSenarai`).
+    func simpanSenarai(_ a: Amalan, _ senarai: [ItemZikir], hariDipilih: String) {
+        guard let uid, let d = data, !d.memuat, !d.gagal else { return }
+        let repo = repo
+        let id = a.id
+        Task { [weak self] in
+            do { try await repo.kemasItem(uid: uid, id: id, item: senarai) } catch {
+                print("JejakModel: senarai zikir gagal: \(error)")
+                self?.beritahu("jejak_gagal_ubah_senarai")
+            }
+        }
+        guard hariDipilih == hariIni else { return }
+        let tanda = logEfektifAmalan(id)[hariIni]
+        if let baru = logSelepasSenarai(tanda, senarai) { ubah(id, hariIni) { _ in baru } }
+    }
+
+    /// Buang satu zikir terus, dengan Buat asal dalam toast: senarai dan tanda hari ini dipulihkan tepat.
+    /// Apabila toast tamat atau skrin ditutup, pembuangan kekal.
+    func buangZikir(_ a: Amalan, _ it: ItemZikir, hariDipilih: String) {
+        let item = a.item ?? []
+        guard item.count > 1 else { return }
+        let petikan = petikanBuang(item, logEfektifAmalan(a.id)[hariIni], hariIni: hariDipilih == hariIni)
+        simpanSenarai(a, buangItemZikir(item, it.id), hariDipilih: hariDipilih)
+        tostBuatAsal = Tost(T.teks("jejak_zikir_dibuang", it.nama), tindakan: (T.teks("jejak_buat_asal"), { [weak self] in
+            self?.pulihZikir(a.id, petikan)
+        }))
+    }
+
+    private func pulihZikir(_ id: String, _ p: PetikanBuang) {
+        guard let uid else { return }
+        let repo = repo
+        Task { [weak self] in
+            do { try await repo.kemasItem(uid: uid, id: id, item: p.item) } catch {
+                print("JejakModel: pulih zikir gagal: \(error)")
+                self?.beritahu("jejak_gagal_ubah_senarai")
+            }
+        }
+        if let log = logPulih(p) { ubah(id, hariIni) { _ in log } }
+    }
+
+    private func beritahu(_ kunci: String, arg: String? = nil) {
+        kunciGagal = kunci
+        argToast = arg
+        gagalSimpan += 1
     }
 
     func masukGoogle(_ akaun: Akaun) {
