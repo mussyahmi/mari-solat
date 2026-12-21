@@ -11,6 +11,23 @@ enum MuatTasbih {
     }()
 }
 
+/// Hujung bahagian yang mesti kelihatan tanpa menatal (y dalam ruang kandungan), dilaporkan oleh penanda.
+private struct HujungAtas: PreferenceKey {
+    static let defaultValue: CGFloat? = nil
+    static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) { value = nextValue() ?? value }
+}
+
+extension View {
+    /// Tandakan hujung bawah bahagian yang mesti muat dalam paparan (selebihnya boleh ditatal).
+    func penandaHujungAtas() -> some View {
+        background {
+            GeometryReader { g in
+                Color.clear.preference(key: HujungAtas.self, value: g.frame(in: .named("kandunganTasbih")).maxY)
+            }
+        }
+    }
+}
+
 /// Rangka bersama Tasbih dan Nafas Istighfar: butang kembali, tajuk dan lede; leret dari tepi kiri
 /// untuk kembali (seperti RangkaIlmu dan RangkaWaktu).
 struct RangkaTasbih<Isi: View>: View {
@@ -25,6 +42,7 @@ struct RangkaTasbih<Isi: View>: View {
     @ViewBuilder var isi: () -> Isi
     @State private var paparan: CGFloat = 0
     @State private var kandungan: CGFloat = 0
+    @State private var hujung: CGFloat?
 
     var body: some View {
         SkrolTab {
@@ -42,6 +60,8 @@ struct RangkaTasbih<Isi: View>: View {
                     .padding(.bottom, -16)
                 isi()
             }
+            .coordinateSpace(name: "kandunganTasbih")
+            .onPreferenceChange(HujungAtas.self) { hujung = $0 }
             .background {
                 GeometryReader { g in
                     Color.clear
@@ -58,8 +78,8 @@ struct RangkaTasbih<Isi: View>: View {
             }
         }
         // 24 = jarak atas (8) dan bawah (16) SkrolTab.
-        .onChange(of: paparan - kandungan - 24) { _, l in lebihan?.wrappedValue = l }
-        .onChange(of: kandungan) { _, _ in lebihan?.wrappedValue = paparan - kandungan - 24 }
+        .onChange(of: paparan - (hujung ?? kandungan) - 24) { _, l in lebihan?.wrappedValue = l }
+        .onChange(of: hujung ?? kandungan) { _, _ in lebihan?.wrappedValue = paparan - (hujung ?? kandungan) - 24 }
         .simultaneousGesture(
             DragGesture(minimumDistance: 20).onEnded { g in
                 if g.startLocation.x < 32 && g.translation.width > 80 && abs(g.translation.height) < 60 { onTutup() }
@@ -100,16 +120,24 @@ struct TasbihSkrin: View {
     @State private var denyut = 0
     /// Lebar tetingkap (kandungan + jarak tepi), diukur supaya gelang mengikut tetingkap, bukan skrin.
     @State private var lebarTetingkap: CGFloat = 390
+    /// Garis pusat gelang: mengecil (sehingga 200) supaya Tolak dan Kosongkan muat tanpa menatal.
+    @State private var garis: CGFloat = 320
+    @State private var lebihan: CGFloat = 0
     @State private var lengkapKey = 0
     @State private var tost: Tost?
 
     var body: some View {
-        RangkaTasbih(tajuk: T.teks("tasbih_tajuk"), lede: T.teks("tasbih_lede"), kembali: kembali, onTutup: onTutup) {
+        RangkaTasbih(tajuk: T.teks("tasbih_tajuk"), lede: T.teks("tasbih_lede"), kembali: kembali, onTutup: onTutup, lebihan: $lebihan) {
             if let aktif = presets.first(where: { $0.id == keadaan.aktif }) ?? presets.first {
                 isi(aktif)
             }
         }
         .tost($tost, saat: 2.5)
+        .onChange(of: lebihan) { _, l in
+            let maks = min(lebarTetingkap * 0.74, 320)
+            let baru = min(max(min(garis, maks) + l, 200), maks)
+            if abs(baru - garis) > 0.5 { garis = baru }
+        }
         .onChange(of: keadaan) { _, k in
             if let d = try? k.kod() { UserDefaults.standard.set(d, forKey: KUNCI_SIMPAN) }
         }
@@ -139,11 +167,12 @@ struct TasbihSkrin: View {
             } else {
                 Text(T.teks("tasbih_kiraan_bebas")).paparan(24)
             }
-            gelang(p, kiraan: kiraan, i: i).padding(.top, 40)
-            kawalan(kiraan: kiraan).padding(.top, 48)
+            gelang(p, kiraan: kiraan, i: i).padding(.top, 24)
+            kawalan(kiraan: kiraan).padding(.top, 32)
+                .penandaHujungAtas()
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 24)
+        .padding(.top, 16)
         .background {
             GeometryReader { g in
                 Color.clear
@@ -192,12 +221,15 @@ struct TasbihSkrin: View {
 
     private func gelang(_ p: PresetTasbih, kiraan: Int, i: Int) -> some View {
         let lebar = lebarTetingkap
-        let d = min(lebar * 0.74, 320)
+        let dMaks = min(lebar * 0.74, 320)
+        let d = max(min(garis, dMaks), min(200, dMaks))
+        let skalaAngka = d / dMaks
         let w = Palet.w[i % 6]
         let ada = p.target > 0
         let kemajuan = ada ? min(Double(kiraan) / Double(p.target), 1) : 0
-        let saizAngka = kiraan >= 1000 ? min(max(48, lebar * 0.12), 80)
+        let asasAngka = kiraan >= 1000 ? min(max(48, lebar * 0.12), 80)
             : kiraan >= 100 ? min(max(56, lebar * 0.15), 96) : min(max(64, lebar * 0.18), 112)
+        let saizAngka = asasAngka * skalaAngka
         return Button(action: tambah) {
             ZStack {
                 // Cahaya sebentar bila satu pusingan lengkap.
