@@ -36,6 +36,9 @@ enum WarnaAmaran {
 enum Palet {
     static let w: [Color] = zip(PaletRGB.wCerah, PaletRGB.wGelap).map { dinamik($0, $1) }
     static let lembut: [Color] = zip(PaletRGB.lembutCerah, PaletRGB.lembutGelap).map { dinamik($0, $1) }
+    /// Teks di atas w2 pekat (bola Nafas Istighfar, pil "1 minit"): putih dalam mod cerah, gelap
+    /// dalam mod gelap kerana w2 gelap terlalu cerah untuk teks putih (sama seperti web dan Android).
+    static let teksPadaW2 = dinamik(UIColor.white, UIColor(oklch(0.22, 0.03, 195)))
 }
 
 func warnaWaktu(_ w: Waktu) -> Color { Palet.w[indeksWaktu(w)] }

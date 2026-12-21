@@ -174,7 +174,7 @@ export default function IstighfarPage() {
             }}
             aria-hidden
           />
-          <div className="relative flex flex-col items-center px-8 text-center text-white">
+          <div className="relative flex flex-col items-center px-8 text-center text-white dark:text-[oklch(0.22_0.03_195)]">
             {keadaan === 'jalan' || keadaan === 'jeda' ? (
               <>
                 <p className="text-sm font-semibold opacity-90" aria-live="polite">{fasa === 'masuk' ? t.masuk : t.keluar}</p>

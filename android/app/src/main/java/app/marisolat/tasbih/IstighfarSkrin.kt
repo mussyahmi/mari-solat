@@ -68,7 +68,9 @@ import app.marisolat.ui.rememberSkrolKepala
 import app.marisolat.ui.ruangAtas
 import app.marisolat.ui.ruangBawah
 import app.marisolat.ui.tema.Amiri
+import app.marisolat.ui.tema.LocalGelap
 import app.marisolat.ui.tema.LocalPalet
+import app.marisolat.ui.tema.oklch
 import app.marisolat.ui.tema.TABULAR
 import app.marisolat.ui.tema.paparan
 import kotlin.math.ceil
@@ -78,9 +80,9 @@ internal const val LAFAZ_ISTIGHFAR = "أَسْتَغْفِرُ ٱللَّٰهَ"
 
 private enum class Keadaan { SEDIA, JALAN, JEDA, SIAP }
 
-/** Teks di atas bola w2: putih dalam kedua-dua mod, sama seperti iOS dan web. */
+/** Teks di atas w2 pekat: putih dalam mod cerah, gelap dalam mod gelap (w2 gelap terlalu cerah untuk putih), sama seperti iOS dan web. */
 @Composable
-internal fun teksBola(): Color = Color.White
+internal fun teksBola(): Color = if (LocalGelap.current) oklch(0.22, 0.03, 195.0) else Color.White
 
 /** Bola nafas w2 dilukis dalam [Canvas]: halo lembut, cahaya dan bola bergradien. */
 @Composable

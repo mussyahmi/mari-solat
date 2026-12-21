@@ -41,7 +41,7 @@ struct KadIstighfar: View {
             }
             HStack(spacing: 8) {
                 mula("istighfar_s30", latar: tema.surfaceContainer, teks: Palet.w[1]) { onBuka(30) }
-                mula("istighfar_m1", latar: Palet.w[1], teks: .white) { onBuka(60) }
+                mula("istighfar_m1", latar: Palet.w[1], teks: Palet.teksPadaW2) { onBuka(60) }
             }
         }
         .padding(20)

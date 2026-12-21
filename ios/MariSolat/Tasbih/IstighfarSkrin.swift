@@ -119,7 +119,7 @@ struct IstighfarSkrin: View {
                         lafaz
                     }
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(Palet.teksPadaW2)
                 .padding(.horizontal, 32)
                 .frame(width: garis, height: garis)
             }
