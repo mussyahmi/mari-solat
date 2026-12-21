@@ -582,8 +582,8 @@
 "jejak_buat_asal" = "Undo";
 "jejak_zikir_bil_waktu" = "%ld / 5 prayers";
 "jejak_sekarang" = "now";
-"jejak_kosongkan" = "Clear";
-"jejak_tanda_semua" = "Mark all";
+"jejak_zikir_terbuka" = "Expanded";
+"jejak_zikir_tertutup" = "Collapsed";
 "jejak_tanda_waktu" = "Mark all zikir for %@";
 "jejak_gagal_ubah_senarai" = "Your change wasn't saved. The list stays as it was. Check your connection and try again.";
 "jejak_belum_masuk" = "It isn't %@ time yet.";

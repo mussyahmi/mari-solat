@@ -191,6 +191,9 @@ struct KadZikir: View {
     let onBuang: (ItemZikir) -> Void
     @State private var ubah = false
     @State private var baru = ""
+    /// Satu waktu terbuka pada satu masa; hari ini bermula pada waktu semasa, hari lepas tertutup (sama seperti web).
+    @State private var buka: String?
+    @State private var sudahBuka = false
 
     private var warna: Color { adalahLalai(a) ? tema.primary : Palet.w[indeksWarna(a)] }
 
@@ -213,40 +216,102 @@ struct KadZikir: View {
                             .foregroundStyle(tema.onSurfaceVariant).fixedSize()
                     }
                     .accessibilityElement(children: .combine)
-                    ForEach(Waktu.fardu, id: \.self) { w in
-                        let slot = log?.slot?[w.rawValue] ?? []
-                        let lengkap = slotLengkap(log, w.rawValue, item.count)
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack(spacing: 8) {
-                                Circle().fill(warnaWaktu(w)).frame(width: 10, height: 10)
-                                Text(labelFardu(w)).font(Fon.jakarta(14, 600))
-                                if sekarang == w.rawValue {
-                                    Text(T.teks("jejak_sekarang")).font(Fon.jakarta(12, 500)).foregroundStyle(tema.primary)
-                                }
-                                Text(T.teks("jejak_waktu_kira", min(slot.count, n), n))
-                                    .font(Fon.jakarta(12, 500)).monospacedDigit()
-                                    .foregroundStyle(lengkap ? warnaWaktu(w) : tema.onSurfaceVariant)
-                                Spacer(minLength: 0)
-                                Button { onTandaWaktu(w, !lengkap) } label: {
-                                    Text(T.teks(lengkap ? "jejak_kosongkan" : "jejak_tanda_semua"))
-                                        .font(Fon.jakarta(13, 600)).foregroundStyle(tema.primary)
-                                        .frame(minHeight: 44).contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(T.teks("jejak_tanda_waktu", labelFardu(w)))
-                            }
-                            Alir(jarak: 8, jarakBaris: 6) {
-                                ForEach(item, id: \.id) { z in
-                                    CipTogol(label: z.nama, aktif: slot.contains(z.id),
-                                             latarAktif: warnaWaktuLembut(w), teksAktif: tema.onSurface,
-                                             ikonAktif: warnaWaktu(w), sempadan: tema.outlineVariant,
-                                             sempadanAktif: warnaWaktu(w)) { onTogol(w, z.id) }
-                                }
-                            }
+                    VStack(spacing: 0) {
+                        ForEach(Array(Waktu.fardu.enumerated()), id: \.element) { i, w in
+                            if i > 0 { Divider().opacity(0.4) }
+                            barisSlot(w, item, n)
                         }
                     }
                     butangTambah
                 }
+            }
+        }
+        .onAppear {
+            if !sudahBuka { sudahBuka = true; buka = sekarang }
+        }
+        // Hari bertukar (sekarang hanya ada pada hari ini): buka waktu semasa, atau tutup semua.
+        .onChange(of: sekarang == nil) { _, _ in buka = sekarang }
+    }
+
+    /// Satu baris waktu: bulatan menanda semua, selebihnya baris membuka senarai zikirnya.
+    private func barisSlot(_ w: Waktu, _ item: [ItemZikir], _ n: Int) -> some View {
+        let slot = log?.slot?[w.rawValue] ?? []
+        let lengkap = slotLengkap(log, w.rawValue, item.count)
+        let terbuka = buka == w.rawValue
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 0) {
+                Button { onTandaWaktu(w, !lengkap) } label: {
+                    ZStack {
+                        if lengkap {
+                            Circle().fill(warna)
+                            Image(systemName: "checkmark").font(.system(size: 12, weight: .heavy)).foregroundStyle(.white)
+                        } else {
+                            Circle().strokeBorder(slot.isEmpty ? tema.outlineVariant : warna.opacity(0.6), lineWidth: 2)
+                        }
+                    }
+                    .frame(width: 24, height: 24)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T.teks("jejak_tanda_waktu", labelFardu(w)))
+                .accessibilityAddTraits(lengkap ? .isSelected : [])
+                Button { withAnimation(.easeOut(duration: 0.2)) { buka = terbuka ? nil : w.rawValue } } label: {
+                    HStack(spacing: 8) {
+                        Text(labelFardu(w)).font(Fon.jakarta(14, 500)).foregroundStyle(tema.onSurface)
+                        if sekarang == w.rawValue {
+                            Text(T.teks("jejak_sekarang")).font(Fon.jakarta(12, 500)).foregroundStyle(tema.primary)
+                        }
+                        Spacer(minLength: 0)
+                        Text(T.teks("jejak_waktu_kira", min(slot.count, n), n))
+                            .font(Fon.jakarta(14)).monospacedDigit().foregroundStyle(tema.onSurfaceVariant)
+                        Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(tema.onSurfaceVariant)
+                            .rotationEffect(.degrees(terbuka ? 180 : 0))
+                    }
+                    .padding(.leading, 8).frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityValue(T.teks(terbuka ? "jejak_zikir_terbuka" : "jejak_zikir_tertutup"))
+            }
+            if terbuka {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(item, id: \.id) { z in
+                        let ada = slot.contains(z.id)
+                        HStack(spacing: 0) {
+                            Button { onTogol(w, z.id) } label: {
+                                HStack(spacing: 12) {
+                                    ZStack {
+                                        if ada {
+                                            RoundedRectangle(cornerRadius: 6, style: .continuous).fill(warna)
+                                            Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)).foregroundStyle(.white)
+                                        } else {
+                                            RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(tema.outlineVariant, lineWidth: 2)
+                                        }
+                                    }
+                                    .frame(width: 20, height: 20)
+                                    Text(z.nama).font(Fon.jakarta(14))
+                                        .foregroundStyle(ada ? tema.onSurfaceVariant : tema.onSurface)
+                                        .strikethrough(ada, color: tema.onSurfaceVariant.opacity(0.4))
+                                        .multilineTextAlignment(.leading)
+                                    Spacer(minLength: 0)
+                                }
+                                .frame(minHeight: 44).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(ada ? .isSelected : [])
+                            if item.count > 1 {
+                                Button { onBuang(z) } label: {
+                                    Text(T.teks("jejak_zikir_buang")).font(Fon.jakarta(12, 600)).foregroundStyle(tema.error)
+                                        .padding(.horizontal, 10).frame(minHeight: 44).contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(T.teks("jejak_zikir_buang_n", z.nama))
+                            }
+                        }
+                    }
+                }
+                .padding(.leading, 36).padding(.bottom, 8)
             }
         }
     }

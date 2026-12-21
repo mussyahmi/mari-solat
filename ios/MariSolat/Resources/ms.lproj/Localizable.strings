@@ -582,8 +582,8 @@
 "jejak_buat_asal" = "Buat asal";
 "jejak_zikir_bil_waktu" = "%ld / 5 waktu";
 "jejak_sekarang" = "sekarang";
-"jejak_kosongkan" = "Kosongkan";
-"jejak_tanda_semua" = "Tandakan semua";
+"jejak_zikir_terbuka" = "Dibuka";
+"jejak_zikir_tertutup" = "Ditutup";
 "jejak_tanda_waktu" = "Tandakan semua zikir %@";
 "jejak_gagal_ubah_senarai" = "Perubahan tidak disimpan. Senarai kekal seperti tadi. Semak sambungan dan cuba lagi.";
 "jejak_belum_masuk" = "Waktu %@ belum masuk.";
