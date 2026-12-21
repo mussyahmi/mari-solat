@@ -160,7 +160,7 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
     val mesejGagalSusun = stringResource(R.string.jejak_gagal_susun)
     val mesejGagalPadam = stringResource(R.string.jejak_gagal_padam)
     val mesejGagal = stringResource(R.string.jejak_gagal_simpan)
-    val mesejGagalUbah = stringResource(R.string.jejak_gagal_ubah)
+    val mesejGagalUbah = stringResource(R.string.jejak_gagal_ubah_senarai)
     val labelBuatAsal = stringResource(R.string.jejak_buat_asal)
     val mesejGagalPenanda = stringResource(R.string.jejak_gagal_penanda)
     // Toast kaca 3 saat seperti iOS; kegagalan baharu memulakan semula pemasa.

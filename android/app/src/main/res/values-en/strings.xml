@@ -542,17 +542,18 @@
     <string name="apa_baru_versi_apl">App version %1$s (%2$s)</string>
     <string name="privasi_kemaskini">Last updated %1$s</string>
     <string name="kembali_tetapan">Back to Settings</string>
-    <string name="jejak_waktu_n">%1$d / 5 prayers</string>
+    <string name="jejak_zikir_bil_waktu">%1$d / 5 prayers</string>
     <string name="jejak_sekarang">now</string>
     <string name="jejak_kosongkan">Clear</string>
     <string name="jejak_tanda_semua">Mark all</string>
-    <string name="jejak_ubah_senarai">Edit zikir list</string>
-    <string name="jejak_siap_ubah">Done</string>
+    <string name="jejak_zikir_ubah_senarai">Edit zikir list</string>
+    <string name="jejak_zikir_siap">Done</string>
     <string name="jejak_zikir_baru">Add a zikir, e.g. Selawat 10x</string>
-    <string name="jejak_tambah_zikir">Add zikir</string>
-    <string name="jejak_buang_zikir">Remove %1$s</string>
+    <string name="jejak_zikir_tambah">Add zikir</string>
+    <string name="jejak_zikir_buang_n">Remove %1$s</string>
+    <string name="jejak_zikir_buang">Remove</string>
     <string name="jejak_tanda_waktu">Mark all zikir for %1$s</string>
-    <string name="jejak_gagal_ubah">Your change wasn\'t saved. The list stays as it was. Check your connection and try again.</string>
+    <string name="jejak_gagal_ubah_senarai">Your change wasn\'t saved. The list stays as it was. Check your connection and try again.</string>
     <string name="jejak_zikir_dibuang">%1$s removed</string>
     <string name="jejak_buat_asal">Undo</string>
 </resources>

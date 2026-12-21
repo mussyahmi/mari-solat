@@ -231,9 +231,9 @@ fun KadZikir(
     var ubah by remember { mutableStateOf(false) }
     val papar = logPapar(log, n, hariIni)
     val siap = bilWaktuSiap(log, n, hariIni)
-    val labelUbah = stringResource(R.string.jejak_ubah_senarai)
+    val labelUbah = stringResource(R.string.jejak_zikir_ubah_senarai)
     KadDasar(
-        a, stringResource(R.string.jejak_waktu_n, siap),
+        a, stringResource(R.string.jejak_zikir_bil_waktu, siap),
         kanan = {
             Row(
                 Modifier.heightIn(min = 48.dp).clip(CircleShape)
@@ -246,7 +246,7 @@ fun KadZikir(
             ) {
                 val teks = if (ubah) Color.White else skema.onSurfaceVariant
                 Icon(if (ubah) Icons.Filled.Check else Icons.Filled.Edit, null, Modifier.size(16.dp), tint = teks)
-                if (ubah) Text(stringResource(R.string.jejak_siap_ubah), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = teks)
+                if (ubah) Text(stringResource(R.string.jejak_zikir_siap), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = teks)
             }
         },
     ) {
@@ -326,7 +326,7 @@ fun KadZikir(
         ) {
             Icon(Icons.Filled.Add, null, Modifier.size(16.dp), tint = warna)
             Spacer(Modifier.width(6.dp))
-            Text(stringResource(R.string.jejak_tambah_zikir), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = warna)
+            Text(stringResource(R.string.jejak_zikir_tambah), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = warna)
         }
     }
 }
@@ -367,7 +367,7 @@ private fun SenaraiUbah(item: List<ItemZikir>, warna: Color, onSimpan: (List<Ite
                     IkonTindakan(Icons.Filled.ArrowUpward, stringResource(R.string.jejak_naik), aktif = i > 0) { onSimpan(alihItem(item, i, -1)) }
                     IkonTindakan(Icons.Filled.ArrowDownward, stringResource(R.string.jejak_turun), aktif = i < item.size - 1) { onSimpan(alihItem(item, i, 1)) }
                     val boleh = bolehBuangItem(item)
-                    val labelBuang = stringResource(R.string.jejak_buang_zikir, z.nama)
+                    val labelBuang = stringResource(R.string.jejak_zikir_buang_n, z.nama)
                     Box(
                         Modifier.alpha(if (boleh) 1f else 0.25f).heightIn(min = 48.dp).clip(CircleShape)
                             .clickable(enabled = boleh, role = Role.Button) { onBuang(z) }
@@ -375,7 +375,7 @@ private fun SenaraiUbah(item: List<ItemZikir>, warna: Color, onSimpan: (List<Ite
                             .padding(horizontal = 10.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(stringResource(R.string.borang_buang), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = skema.error)
+                        Text(stringResource(R.string.jejak_zikir_buang), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = skema.error)
                     }
                 }
             }
@@ -383,7 +383,7 @@ private fun SenaraiUbah(item: List<ItemZikir>, warna: Color, onSimpan: (List<Ite
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         val petunjuk = stringResource(R.string.jejak_zikir_baru)
-        val labelTambah = stringResource(R.string.jejak_tambah_zikir)
+        val labelTambah = stringResource(R.string.jejak_zikir_tambah)
         BasicTextField(
             value = baru,
             onValueChange = { baru = it.take(60) },
@@ -404,7 +404,7 @@ private fun SenaraiUbah(item: List<ItemZikir>, warna: Color, onSimpan: (List<Ite
             },
         )
         val boleh = baru.trim().isNotEmpty()
-        val labelTambah2 = stringResource(R.string.jejak_tambah_zikir)
+        val labelTambah2 = stringResource(R.string.jejak_zikir_tambah)
         Box(
             Modifier.size(48.dp).alpha(if (boleh) 1f else 0.4f).clip(CircleShape)
                 .clickable(enabled = boleh, role = Role.Button) { tambah() }
