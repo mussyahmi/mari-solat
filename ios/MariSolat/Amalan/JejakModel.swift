@@ -41,6 +41,8 @@ final class JejakModel {
     private(set) var hijri = Hijri(ofset: 0)
     /// Waktu solat hari ini (untuk label "sekarang" pada kad zikir); kosong tanpa data di cakera.
     private(set) var masaHariIni: [Waktu: Date] = [:]
+    /// Waktu solat bagi hari dipilih (masa kad Solat, label "sekarang", pengawal belum masuk); kosong tanpa data di cakera.
+    private(set) var masaDipilih: [Waktu: Date] = [:]
     /// Toast dengan butang Buat asal selepas zikir dibuang.
     var tostBuatAsal: Tost?
     private(set) var data: DataJejak?
@@ -59,11 +61,14 @@ final class JejakModel {
     @ObservationIgnored private let repo = RepoAmalan()
     @ObservationIgnored private var uid: String?
 
-    /// Tarikh dipilih; lalai hari ini, dan sentiasa dalam 30 hari terakhir.
+    /// Tarikh dipilih; lalai hari ini, dan sentiasa antara `mula` amalan terawal dan hari ini (seperti web).
     var dipilih: String {
-        if let d = dipilihMentah, d <= hariIni, d >= tambahHari(hariIni, -29) { return d }
+        if let d = dipilihMentah, d <= hariIni, d >= awalNav { return d }
         return hariIni
     }
+
+    /// Hari paling awal yang boleh dilayari anak panah: `mula` terawal antara amalan.
+    var awalNav: String { awalNavigasi(data?.amalan ?? [], hariIni: hariIni) }
 
     var awal: String { tambahHari(hariIni, -29) }
 
@@ -89,6 +94,18 @@ final class JejakModel {
         if masa != masaHariIni { masaHariIni = masa }
         if baru.ofset != hijri.ofset { hijri = baru }
     }
+
+    /// Waktu solat hari dipilih dari data zon di cakera.
+    func muatMasa(zon: String?) async {
+        let d = dipilih
+        var masa: [Waktu: Date] = [:]
+        if let zon, let w = await Bekas.kongsi.waktu.hari(zon: zon, tarikh: d) { masa = w.masa }
+        guard !Task.isCancelled else { return }
+        if masa != masaDipilih { masaDipilih = masa }
+    }
+
+    /// Tanda solat yang waktunya belum masuk ditolak dengan mesej (`belumMasuk` web).
+    func tolakBelumMasuk(_ nama: String) { beritahu("jejak_belum_masuk", arg: nama) }
 
     /// Dengar data `uid` sehingga tugas dibatalkan (uid, tahun atau cubaan bertukar).
     func pantau(uid: String?, bahasa: String) async {

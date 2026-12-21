@@ -586,3 +586,7 @@
 "jejak_tanda_semua" = "Tandakan semua";
 "jejak_tanda_waktu" = "Tandakan semua zikir %@";
 "jejak_gagal_ubah_senarai" = "Perubahan tidak disimpan. Senarai kekal seperti tadi. Semak sambungan dan cuba lagi.";
+"jejak_belum_masuk" = "Waktu %@ belum masuk.";
+"jejak_tiada_jadual_hari" = "Tiada jadual hari ini";
+"jejak_belum_bermula" = "Belum dijejak pada tarikh ini";
+"jejak_syawal_ini" = "%1$ld / %2$ld hari Syawal ini";

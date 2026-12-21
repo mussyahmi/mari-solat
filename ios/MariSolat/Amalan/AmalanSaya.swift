@@ -96,14 +96,17 @@ struct AmalanSaya: View {
         }
     }
 
-    private func teksJadual(_ j: Jadual?) -> String {
-        switch j {
-        case .none, .some(.harian): return T.teks("jejak_jadual_setiap_hari")
-        case .some(.hari(let h)):
-            return h.sorted { ($0 + 6) % 7 < ($1 + 6) % 7 }.map { T.teks("nama_hari.\($0)") }.joined(separator: ", ")
-        case .some(.hijriTarikh(let t)):
-            return T.teks("jejak_jadual_hijri", t.sorted().map(String.init).joined(separator: ", "))
-        case .some(.syawal): return T.teks("jejak_jadual_syawal", SASARAN_SYAWAL)
-        }
+    private func teksJadual(_ j: Jadual?) -> String { teksJadualAmalan(j) }
+}
+
+/// Ringkasan jadual satu amalan (dikongsi senarai Amalan saya dan kad Hari ini).
+func teksJadualAmalan(_ j: Jadual?) -> String {
+    switch j {
+    case .none, .some(.harian): return T.teks("jejak_jadual_setiap_hari")
+    case .some(.hari(let h)):
+        return h.sorted { ($0 + 6) % 7 < ($1 + 6) % 7 }.map { T.teks("nama_hari.\($0)") }.joined(separator: ", ")
+    case .some(.hijriTarikh(let t)):
+        return T.teks("jejak_jadual_hijri", t.sorted().map(String.init).joined(separator: ", "))
+    case .some(.syawal): return T.teks("jejak_jadual_syawal", SASARAN_SYAWAL)
     }
 }

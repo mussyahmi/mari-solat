@@ -90,6 +90,12 @@ struct KadSolat: View {
     let log: LogHari?
     /// Jenis uzur hari ini ("haid" / "nifas"): kad dipudarkan dan tidak boleh ditanda.
     var uzur: String?
+    /// Waktu hari dipilih; kosong = kad tanpa masa.
+    var masa: [Waktu: Date] = [:]
+    /// Waktu fardu yang sedang berjalan (hari ini sahaja).
+    var sekarang: Waktu?
+    /// Waktu yang belum masuk hari ini (belum boleh ditanda).
+    var belumMasuk: (Waktu) -> Bool = { _ in false }
     let onTogol: (Waktu) -> Void
 
     var body: some View {
@@ -102,19 +108,70 @@ struct KadSolat: View {
                     .padding(.horizontal, 12).padding(.vertical, 4)
                     .background(tema.surfaceVariant, in: Capsule())
             }
-            Alir(jarak: 8, jarakBaris: 8) {
-                ForEach(Waktu.fardu, id: \.self) { w in
-                    let nama = labelFardu(w)
-                    CipTogol(label: nama, aktif: dibuat.contains(w.rawValue),
-                             latarAktif: warnaWaktu(w), teksAktif: .white, ikonAktif: .white,
-                             sempadan: warnaWaktu(w).opacity(0.5), sempadanAktif: .clear,
-                             labelAksesibiliti: T.teks("jejak_tanda_solat", nama)) { onTogol(w) }
-                }
+            VStack(spacing: 8) {
+                ForEach(Waktu.fardu, id: \.self) { w in baris(w, sudah: dibuat.contains(w.rawValue)) }
             }
-            .disabled(uzur != nil)
+            if let nota = notaWaktu {
+                Text(nota).font(Fon.kecil).monospacedDigit().foregroundStyle(tema.onSurfaceVariant)
+            }
         }
         // Gaya "tidak dijadualkan hari ini" yang sama (opacity-55 web).
         .opacity(uzur != nil ? 0.55 : 1)
+    }
+
+    /// "Imsak 5:44 AM · Syuruk 7:04 AM · Dhuha 7:27 AM"; kosong tanpa ketiga-tiganya.
+    private var notaWaktu: String? {
+        guard let im = masa[.imsak], let sy = masa[.syuruk], let dh = masa[.dhuha] else { return nil }
+        return "\(T.teks("waktu_imsak")) \(formatJam(im)) · \(T.teks("waktu_syuruk")) \(formatJam(sy)) · \(T.teks("waktu_dhuha")) \(formatJam(dh))"
+    }
+
+    private func baris(_ w: Waktu, sudah: Bool) -> some View {
+        let nama = labelFardu(w)
+        let kini = sekarang == w
+        let belum = belumMasuk(w) && !sudah
+        let warna = warnaWaktu(w)
+        var masaTeks = masa[w].map(formatJam)
+        if w == .subuh, let sy = masa[.syuruk], masaTeks != nil { masaTeks! += " · \(T.teks("waktu_syuruk")) \(formatJam(sy))" }
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 8) {
+                    Text(nama).font(Fon.jakarta(16, 700)).foregroundStyle(tema.onSurface)
+                    if kini {
+                        Text(T.teks("jejak_sekarang")).font(Fon.jakarta(11, 600)).foregroundStyle(warna)
+                            .padding(.horizontal, 6).padding(.vertical, 1)
+                            .background(tema.surface.opacity(0.7), in: Capsule())
+                    }
+                }
+                if let masaTeks {
+                    Text(masaTeks).font(Fon.jakarta(12)).monospacedDigit()
+                        .foregroundStyle(kini ? warna : tema.onSurfaceVariant)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button { onTogol(w) } label: {
+                ZStack {
+                    if sudah {
+                        Circle().fill(warna)
+                        Image(systemName: "checkmark").font(.system(size: 14, weight: .heavy)).foregroundStyle(.white)
+                    } else {
+                        Circle().strokeBorder(warna.opacity(0.55), lineWidth: 2.5)
+                    }
+                }
+                .frame(width: 36, height: 36)
+                .opacity(belum ? 0.5 : 1)
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(uzur != nil)
+            .accessibilityLabel(T.teks("jejak_tanda_solat", nama))
+            .accessibilityAddTraits(sudah ? .isSelected : [])
+        }
+        .padding(.leading, 14).padding(.trailing, 4).padding(.vertical, 4)
+        .background(kini ? warnaWaktuLembut(w) : tema.surfaceVariant.opacity(0.5),
+                    in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay {
+            if kini { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(warna.opacity(0.45), lineWidth: 1) }
+        }
     }
 }
 
@@ -375,6 +432,24 @@ private struct Pengira: View {
     }
 }
 
+/// Bar kemajuan ke arah jumlah perlu hari ini (termasuk baki); amaran apabila baki belum langsai.
+private struct BarKemajuan: View {
+    @Environment(Tema.self) private var tema
+    let k: KemajuanSasaran
+    let warna: Color
+
+    var body: some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(tema.surfaceVariant)
+                Capsule().fill(k.amaran ? WarnaAmaran.teks : warna).frame(width: g.size.width * CGFloat(k.kadar))
+            }
+        }
+        .frame(height: 8)
+        .accessibilityHidden(true)
+    }
+}
+
 /**
  * Pengira muka surat, sasaran hari ini beserta baki (Quran sahaja) dan penanda bacaan terakhir.
  * `baki` ialah baki terkumpul sebelum hari dipilih; `dilunas` > 0 jika hari itu melunaskan baki.
@@ -393,9 +468,11 @@ struct KadQuran: View {
     var body: some View {
         let sasaran = max(a.sasaran ?? 1, 1)
         let unit = unitPapar(a.unit, bahasa: bahasa, n: sasaran)
-        let sub = baki > 0 ? T.teks("jejak_perlu", sasaran + baki, unit, sasaran, baki) : T.teks("jejak_sasaran", sasaran, unit)
+        let k = kemajuanSasaran(sasaran: sasaran, baki: baki, dibuat: log?.jumlah ?? 0)
+        let sub = k.tunjukPerlu ? T.teks("jejak_perlu", k.perlu, unitPapar(a.unit, bahasa: bahasa, n: k.perlu), sasaran, baki) : T.teks("jejak_sasaran", sasaran, unit)
         KadDasar(a: a, subtajuk: sub) {
             Pengira(a: a, jumlah: log?.jumlah ?? 0, sasaran: sasaran, unit: unit, onUbah: onUbah)
+            BarKemajuan(k: k, warna: Palet.w[indeksWarna(a)])
             if dilunas > 0 {
                 Text(T.teks("jejak_dilunas", dilunas)).font(Fon.jakarta(14, 600)).foregroundStyle(WarnaAmaran.teks)
             }
@@ -521,8 +598,10 @@ struct KadSasaran: View {
     var body: some View {
         let sasaran = max(a.sasaran ?? 1, 1)
         let unit = unitPapar(a.unit, bahasa: bahasa, n: sasaran)
+        let k = kemajuanSasaran(sasaran: sasaran, baki: 0, dibuat: log?.jumlah ?? 0)
         KadDasar(a: a, subtajuk: T.teks("jejak_sasaran", sasaran, unit)) {
             Pengira(a: a, jumlah: log?.jumlah ?? 0, sasaran: sasaran, unit: unit, onUbah: onUbah)
+            BarKemajuan(k: k, warna: Palet.w[indeksWarna(a)])
         }
     }
 }
@@ -531,15 +610,32 @@ struct KadSasaran: View {
 struct KadJadual: View {
     let a: Amalan
     let log: LogHari?
+    /// Hari Syawal yang sudah berpuasa tahun ini (amalan Syawal sahaja).
+    var syawal: Int?
     let onTogol: () -> Void
 
     var body: some View {
         let siap = log?.selesai == true
         let warna = Palet.w[indeksWarna(a)]
-        KadDasar(a: a, subtajuk: nil) {
+        KadDasar(a: a, subtajuk: syawal.map { T.teks("jejak_syawal_ini", $0, SASARAN_SYAWAL) } ?? teksJadualAmalan(a.jadual)) {
             CipTogol(label: T.teks(siap ? "jejak_selesai" : "jejak_belum_selesai"), aktif: siap,
                      latarAktif: warna, teksAktif: .white, ikonAktif: .white,
                      sempadan: warna.opacity(0.5), sempadanAktif: .clear, aksi: onTogol)
         }
+    }
+}
+
+/// Amalan yang tidak dijadualkan pada hari dipilih: kad dipudarkan, seperti web (opacity-55).
+struct KadPudar: View {
+    @Environment(Tema.self) private var tema
+    let a: Amalan
+
+    var body: some View {
+        KadDasar(a: a, subtajuk: T.teks("jejak_tiada_jadual_hari")) {
+            Text(a.jenis == "jadual" ? teksJadualAmalan(a.jadual) : T.teks("jejak_belum_bermula"))
+                .font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+        }
+        .opacity(0.55)
+        .accessibilityElement(children: .combine)
     }
 }

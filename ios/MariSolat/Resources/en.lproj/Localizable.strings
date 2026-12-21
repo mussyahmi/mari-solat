@@ -586,3 +586,7 @@
 "jejak_tanda_semua" = "Mark all";
 "jejak_tanda_waktu" = "Mark all zikir for %@";
 "jejak_gagal_ubah_senarai" = "Your change wasn't saved. The list stays as it was. Check your connection and try again.";
+"jejak_belum_masuk" = "It isn't %@ time yet.";
+"jejak_tiada_jadual_hari" = "Not scheduled today";
+"jejak_belum_bermula" = "Not tracked on this date yet";
+"jejak_syawal_ini" = "%1$ld / %2$ld days this Syawal";

@@ -92,6 +92,7 @@ struct JejakSkrin: View {
             await model.pantau(uid: akaun.pengguna?.uid, bahasa: t.bahasa)
         }
         .task(id: "\(t.zon ?? "")|\(model.hariIni)") { await model.muatHijri(zon: t.zon) }
+        .task(id: "\(t.zon ?? "")|\(model.dipilih)") { await model.muatMasa(zon: t.zon) }
         .sheet(item: $borang) { b in
             BorangAmalan(
                 asal: b.asal, hariIni: model.hariIni,
@@ -196,7 +197,7 @@ private struct Kandungan: View {
                 AmalanSaya(susun: susun, bahasa: bahasa, onAlih: model.alihAmalan, onUbah: onUbah, onPadam: onPadam)
                     .padding(.top, 8)
             } else {
-                TajukHari(dipilih: dipilih, hariIni: hariIni, awal: dari, onPilih: model.pilih)
+                TajukHari(dipilih: dipilih, hariIni: hariIni, awal: model.awalNav, onPilih: model.pilih)
                 JalurHari(hari: hari, ringkas: ringkas, hariIni: hariIni, dipilih: dipilih, bahasa: bahasa, onPilih: model.pilih)
                 if dipilih != hariIni {
                     Button { model.pilih(hariIni) } label: {
@@ -220,13 +221,14 @@ private struct Kandungan: View {
         let solatAda = susun.first { $0.jenis == "solat" }
         let solatUzur: Amalan? = uzurHari == nil ? nil
             : (solatAda ?? Amalan(id: "solat-uzur", nama: T.teks("status_solat"), jenis: "solat", mula: hariIni, susunan: -1))
-        let papar: [Amalan] = uzurHari == nil ? nampak
-            : (solatAda == nil ? [solatUzur!] : []) + susun.filter { $0.jenis == "solat" || dijadualkan($0, dipilih, hijri, uzur: uzur) }
+        // Amalan yang tidak dijadualkan hari ini tetap dipaparkan, dipudarkan (seperti web).
+        let papar: [Amalan] = (solatUzur.flatMap { solatAda == nil ? [$0] : nil } ?? []) + susun
         let ada = papar.contains { $0.jenis == "solat" }
         VStack(alignment: .leading, spacing: 12) {
-            if papar.isEmpty {
+            if nampak.isEmpty && uzurHari == nil {
                 Text(T.teks("jejak_tiada_jadual")).foregroundStyle(tema.onSurfaceVariant)
-            } else if !nampak.isEmpty {
+            }
+            if !nampak.isEmpty {
                 let siap = nampak.filter { a in
                     switch nilai(a, log[a.id] ?? [:], dari: dipilih, hingga: dipilih, hariIni: hariIni, hijri: hijri, uzur: uzur).petak[dipilih] {
                     case .penuh, .qada: return true
@@ -243,9 +245,20 @@ private struct Kandungan: View {
             ForEach(papar, id: \.id) { a in
                 let l = log[a.id]?[dipilih]
                 let ubah = { (r: (LogHari?) throws -> LogHari) in model.ubah(a.id, dipilih, r) }
-                if a.jenis == "solat" {
+                if pudarPada(a, dipilih, hijri, uzur: uzur) {
+                    KadPudar(a: a)
+                } else if a.jenis == "solat" {
                     ButangUzur(hariIni: hariIni, dipilih: dipilih)
-                    KadSolat(a: a, log: l, uzur: uzurHari?.jenis) { w in ubah { try togolSolat($0, w) } }
+                    KadSolat(a: a, log: l, uzur: uzurHari?.jenis, masa: model.masaDipilih,
+                             sekarang: dipilih == hariIni ? waktuSemasa(model.masaDipilih, kini: Date()) : nil,
+                             belumMasuk: { solatBelumMasuk($0, masa: model.masaDipilih, kini: Date(), dipilih: dipilih, hariIni: hariIni) },
+                             onTogol: { w in
+                        if uzurHari == nil, solatBelumMasuk(w, masa: model.masaDipilih, kini: Date(), dipilih: dipilih, hariIni: hariIni) {
+                            model.tolakBelumMasuk(T.teks("waktu_\(w.rawValue)"))
+                            return
+                        }
+                        ubah { try togolSolat($0, w) }
+                    })
                     if hariSelepasUzur(uzur, dipilih) != nil { NotaUzur(onBukaQada: onBukaQada) }
                 } else if a.jenis == "zikir" {
                     let ids = (a.item ?? []).map(\.id)
@@ -261,7 +274,7 @@ private struct Kandungan: View {
                              onUbah: { dlt in ubah { ubahJumlah($0, dlt) } },
                              onSimpanPenanda: { s, y in model.simpanPenanda(a.id, surah: s, ayat: y) })
                 } else if a.jenis == "jadual" {
-                    KadJadual(a: a, log: l) { ubah { togolSelesai($0) } }
+                    KadJadual(a: a, log: l, syawal: barisSyawal(a, log[a.id] ?? [:], dipilih, hijri)) { ubah { togolSelesai($0) } }
                 } else {
                     KadSasaran(a: a, log: l, bahasa: bahasa) { dlt in ubah { ubahJumlah($0, dlt) } }
                 }
@@ -274,7 +287,7 @@ private struct Kandungan: View {
                 let dx = g.translation.width, dy = g.translation.height
                 guard abs(dx) > 50, abs(dx) > abs(dy) * 1.5 else { return }
                 withAnimation(.easeOut(duration: 0.2)) {
-                    if dx > 0, dipilih > dari { model.pilih(tambahHari(dipilih, -1)) }
+                    if dx > 0, dipilih > model.awalNav { model.pilih(tambahHari(dipilih, -1)) }
                     else if dx < 0, dipilih < hariIni { model.pilih(tambahHari(dipilih, 1)) }
                 }
             }
