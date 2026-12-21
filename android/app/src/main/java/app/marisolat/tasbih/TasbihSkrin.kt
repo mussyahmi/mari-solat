@@ -16,6 +16,10 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -155,10 +159,19 @@ fun TasbihSkrin(onKembali: () -> Unit) {
         }
     }
 
+    // Gelang diberi baki tinggi supaya Tolak dan Kosongkan kelihatan di atas bar tab tanpa tatal;
+    // tatal kekal sebagai pilihan terakhir.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val kepadatan = LocalDensity.current
+    val gelangMaks = minOf(maxWidth.value * 0.74f, 320f).dp
+    var lain by remember { mutableStateOf(380.dp) }   // tinggi kepala hingga butang, tanpa gelang
+    val baki = maxHeight - ruangAtas() - ruangBawah()
+    val garis = (baki - lain).coerceIn(200.dp, gelangMaks)
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala())
             .padding(start = 16.dp, end = 16.dp, top = ruangAtas(), bottom = ruangBawah()),
     ) {
+      Column(Modifier.fillMaxWidth().onSizeChanged { lain = with(kepadatan) { it.height.toDp() } - garis }) {
         PautanKembali(stringResource(R.string.tab_lagi), stringResource(R.string.kembali_lagi), onKembali)
         TajukHalaman(stringResource(R.string.tasbih_tajuk), stringResource(R.string.tasbih_lede))
 
@@ -196,7 +209,7 @@ fun TasbihSkrin(onKembali: () -> Unit) {
             }
 
             CakeraKiraan(
-                kiraan, kemajuan, adaSasaran, w.first, denyut, siapKe, kurang,
+                kiraan, kemajuan, adaSasaran, w.first, denyut, siapKe, kurang, garis, gelangMaks,
                 Modifier.padding(top = 40.dp), ::ketik,
             )
 
@@ -220,6 +233,7 @@ fun TasbihSkrin(onKembali: () -> Unit) {
                 )
             }
         }
+      }
 
         // Statistik sebagai jubin berwarna lembut.
         Row(
@@ -263,6 +277,7 @@ fun TasbihSkrin(onKembali: () -> Unit) {
             }
         }
     }
+    }
 }
 
 /** Warna zikir mengikut kedudukannya dalam palet enam warna: (pekat, lembut). */
@@ -299,7 +314,7 @@ private fun CipZikir(label: String, aktif: Boolean, i: Int, onClick: () -> Unit)
 /** Cakera ketik: cakera kad, gelang jejak, lengkok kemajuan, kiraan dan angka Arab. */
 @Composable
 private fun CakeraKiraan(
-    kiraan: Int, kemajuan: Float, adaSasaran: Boolean, warna: Color, denyut: Int, siapKe: Int, kurang: Boolean,
+    kiraan: Int, kemajuan: Float, adaSasaran: Boolean, warna: Color, denyut: Int, siapKe: Int, kurang: Boolean, garis: Dp, garisMaks: Dp,
     modifier: Modifier, onKetik: () -> Unit,
 ) {
     val skema = MaterialTheme.colorScheme
@@ -322,13 +337,14 @@ private fun CakeraKiraan(
     }
     val gelap = LocalGelap.current
     val lebarSkrin = LocalConfiguration.current.screenWidthDp
-    val garis = minOf(lebarSkrin * 0.74f, 320f).dp
     // Saiz angka seperti web/iOS: clamp mengikut lebar paparan.
-    val saizAngka = when {
+    val saizAsas = when {
         kiraan >= 1000 -> (lebarSkrin * 0.12f).coerceIn(48f, 80f)
         kiraan >= 100 -> (lebarSkrin * 0.15f).coerceIn(56f, 96f)
         else -> (lebarSkrin * 0.18f).coerceIn(64f, 112f)
     }
+    // Angka mengecil bersama gelang apabila gelang dimampatkan.
+    val saizAngka = saizAsas * (garis / garisMaks).coerceIn(0.5f, 1f)
 
     // Kotak luar tidak dipotong supaya sinar boleh merebak melebihi cakera.
     Box(modifier.size(garis).scale(skalaTekan), contentAlignment = Alignment.Center) {
