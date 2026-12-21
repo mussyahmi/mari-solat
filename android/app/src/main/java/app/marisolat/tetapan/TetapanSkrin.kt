@@ -124,7 +124,6 @@ import app.marisolat.ui.tema.TemaMariSolat
 import app.marisolat.ui.tema.warnaWaktu
 import kotlinx.coroutines.launch
 
-private const val PANGKAL_WEB = "https://marisolat.web.app"
 
 private fun Context.aktiviti(): Activity? {
     var c = this
@@ -133,10 +132,6 @@ private fun Context.aktiviti(): Activity? {
         c = c.baseContext
     }
     return null
-}
-
-private fun bukaLaman(k: Context, laluan: String) {
-    bukaPautan(k, "$PANGKAL_WEB/$laluan")
 }
 
 private fun perluIzinTepat(k: Context): Boolean =
@@ -157,7 +152,7 @@ private val LABEL_AKSEN = mapOf(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TetapanSkrin(t: Tetapan, onKembali: () -> Unit, onZonBaru: (String) -> Unit) {
+fun TetapanSkrin(t: Tetapan, onKembali: () -> Unit, onZonBaru: (String) -> Unit, onApaBaru: () -> Unit, onPrivasi: () -> Unit) {
     val konteks = LocalContext.current
     val bekas = (konteks.applicationContext as MariSolatApp).container
     val vm: TetapanViewModel = viewModel(factory = TetapanViewModel.Kilang(bekas))
@@ -411,12 +406,8 @@ fun TetapanSkrin(t: Tetapan, onKembali: () -> Unit, onZonBaru: (String) -> Unit)
             }
         }
 
-        KadPautan(Icons.Outlined.CardGiftcard, 2, stringResource(R.string.tetapan_apa_baru), stringResource(R.string.tetapan_versi, BuildConfig.VERSION_NAME)) {
-            bukaLaman(konteks, "apa-baru")
-        }
-        KadPautan(Icons.Outlined.VerifiedUser, 4, stringResource(R.string.tetapan_privasi), stringResource(R.string.tetapan_privasi_huraian)) {
-            bukaLaman(konteks, "privasi")
-        }
+        KadPautan(Icons.Outlined.CardGiftcard, 2, stringResource(R.string.tetapan_apa_baru), stringResource(R.string.tetapan_apa_baru_huraian), onApaBaru)
+        KadPautan(Icons.Outlined.VerifiedUser, 4, stringResource(R.string.tetapan_privasi), stringResource(R.string.tetapan_privasi_huraian), onPrivasi)
 
         // Aplikasi lain: satu-satunya rujukan kepada aplikasi lain, di Tetapan sahaja (seperti web).
         Kad(Modifier.fillMaxWidth()) {

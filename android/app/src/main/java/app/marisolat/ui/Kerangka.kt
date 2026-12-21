@@ -103,6 +103,8 @@ import kotlinx.coroutines.CancellationException
 import app.marisolat.hariini.HariIniSkrin
 import app.marisolat.kiblat.KiblatSkrin
 import app.marisolat.ilmu.PembatalSkrin
+import app.marisolat.kandungan.ApaBaruSkrin
+import app.marisolat.kandungan.PrivasiSkrin
 import app.marisolat.ilmu.RukunSkrin
 import app.marisolat.ilmu.SyaratSahSkrin
 import app.marisolat.ilmu.SyaratWajibSkrin
@@ -164,18 +166,22 @@ private const val LALUAN_PEMBATAL = "lagi/pembatal-solat"
 private const val LALUAN_WAKTU_KATEGORI = "lagi/waktu-kategori"
 private const val LALUAN_WAKTU_SEPERTIGA = "lagi/waktu-sepertiga"
 private const val LALUAN_TASBIH = "lagi/tasbih"
+private const val LALUAN_APA_BARU = "lagi/apa-baru"
+private const val LALUAN_PRIVASI = "lagi/privasi"
 private const val LALUAN_ISTIGHFAR = "lagi/istighfar?t={t}"
 private fun laluanIstighfarLagi(ms: Long) = "lagi/istighfar?t=$ms"
 
 /** Halaman waktu yang dibuka dari cip kad langit Hari ini, di atas tab Hari ini (seperti Peringatan). */
 private const val LALUAN_HARI_KATEGORI = "hari-ini/waktu-kategori"
 private const val LALUAN_HARI_SEPERTIGA = "hari-ini/waktu-sepertiga"
+private const val LALUAN_HARI_PRIVASI = "hari-ini/privasi"
 private const val LALUAN_HARI_ISTIGHFAR = "hari-ini/istighfar?t={t}"
 private fun laluanIstighfarHari(ms: Long) = "hari-ini/istighfar?t=$ms"
 
 /** Halaman yang ditolak di atas tab Hari ini (Peringatan dan dua halaman waktu). */
 private fun halamanHariIni(laluan: String?) =
     laluan == LALUAN_PERINGATAN || laluan == LALUAN_HARI_KATEGORI || laluan == LALUAN_HARI_SEPERTIGA ||
+        laluan == LALUAN_HARI_PRIVASI ||
         laluan?.startsWith("hari-ini/istighfar") == true
 
 /** Tab yang memiliki [laluan], termasuk halaman yang ditolak di atasnya. */
@@ -331,6 +337,7 @@ fun Kerangka() {
                                     onBukaKategori = { nav.navigate(LALUAN_HARI_KATEGORI) { launchSingleTop = true } },
                                     onBukaSepertiga = { nav.navigate(LALUAN_HARI_SEPERTIGA) { launchSingleTop = true } },
                                     onBukaIstighfar = { nav.navigate(laluanIstighfarHari(it)) { launchSingleTop = true } },
+                                    onBukaPrivasi = { nav.navigate(LALUAN_HARI_PRIVASI) { launchSingleTop = true } },
                                 )
                             }
                             // Peringatan dibuka dari Hari ini, di atas tab itu (bar kekal pada Hari ini).
@@ -359,6 +366,7 @@ fun Kerangka() {
                                     onSepertiga = { nav.navigate(LALUAN_WAKTU_SEPERTIGA) { launchSingleTop = true } },
                                     onTasbih = { nav.navigate(LALUAN_TASBIH) { launchSingleTop = true } },
                                     onIstighfar = { nav.navigate(laluanIstighfarLagi(60_000L)) { launchSingleTop = true } },
+                                    onApaBaru = { nav.navigate(LALUAN_APA_BARU) { launchSingleTop = true } },
                                 )
                             }
                             // Empat halaman ilmu natif dari Lagi, di atas tab itu (bar kekal pada Lagi).
@@ -390,6 +398,34 @@ fun Kerangka() {
                                 )
                             }
                             // Tasbih dan Nafas Istighfar natif. Kad Hari ini membuka Istighfar dengan tempoh dipilih (?t=ms).
+                            // Apa yang baru dan Dasar privasi natif. Dari Tetapan, kembali ke Tetapan; dari Hari ini
+                            // (notis privasi), kembali ke Hari ini; selain itu ke Lagi.
+                            composable(LALUAN_APA_BARU) {
+                                val dariTetapan = nav.previousBackStackEntry?.destination?.route == LALUAN_TETAPAN
+                                CompositionLocalProvider(LocalLaluanSkrin provides LALUAN_APA_BARU) {
+                                    ApaBaruSkrin(
+                                        t.bahasa, onKembali = { nav.popBackStack() },
+                                        labelKembali = if (dariTetapan) R.string.lagi_tetapan else R.string.tab_lagi,
+                                        keteranganKembali = if (dariTetapan) R.string.kembali_tetapan else R.string.kembali_lagi,
+                                    )
+                                }
+                            }
+                            composable(LALUAN_PRIVASI) {
+                                val dariTetapan = nav.previousBackStackEntry?.destination?.route == LALUAN_TETAPAN
+                                CompositionLocalProvider(LocalLaluanSkrin provides LALUAN_PRIVASI) {
+                                    PrivasiSkrin(
+                                        t.bahasa, onKembali = { nav.popBackStack() },
+                                        labelKembali = if (dariTetapan) R.string.lagi_tetapan else R.string.tab_lagi,
+                                        keteranganKembali = if (dariTetapan) R.string.kembali_tetapan else R.string.kembali_lagi,
+                                    )
+                                }
+                            }
+                            ilmu(LALUAN_HARI_PRIVASI) {
+                                PrivasiSkrin(
+                                    t.bahasa, onKembali = { nav.popBackStack() },
+                                    labelKembali = R.string.tab_hari_ini, keteranganKembali = R.string.peringatan_kembali,
+                                )
+                            }
                             ilmu(LALUAN_TASBIH) { TasbihSkrin(onKembali = { nav.popBackStack() }) }
                             val argT = listOf(navArgument("t") { type = NavType.LongType; defaultValue = 60_000L })
                             composable(LALUAN_ISTIGHFAR, argT) { e ->
@@ -422,6 +458,8 @@ fun Kerangka() {
                                             skop.launch { keadaanKepala.keAtasSelepasDibina(Tab.HARI_INI.laluan, lama) }
                                             skop.launch { snack.showSnackbar(teks) }
                                         },
+                                        onApaBaru = { nav.navigate(LALUAN_APA_BARU) { launchSingleTop = true } },
+                                        onPrivasi = { nav.navigate(LALUAN_PRIVASI) { launchSingleTop = true } },
                                     )
                                 }
                             }

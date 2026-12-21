@@ -145,7 +145,7 @@
     <string name="tetapan_padam_gagal">The account could not be deleted. Check your internet connection, then try again.</string>
     <string name="tetapan_padam_cuba">Try deleting again</string>
     <string name="tetapan_padam_siap">Your account and all your records have been deleted.</string>
-    <string name="tetapan_versi">Version %1$s</string>
+    <string name="tetapan_apa_baru_huraian">The latest changes to MariSolat</string>
     <string name="tetapan_apa_baru">What\'s new</string>
     <string name="tetapan_privasi">Privacy policy</string>
     <string name="privasi_tajuk">Privacy policy updated</string>
@@ -333,11 +333,10 @@
     <string name="lagi_pembatal">Prayer Invalidators</string>
     <string name="lagi_tetapan">Settings</string>
     <string name="lagi_apa_baru">What\'s new</string>
-    <string name="lagi_buka_laman">Opens on the website</string>
     <string name="lagi_cari_masjid">Find nearby mosques</string>
     <string name="lagi_masjid_gagal">Your location couldn\'t be read. Couldn\'t search for nearby mosques.</string>
     <string name="lagi_maklum_balas">Send feedback</string>
-    <string name="lagi_versi">v%1$s · What\'s new</string>
+    <string name="lagi_apa_baru_kaki">What\'s new</string>
     <string name="kembali_lagi">Back to More</string>
     <string name="zon_ditetapkan">Zone set to %1$s.</string>
     <string name="zon_dikesan">Zone detected: %1$s.</string>
@@ -474,4 +473,16 @@
     <string name="istighfar_seksyen">Istighfar Breathing</string>
     <string name="istighfar_s30">30 sec</string>
     <string name="istighfar_m1">1 min</string>
+    <!-- What\'s new and Privacy screens (phase 2D): same as app/apa-baru and app/privasi on the web. -->
+    <string name="apa_baru_tajuk">What\'s new</string>
+    <string name="apa_baru_lede">Changes in every version of MariSolat, newest first.</string>
+    <string name="apa_baru_terkini">Latest</string>
+    <string name="apa_baru_baharu">New</string>
+    <string name="apa_baru_baiki">Fixes</string>
+    <string name="apa_baru_lebih_baharu">Newer</string>
+    <string name="apa_baru_lebih_lama">Older</string>
+    <string name="apa_baru_halaman">Page %1$d of %2$d</string>
+    <string name="apa_baru_versi_apl">App version %1$s (%2$s)</string>
+    <string name="privasi_kemaskini">Last updated %1$s</string>
+    <string name="kembali_tetapan">Back to Settings</string>
 </resources>

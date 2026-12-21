@@ -55,7 +55,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
-import app.marisolat.BuildConfig
 import app.marisolat.R
 import app.marisolat.lokasi.adaIzinLokasi
 import app.marisolat.lokasi.lokasiKasar
@@ -71,7 +70,6 @@ import app.marisolat.ui.ruangAtas
 import app.marisolat.ui.ruangBawah
 import kotlinx.coroutines.launch
 
-private const val PANGKAL_WEB = "https://marisolat.web.app"
 private const val URL_MAKLUM_BALAS = "https://insigh.to/b/marisolat"
 
 /** Empat halaman ilmu solat yang dibina natif (kandungan dari ilmu.json). */
@@ -86,7 +84,7 @@ sealed interface Tuju {
     data object Sepertiga : Tuju
     data object Tasbih : Tuju
     data object Istighfar : Tuju
-    data class Laman(val laluan: String) : Tuju
+    data object ApaBaru : Tuju
 }
 
 /** Satu item senarai Lagi. [w] ialah warna palet yang sama seperti NavLinks.tsx web. */
@@ -127,15 +125,13 @@ val KUMPULAN_LAGI = listOf(
         R.string.lagi_kump_lain,
         listOf(
             ItemLagi(R.string.lagi_tetapan, Icons.Outlined.Settings, 5, Tuju.Tetapan),
-            ItemLagi(R.string.lagi_apa_baru, Icons.Outlined.CardGiftcard, 3, Tuju.Laman("apa-baru")),
+            ItemLagi(R.string.lagi_apa_baru, Icons.Outlined.CardGiftcard, 3, Tuju.ApaBaru),
         ),
     ),
 )
 
 /** URL carian masjid Google Maps, sama seperti CariMasjid.tsx web. */
 fun urlCariMasjid(lat: Double, lng: Double) = "https://www.google.com/maps/search/masjid/@$lat,$lng,15z"
-
-private fun bukaLaman(k: Context, laluan: String) = bukaPautan(k, "$PANGKAL_WEB/$laluan")
 
 /**
  * Tab Lagi: cermin laci web (Header.tsx). Kumpulan nav dalam kad, kemudian kaki laci: Cari masjid
@@ -145,6 +141,7 @@ private fun bukaLaman(k: Context, laluan: String) = bukaPautan(k, "$PANGKAL_WEB/
 fun LagiSkrin(
     onTetapan: () -> Unit, onPeringatan: () -> Unit, onIlmu: (HalamanIlmu) -> Unit,
     onKategori: () -> Unit, onSepertiga: () -> Unit, onTasbih: () -> Unit, onIstighfar: () -> Unit,
+    onApaBaru: () -> Unit,
 ) {
     val konteks = LocalContext.current
     val snack = LocalSnackKaca.current
@@ -202,10 +199,9 @@ fun LagiSkrin(
                 )
                 Kad(Modifier.fillMaxWidth(), padding = 8.dp) {
                     k.item.forEach { item ->
-                        val web = item.tuju is Tuju.Laman
                         BarisLagi(
                             item.ikon, item.w, stringResource(item.label),
-                            luar = web, petunjuk = if (web) stringResource(R.string.lagi_buka_laman) else null,
+                            luar = false, petunjuk = null,
                         ) {
                             when (val t = item.tuju) {
                                 Tuju.Tetapan -> onTetapan()
@@ -215,7 +211,7 @@ fun LagiSkrin(
                                 Tuju.Sepertiga -> onSepertiga()
                                 Tuju.Tasbih -> onTasbih()
                                 Tuju.Istighfar -> onIstighfar()
-                                is Tuju.Laman -> bukaLaman(konteks, t.laluan)
+                                Tuju.ApaBaru -> onApaBaru()
                             }
                         }
                     }
@@ -237,9 +233,9 @@ fun LagiSkrin(
             }
         }
         Text(
-            stringResource(R.string.lagi_versi, BuildConfig.VERSION_NAME),
+            stringResource(R.string.lagi_apa_baru_kaki),
             // Rata kiri seperti laci web dan iOS, sejajar dengan label kumpulan.
-            Modifier.padding(start = 12.dp).ketikLuas { bukaLaman(konteks, "apa-baru") },
+            Modifier.padding(start = 12.dp).ketikLuas { onApaBaru() },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

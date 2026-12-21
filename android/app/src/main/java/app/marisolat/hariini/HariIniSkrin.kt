@@ -182,14 +182,11 @@ private fun waktuSlot(s: String) = Waktu.valueOf(s.uppercase())
 /** Lokasi diminta secara automatik sekali sahaja bagi setiap proses (buka pertama tanpa zon). */
 private var mintaLokasiPertama = false
 
-private fun bukaLaman(k: Context, laluan: String) {
-    bukaPautan(k, "https://marisolat.web.app/$laluan")
-}
-
 @Composable
 fun HariIniSkrin(
     bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> Unit, onBukaPeringatan: () -> Unit,
     onBukaKategori: () -> Unit, onBukaSepertiga: () -> Unit, onBukaIstighfar: (Long) -> Unit,
+    onBukaPrivasi: () -> Unit,
 ) {
     val konteks = LocalContext.current
     val bekas = (konteks.applicationContext as MariSolatApp).container
@@ -252,7 +249,7 @@ fun HariIniSkrin(
     ) {
         if (privasi) {
             NotisPrivasi(
-                onBaca = { vm.tandaPrivasiDilihat(); bukaLaman(konteks, "privasi") },
+                onBaca = { vm.tandaPrivasiDilihat(); onBukaPrivasi() },
                 onTutup = { vm.tandaPrivasiDilihat() },
             )
         }

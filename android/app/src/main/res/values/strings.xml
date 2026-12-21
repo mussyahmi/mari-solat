@@ -150,7 +150,7 @@
     <string name="tetapan_padam_gagal">Akaun tidak dapat dipadam. Semak sambungan internet anda, kemudian cuba lagi.</string>
     <string name="tetapan_padam_cuba">Cuba padam lagi</string>
     <string name="tetapan_padam_siap">Akaun dan semua rekod anda telah dipadam.</string>
-    <string name="tetapan_versi">Versi %1$s</string>
+    <string name="tetapan_apa_baru_huraian">Perubahan terkini MariSolat</string>
     <string name="tetapan_apa_baru">Apa yang baru</string>
     <string name="tetapan_privasi">Dasar privasi</string>
     <string name="privasi_tajuk">Dasar privasi dikemas kini</string>
@@ -339,11 +339,10 @@
     <string name="lagi_pembatal">Pembatal Solat</string>
     <string name="lagi_tetapan">Tetapan</string>
     <string name="lagi_apa_baru">Apa yang baru</string>
-    <string name="lagi_buka_laman">Dibuka di laman web</string>
     <string name="lagi_cari_masjid">Cari masjid berdekatan</string>
     <string name="lagi_masjid_gagal">Lokasi anda tidak dapat dibaca. Masjid berdekatan tidak dapat dicari.</string>
     <string name="lagi_maklum_balas">Beri maklum balas</string>
-    <string name="lagi_versi">v%1$s · Apa yang baru</string>
+    <string name="lagi_apa_baru_kaki">Apa yang baru</string>
     <string name="kembali_lagi">Kembali ke Lagi</string>
     <string name="zon_ditetapkan">Zon ditetapkan ke %1$s.</string>
     <string name="zon_dikesan">Zon dikesan: %1$s.</string>
@@ -480,4 +479,16 @@
     <string name="istighfar_seksyen">Nafas Istighfar</string>
     <string name="istighfar_s30">30 saat</string>
     <string name="istighfar_m1">1 minit</string>
+    <!-- Apa yang baru dan Dasar privasi natif (fasa 2D): sama seperti app/apa-baru dan app/privasi web. -->
+    <string name="apa_baru_tajuk">Apa yang baru</string>
+    <string name="apa_baru_lede">Perubahan dalam setiap versi MariSolat, yang terbaru dahulu.</string>
+    <string name="apa_baru_terkini">Terkini</string>
+    <string name="apa_baru_baharu">Baharu</string>
+    <string name="apa_baru_baiki">Pembaikan</string>
+    <string name="apa_baru_lebih_baharu">Lebih baharu</string>
+    <string name="apa_baru_lebih_lama">Lebih lama</string>
+    <string name="apa_baru_halaman">Halaman %1$d daripada %2$d</string>
+    <string name="apa_baru_versi_apl">Versi aplikasi %1$s (%2$s)</string>
+    <string name="privasi_kemaskini">Dikemas kini %1$s</string>
+    <string name="kembali_tetapan">Kembali ke Tetapan</string>
 </resources>
