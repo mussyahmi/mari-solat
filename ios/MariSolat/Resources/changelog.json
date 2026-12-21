@@ -12,13 +12,17 @@
           "Nafas Istighfar: butang Mula kini kelihatan tanpa menatal, dan anda boleh ketik bulatan untuk mula atau jeda",
           "Nafas Istighfar: teks pada bulatan lebih mudah dibaca dalam mod gelap",
           "Tasbih: butang Tolak dan Kosongkan kini kelihatan tanpa menatal",
-          "Bar atas lebih ringkas: bahasa dan mod cerah/gelap kini di Tetapan"
+          "Bar atas lebih ringkas: bahasa dan mod cerah/gelap kini di Tetapan",
+          "Jejak Ibadah: mengubah amalan Membaca Al-Quran tidak lagi membuang penanda bacaan anda",
+          "Jejak Ibadah: bar kemajuan zikir kini kelihatan dalam mod gelap"
         ],
         "en": [
           "Istighfar Breathing: the Start button is now visible without scrolling, and you can tap the circle to start or pause",
           "Istighfar Breathing: the text on the circle is easier to read in dark mode",
           "Tasbih: the Subtract and Reset buttons are now visible without scrolling",
-          "A simpler top bar: language and light/dark are now in Settings"
+          "A simpler top bar: language and light/dark are now in Settings",
+          "Ibadah Tracker: editing your Quran reading practice no longer removes your bookmark",
+          "Ibadah Tracker: the zikir progress bar is now visible in dark mode"
         ]
       }
     },
