@@ -109,13 +109,6 @@ private val JARAK_LAJUR = 4.dp
 private val JARAK_ISNIN = 8.dp
 private val TINGGI_BARIS = 40.dp
 
-/** Tarikh dibaca tatal: "5 Disember 2026". */
-@Composable
-internal fun teksTarikh(s: String): String {
-    val d = LocalDate.parse(s)
-    return "${d.dayOfMonth} ${stringArrayResource(R.array.nama_bulan)[d.monthValue - 1]} ${d.year}"
-}
-
 /**
  * Semua amalan dalam satu jadual: baris = amalan, lajur = hari (web `MatriksAmalan`). Lajur nama
  * berada di luar kawasan tatal dan bukan melekat, jadi tidak perlu latar padu.

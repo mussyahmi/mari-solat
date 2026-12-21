@@ -573,8 +573,8 @@
     <string name="jejak_paparan_minggu">Minggu</string>
     <string name="jejak_paparan_bulan">Bulan</string>
     <string name="jejak_paparan_tahun">Tahun</string>
-    <string name="jejak_julat_sebelum">Sebelum</string>
-    <string name="jejak_julat_selepas">Selepas</string>
+    <string name="jejak_sebelum">Sebelum</string>
+    <string name="jejak_selepas">Selepas</string>
     <string name="jejak_keseluruhan">Keseluruhan</string>
     <string name="jejak_belum_rekod">Belum ada rekod</string>
     <string name="jejak_stat_hari_lengkap">hari semua amalan lengkap</string>

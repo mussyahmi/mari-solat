@@ -567,8 +567,8 @@
     <string name="jejak_paparan_minggu">Week</string>
     <string name="jejak_paparan_bulan">Month</string>
     <string name="jejak_paparan_tahun">Year</string>
-    <string name="jejak_julat_sebelum">Previous</string>
-    <string name="jejak_julat_selepas">Next</string>
+    <string name="jejak_sebelum">Previous</string>
+    <string name="jejak_selepas">Next</string>
     <string name="jejak_keseluruhan">Overall</string>
     <string name="jejak_belum_rekod">No records yet</string>
     <string name="jejak_stat_hari_lengkap">days with every practice done</string>

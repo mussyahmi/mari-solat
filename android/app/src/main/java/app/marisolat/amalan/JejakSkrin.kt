@@ -19,6 +19,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarVisuals
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
@@ -157,6 +158,9 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
     val snack = LocalSnackKaca.current
     val skop = rememberCoroutineScope()
     var tab by rememberSaveable { mutableStateOf(TabJejak.HariIni) }
+    // Tempoh Ringkasan kekal apabila bertukar tab (seperti web dan iOS).
+    var paparanKod by rememberSaveable { mutableIntStateOf(Paparan.BULAN.ordinal) }
+    var anjakan by rememberSaveable { mutableIntStateOf(0) }
     var borang by remember { mutableStateOf<BorangBuka?>(null) }
     var sahPadam by remember { mutableStateOf<Amalan?>(null) }
     // Toast kaca 3 saat; mesej baharu memulakan semula pemasa.
@@ -240,7 +244,7 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
             } else {
                 Kandungan(
                     vm, d, lokal, hariIni, dipilih, hijri, bahasa, konteks, uzur, bekas.uzur, onBukaQada,
-                    tab, { tab = it }, bukaHari,
+                    tab, { tab = it }, bukaHari, paparanKod, { paparanKod = it }, anjakan, { anjakan = it },
                     onAlih = { i, arah -> skop.launch { if (!vm.alihAmalan(i, arah)) toast(mesejGagalSusun) } },
                     onUbah = { borang = BorangBuka(it) },
                     onPadam = { sahPadam = it },
@@ -343,6 +347,7 @@ private fun Kandungan(
     hariIni: String, dipilih: String, hijri: Hijri, bahasa: String, konteks: Context,
     uzur: List<Uzur>, storUzur: StorUzur, onBukaQada: () -> Unit,
     tab: TabJejak, onTab: (TabJejak) -> Unit, onBukaHari: (String) -> Unit,
+    paparanKod: Int, onPaparanKod: (Int) -> Unit, anjakan: Int, onAnjakan: (Int) -> Unit,
     onAlih: (Int, Int) -> Unit, onUbah: (Amalan) -> Unit, onPadam: (Amalan) -> Unit,
     onBuangZikir: (Amalan, ItemZikir) -> Unit,
     onToast: (String) -> Unit,
@@ -394,8 +399,11 @@ private fun Kandungan(
     )
     // Tab Ringkasan: Pencapaian, kemudian senarai "Amalan saya" (jarak 56 antara bahagian, seperti web).
     if (tab == TabJejak.Ringkasan) {
-        Pencapaian(susun, log, hariIni, dipilih, awal, hijri, uzur, bahasa, onBukaHari, onUbah, onPadam)
-        Spacer(Modifier.height(40.dp))
+        Pencapaian(
+            susun, log, hariIni, dipilih, awal, hijri, uzur, bahasa, paparanKod, onPaparanKod, anjakan, onAnjakan,
+            onBukaHari, onUbah, onPadam,
+        )
+        Spacer(Modifier.height(24.dp))
         AmalanSaya(susun, bahasa, onAlih, onUbah, onPadam)
         return
     }

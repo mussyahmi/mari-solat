@@ -1,6 +1,5 @@
 package app.marisolat.amalan
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -69,7 +68,7 @@ internal fun GridTahun(
         m
     }
     Row(
-        Modifier.horizontalScroll(rememberScrollState()).padding(4.dp),
+        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Column(Modifier.padding(end = 4.dp).width(IntrinsicSize.Max), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -86,7 +85,8 @@ internal fun GridTahun(
             }
         }
         minggu.forEach { m ->
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            // Lajur yang memegang hari dipilih dilukis di atas lajur jiran supaya garis luarnya tidak terpotong.
+            Column(Modifier.zIndex(if (m.any { it.toString() == dipilih }) 1f else 0f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 m.forEach { d ->
                     val s = d.toString()
                     if (s < dari || s > hingga) {

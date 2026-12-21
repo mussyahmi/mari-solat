@@ -24,18 +24,15 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -70,6 +67,10 @@ internal fun Pencapaian(
     hijri: Hijri,
     uzur: List<Uzur>,
     bahasa: String,
+    kod: Int,
+    onKod: (Int) -> Unit,
+    anjakan: Int,
+    onAnjakan: (Int) -> Unit,
     onPilihHari: (String) -> Unit,
     onUbah: (Amalan) -> Unit,
     onPadam: (Amalan) -> Unit,
@@ -77,8 +78,6 @@ internal fun Pencapaian(
     val skema = MaterialTheme.colorScheme
     val p = LocalPalet.current
     val res = LocalContext.current.resources
-    var kod by rememberSaveable { mutableIntStateOf(Paparan.BULAN.ordinal) }
-    var anjakan by rememberSaveable { mutableIntStateOf(0) }
     val paparanKini = Paparan.entries[kod]
     val (dari, hingga) = julat(paparanKini, anjakan, hariIni)
 
@@ -99,7 +98,7 @@ internal fun Pencapaian(
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         FlowRow(
             Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalArrangement = Arrangement.spacedBy(12.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
@@ -111,17 +110,17 @@ internal fun Pencapaian(
                     Paparan.TAHUN to stringResource(R.string.jejak_paparan_tahun),
                 ),
                 terpilih = paparanKini, padatMenegak = 12.dp, teksAksenGelap = true,
-                onPilih = { kod = it.ordinal; anjakan = 0 },
+                onPilih = { onKod(it.ordinal); onAnjakan(0) },
             )
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AnakPanah(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.jejak_julat_sebelum), aktif = dari > awalRekod) { anjakan += 1 }
+            AnakPanah(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.jejak_sebelum), aktif = dari > awalRekod) { onAnjakan(anjakan + 1) }
             Text(
                 tajukJulat(paparanKini, dari, hingga, bahasa), Modifier.widthIn(min = 144.dp),
                 textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium.merge(TABULAR),
             )
-            AnakPanah(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.jejak_julat_selepas), aktif = anjakan > 0) { anjakan -= 1 }
+            AnakPanah(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.jejak_selepas), aktif = anjakan > 0) { onAnjakan(anjakan - 1) }
         }
 
         // Kad statistik: 2, atau 3 bila ada amalan Quran.
@@ -170,9 +169,9 @@ internal fun Pencapaian(
             Kad(Modifier.fillMaxWidth(), padding = 0.dp) {
                 baris.forEachIndexed { i, b ->
                     if (i > 0) Box(Modifier.fillMaxWidth().height1().background(warnaPembahagi()))
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         FlowRow(
-                            Modifier.fillMaxWidth(),
+                            Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                             itemVerticalAlignment = Alignment.CenterVertically,
@@ -180,13 +179,15 @@ internal fun Pencapaian(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     b.nama, fontSize = if (b.utama) 18.sp else 16.sp, fontWeight = FontWeight.Medium,
-                                    modifier = Modifier.clickable(enabled = b.onUbah != null) { b.onUbah?.invoke() }
+                                    modifier = Modifier.clickable(enabled = b.onUbah != null, role = Role.Button) { b.onUbah?.invoke() }
                                         .heightIn(min = 24.dp),
                                 )
                                 if (b.onPadam != null) {
                                     Text(
                                         stringResource(R.string.jejak_padam), Modifier.padding(start = 4.dp).clip(CircleShape)
-                                            .clickable { b.onPadam.invoke() }.padding(horizontal = 8.dp, vertical = 4.dp),
+                                            .clickable(role = Role.Button) { b.onPadam.invoke() }
+                                            .semantics { contentDescription = b.labelPadam }
+                                            .padding(horizontal = 8.dp, vertical = 4.dp),
                                         fontSize = 14.sp, fontWeight = FontWeight.Medium, color = skema.error,
                                     )
                                 }
