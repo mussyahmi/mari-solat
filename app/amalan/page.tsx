@@ -1429,7 +1429,7 @@ function BarisZikir({
           {/* Lima segmen, satu bagi setiap waktu — sekali pandang berapa yang tinggal. */}
           <div className="mt-4 flex gap-1.5">
             {SLOT.map(sl => (
-              <span key={sl} className="h-2 flex-1 rounded-full bg-muted" style={slotLengkap(hari, sl, n) ? { background: p.css } : (hari?.slot?.[sl]?.length ?? 0) > 0 ? { background: `oklch(from ${p.css} l c h / 0.4)` } : undefined} />
+              <span key={sl} className="h-2 flex-1 rounded-full bg-border" style={slotLengkap(hari, sl, n) ? { background: p.css } : (hari?.slot?.[sl]?.length ?? 0) > 0 ? { background: `oklch(from ${p.css} l c h / 0.4)` } : undefined} />
             ))}
           </div>
           <ul className="mt-3 divide-y divide-border/40">

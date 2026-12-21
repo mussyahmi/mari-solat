@@ -335,7 +335,8 @@ fun KadZikir(
     val warna = if (adalahLalai(a)) skema.primary else LocalPalet.current.w[indeksWarna(a)]
     var ubah by remember { mutableStateOf(false) }
     // Satu waktu terbuka pada satu masa; hari ini bermula dengan waktu semasa terbuka (web `buka`).
-    var buka by remember(hariIni) { mutableStateOf(sekarang) }
+    // Kunci pada `sekarang != null`: waktu solat dimuat selepas kad muncul, jadi buka sekali lagi apabila ia tiba.
+    var buka by remember(hariIni, sekarang != null) { mutableStateOf(if (hariIni) sekarang else null) }
     val bukaLabel = stringResource(R.string.jejak_zikir_terbuka)
     val tutupLabel = stringResource(R.string.jejak_zikir_tertutup)
     // Nama yang sedang ditaip (belum dikemas), supaya Siap menyimpannya walau medan masih berfokus.
@@ -382,7 +383,7 @@ fun KadZikir(
                         when (sg) {
                             Segmen.PENUH -> warna
                             Segmen.SEPARA -> warna.copy(alpha = 0.4f)
-                            Segmen.KOSONG -> skema.surfaceVariant
+                            Segmen.KOSONG -> skema.outlineVariant
                         },
                     ),
                 )
@@ -413,7 +414,7 @@ fun KadZikir(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text(namaWaktu, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
+                            Text(namaWaktu, style = MaterialTheme.typography.bodyMedium)
                             if (kunci == sekarang) {
                                 Text(stringResource(R.string.jejak_sekarang), style = MaterialTheme.typography.bodySmall, color = skema.primary)
                             }

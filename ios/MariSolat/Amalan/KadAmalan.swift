@@ -327,7 +327,7 @@ struct KadZikir: View {
     private func segmen(_ w: Waktu, _ n: Int) -> Color {
         if slotLengkap(log, w.rawValue, n) { return warna }
         if (log?.slot?[w.rawValue]?.count ?? 0) > 0 { return warna.opacity(0.4) }
-        return tema.surfaceVariant
+        return tema.outlineVariant
     }
 
     private var butangUbah: some View {
