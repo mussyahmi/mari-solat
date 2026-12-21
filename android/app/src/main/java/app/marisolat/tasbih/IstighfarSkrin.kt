@@ -6,9 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,7 +45,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -152,9 +154,29 @@ fun IstighfarSkrin(
     val p = LocalPalet.current
     val teks = teksBola()
 
+    // Bulatan diberi baki tinggi supaya Mula kelihatan tanpa tatal; tatal kekal sebagai pilihan terakhir.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val kepadatan = LocalDensity.current
+    var lain by remember { mutableStateOf(420.dp) }          // tinggi kandungan selain bulatan dan padding-nya
+    val baki = maxHeight - ruangAtas() - ruangBawah()
+    val garis = minOf((baki - lain - 48.dp).coerceIn(200.dp, 288.dp), maxWidth - 32.dp)
+    val tindakanBulat = when (keadaan) {
+        Keadaan.SEDIA, Keadaan.SIAP -> mula
+        Keadaan.JALAN -> jeda
+        Keadaan.JEDA -> sambung
+    }
+    val labelBulat = stringResource(
+        when (keadaan) {
+            Keadaan.SEDIA -> R.string.istighfar_mula
+            Keadaan.JALAN -> R.string.istighfar_jeda
+            Keadaan.JEDA -> R.string.istighfar_sambung
+            Keadaan.SIAP -> R.string.istighfar_ulang
+        },
+    )
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala())
-            .padding(start = 16.dp, end = 16.dp, top = ruangAtas(), bottom = ruangBawah()),
+            .padding(start = 16.dp, end = 16.dp, top = ruangAtas(), bottom = ruangBawah())
+            .onSizeChanged { lain = with(kepadatan) { it.height.toDp() } - garis - 48.dp },
     ) {
         PautanKembali(stringResource(labelKembali), stringResource(keteranganKembali), onKembali)
         TajukHalaman(stringResource(R.string.istighfar_tajuk), stringResource(R.string.istighfar_lede))
@@ -189,8 +211,10 @@ fun IstighfarSkrin(
             }
 
             // Bulatan nafas.
+            // Bulatan juga butang utama: Mula, Jeda, Sambung atau Ulang mengikut keadaan.
             Box(
-                Modifier.padding(vertical = 40.dp).widthIn(max = 288.dp).fillMaxWidth().aspectRatio(1f),
+                Modifier.padding(vertical = 24.dp).size(garis).clip(CircleShape)
+                    .clickable(role = Role.Button, onClickLabel = labelBulat, onClick = tindakanBulat),
                 contentAlignment = Alignment.Center,
             ) {
                 BolaNafas(skala, min(skala + 0.12f, 1f), Modifier.fillMaxSize())
@@ -242,7 +266,7 @@ fun IstighfarSkrin(
                 )
             }
 
-            Row(Modifier.padding(top = 32.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.padding(top = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 when (keadaan) {
                     Keadaan.SEDIA -> Butang(Icons.Outlined.PlayArrow, stringResource(R.string.istighfar_mula), utama = true, besar = true, onClick = mula)
                     Keadaan.JALAN -> {
@@ -257,6 +281,7 @@ fun IstighfarSkrin(
                 }
             }
         }
+    }
     }
 }
 
