@@ -154,12 +154,7 @@ struct Kerangka: View {
     }
 
     private var kepala: some View {
-        let t = tema.tetapan
         return Kepala(
-            bahasa: t.bahasa,
-            gelap: skema == .dark,
-            onBahasa: { bekas.tetapan.ubah { $0.bahasa = $0.bahasa == "ms" ? "en" : "ms" } },
-            onTema: { let g = skema == .dark; bekas.tetapan.ubah { $0.gelap = !g } },
             onAkaun: ketikAkaun,
             onLogo: { if tab == .hariIni { hariIniSemula += 1 }; tab = .hariIni }
         )
@@ -220,16 +215,12 @@ struct Kerangka: View {
 }
 
 /**
- * Kepala web (components/Header.tsx): logo dan "Mari:Solat", kemudian togol bahasa (label ialah
- * bahasa sasaran), togol tema dan butang akaun di sudut.
+ * Kepala web (components/Header.tsx): logo dan "Mari:Solat", kemudian butang akaun di sudut.
+ * Togol bahasa dan tema ada dalam Tetapan sahaja (DESIGN.md §2).
  */
 private struct Kepala: View {
     @Environment(Tema.self) private var tema
     @Environment(Akaun.self) private var akaun
-    let bahasa: String
-    let gelap: Bool
-    let onBahasa: () -> Void
-    let onTema: () -> Void
     let onAkaun: () -> Void
     let onLogo: () -> Void
 
@@ -246,25 +237,6 @@ private struct Kepala: View {
             }
             .buttonStyle(.plain)
             Spacer(minLength: 8)
-            Button(action: onBahasa) {
-                Text(verbatim: bahasa == "ms" ? "EN" : "BM")
-                    .font(Fon.jakarta(12, 600))
-                    .tracking(0.5)
-                    .foregroundStyle(tema.onSurface)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T.teks("kepala_tukar_bahasa"))
-            Button(action: onTema) {
-                Image(systemName: gelap ? "sun.max" : "moon")
-                    .font(.system(size: 19, weight: .regular))
-                    .foregroundStyle(tema.onSurface)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T.teks(gelap ? "kepala_ke_cerah" : "kepala_ke_gelap"))
             Button(action: onAkaun) { avatar.frame(width: 44, height: 44).contentShape(Rectangle()) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T.teks("kepala_akaun"))
