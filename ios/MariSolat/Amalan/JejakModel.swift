@@ -72,7 +72,10 @@ final class JejakModel {
 
     var awal: String { tambahHari(hariIni, -29) }
 
-    func pilih(_ tarikh: String) { dipilihMentah = tarikh }
+    func pilih(_ tarikh: String) {
+        if tarikh != dipilih { masaDipilih = [:] }
+        dipilihMentah = tarikh
+    }
 
     /// Panggil setiap kali skrin disambung: hari MYT mungkin sudah bertukar.
     func segarkanHari() {

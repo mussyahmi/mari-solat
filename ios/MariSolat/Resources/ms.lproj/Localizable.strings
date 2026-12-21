@@ -104,7 +104,7 @@
 "jejak_solat_siap" = "%1$ld / 5 solat";
 "jejak_tanda_solat" = "Tandakan solat %1$@";
 "jejak_selepas_setiap" = "Selepas setiap solat fardu";
-"jejak_zikir_waktu" = "%1$ld zikir x 5 waktu";
+"jejak_zikir_waktu" = "%1$ld zikir × 5 waktu";
 "jejak_waktu_kira" = "%1$ld / %2$ld";
 "jejak_perlu" = "Perlu %1$ld %2$@ · sasaran %3$ld + baki %4$ld";
 "jejak_sasaran" = "Sasaran %1$ld %2$@";

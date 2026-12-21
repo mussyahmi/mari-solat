@@ -84,7 +84,7 @@ struct JejakSkrin: View {
                     .foregroundStyle(tema.onSurface)
                     .padding(.horizontal, 20).padding(.vertical, 12)
                     .permukaanKaca(Capsule())
-                    .padding(.bottom, 16)
+                    .padding(.bottom, model.tostBuatAsal == nil ? 16 : 84)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
@@ -252,6 +252,7 @@ private struct Kandungan: View {
                     KadSolat(a: a, log: l, uzur: uzurHari?.jenis, masa: model.masaDipilih,
                              sekarang: dipilih == hariIni ? waktuSemasa(model.masaDipilih, kini: Date()) : nil,
                              belumMasuk: { solatBelumMasuk($0, masa: model.masaDipilih, kini: Date(), dipilih: dipilih, hariIni: hariIni) },
+                             bolehTanda: !(uzurHari == nil && dipilih < a.mula),
                              onTogol: { w in
                         if uzurHari == nil, solatBelumMasuk(w, masa: model.masaDipilih, kini: Date(), dipilih: dipilih, hariIni: hariIni) {
                             model.tolakBelumMasuk(T.teks("waktu_\(w.rawValue)"))
@@ -262,7 +263,7 @@ private struct Kandungan: View {
                     if hariSelepasUzur(uzur, dipilih) != nil { NotaUzur(onBukaQada: onBukaQada) }
                 } else if a.jenis == "zikir" {
                     let ids = (a.item ?? []).map(\.id)
-                    KadZikir(a: a, log: l, sekarang: dipilih == hariIni ? slotSekarang(model.masaHariIni, kini: Date()) : nil,
+                    KadZikir(a: a, log: dipilih == hariIni ? logHariIniMengikut(l, ids.count) : l, sekarang: dipilih == hariIni ? slotSekarang(model.masaHariIni, kini: Date()) : nil,
                              onTogol: { w, id in ubah { try togolZikir($0, w, id, ids) } },
                              onTandaWaktu: { w, penuh in ubah { tulisSlotZikir($0, w.rawValue, penuh ? ids : [], ids) } },
                              onSimpanSenarai: { model.simpanSenarai(a, $0, hariDipilih: dipilih) },

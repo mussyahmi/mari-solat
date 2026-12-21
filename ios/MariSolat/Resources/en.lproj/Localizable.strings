@@ -104,7 +104,7 @@
 "jejak_solat_siap" = "%1$ld / 5 prayers";
 "jejak_tanda_solat" = "Mark %1$@ prayer";
 "jejak_selepas_setiap" = "After every fard prayer";
-"jejak_zikir_waktu" = "%1$ld zikir x 5 prayers";
+"jejak_zikir_waktu" = "%1$ld zikir × 5 prayers";
 "jejak_waktu_kira" = "%1$ld / %2$ld";
 "jejak_perlu" = "Need %1$ld %2$@ · target %3$ld + backlog %4$ld";
 "jejak_sasaran" = "Target %1$ld %2$@";
@@ -521,7 +521,7 @@
 "jejak_jadual_hijri" = "%1$@ of every Hijri month";
 "jejak_jadual_syawal" = "%1$ld days in Syawal";
 "jejak_lalai" = "Default";
-"jejak_lalai_nota" = "Default practice, can't be deleted";
+"jejak_lalai_nota" = "Default practice, cannot be deleted";
 "jejak_disemat_nota" = "Always on top: Solat first, Zikir after solat right below";
 "jejak_naik" = "Move up";
 "jejak_turun" = "Move down";

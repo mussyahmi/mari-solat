@@ -56,6 +56,7 @@ struct BorangAmalan: View {
     @State private var menyimpan = false
     @State private var padamSedia = false
     @State private var gagal = false
+    @State private var gagalPadam = false
 
     init(asal: Amalan?, hariIni: String, onSimpan: @escaping (DrafAmalan) async -> Bool, onPadam: (() async -> Bool)?) {
         self.asal = asal
@@ -80,7 +81,7 @@ struct BorangAmalan: View {
                 if d.jenis == "jadual" { bahagianJadual }
                 bahagianMula
                 if gagal {
-                    Text(T.teks("jejak_gagal_simpan_amalan")).font(Fon.jakarta(14, 500)).foregroundStyle(tema.error)
+                    Text(T.teks(gagalPadam ? "jejak_gagal_padam" : "jejak_gagal_simpan_amalan")).font(Fon.jakarta(14, 500)).foregroundStyle(tema.error)
                 }
                 kaki
             }
@@ -295,6 +296,7 @@ struct BorangAmalan: View {
                     Button {
                         Task {
                             menyimpan = true
+                            gagal = false; gagalPadam = true
                             if await onPadam() { tutup() } else { gagal = true }
                             menyimpan = false
                         }
@@ -323,7 +325,7 @@ struct BorangAmalan: View {
                 ButangPil(label: T.teks("borang_batal"), utama: false) { tutup() }
                 ButangPil(label: T.teks("borang_simpan")) {
                     Task {
-                        menyimpan = true; gagal = false
+                        menyimpan = true; gagal = false; gagalPadam = false
                         if await onSimpan(d) { tutup() } else { gagal = true }
                         menyimpan = false
                     }

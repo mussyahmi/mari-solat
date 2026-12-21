@@ -96,6 +96,8 @@ struct KadSolat: View {
     var sekarang: Waktu?
     /// Waktu yang belum masuk hari ini (belum boleh ditanda).
     var belumMasuk: (Waktu) -> Bool = { _ in false }
+    /// Sebelum `mula` amalan Solat: waktu dipaparkan tetapi tanpa butang tanda (seperti web).
+    var bolehTanda = true
     let onTogol: (Waktu) -> Void
 
     var body: some View {
@@ -148,7 +150,7 @@ struct KadSolat: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Button { onTogol(w) } label: {
+            if bolehTanda { Button { onTogol(w) } label: {
                 ZStack {
                     if sudah {
                         Circle().fill(warna)
@@ -165,6 +167,7 @@ struct KadSolat: View {
             .disabled(uzur != nil)
             .accessibilityLabel(T.teks("jejak_tanda_solat", nama))
             .accessibilityAddTraits(sudah ? .isSelected : [])
+            }
         }
         .padding(.leading, 14).padding(.trailing, 4).padding(.vertical, 4)
         .background(kini ? warnaWaktuLembut(w) : tema.surfaceVariant.opacity(0.5),

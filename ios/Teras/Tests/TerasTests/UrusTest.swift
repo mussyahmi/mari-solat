@@ -128,4 +128,11 @@ final class UrusTest: XCTestCase {
         XCTAssertFalse(bolehPadam(solat)); XCTAssertFalse(bolehPadam(zikir))
         XCTAssertFalse(bolehPadam(quran)); XCTAssertTrue(bolehPadam(biasa))
     }
+
+    func testUbahTanpaUnitKosongDanQuranFalseTidakDitulis() {
+        let a = Amalan(id: "a", nama: "A", jenis: "sasaran", sasaran: 1, quran: false, mula: "2026-01-01", susunan: 0)
+        XCTAssertEqual(DrafAmalan.dari(a, unitLalai: "muka surat").unit, "")
+        let h = amalanDariDraf(DrafAmalan.dari(a, unitLalai: "x"), id: "a", susunan: 0, unitGanti: "kali", asal: a)
+        XCTAssertNil(h.quran); XCTAssertNil(h.kePeta()["quran"]); XCTAssertEqual(h.unit, "kali")
+    }
 }

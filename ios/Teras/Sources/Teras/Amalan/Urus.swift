@@ -26,7 +26,7 @@ public struct DrafAmalan: Equatable, Sendable {
 
     /// Untuk diubah. Warna ialah `warnaAmalan` web (warna atau susunan), dalam 0...5.
     public static func dari(_ a: Amalan, unitLalai: String) -> DrafAmalan {
-        DrafAmalan(nama: a.nama, jenis: a.jenis, sasaran: a.sasaran, unit: a.unit ?? unitLalai,
+        DrafAmalan(nama: a.nama, jenis: a.jenis, sasaran: a.sasaran, unit: a.unit ?? "",
                    item: a.item ?? [], jadual: a.jadual ?? .hari([1, 4]), mula: a.mula,
                    warna: (((a.warna ?? a.susunan) % 6) + 6) % 6)
     }
@@ -63,7 +63,7 @@ public func amalanDariDraf(_ d: DrafAmalan, id: String, susunan: Int, unitGanti:
     default: break
     }
     if let asal {
-        a.quran = asal.quran
+        a.quran = asal.quran == true ? true : nil
         a.penanda = asal.penanda
     }
     return a
