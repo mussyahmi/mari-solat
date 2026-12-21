@@ -4,9 +4,9 @@ import android.content.Context
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -61,6 +60,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -92,6 +93,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarDuration
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import app.marisolat.ui.gerakDikurangkan
 
 private const val SIMPAN = "tasbih"
 private const val KUNCI = "keadaan_v1"
@@ -105,7 +108,7 @@ fun TasbihSkrin(onKembali: () -> Unit) {
     val konteks = LocalContext.current
     val prefs = remember { konteks.getSharedPreferences(SIMPAN, Context.MODE_PRIVATE) }
     val presets = remember { konteks.assets.open("tasbih.json").bufferedReader().use { muatPreset(it.readText()) } }
-    var keadaan by remember { mutableStateOf(KeadaanTasbih.pulih(prefs.getString(KUNCI, null))) }
+    var keadaan by remember { mutableStateOf(KeadaanTasbih.pulih(prefs.getString(KUNCI, null)).sahkan(presets)) }
     fun ubah(k: KeadaanTasbih) {
         keadaan = k
         prefs.edit().putString(KUNCI, k.keJson()).apply()
@@ -116,10 +119,11 @@ fun TasbihSkrin(onKembali: () -> Unit) {
     val skop = rememberCoroutineScope()
     val lengkap = stringResource(R.string.tasbih_lengkap)
     val dikosongkan = stringResource(R.string.tasbih_dikosongkan)
-    val huraian = stringResource(R.string.tasbih_lengkap_huraian)
+    val kurang = gerakDikurangkan()
+    // Tost 2.5 s seperti web dan iOS: tahan sehingga dibatalkan oleh had masa.
     fun tost(teks: String) {
         snack.currentSnackbarData?.dismiss()
-        skop.launch { snack.showSnackbar(teks, duration = SnackbarDuration.Short) }
+        skop.launch { withTimeoutOrNull(2_500) { snack.showSnackbar(teks, duration = SnackbarDuration.Indefinite) } }
     }
 
     var armed by remember { mutableStateOf(false) }
@@ -144,9 +148,9 @@ fun TasbihSkrin(onKembali: () -> Unit) {
                 if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS,
             )
             siapKe++
-            tost("$lengkap\n" + huraian.format(preset.name, (keadaan.pusingan[preset.id] ?: 0) + 1))
+            tost("$lengkap\n" + konteks.getString(R.string.tasbih_lengkap_huraian, preset.name, baru.pusingan[preset.id] ?: 0))
         } else {
-            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             denyut++
         }
     }
@@ -192,7 +196,7 @@ fun TasbihSkrin(onKembali: () -> Unit) {
             }
 
             CakeraKiraan(
-                kiraan, kemajuan, adaSasaran, w.first, denyut, siapKe,
+                kiraan, kemajuan, adaSasaran, w.first, denyut, siapKe, kurang,
                 Modifier.padding(top = 40.dp), ::ketik,
             )
 
@@ -219,7 +223,7 @@ fun TasbihSkrin(onKembali: () -> Unit) {
 
         // Statistik sebagai jubin berwarna lembut.
         Row(
-            Modifier.fillMaxWidth().padding(top = 44.dp).widthIn(max = 448.dp).align(Alignment.CenterHorizontally),
+            Modifier.widthIn(max = 448.dp).fillMaxWidth().padding(top = 44.dp).align(Alignment.CenterHorizontally),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             val sasaran = if (adaSasaran) preset.target.toString() else "-"
@@ -235,7 +239,7 @@ fun TasbihSkrin(onKembali: () -> Unit) {
                         .background(lembut).padding(16.dp),
                 ) {
                     Text(nilai.first, style = angkaPaparan(30.sp), color = pekat)
-                    Text(stringResource(label), Modifier.padding(top = 8.dp), fontSize = 13.sp, lineHeight = 17.sp, color = pekat)
+                    Text(stringResource(label), Modifier.padding(top = 8.dp), fontSize = 12.sp, lineHeight = 16.sp, color = pekat)
                 }
             }
         }
@@ -243,9 +247,10 @@ fun TasbihSkrin(onKembali: () -> Unit) {
         // Zikir yang pernah dikira: satu-satunya yang berbaloi disenaraikan.
         val tersimpan = presets.filter { (keadaan.kiraan[it.id] ?: 0) > 0 || (keadaan.pusingan[it.id] ?: 0) > 0 }
         if (tersimpan.isNotEmpty()) {
-            Column(Modifier.fillMaxWidth().padding(top = 56.dp).widthIn(max = 448.dp)) {
+            Column(Modifier.widthIn(max = 448.dp).fillMaxWidth().padding(top = 56.dp).align(Alignment.CenterHorizontally)) {
                 Text(stringResource(R.string.tasbih_tersimpan), style = paparan(24.sp, 30.sp))
-                Kad(Modifier.fillMaxWidth().padding(top = 20.dp), padding = 16.dp) {
+                Kad(Modifier.fillMaxWidth().padding(top = 20.dp), padding = 0.dp) {
+                  Column(Modifier.padding(horizontal = 16.dp)) {
                     tersimpan.forEachIndexed { n, p ->
                         if (n > 0) HorizontalDivider(color = warnaPembahagi())
                         BarisTersimpan(
@@ -253,6 +258,7 @@ fun TasbihSkrin(onKembali: () -> Unit) {
                             keadaan.pusingan[p.id] ?: 0, p.id == preset.id,
                         ) { ubah(keadaan.tukar(p.id)) }
                     }
+                  }
                 }
             }
         }
@@ -293,72 +299,78 @@ private fun CipZikir(label: String, aktif: Boolean, i: Int, onClick: () -> Unit)
 /** Cakera ketik: cakera kad, gelang jejak, lengkok kemajuan, kiraan dan angka Arab. */
 @Composable
 private fun CakeraKiraan(
-    kiraan: Int, kemajuan: Float, adaSasaran: Boolean, warna: Color, denyut: Int, siapKe: Int,
+    kiraan: Int, kemajuan: Float, adaSasaran: Boolean, warna: Color, denyut: Int, siapKe: Int, kurang: Boolean,
     modifier: Modifier, onKetik: () -> Unit,
 ) {
     val skema = MaterialTheme.colorScheme
     val tambah = stringResource(R.string.tasbih_tambah)
     val sumber = remember { MutableInteractionSource() }
     val ditekan by sumber.collectIsPressedAsState()
-    val skalaTekan by animateFloatAsState(if (ditekan) 0.955f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "tekan")
-    val lengkung by animateFloatAsState(kemajuan, tween(250), label = "kemajuan")
+    // Tiada lantunan (DESIGN.md 9): tween singkat ease-out, dan tiada gerak bila Kurangkan Gerak.
+    val skalaTekan by animateFloatAsState(if (ditekan && !kurang) 0.955f else 1f, tween(120, easing = EaseOut), label = "tekan")
+    val lengkung by animateFloatAsState(kemajuan, if (kurang) snap() else tween(250), label = "kemajuan")
     val pop = remember { Animatable(1f) }
-    LaunchedEffect(denyut) { if (denyut > 0) { pop.snapTo(0.88f); pop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)) } }
+    LaunchedEffect(denyut) { if (denyut > 0 && !kurang) { pop.snapTo(0.9f); pop.animateTo(1f, tween(180, easing = EaseOut)) } }
     val sinar = remember { Animatable(0f) }
     val sinarSkala = remember { Animatable(0.85f) }
     LaunchedEffect(siapKe) {
-        if (siapKe > 0) {
+        if (siapKe > 0 && !kurang) {
             sinarSkala.snapTo(0.85f); sinar.snapTo(0f)
-            launch { sinarSkala.animateTo(1.35f, tween(700)) }
+            launch { sinarSkala.animateTo(1.35f, tween(700, easing = EaseOut)) }
             sinar.animateTo(1f, tween(280)); sinar.animateTo(0f, tween(420))
         }
     }
     val gelap = LocalGelap.current
+    val lebarSkrin = LocalConfiguration.current.screenWidthDp
+    val garis = minOf(lebarSkrin * 0.74f, 320f).dp
+    // Saiz angka seperti web/iOS: clamp mengikut lebar paparan.
+    val saizAngka = when {
+        kiraan >= 1000 -> (lebarSkrin * 0.12f).coerceIn(48f, 80f)
+        kiraan >= 100 -> (lebarSkrin * 0.15f).coerceIn(56f, 96f)
+        else -> (lebarSkrin * 0.18f).coerceIn(64f, 112f)
+    }
 
-    Box(
-        modifier.fillMaxWidth(0.74f).widthIn(max = 320.dp).aspectRatio(1f).scale(skalaTekan)
-            .clip(CircleShape)
-            .clickable(interactionSource = sumber, indication = null, role = Role.Button, onClick = onKetik)
-            .semantics { contentDescription = tambah },
-        contentAlignment = Alignment.Center,
-    ) {
-        // Sinar lengkap pusingan, sebahagian kecil sahaja dan sebentar.
+    // Kotak luar tidak dipotong supaya sinar boleh merebak melebihi cakera.
+    Box(modifier.size(garis).scale(skalaTekan), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize().scale(sinarSkala.value).alpha(sinar.value)) {
             drawCircle(Brush.radialGradient(listOf(warna.copy(alpha = 0.35f), Color.Transparent)))
         }
-        Box(Modifier.fillMaxSize(0.92f).bayangKad(CircleShape).clip(CircleShape).background(skema.surfaceContainer))
-        Canvas(Modifier.fillMaxSize()) {
-            val tebal = size.width * 8f / 300f
-            val jejari = size.width * 138f / 300f
-            val pusat = Offset(size.width / 2, size.height / 2)
-            drawCircle(warna.copy(alpha = 0.18f), jejari, pusat, style = Stroke(tebal))
-            if (adaSasaran) {
-                drawArc(
-                    warna, -90f, 360f * lengkung, false,
-                    topLeft = Offset(pusat.x - jejari, pusat.y - jejari), size = Size(jejari * 2, jejari * 2),
-                    style = Stroke(tebal, cap = StrokeCap.Round),
+        Box(
+            Modifier.fillMaxSize().clip(CircleShape)
+                .clickable(interactionSource = sumber, indication = null, role = Role.Button, onClick = onKetik)
+                .semantics { contentDescription = tambah; stateDescription = kiraan.toString() },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.fillMaxSize(0.92f).bayangKad(CircleShape).clip(CircleShape).background(skema.surfaceContainer))
+            Canvas(Modifier.fillMaxSize()) {
+                val tebal = size.width * 8f / 300f
+                val jejari = size.width * 138f / 300f
+                val pusat = Offset(size.width / 2, size.height / 2)
+                drawCircle(warna.copy(alpha = 0.18f), jejari, pusat, style = Stroke(tebal))
+                if (adaSasaran) {
+                    drawArc(
+                        warna, -90f, 360f * lengkung, false,
+                        topLeft = Offset(pusat.x - jejari, pusat.y - jejari), size = Size(jejari * 2, jejari * 2),
+                        style = Stroke(tebal, cap = StrokeCap.Round),
+                    )
+                }
+                drawCircle(
+                    Brush.radialGradient(
+                        listOf(warna.copy(alpha = if (gelap) 0.14f else 0.10f), Color.Transparent),
+                        center = Offset(size.width * 0.5f, size.height * 0.4f), radius = size.width * 0.6f,
+                    ),
+                    jejari - tebal, pusat,
                 )
             }
-            drawCircle(
-                Brush.radialGradient(
-                    listOf(warna.copy(alpha = if (gelap) 0.14f else 0.10f), Color.Transparent),
-                    center = Offset(size.width * 0.5f, size.height * 0.4f), radius = size.width * 0.6f,
-                ),
-                jejari - tebal, pusat,
-            )
-        }
-        Column(Modifier.scale(pop.value), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                kiraan.toString(),
-                style = angkaPaparan(if (kiraan >= 1000) 56.sp else if (kiraan >= 100) 72.sp else 96.sp),
-                color = skema.onSurface,
-            )
-            // Sifar dalam angka Arab ialah satu titik, jadi ia bermula pada 1.
-            if (kiraan > 0) {
-                Text(
-                    keArab(kiraan), Modifier.padding(top = 8.dp), color = warna,
-                    style = MaterialTheme.typography.headlineSmall.copy(fontFamily = Amiri, fontSize = 24.sp, textDirection = TextDirection.Rtl),
-                )
+            Column(Modifier.scale(pop.value), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(kiraan.toString(), style = angkaPaparan(saizAngka.sp), color = skema.onSurface)
+                // Sifar dalam angka Arab ialah satu titik, jadi ia bermula pada 1.
+                if (kiraan > 0) {
+                    Text(
+                        keArab(kiraan), Modifier.padding(top = 8.dp), color = warna,
+                        style = MaterialTheme.typography.headlineSmall.copy(fontFamily = Amiri, fontSize = 24.sp, textDirection = TextDirection.Rtl),
+                    )
+                }
             }
         }
     }

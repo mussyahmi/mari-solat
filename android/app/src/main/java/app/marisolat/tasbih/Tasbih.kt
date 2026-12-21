@@ -53,6 +53,10 @@ data class KeadaanTasbih(
 
     fun tukar(id: String) = copy(aktif = id)
 
+    /** Id aktif yang tiada dalam senarai kembali ke zikir pertama (Selawat), supaya ketikan tidak hilang. */
+    fun sahkan(presets: List<PresetTasbih>): KeadaanTasbih =
+        if (presets.any { it.id == aktif }) this else copy(aktif = presets.first().id)
+
     /** Bentuk simpanan sama seperti web: `active`, `counts`, `cycles`. */
     fun keJson(): String = buildJsonObject {
         put("active", aktif)

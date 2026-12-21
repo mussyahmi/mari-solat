@@ -28,8 +28,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -65,10 +66,8 @@ import app.marisolat.ui.rememberSkrolKepala
 import app.marisolat.ui.ruangAtas
 import app.marisolat.ui.ruangBawah
 import app.marisolat.ui.tema.Amiri
-import app.marisolat.ui.tema.LocalGelap
 import app.marisolat.ui.tema.LocalPalet
 import app.marisolat.ui.tema.TABULAR
-import app.marisolat.ui.tema.oklch
 import app.marisolat.ui.tema.paparan
 import kotlin.math.ceil
 import kotlin.math.min
@@ -77,9 +76,9 @@ internal const val LAFAZ_ISTIGHFAR = "أَسْتَغْفِرُ ٱللَّٰهَ"
 
 private enum class Keadaan { SEDIA, JALAN, JEDA, SIAP }
 
-/** Teks di atas bola w2: putih pada cerah, gelap pada w2 yang cerah dalam mod gelap (kontras). */
+/** Teks di atas bola w2: putih dalam kedua-dua mod, sama seperti iOS dan web. */
 @Composable
-internal fun teksBola(): Color = if (LocalGelap.current) oklch(0.22, 0.03, 195.0) else Color.White
+internal fun teksBola(): Color = Color.White
 
 /** Bola nafas w2 dilukis dalam [Canvas]: halo lembut, cahaya dan bola bergradien. */
 @Composable
@@ -111,36 +110,38 @@ fun IstighfarSkrin(
     tempohAwal: Long, onKembali: () -> Unit,
     labelKembali: Int = R.string.tab_lagi, keteranganKembali: Int = R.string.kembali_lagi,
 ) {
-    var tempoh by remember { mutableLongStateOf(if (tempohAwal == Nafas.SAAT_30) Nafas.SAAT_30 else Nafas.SAAT_60) }
-    var keadaan by remember { mutableStateOf(Keadaan.SEDIA) }
-    var berlalu by remember { mutableLongStateOf(0L) }
-    // Masa diukur daripada jam sebenar: masa terkumpul sebelum jeda ditambah masa sejak sambung.
-    var asas by remember { mutableLongStateOf(0L) }
+    // Disimpan (rememberSaveable) supaya sesi bertahan bila tab ditukar dan kembali, seperti iOS.
+    var tempoh by rememberSaveable { mutableLongStateOf(if (tempohAwal == Nafas.SAAT_30) Nafas.SAAT_30 else Nafas.SAAT_60) }
+    var keadaanInt by rememberSaveable { mutableIntStateOf(Keadaan.SEDIA.ordinal) }
+    var berlalu by rememberSaveable { mutableLongStateOf(0L) }
+    // Masa diukur daripada jam sebenar: masa terkumpul sebelum jeda, ditambah masa sejak [mulaJam].
+    var asas by rememberSaveable { mutableLongStateOf(0L) }
+    var mulaJam by rememberSaveable { mutableLongStateOf(0L) }
+    val keadaan = Keadaan.entries[keadaanInt]
+    fun tetapKeadaan(k: Keadaan) { keadaanInt = k.ordinal }
 
-    LaunchedEffect(keadaan, tempoh) {
-        if (keadaan != Keadaan.JALAN) return@LaunchedEffect
-        val mula = SystemClock.elapsedRealtime()
-        val dasar = asas
-        try {
-            while (true) {
-                val e = dasar + SystemClock.elapsedRealtime() - mula
-                if (e >= tempoh) {
-                    berlalu = tempoh
-                    keadaan = Keadaan.SIAP
-                    break
-                }
-                berlalu = e
-                androidx.compose.runtime.withFrameNanos { }
+    LaunchedEffect(keadaanInt, tempoh) {
+        if (keadaanInt != Keadaan.JALAN.ordinal) return@LaunchedEffect
+        while (true) {
+            val e = asas + SystemClock.elapsedRealtime() - mulaJam
+            if (e >= tempoh) {
+                berlalu = tempoh
+                tetapKeadaan(Keadaan.SIAP)
+                break
             }
-        } finally {
-            asas = dasar + SystemClock.elapsedRealtime() - mula
-            // Dijeda: simpan tepat pada saat jeda. Henti: kembali ke sifar.
-            if (keadaan == Keadaan.JEDA) berlalu = min(asas, tempoh)
+            berlalu = e
+            androidx.compose.runtime.withFrameNanos { }
         }
     }
 
-    val mula = { asas = 0; berlalu = 0; keadaan = Keadaan.JALAN }
-    val henti = { keadaan = Keadaan.SEDIA; berlalu = 0; asas = 0 }
+    val mula = { asas = 0; berlalu = 0; mulaJam = SystemClock.elapsedRealtime(); tetapKeadaan(Keadaan.JALAN) }
+    val henti = { tetapKeadaan(Keadaan.SEDIA); berlalu = 0; asas = 0 }
+    val jeda = {
+        asas += SystemClock.elapsedRealtime() - mulaJam
+        berlalu = min(asas, tempoh)
+        tetapKeadaan(Keadaan.JEDA)
+    }
+    val sambung = { mulaJam = SystemClock.elapsedRealtime(); tetapKeadaan(Keadaan.JALAN) }
 
     val jumlah = Nafas.jumlah(tempoh)
     val selesai = Nafas.selesai(berlalu, jumlah)
@@ -158,7 +159,7 @@ fun IstighfarSkrin(
         PautanKembali(stringResource(labelKembali), stringResource(keteranganKembali), onKembali)
         TajukHalaman(stringResource(R.string.istighfar_tajuk), stringResource(R.string.istighfar_lede))
 
-        Column(Modifier.fillMaxWidth().widthIn(max = 448.dp).align(Alignment.CenterHorizontally), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.widthIn(max = 448.dp).fillMaxWidth().align(Alignment.CenterHorizontally), horizontalAlignment = Alignment.CenterHorizontally) {
             // Ruangnya dikekalkan walaupun tersembunyi, supaya bulatan tidak melompat sebaik nafas bermula.
             val sembunyi = keadaan != Keadaan.SEDIA
             Column(
@@ -189,7 +190,7 @@ fun IstighfarSkrin(
 
             // Bulatan nafas.
             Box(
-                Modifier.padding(vertical = 40.dp).fillMaxWidth().widthIn(max = 288.dp).aspectRatio(1f),
+                Modifier.padding(vertical = 40.dp).widthIn(max = 288.dp).fillMaxWidth().aspectRatio(1f),
                 contentAlignment = Alignment.Center,
             ) {
                 BolaNafas(skala, min(skala + 0.12f, 1f), Modifier.fillMaxSize())
@@ -245,11 +246,11 @@ fun IstighfarSkrin(
                 when (keadaan) {
                     Keadaan.SEDIA -> Butang(Icons.Outlined.PlayArrow, stringResource(R.string.istighfar_mula), utama = true, besar = true, onClick = mula)
                     Keadaan.JALAN -> {
-                        Butang(Icons.Outlined.Pause, stringResource(R.string.istighfar_jeda), utama = false) { keadaan = Keadaan.JEDA }
+                        Butang(Icons.Outlined.Pause, stringResource(R.string.istighfar_jeda), utama = false, onClick = jeda)
                         Butang(Icons.Outlined.Stop, stringResource(R.string.istighfar_henti), utama = false, onClick = henti)
                     }
                     Keadaan.JEDA -> {
-                        Butang(Icons.Outlined.PlayArrow, stringResource(R.string.istighfar_sambung), utama = true) { keadaan = Keadaan.JALAN }
+                        Butang(Icons.Outlined.PlayArrow, stringResource(R.string.istighfar_sambung), utama = true, onClick = sambung)
                         Butang(Icons.Outlined.Stop, stringResource(R.string.istighfar_henti), utama = false, onClick = henti)
                     }
                     Keadaan.SIAP -> Butang(Icons.Outlined.RestartAlt, stringResource(R.string.istighfar_ulang), utama = true, besar = true, onClick = mula)

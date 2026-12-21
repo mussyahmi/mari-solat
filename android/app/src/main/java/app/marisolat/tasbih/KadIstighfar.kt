@@ -74,15 +74,18 @@ fun KadIstighfar(onBuka: (Long) -> Unit) {
     val p = LocalPalet.current
     val skema = MaterialTheme.colorScheme
     // Bola bernafas pada irama sebenar; jam dikira daripada bingkai, bukan pemasa berasingan.
+    val kurang = app.marisolat.ui.gerakDikurangkan()
     var ms by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(kurang) {
+        if (kurang) return@LaunchedEffect
         val mula = android.os.SystemClock.elapsedRealtime()
         while (true) {
             androidx.compose.runtime.withFrameNanos { }
             ms = android.os.SystemClock.elapsedRealtime() - mula
         }
     }
-    val skala = skalaKad(ms)
+    // Kurangkan Gerak: bola diam pada skala tengah (0.86), seperti iOS.
+    val skala = if (kurang) 0.86f else skalaKad(ms)
     val bentuk = RoundedCornerShape(24.dp)
     Column(
         Modifier.fillMaxWidth().bayangKad(bentuk).clip(bentuk)

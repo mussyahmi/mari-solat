@@ -71,4 +71,10 @@ class TasbihTest {
         assertEquals(lalai, KeadaanTasbih.pulih("[1,2]"))
         assertEquals(lalai, KeadaanTasbih.pulih(""))
     }
+
+    @Test fun idAktifTidakDikenaliKembaliKePertama() {
+        val s = KeadaanTasbih.pulih("""{"active":"tiada","counts":{"tiada":3},"cycles":{}}""").sahkan(presets)
+        assertEquals("selawat", s.aktif)
+        assertEquals("subhanallah", KeadaanTasbih(aktif = "subhanallah").sahkan(presets).aktif)
+    }
 }
