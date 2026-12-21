@@ -30,12 +30,14 @@ struct MatriksAmalan: View {
     let onPilih: (String) -> Void
 
     private static let tinggiBaris: CGFloat = 40
+    /// Kepala lajur: huruf hari + bulatan tarikh 20 + jarak; 40 memotong bahagian atas huruf.
+    private static let tinggiKepala: CGFloat = 46
 
     var body: some View {
         let hari = senaraiHari(dari, hingga)
         HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                Color.clear.frame(height: Self.tinggiBaris)
+                Color.clear.frame(height: Self.tinggiKepala)
                 ForEach(baris) { lajurNama($0) }
             }
             .frame(width: 116, alignment: .leading)
@@ -94,7 +96,7 @@ struct MatriksAmalan: View {
                             kepala(s).padding(.leading, jarakIsnin(s, i)).id(s)
                         }
                     }
-                    .frame(height: Self.tinggiBaris, alignment: .bottom).padding(.bottom, 0)
+                    .frame(height: Self.tinggiKepala, alignment: .bottom)
                     ForEach(baris) { b in
                         HStack(spacing: 4) {
                             ForEach(Array(hari.enumerated()), id: \.element) { i, s in
