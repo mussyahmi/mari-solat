@@ -21,6 +21,15 @@ export type Entri = {
 
 export const CHANGELOG: Entri[] = [
   {
+    versi: '2.6.1',
+    tarikh: '2026-12-21',
+    perubahan: { ms: [], en: [] },
+    baiki: {
+      ms: ['Nafas Istighfar: butang Mula kini kelihatan tanpa menatal, dan anda boleh ketik bulatan untuk mula atau jeda', 'Nafas Istighfar: teks pada bulatan lebih mudah dibaca dalam mod gelap'],
+      en: ['Istighfar Breathing: the Start button is now visible without scrolling, and you can tap the circle to start or pause', 'Istighfar Breathing: the text on the circle is easier to read in dark mode'],
+    },
+  },
+  {
     versi: '2.6.0',
     tarikh: '2026-12-17',
     perubahan: {
