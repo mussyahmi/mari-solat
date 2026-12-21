@@ -178,10 +178,26 @@ private fun CipTogol(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+private val FORMAT_JAM: java.time.format.DateTimeFormatter =
+    java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.ENGLISH).withZone(app.marisolat.solat.MYT)
+
+private fun jam(m: Map<Waktu, java.time.Instant>?, w: Waktu): String? = m?.get(w)?.let(FORMAT_JAM::format)
+
+/**
+ * Lima baris waktu (web `SenaraiSolat`): nama, masa (Subuh disertai Syuruk), tag "sekarang" pada
+ * waktu berjalan, dan bulatan tanda. [masa] kosong = baris tanpa masa. [boleh] false = tiada bulatan
+ * (tarikh sebelum amalan bermula, seperti web).
+ */
 @Composable
-fun KadSolat(a: Amalan, log: LogHari?, uzur: String? = null, onTogol: (Waktu) -> Unit) {
+fun KadSolat(
+    a: Amalan, log: LogHari?, uzur: String? = null,
+    masa: Map<Waktu, java.time.Instant>? = null, kini: java.time.Instant? = null, boleh: Boolean = true,
+    onTogol: (Waktu) -> Unit,
+) {
     val dibuat = log?.solat.orEmpty()
+    val skema = MaterialTheme.colorScheme
+    val semasa = if (kini != null) waktuSemasa(masa, kini) else null
+    val syuruk = stringResource(R.string.waktu_syuruk)
     // Gaya "tidak dijadualkan hari ini" yang sama (opacity-55 web): kad dipudarkan dan tidak boleh ditanda.
     Box(Modifier.alpha(if (uzur != null) 0.55f else 1f)) {
         // Hari uzur: tiada kiraan "n daripada 5", label uzur sudah cukup.
@@ -190,24 +206,97 @@ fun KadSolat(a: Amalan, log: LogHari?, uzur: String? = null, onTogol: (Waktu) ->
                 Text(
                     stringResource(if (uzur == "haid") R.string.uzur_label_haid else R.string.uzur_label_nifas),
                     style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
+                    color = skema.onSurfaceVariant,
+                    modifier = Modifier.clip(CircleShape).background(skema.surfaceVariant)
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                 )
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 WAKTU_FARDU.forEach { w ->
                     val nama = stringResource(labelWaktuFardu(w))
-                    CipTogol(
-                        nama, aktif = w.name.lowercase() in dibuat,
-                        latarAktif = warnaWaktu(w), teksAktif = Color.White, ikonAktif = Color.White,
-                        sempadan = warnaWaktu(w).copy(alpha = 0.5f), sempadanAktif = Color.Transparent,
-                        labelAksesibiliti = stringResource(R.string.jejak_tanda_solat, nama),
-                        enabled = uzur == null,
-                    ) { onTogol(w) }
+                    val ada = w.name.lowercase() in dibuat
+                    val sekarang = semasa == w
+                    val warna = warnaWaktu(w)
+                    val masaTeks = jam(masa, w)?.let { m ->
+                        if (w == Waktu.SUBUH) jam(masa, Waktu.SYURUK)?.let { "$m · $syuruk $it" } ?: m else m
+                    }
+                    val bentuk = RoundedCornerShape(16.dp)
+                    val label = stringResource(R.string.jejak_tanda_solat, nama)
+                    Row(
+                        Modifier.fillMaxWidth().clip(bentuk)
+                            .background(if (sekarang) warnaWaktuLembut(w) else skema.surfaceVariant.copy(alpha = 0.5f))
+                            .border(1.dp, if (sekarang) warna.copy(alpha = 0.45f) else skema.outlineVariant.copy(alpha = 0.5f), bentuk)
+                            .padding(start = 14.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(nama, fontWeight = FontWeight.Bold)
+                                if (sekarang) {
+                                    Text(
+                                        stringResource(R.string.jejak_sekarang), style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.SemiBold, color = skema.onSurface,
+                                        modifier = Modifier.clip(CircleShape).background(skema.surface.copy(alpha = 0.7f))
+                                            .padding(horizontal = 6.dp, vertical = 1.dp),
+                                    )
+                                }
+                            }
+                            if (masaTeks != null) {
+                                Text(
+                                    masaTeks, style = MaterialTheme.typography.bodySmall.merge(TABULAR),
+                                    color = if (sekarang) skema.onSurface else skema.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        if (boleh) {
+                            // Sasaran sentuh 48, bulatan kelihatan 36 seperti web (size-9).
+                            Box(
+                                Modifier.size(48.dp).clip(CircleShape)
+                                    .clickable(enabled = uzur == null, role = Role.Checkbox) { onTogol(w) }
+                                    .semantics { contentDescription = label; selected = ada },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Box(
+                                    Modifier.size(36.dp).clip(CircleShape)
+                                        .then(if (ada) Modifier.background(warna) else Modifier.border(2.5.dp, warna.copy(alpha = 0.55f), CircleShape)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    if (ada) Icon(Icons.Filled.Check, null, Modifier.size(20.dp), tint = Color.White)
+                                }
+                            }
+                        }
+                    }
                 }
             }
+            val im = jam(masa, Waktu.IMSAK)
+            val sy = jam(masa, Waktu.SYURUK)
+            val dh = jam(masa, Waktu.DHUHA)
+            if (im != null && sy != null && dh != null) {
+                Text(
+                    "${stringResource(R.string.waktu_imsak)} $im · $syuruk $sy · ${stringResource(R.string.waktu_dhuha)} $dh",
+                    style = MaterialTheme.typography.bodySmall.merge(TABULAR), color = skema.onSurfaceVariant,
+                )
+            }
         }
+    }
+}
+
+/** Amalan yang tidak dijadualkan pada hari dipilih: kad dipudarkan (opacity-55 web) dengan tajuk "Tiada jadual hari ini". */
+@Composable
+fun KadPudar(a: Amalan) {
+    KadDasar(a, stringResource(R.string.jejak_tiada_jadual_hari)) {
+        Text(
+            if (a.jenis == "jadual") teksJadual(a.jadual) else stringResource(R.string.jejak_belum_bermula),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Bar kemajuan 8dp ke arah jumlah perlu hari ini (web `h-2`); [amaran] mewarnakannya dengan warna amaran. */
+@Composable
+private fun BarKemajuan(kadar: Double, warna: Color) {
+    Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
+        Box(Modifier.fillMaxWidth(kadar.toFloat().coerceIn(0f, 1f)).height(8.dp).clip(CircleShape).background(warna))
     }
 }
 
@@ -473,10 +562,12 @@ fun KadQuran(
     val unit = unitPapar(a.unit, bahasa, sasaran)
     val nama = stringArrayResource(R.array.surah_nama)
     var dialog by remember { mutableStateOf(false) }
-    val sub = if (baki > 0) stringResource(R.string.jejak_perlu, sasaran + baki, unit, sasaran, baki)
+    val k = kemajuanSasaran(sasaran, baki, log?.jumlah ?: 0)
+    val sub = if (k.tunjukPerlu) stringResource(R.string.jejak_perlu, k.perlu, unitPapar(a.unit, bahasa, k.perlu), sasaran, baki)
     else stringResource(R.string.jejak_sasaran, sasaran, unit)
     KadDasar(a, sub) {
         Pengira(a, log?.jumlah ?: 0, sasaran, unit, onUbah)
+        BarKemajuan(k.kadar, if (k.amaran) warnaAmaran() else LocalPalet.current.w[indeksWarna(a)])
         if (dilunas > 0) {
             Text(
                 stringResource(R.string.jejak_dilunas, dilunas),
@@ -600,17 +691,21 @@ private fun DialogPenanda(asal: Penanda?, onSimpan: (Int, Int) -> Unit, onTutup:
 fun KadSasaran(a: Amalan, log: LogHari?, bahasa: String, onUbah: (Int) -> Unit) {
     val sasaran = maxOf(a.sasaran ?: 1, 1)
     val unit = unitPapar(a.unit, bahasa, sasaran)
+    val k = kemajuanSasaran(sasaran, 0, log?.jumlah ?: 0)
     KadDasar(a, stringResource(R.string.jejak_sasaran, sasaran, unit)) {
         Pengira(a, log?.jumlah ?: 0, sasaran, unit, onUbah)
+        BarKemajuan(k.kadar, LocalPalet.current.w[indeksWarna(a)])
     }
 }
 
 /** Amalan berjadual (puasa sunat dsb.): satu togol selesai, dipaparkan pada hari yang dijadualkan sahaja. */
 @Composable
-fun KadJadual(a: Amalan, log: LogHari?, onTogol: () -> Unit) {
+fun KadJadual(a: Amalan, log: LogHari?, syawal: Int? = null, onTogol: () -> Unit) {
     val siap = log?.selesai == true
     val warna = LocalPalet.current.w[indeksWarna(a)]
-    KadDasar(a, null) {
+    // Web: baris "n / 6 hari Syawal ini" bagi Syawal, selainnya teks jadual.
+    val sub = if (syawal != null) stringResource(R.string.jejak_syawal_ini, syawal, SASARAN_SYAWAL) else teksJadual(a.jadual)
+    KadDasar(a, sub) {
         CipTogol(
             stringResource(if (siap) R.string.jejak_selesai else R.string.jejak_belum_selesai), aktif = siap,
             latarAktif = warna, teksAktif = Color.White, ikonAktif = Color.White,

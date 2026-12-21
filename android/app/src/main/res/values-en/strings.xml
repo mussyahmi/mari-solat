@@ -543,6 +543,10 @@
     <string name="privasi_kemaskini">Last updated %1$s</string>
     <string name="kembali_tetapan">Back to Settings</string>
     <string name="jejak_zikir_bil_waktu">%1$d / 5 prayers</string>
+    <string name="jejak_belum_masuk">It isn\'t %1$s time yet.</string>
+    <string name="jejak_tiada_jadual_hari">Not scheduled today</string>
+    <string name="jejak_belum_bermula">Not tracked on this date yet</string>
+    <string name="jejak_syawal_ini">%1$d / %2$d days this Syawal</string>
     <string name="jejak_sekarang">now</string>
     <string name="jejak_kosongkan">Clear</string>
     <string name="jejak_tanda_semua">Mark all</string>

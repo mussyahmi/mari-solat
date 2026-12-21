@@ -62,8 +62,11 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
     val hariIni: StateFlow<String> = _hariIni.asStateFlow()
 
     private val _dipilih = MutableStateFlow<String?>(null)
-    /** Tarikh dipilih; lalai hari ini. */
-    val dipilih: StateFlow<String> = combine(_dipilih, _hariIni) { d, h -> d?.takeIf { it <= h && it >= tambahHari(h, -29) } ?: h }
+    /** `mula` terawal antara amalan (web `awalRekod`); null sehingga data tiba. */
+    private val _awal = MutableStateFlow<String?>(null)
+
+    /** Tarikh dipilih, sehingga `mula` terawal (bukan 30 hari sahaja); lalai hari ini. */
+    val dipilih: StateFlow<String> = combine(_dipilih, _hariIni, _awal) { d, h, a -> d?.takeIf { it <= h && it >= (a ?: tambahHari(h, -29)) } ?: h }
         .stateIn(viewModelScope, SharingStarted.Eagerly, _hariIni.value)
 
     fun pilih(tarikh: String) { _dipilih.value = tarikh }
@@ -148,7 +151,10 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
             lokal.value = emptyMap()
             if (uid == null) { repo = null; terkini = null; flowOf(null) }
             // Memuat dahulu supaya percubaan semula menunjukkan penunjuk, bukan ralat lama.
-            else kuncian(uid).onStart { emit(DataJejak()) }.onEach { terkini = it }
+            else kuncian(uid).onStart { emit(DataJejak()) }.onEach {
+                terkini = it
+                if (!it.memuat && !it.gagal) _awal.value = awalNavigasi(it.amalan, _hariIni.value)
+            }
         }
 
     val tulisanLokal: StateFlow<Map<Pair<String, String>, LogHari>> get() = lokal.asStateFlow()
@@ -268,6 +274,14 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
             runCatching { c.storWaktu.hari(zon, LocalDate.parse(_hariIni.value)) }.getOrNull()?.masa
         }
         return slotSemasa(masa, java.time.Instant.now())
+    }
+
+    /** Waktu tersimpan bagi [tarikh] untuk zon semasa; null jika tiada data (kad dipaparkan tanpa waktu). */
+    suspend fun masaHari(tarikh: String): Map<app.marisolat.solat.Waktu, java.time.Instant>? {
+        val zon = tetapan.first().zon ?: return null
+        return withContext(Dispatchers.IO) {
+            runCatching { c.storWaktu.hari(zon, LocalDate.parse(tarikh)) }.getOrNull()?.masa
+        }
     }
 
     fun simpanPenanda(id: String, surah: Int, ayat: Int) {

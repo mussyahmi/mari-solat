@@ -77,7 +77,7 @@ import java.util.Locale
 
 /** Teks jadual satu amalan, seperti `teksJadual` web. */
 @Composable
-private fun teksJadual(j: Jadual?): String {
+internal fun teksJadual(j: Jadual?): String {
     val hari = stringArrayResource(R.array.nama_hari)
     return when (j) {
         null, Jadual.Harian -> stringResource(R.string.jejak_jadual_setiap_hari)

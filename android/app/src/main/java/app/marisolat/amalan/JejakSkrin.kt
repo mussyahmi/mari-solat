@@ -229,6 +229,7 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
                     onUbah = { borang = BorangBuka(it) },
                     onPadam = { sahPadam = it },
                     onBuangZikir = buangZikir,
+                    onToast = toast,
                 )
             }
         }
@@ -302,11 +303,20 @@ private fun Kandungan(
     tab: TabJejak, onTab: (TabJejak) -> Unit,
     onAlih: (Int, Int) -> Unit, onUbah: (Amalan) -> Unit, onPadam: (Amalan) -> Unit,
     onBuangZikir: (Amalan, ItemZikir) -> Unit,
+    onToast: (String) -> Unit,
 ) {
     // Waktu semasa untuk tag "sekarang" pada kad Zikir; hanya hari ini.
     val slotKini by produceState<String?>(null, hariIni) { value = vm.slotKini() }
     val susun = remember(d.amalan) { susunAmalan(d.amalan) }
     val dari = remember(hariIni) { tambahHari(hariIni, -29) }
+    // Anak panah dan leret sampai `mula` terawal (web `awalRekod`); jalur 30 hari kekal.
+    val awal = remember(susun, hariIni) { awalNavigasi(susun, hariIni) }
+    // Waktu tersimpan bagi hari dipilih; tanpa data, kad Solat dipaparkan tanpa masa.
+    val masa by produceState<Map<app.marisolat.solat.Waktu, java.time.Instant>?>(null, dipilih) { value = vm.masaHari(dipilih) }
+    // Tag "sekarang" dikemas kini setiap minit pada hari ini.
+    val kini by produceState(java.time.Instant.now(), dipilih == hariIni) {
+        while (true) { value = java.time.Instant.now(); kotlinx.coroutines.delay(30_000) }
+    }
 
     // Log efektif: data Firestore ditindih tulisan optimis.
     val log = remember(d, lokal) {
@@ -342,7 +352,7 @@ private fun Kandungan(
         return
     }
 
-    TajukHari(dipilih, hariIni, dari, vm::pilih)
+    TajukHari(dipilih, hariIni, awal, vm::pilih)
     JalurHari(ringkas, dari, hariIni, dipilih, bahasa, vm::pilih)
     if (dipilih != hariIni) {
         Box(
@@ -354,7 +364,7 @@ private fun Kandungan(
     }
 
     Column(
-        Modifier.fillMaxWidth().pointerInput(dipilih, hariIni) {
+        Modifier.fillMaxWidth().pointerInput(dipilih, hariIni, awal) {
             // Seperti iOS: sekurang-kurangnya 50dp mendatar, dan mendatar >= 1.5 x menegak.
             val ambang = 50.dp.toPx()
             var mula = Offset.Zero
@@ -367,7 +377,7 @@ private fun Kandungan(
                     val dy = akhir.y - mula.y
                     if (abs(dx) > ambang && abs(dx) >= abs(dy) * 1.5f) {
                         // Seret ke kanan = hari sebelum; ke kiri = hari selepas.
-                        if (dx > 0 && dipilih > dari) vm.pilih(tambahHari(dipilih, -1))
+                        if (dx > 0 && dipilih > awal) vm.pilih(tambahHari(dipilih, -1))
                         else if (dx < 0 && dipilih < hariIni) vm.pilih(tambahHari(dipilih, 1))
                     }
                 },
@@ -381,9 +391,8 @@ private fun Kandungan(
         // Solat (akaun baharu), kad sementara dipaparkan; tiada jalan mencipta Solat pada hari uzur.
         val solatAda = susun.firstOrNull { it.jenis == "solat" }
         val solatSementara = Amalan(id = "solat-uzur", nama = stringResource(R.string.status_solat), jenis = "solat", mula = hariIni, susunan = -1)
-        val papar = if (uzurHari == null) nampak
-        else listOfNotNull(solatSementara.takeIf { solatAda == null }) +
-            susun.filter { it.jenis == "solat" || dijadualkan(it, dipilih, hijri, uzur) }
+        // Semua amalan dipaparkan mengikut susunan; yang tidak dijadualkan hari ini dipudarkan, bukan disembunyikan.
+        val papar = listOfNotNull(solatSementara.takeIf { uzurHari != null && solatAda == null }) + susun
         if (nampak.isNotEmpty()) {
             val siapHari = nampak.count { a ->
                 val p = nilai(a, log[a.id] ?: emptyMap(), dipilih, dipilih, hariIni, hijri, uzur).petak[dipilih]
@@ -392,7 +401,7 @@ private fun Kandungan(
             KadRingkasHari(siapHari, nampak.size)
         }
         // Solat yang dikelabukan bukan sebab mesej "tiada jadual" dipaparkan.
-        if (papar.isEmpty()) {
+        if (nampak.isEmpty() && uzurHari == null) {
             Text(stringResource(R.string.jejak_tiada_jadual), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (papar.none { it.jenis == "solat" }) {
@@ -404,9 +413,17 @@ private fun Kandungan(
             val l = log[a.id]?.get(dipilih)
             val ubah = { r: (LogHari?) -> LogHari -> vm.ubah(a.id, dipilih, r) }
             when {
+                pudarPada(a, dipilih, hijri, uzur) -> KadPudar(a)
                 a.jenis == "solat" -> {
                     ButangUzur(storUzur, hariIni, dipilih)
-                    KadSolat(a, l, uzurHari?.jenis) { w -> ubah { togolSolat(it, w) } }
+                    KadSolat(
+                        a, l, uzurHari?.jenis, masa, kini.takeIf { dipilih == hariIni }, boleh = dipilih >= a.mula || uzurHari != null,
+                    ) { w ->
+                        // Web `togolSolat`: waktu yang belum masuk hari ini ditolak dengan mesej; hari lepas dibenarkan.
+                        if (solatBelumMasuk(w, masa, java.time.Instant.now(), dipilih, hariIni)) {
+                            onToast(konteks.getString(R.string.jejak_belum_masuk, konteks.getString(labelWaktuFardu(w))))
+                        } else ubah { togolSolat(it, w) }
+                    }
                     if (hariSelepasUzur(uzur, dipilih) != null) NotaUzur(onBukaQada)
                 }
                 a.jenis == "zikir" -> {
@@ -421,7 +438,9 @@ private fun Kandungan(
                 }
                 adalahQuran(a) -> {
                     val baki = if (dipilih <= hariIni) bakiSebelum(a, log[a.id] ?: emptyMap(), dipilih, hariIni, hijri) else 0
-                    val dilunas = (nilaian[a.id]?.petak?.get(dipilih) as? Petak.Qada)?.dilunas ?: 0
+                    val dilunas = (
+                        nilai(a, log[a.id] ?: emptyMap(), dipilih, dipilih, hariIni, hijri, uzur).petak[dipilih] as? Petak.Qada
+                    )?.dilunas ?: 0
                     KadQuran(
                         a, l, bahasa, baki, dilunas,
                         onUbah = { dlt -> ubah { ubahJumlah(it, dlt) } },
@@ -429,7 +448,7 @@ private fun Kandungan(
                         onSimpanPenanda = { s, y -> vm.simpanPenanda(a.id, s, y) },
                     )
                 }
-                a.jenis == "jadual" -> KadJadual(a, l) { ubah { togolSelesai(it) } }
+                a.jenis == "jadual" -> KadJadual(a, l, syawal = barisSyawal(a, log[a.id] ?: emptyMap(), dipilih, hijri)) { ubah { togolSelesai(it) } }
                 else -> KadSasaran(a, l, bahasa) { dlt -> ubah { ubahJumlah(it, dlt) } }
             }
         }
