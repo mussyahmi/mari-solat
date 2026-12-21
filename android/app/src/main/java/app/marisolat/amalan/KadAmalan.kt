@@ -13,6 +13,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.runtime.key
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import app.marisolat.ui.warnaPembahagi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -99,7 +110,7 @@ internal fun ikonAmalan(a: Amalan): ImageVector = when {
 
 /** Kad putih dengan cip ikon berwarna dan tajuk; setiap amalan ada warnanya sendiri. */
 @Composable
-private fun KadDasar(a: Amalan, subtajuk: String?, content: @Composable () -> Unit) {
+private fun KadDasar(a: Amalan, subtajuk: String?, kanan: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
     val p = LocalPalet.current
     val i = indeksWarna(a)
     app.marisolat.ui.Kad(Modifier.fillMaxWidth(), jarak = 16.dp) {
@@ -116,6 +127,7 @@ private fun KadDasar(a: Amalan, subtajuk: String?, content: @Composable () -> Un
                     Text(subtajuk, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            kanan?.invoke()
         }
         content()
     }
@@ -199,38 +211,208 @@ fun KadSolat(a: Amalan, log: LogHari?, uzur: String? = null, onTogol: (Waktu) ->
     }
 }
 
+/**
+ * Kad Zikir: lima segmen, tanda per zikir (cip), "Tandakan semua" per waktu, dan senarai boleh
+ * diubah terus di sini (web `BarisZikir`). Setiap perubahan disimpan serta-merta.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun KadZikir(a: Amalan, log: LogHari?, onTogol: (Waktu, String) -> Unit) {
+fun KadZikir(
+    a: Amalan, log: LogHari?, hariIni: Boolean, sekarang: String?,
+    onTogol: (Waktu, String) -> Unit,
+    onTulisSlot: (Waktu, List<String>) -> Unit,
+    onSimpanSenarai: (List<ItemZikir>) -> Unit,
+    onBuang: (ItemZikir) -> Unit,
+) {
     val item = a.item.orEmpty()
-    val n = log?.n ?: item.size
-    KadDasar(a, stringResource(R.string.jejak_selepas_setiap)) {
+    val n = item.size
+    val skema = MaterialTheme.colorScheme
+    val warna = if (adalahLalai(a)) skema.primary else LocalPalet.current.w[indeksWarna(a)]
+    var ubah by remember { mutableStateOf(false) }
+    val papar = logPapar(log, n, hariIni)
+    val siap = bilWaktuSiap(log, n, hariIni)
+    val labelUbah = stringResource(R.string.jejak_ubah_senarai)
+    KadDasar(
+        a, stringResource(R.string.jejak_waktu_n, siap),
+        kanan = {
+            Row(
+                Modifier.heightIn(min = 48.dp).clip(CircleShape)
+                    .background(if (ubah) warna else skema.surfaceVariant)
+                    .clickable(role = Role.Button) { ubah = !ubah }
+                    .semantics { contentDescription = labelUbah; selected = ubah }
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                val teks = if (ubah) Color.White else skema.onSurfaceVariant
+                Icon(if (ubah) Icons.Filled.Check else Icons.Filled.Edit, null, Modifier.size(16.dp), tint = teks)
+                if (ubah) Text(stringResource(R.string.jejak_siap_ubah), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = teks)
+            }
+        },
+    ) {
+        if (ubah) {
+            SenaraiUbah(item, warna, onSimpanSenarai, onBuang)
+            return@KadDasar
+        }
+        // Lima segmen, satu bagi setiap waktu: sekali pandang berapa yang tinggal.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            segmenWaktu(papar, n).forEach { sg ->
+                Box(
+                    Modifier.weight(1f).height(8.dp).clip(CircleShape).background(
+                        when (sg) {
+                            Segmen.PENUH -> warna
+                            Segmen.SEPARA -> warna.copy(alpha = 0.4f)
+                            Segmen.KOSONG -> skema.surfaceVariant
+                        },
+                    ),
+                )
+            }
+        }
+        Text(stringResource(R.string.jejak_selepas_setiap), style = MaterialTheme.typography.bodySmall, color = skema.onSurfaceVariant)
         if (item.isEmpty()) return@KadDasar
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             WAKTU_FARDU.forEach { w ->
-                val slot = log?.slot?.get(w.name.lowercase()).orEmpty()
-                val lengkap = slotLengkap(log, w.name.lowercase(), item.size)
+                val kunci = w.name.lowercase()
+                val slot = papar?.slot?.get(kunci).orEmpty()
+                val lengkap = slotLengkap(papar, kunci, n)
+                val namaWaktu = stringResource(labelWaktuFardu(w))
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(Modifier.size(10.dp).clip(CircleShape).background(warnaWaktu(w)))
-                        Text(stringResource(labelWaktuFardu(w)), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                        Text(namaWaktu, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                        if (kunci == sekarang) {
+                            Text(stringResource(R.string.jejak_sekarang), style = MaterialTheme.typography.bodySmall, color = skema.primary)
+                        }
                         Text(
                             stringResource(R.string.jejak_waktu_kira, minOf(slot.size, n), n),
                             style = MaterialTheme.typography.bodySmall.merge(TABULAR), fontWeight = FontWeight.Medium,
-                            color = if (lengkap) warnaWaktu(w) else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (lengkap) warnaWaktu(w) else skema.onSurfaceVariant,
                         )
+                        Spacer(Modifier.weight(1f))
+                        val labelSemua = stringResource(R.string.jejak_tanda_waktu, namaWaktu)
+                        Box(
+                            Modifier.heightIn(min = 48.dp).clip(CircleShape)
+                                .clickable(role = Role.Button) { onTulisSlot(w, if (lengkap) emptyList() else item.map { it.id }) }
+                                .semantics { contentDescription = labelSemua }
+                                .padding(horizontal = 10.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                stringResource(if (lengkap) R.string.jejak_kosongkan else R.string.jejak_tanda_semua),
+                                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = skema.primary,
+                            )
+                        }
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         item.forEach { z ->
                             CipTogol(
                                 z.nama, aktif = z.id in slot,
-                                latarAktif = warnaWaktuLembut(w), teksAktif = MaterialTheme.colorScheme.onSurface,
-                                ikonAktif = warnaWaktu(w), sempadan = MaterialTheme.colorScheme.outlineVariant,
+                                latarAktif = warnaWaktuLembut(w), teksAktif = skema.onSurface,
+                                ikonAktif = warnaWaktu(w), sempadan = skema.outlineVariant,
                                 sempadanAktif = warnaWaktu(w),
                             ) { onTogol(w, z.id) }
                         }
                     }
                 }
+            }
+        }
+        // Jalan pintas untuk menambah zikir: membuka mod ubah terus pada medan tambah.
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape)
+                .border(1.dp, warna.copy(alpha = 0.4f), CircleShape)
+                .clickable(role = Role.Button) { ubah = true },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Icon(Icons.Filled.Add, null, Modifier.size(16.dp), tint = warna)
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.jejak_tambah_zikir), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = warna)
+        }
+    }
+}
+
+/** Mod ubah senarai zikir (web): nama dikemas apabila hilang fokus atau Selesai, naik/turun, buang, tambah. */
+@Composable
+private fun SenaraiUbah(item: List<ItemZikir>, warna: Color, onSimpan: (List<ItemZikir>) -> Unit, onBuang: (ItemZikir) -> Unit) {
+    val skema = MaterialTheme.colorScheme
+    var baru by remember { mutableStateOf("") }
+    val tambah = {
+        val senarai = tambahItem(item, baru)
+        if (senarai !== item) { onSimpan(senarai); baru = "" }
+    }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(skema.surfaceVariant.copy(alpha = 0.5f)).padding(horizontal = 12.dp)) {
+        item.forEachIndexed { i, z ->
+            if (i > 0) Box(Modifier.fillMaxWidth().height1().background(warnaPembahagi()))
+            key(z.id) {
+                var teks by remember(z.nama) { mutableStateOf(z.nama) }
+                val simpanNama = {
+                    val nama = teks.trim()
+                    if (nama.isNotEmpty() && nama != z.nama) onSimpan(namaItem(item, z.id, nama)) else teks = z.nama
+                }
+                val fokus = LocalFocusManager.current
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    var sudahFokus by remember { mutableStateOf(false) }
+                    BasicTextField(
+                        value = teks,
+                        onValueChange = { teks = it.take(60) },
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = skema.onSurface),
+                        cursorBrush = SolidColor(skema.primary),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { fokus.clearFocus() }),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).wrapContentHeight(Alignment.CenterVertically)
+                            .onFocusChanged { f -> if (f.isFocused) sudahFokus = true else if (sudahFokus) { sudahFokus = false; simpanNama() } }
+                            .semantics { contentDescription = z.nama },
+                    )
+                    IkonTindakan(Icons.Filled.ArrowUpward, stringResource(R.string.jejak_naik), aktif = i > 0) { onSimpan(alihItem(item, i, -1)) }
+                    IkonTindakan(Icons.Filled.ArrowDownward, stringResource(R.string.jejak_turun), aktif = i < item.size - 1) { onSimpan(alihItem(item, i, 1)) }
+                    val boleh = bolehBuangItem(item)
+                    val labelBuang = stringResource(R.string.jejak_buang_zikir, z.nama)
+                    Box(
+                        Modifier.alpha(if (boleh) 1f else 0.25f).heightIn(min = 48.dp).clip(CircleShape)
+                            .clickable(enabled = boleh, role = Role.Button) { onBuang(z) }
+                            .semantics { contentDescription = labelBuang }
+                            .padding(horizontal = 10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(stringResource(R.string.borang_buang), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = skema.error)
+                    }
+                }
+            }
+        }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        val petunjuk = stringResource(R.string.jejak_zikir_baru)
+        val labelTambah = stringResource(R.string.jejak_tambah_zikir)
+        BasicTextField(
+            value = baru,
+            onValueChange = { baru = it.take(60) },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = skema.onSurface),
+            cursorBrush = SolidColor(skema.primary),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { tambah() }),
+            modifier = Modifier.weight(1f).semantics { contentDescription = labelTambah },
+            decorationBox = { medan ->
+                Box(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape).background(skema.surfaceVariant).padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (baru.isEmpty()) Text(petunjuk, style = MaterialTheme.typography.bodyMedium, color = skema.onSurfaceVariant.copy(alpha = 0.7f))
+                    medan()
+                }
+            },
+        )
+        val boleh = baru.trim().isNotEmpty()
+        val labelTambah2 = stringResource(R.string.jejak_tambah_zikir)
+        Box(
+            Modifier.size(48.dp).alpha(if (boleh) 1f else 0.4f).clip(CircleShape)
+                .clickable(enabled = boleh, role = Role.Button) { tambah() }
+                .semantics { contentDescription = labelTambah2 },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(warna), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Add, null, Modifier.size(20.dp), tint = Color.White)
             }
         }
     }

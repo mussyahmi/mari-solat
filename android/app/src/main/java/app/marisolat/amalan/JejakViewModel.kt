@@ -78,6 +78,10 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
     private val _gagalSimpan = MutableSharedFlow<Boolean>(extraBufferCapacity = 4)
     val gagalSimpan: SharedFlow<Boolean> = _gagalSimpan.asSharedFlow()
 
+    /** Senarai zikir tidak disimpan (web `gagalUbah`). */
+    private val _gagalUbahSenarai = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
+    val gagalUbahSenarai: SharedFlow<Unit> = _gagalUbahSenarai.asSharedFlow()
+
     private val _ralatMasuk = MutableStateFlow(false)
     val ralatMasuk: StateFlow<Boolean> = _ralatMasuk.asStateFlow()
     private val _masuk = MutableStateFlow(false)
@@ -205,6 +209,65 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
     } catch (e: Exception) {
         Log.w(TAG, "$apa gagal", e)
         false
+    }
+
+    /** Log sebenar [id] pada [tarikh]: tulisan tempatan menindih snapshot pelayan. */
+    private fun logSemasa(id: String, tarikh: String): LogHari? =
+        logEfektif(terkini?.log?.get(id)?.get(tarikh), lokal.value[id to tarikh])
+
+    /**
+     * Web `simpanSenarai`: tulis senarai item pada dokumen amalan; jika [tarikh] ialah hari ini,
+     * rekod hari ini mengikut senarai baharu juga (id yang tinggal, `n` baharu).
+     */
+    fun simpanSenarai(a: Amalan, senarai: List<ItemZikir>, tarikh: String) {
+        val r = repo ?: return
+        viewModelScope.launch {
+            try {
+                r.kemasItem(a.id, senarai)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "senarai zikir gagal", e)
+                _gagalUbahSenarai.tryEmit(Unit)
+                return@launch
+            }
+        }
+        if (tarikh == _hariIni.value) logSelepasSenarai(logSemasa(a.id, tarikh), senarai)?.let { baru -> ubah(a.id, tarikh) { baru } }
+    }
+
+    /** Buang item; pulangkan potret untuk Buat asal. Item terakhir tidak boleh dibuang. */
+    fun buangZikir(a: Amalan, id: String, tarikh: String): PotretBuang? {
+        val senarai = a.item.orEmpty()
+        if (!bolehBuangItem(senarai)) return null
+        val hariIni = tarikh == _hariIni.value
+        val h = buangDenganPotret(senarai, id, logSemasa(a.id, tarikh), hariIni)
+        simpanSenarai(a, h.baru, tarikh)
+        return h.potret
+    }
+
+    /** Buat asal: pulihkan senarai dan tanda hari ini tepat seperti sebelum dibuang. */
+    fun buatAsalBuang(a: Amalan, p: PotretBuang, tarikh: String) {
+        val r = repo ?: return
+        viewModelScope.launch {
+            try {
+                r.kemasItem(a.id, p.senarai)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "buat asal gagal", e)
+                _gagalUbahSenarai.tryEmit(Unit)
+            }
+        }
+        logPulih(p, logSemasa(a.id, tarikh))?.let { baru -> ubah(a.id, tarikh) { baru } }
+    }
+
+    /** Waktu fardu terakhir yang sudah masuk hari ini untuk zon semasa; null jika tiada data. */
+    suspend fun slotKini(): String? {
+        val zon = tetapan.first().zon ?: return null
+        val masa = withContext(Dispatchers.IO) {
+            runCatching { c.storWaktu.hari(zon, LocalDate.parse(_hariIni.value)) }.getOrNull()?.masa
+        }
+        return slotSemasa(masa, java.time.Instant.now())
     }
 
     fun simpanPenanda(id: String, surah: Int, ayat: Int) {

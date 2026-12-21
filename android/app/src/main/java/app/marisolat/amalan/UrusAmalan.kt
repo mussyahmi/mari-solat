@@ -145,3 +145,70 @@ fun alihItem(senarai: List<ItemZikir>, i: Int, arah: Int): List<ItemZikir> {
 }
 
 fun buangItem(senarai: List<ItemZikir>, id: String): List<ItemZikir> = senarai.filter { it.id != id }
+
+/* ── Sunting zikir pada kad Hari ini ───────────────────────────────── */
+
+/** Seperti web: item terakhir tidak boleh dibuang (senarai tidak boleh kosong). */
+fun bolehBuangItem(senarai: List<ItemZikir>): Boolean = senarai.size > 1
+
+/** Keadaan sebelum buang: senarai penuh dan tanda hari ini (null jika bukan hari ini atau tiada tanda). */
+data class PotretBuang(val senarai: List<ItemZikir>, val slot: Map<String, List<String>>?)
+
+data class HasilBuang(val baru: List<ItemZikir>, val potret: PotretBuang)
+
+/** Web `buang`: potret senarai dan tanda hari ini, kemudian buang item. */
+fun buangDenganPotret(senarai: List<ItemZikir>, id: String, logHariIni: LogHari?, hariIni: Boolean): HasilBuang =
+    HasilBuang(buangItem(senarai, id), PotretBuang(senarai, if (hariIni) logHariIni?.slot else null))
+
+/**
+ * Web `simpanSenarai`: rekod hari ini mengikut senarai baharu (id yang tinggal sahaja, `n` baharu).
+ * Null jika hari ini belum ada tanda `slot` (tiada apa untuk ditulis).
+ */
+fun logSelepasSenarai(log: LogHari?, senarai: List<ItemZikir>): LogHari? {
+    val asal = log?.slot ?: return null
+    val slot = SLOT.associateWith { k -> asal[k].orEmpty().filter { id -> senarai.any { it.id == id } } }
+    return log.copy(slot = slot, n = senarai.size)
+}
+
+/** Log untuk Buat asal: tanda hari ini seperti sebelum buang; null jika tiada potret tanda. */
+fun logPulih(p: PotretBuang, hariIni: LogHari?): LogHari? {
+    val slot = p.slot ?: return null
+    return (hariIni ?: LogHari()).copy(slot = slot, n = p.senarai.size)
+}
+
+/** Web `tulisSlot`: semua lima slot ditulis; hanya id yang masih ada dalam [idItem] disimpan. */
+fun tulisSlotZikir(log: LogHari?, slot: String, ids: List<String>, idItem: List<String>): LogHari {
+    val asal = log ?: LogHari()
+    val s = SLOT.associateWith { asal.slot?.get(it).orEmpty() }.toMutableMap()
+    s[slot] = ids.filter { it in idItem }
+    return asal.copy(slot = s, n = idItem.size)
+}
+
+/** Hari ini dinilai dengan senarai semasa; hari lepas kekal dengan `n` yang direkod. */
+fun logPapar(log: LogHari?, n: Int, hariIni: Boolean): LogHari? =
+    if (hariIni && log != null) log.copy(n = n) else log
+
+fun bilWaktuSiap(log: LogHari?, n: Int, hariIni: Boolean): Int {
+    val l = logPapar(log, n, hariIni)
+    return SLOT.count { slotLengkap(l, it, n) }
+}
+
+enum class Segmen { KOSONG, SEPARA, PENUH }
+
+/** Lima segmen, satu bagi setiap waktu; [log] sudah dinilai dengan `n` yang betul. */
+fun segmenWaktu(log: LogHari?, n: Int): List<Segmen> = SLOT.map { s ->
+    when {
+        slotLengkap(log, s, n) -> Segmen.PENUH
+        (log?.slot?.get(s)?.size ?: 0) > 0 -> Segmen.SEPARA
+        else -> Segmen.KOSONG
+    }
+}
+
+/** Solat fardu terakhir yang sudah masuk waktu (web `slotSekarang`); null jika tiada data atau belum Subuh. */
+fun slotSemasa(masa: Map<app.marisolat.solat.Waktu, java.time.Instant>?, kini: java.time.Instant): String? {
+    if (masa == null) return null
+    return SLOT.lastOrNull { s ->
+        val t = masa[app.marisolat.solat.Waktu.valueOf(s.uppercase())] ?: return@lastOrNull false
+        !t.isAfter(kini)
+    }
+}

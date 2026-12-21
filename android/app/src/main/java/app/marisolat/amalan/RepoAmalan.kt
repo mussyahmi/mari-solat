@@ -96,6 +96,11 @@ class RepoAmalan(private val db: FirebaseFirestore, private val uid: String) {
         b.commit().await()
     }
 
+    /** Web `onUbah({ item })`: hanya medan `item` dikemas, medan lain tidak disentuh. */
+    suspend fun kemasItem(id: String, item: List<ItemZikir>) {
+        amalanKoleksi.document(id).update("item", item.map { mapOf("id" to it.id, "nama" to it.nama) }).await()
+    }
+
     suspend fun kemasPenanda(id: String, surah: Int, ayat: Int) {
         amalanKoleksi.document(id).update("penanda", mapOf("surah" to surah, "ayat" to ayat)).await()
     }

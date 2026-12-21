@@ -177,11 +177,11 @@ fun AmalanSaya(
     }
 }
 
-private fun Modifier.height1(): Modifier = this.heightIn(min = 1.dp, max = 1.dp)
+internal fun Modifier.height1(): Modifier = this.heightIn(min = 1.dp, max = 1.dp)
 
 /** Ikon boleh ketik, sasaran 48dp; 25% bila dimatikan (web `disabled:opacity-25`). */
 @Composable
-private fun IkonTindakan(ikon: androidx.compose.ui.graphics.vector.ImageVector, label: String, aktif: Boolean = true, onKlik: () -> Unit) {
+internal fun IkonTindakan(ikon: androidx.compose.ui.graphics.vector.ImageVector, label: String, aktif: Boolean = true, onKlik: () -> Unit) {
     Box(
         Modifier.size(48.dp).clip(CircleShape)
             .clickable(enabled = aktif, role = Role.Button, onClick = onKlik)

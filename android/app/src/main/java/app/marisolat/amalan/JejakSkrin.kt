@@ -15,6 +15,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -158,12 +160,33 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
     val mesejGagalSusun = stringResource(R.string.jejak_gagal_susun)
     val mesejGagalPadam = stringResource(R.string.jejak_gagal_padam)
     val mesejGagal = stringResource(R.string.jejak_gagal_simpan)
+    val mesejGagalUbah = stringResource(R.string.jejak_gagal_ubah)
+    val labelBuatAsal = stringResource(R.string.jejak_buat_asal)
     val mesejGagalPenanda = stringResource(R.string.jejak_gagal_penanda)
     // Toast kaca 3 saat seperti iOS; kegagalan baharu memulakan semula pemasa.
     LaunchedEffect(Unit) {
         vm.gagalSimpan.collectLatest { penanda ->
             val mesej = if (penanda) mesejGagalPenanda else mesejGagal
             withTimeoutOrNull(3000) { snack.showSnackbar(mesej, duration = SnackbarDuration.Indefinite) }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        vm.gagalUbahSenarai.collectLatest {
+            withTimeoutOrNull(3000) { snack.showSnackbar(mesejGagalUbah, duration = SnackbarDuration.Indefinite) }
+        }
+    }
+    // Buang zikir terus, dengan Buat asal dalam toast 5 saat (web `buang`). Apabila toast tamat atau
+    // skrin ditutup, pembuangan kekal.
+    val buangZikir: (Amalan, ItemZikir) -> Unit = { a, z ->
+        val tarikh = dipilih
+        vm.buangZikir(a, z.id, tarikh)?.let { potret ->
+            val mesej = konteks.getString(R.string.jejak_zikir_dibuang, z.nama)
+            snack.currentSnackbarData?.dismiss()
+            skop.launch {
+                val hasil = withTimeoutOrNull(5000) { snack.showSnackbar(mesej, labelBuatAsal, duration = SnackbarDuration.Indefinite) }
+                if (hasil == SnackbarResult.ActionPerformed) vm.buatAsalBuang(a, potret, tarikh)
+            }
         }
     }
 
@@ -205,6 +228,7 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
                     onAlih = { i, arah -> skop.launch { if (!vm.alihAmalan(i, arah)) toast(mesejGagalSusun) } },
                     onUbah = { borang = BorangBuka(it) },
                     onPadam = { sahPadam = it },
+                    onBuangZikir = buangZikir,
                 )
             }
         }
@@ -277,7 +301,10 @@ private fun Kandungan(
     uzur: List<Uzur>, storUzur: StorUzur, onBukaQada: () -> Unit,
     tab: TabJejak, onTab: (TabJejak) -> Unit,
     onAlih: (Int, Int) -> Unit, onUbah: (Amalan) -> Unit, onPadam: (Amalan) -> Unit,
+    onBuangZikir: (Amalan, ItemZikir) -> Unit,
 ) {
+    // Waktu semasa untuk tag "sekarang" pada kad Zikir; hanya hari ini.
+    val slotKini by produceState<String?>(null, hariIni) { value = vm.slotKini() }
     val susun = remember(d.amalan) { susunAmalan(d.amalan) }
     val dari = remember(hariIni) { tambahHari(hariIni, -29) }
 
@@ -382,7 +409,16 @@ private fun Kandungan(
                     KadSolat(a, l, uzurHari?.jenis) { w -> ubah { togolSolat(it, w) } }
                     if (hariSelepasUzur(uzur, dipilih) != null) NotaUzur(onBukaQada)
                 }
-                a.jenis == "zikir" -> KadZikir(a, l) { w, id -> ubah { togolZikir(it, w, id, a.item.orEmpty().map { z -> z.id }) } }
+                a.jenis == "zikir" -> {
+                    val idItem = a.item.orEmpty().map { z -> z.id }
+                    KadZikir(
+                        a, l, hariIni = dipilih == hariIni, sekarang = slotKini.takeIf { dipilih == hariIni },
+                        onTogol = { w, id -> ubah { togolZikir(it, w, id, idItem) } },
+                        onTulisSlot = { w, ids -> ubah { tulisSlotZikir(it, w.name.lowercase(), ids, idItem) } },
+                        onSimpanSenarai = { vm.simpanSenarai(a, it, dipilih) },
+                        onBuang = { z -> onBuangZikir(a, z) },
+                    )
+                }
                 adalahQuran(a) -> {
                     val baki = if (dipilih <= hariIni) bakiSebelum(a, log[a.id] ?: emptyMap(), dipilih, hariIni, hijri) else 0
                     val dilunas = (nilaian[a.id]?.petak?.get(dipilih) as? Petak.Qada)?.dilunas ?: 0

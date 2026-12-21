@@ -548,4 +548,17 @@
     <string name="apa_baru_versi_apl">Versi aplikasi %1$s (%2$s)</string>
     <string name="privasi_kemaskini">Dikemas kini %1$s</string>
     <string name="kembali_tetapan">Kembali ke Tetapan</string>
+    <string name="jejak_waktu_n">%1$d / 5 waktu</string>
+    <string name="jejak_sekarang">sekarang</string>
+    <string name="jejak_kosongkan">Kosongkan</string>
+    <string name="jejak_tanda_semua">Tandakan semua</string>
+    <string name="jejak_ubah_senarai">Ubah senarai zikir</string>
+    <string name="jejak_siap_ubah">Siap</string>
+    <string name="jejak_zikir_baru">Tambah zikir, cth. Selawat 10x</string>
+    <string name="jejak_tambah_zikir">Tambah zikir</string>
+    <string name="jejak_buang_zikir">Buang %1$s</string>
+    <string name="jejak_tanda_waktu">Tandakan semua zikir %1$s</string>
+    <string name="jejak_gagal_ubah">Perubahan tidak disimpan. Senarai kekal seperti tadi. Semak sambungan dan cuba lagi.</string>
+    <string name="jejak_zikir_dibuang">%1$s dibuang</string>
+    <string name="jejak_buat_asal">Buat asal</string>
 </resources>
