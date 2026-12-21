@@ -189,7 +189,7 @@ private fun bukaLaman(k: Context, laluan: String) {
 @Composable
 fun HariIniSkrin(
     bahasa: String, onBukaJejak: () -> Unit, onBukaTetapan: () -> Unit, onBukaPeringatan: () -> Unit,
-    onBukaKategori: () -> Unit, onBukaSepertiga: () -> Unit,
+    onBukaKategori: () -> Unit, onBukaSepertiga: () -> Unit, onBukaIstighfar: (Long) -> Unit,
 ) {
     val konteks = LocalContext.current
     val bekas = (konteks.applicationContext as MariSolatApp).container
@@ -309,9 +309,11 @@ fun HariIniSkrin(
                     }
                 }
             }
-            // Peringatan hari ini (web: selepas Nafas Istighfar, hari ini sahaja): tidak bergantung
+            // Nafas Istighfar dan peringatan hari ini (web: hari ini sahaja): tidak bergantung
             // pada waktu solat, jadi ia dipapar semasa memuat juga, tetapi tidak di atas ralat.
             if (offset == 0 && !(m != null && m.hari == null)) {
+                // Nafas Istighfar (web: sebelum peringatan, hari ini sahaja).
+                app.marisolat.tasbih.BahagianIstighfar(onBuka = onBukaIstighfar, modifier = Modifier.padding(top = 24.dp))
                 app.marisolat.peringatan.PeringatanHariIni(
                     hariIni, bahasa, onLihatSemua = onBukaPeringatan, modifier = Modifier.padding(top = 24.dp),
                 )

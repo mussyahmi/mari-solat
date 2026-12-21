@@ -432,4 +432,46 @@
     <plurals name="baki_jam"><item quantity="one">%d hour</item><item quantity="other">%d hours</item></plurals>
     <plurals name="baki_minit"><item quantity="one">%d minute</item><item quantity="other">%d minutes</item></plurals>
     <plurals name="baki_saat"><item quantity="one">%d second</item><item quantity="other">%d seconds</item></plurals>
+
+    <!-- Tasbih and Istighfar Breathing (phase 2C; same key names as iOS) -->
+    <string name="tasbih_tajuk" translatable="false">Tasbih</string>
+    <string name="tasbih_lede">Tap to count selawat, zikir, or your daily tasbih.</string>
+    <string name="tasbih_bebas">Free</string>
+    <string name="tasbih_kiraan_bebas">Free count</string>
+    <string name="tasbih_tambah">Add to count</string>
+    <string name="tasbih_tolak_satu">Subtract one</string>
+    <string name="tasbih_tolak">Subtract</string>
+    <string name="tasbih_sahkan">Tap again to confirm</string>
+    <string name="tasbih_kosongkan_kiraan">Reset count</string>
+    <string name="tasbih_pasti">Reset count?</string>
+    <string name="tasbih_kosongkan">Reset</string>
+    <string name="tasbih_sasaran">Target</string>
+    <string name="tasbih_baki">Remaining</string>
+    <string name="tasbih_pusingan">Rounds</string>
+    <string name="tasbih_tersimpan">Saved counts</string>
+    <plurals name="tasbih_bil_pusingan"><item quantity="one">%d round</item><item quantity="other">%d rounds</item></plurals>
+    <string name="tasbih_lengkap">Tasbih complete, Alhamdulillah</string>
+    <string name="tasbih_lengkap_huraian">%1$s · round %2$d</string>
+    <string name="tasbih_dikosongkan">Count cleared</string>
+    <string name="istighfar_tajuk">Istighfar Breathing</string>
+    <string name="istighfar_lede">Breathe in slowly, then breathe out while seeking forgiveness. A minute to settle the heart.</string>
+    <string name="istighfar_masuk">Breathe in</string>
+    <string name="istighfar_keluar">Breathe out · Astaghfirullah</string>
+    <string name="istighfar_makna">I seek forgiveness from Allah</string>
+    <string name="istighfar_mula">Start</string>
+    <string name="istighfar_jeda">Pause</string>
+    <string name="istighfar_sambung">Resume</string>
+    <string name="istighfar_henti">Stop</string>
+    <string name="istighfar_ulang">Again</string>
+    <string name="istighfar_saat">%d sec</string>
+    <string name="istighfar_minit">1 min</string>
+    <string name="istighfar_tempoh">Length</string>
+    <string name="istighfar_kiraan">%1$d / %2$d istighfar</string>
+    <string name="istighfar_siap">Done. Alhamdulillah.</string>
+    <string name="istighfar_siap_nota">%d istighfar with calm breathing.</string>
+    <string name="istighfar_sedia">Tap Start, then follow the circle.</string>
+    <string name="istighfar_irama">In 4 sec · out 6 sec</string>
+    <string name="istighfar_seksyen">Istighfar Breathing</string>
+    <string name="istighfar_s30">30 sec</string>
+    <string name="istighfar_m1">1 min</string>
 </resources>

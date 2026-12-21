@@ -84,6 +84,8 @@ sealed interface Tuju {
     data class Ilmu(val halaman: HalamanIlmu) : Tuju
     data object Kategori : Tuju
     data object Sepertiga : Tuju
+    data object Tasbih : Tuju
+    data object Istighfar : Tuju
     data class Laman(val laluan: String) : Tuju
 }
 
@@ -108,8 +110,8 @@ val KUMPULAN_LAGI = listOf(
         R.string.lagi_kump_amalan,
         listOf(
             ItemLagi(R.string.lagi_peringatan, Icons.Outlined.FavoriteBorder, 2, Tuju.Peringatan),
-            ItemLagi(R.string.lagi_tasbih, Icons.Outlined.AutoAwesome, 4, Tuju.Laman("tasbih")),
-            ItemLagi(R.string.lagi_istighfar, Icons.Outlined.Air, 5, Tuju.Laman("istighfar")),
+            ItemLagi(R.string.lagi_tasbih, Icons.Outlined.AutoAwesome, 4, Tuju.Tasbih),
+            ItemLagi(R.string.lagi_istighfar, Icons.Outlined.Air, 5, Tuju.Istighfar),
         ),
     ),
     KumpulanLagi(
@@ -142,7 +144,7 @@ private fun bukaLaman(k: Context, laluan: String) = bukaPautan(k, "$PANGKAL_WEB/
 @Composable
 fun LagiSkrin(
     onTetapan: () -> Unit, onPeringatan: () -> Unit, onIlmu: (HalamanIlmu) -> Unit,
-    onKategori: () -> Unit, onSepertiga: () -> Unit,
+    onKategori: () -> Unit, onSepertiga: () -> Unit, onTasbih: () -> Unit, onIstighfar: () -> Unit,
 ) {
     val konteks = LocalContext.current
     val snack = LocalSnackKaca.current
@@ -211,6 +213,8 @@ fun LagiSkrin(
                                 is Tuju.Ilmu -> onIlmu(t.halaman)
                                 Tuju.Kategori -> onKategori()
                                 Tuju.Sepertiga -> onSepertiga()
+                                Tuju.Tasbih -> onTasbih()
+                                Tuju.Istighfar -> onIstighfar()
                                 is Tuju.Laman -> bukaLaman(konteks, t.laluan)
                             }
                         }

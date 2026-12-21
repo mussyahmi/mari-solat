@@ -438,4 +438,46 @@
     <plurals name="baki_jam"><item quantity="other">%d jam</item></plurals>
     <plurals name="baki_minit"><item quantity="other">%d minit</item></plurals>
     <plurals name="baki_saat"><item quantity="other">%d saat</item></plurals>
+
+    <!-- Tasbih dan Nafas Istighfar (fasa 2C; nama kunci sama dengan iOS) -->
+    <string name="tasbih_tajuk" translatable="false">Tasbih</string>
+    <string name="tasbih_lede">Tekan untuk kira selawat, zikir, atau tasbih harian.</string>
+    <string name="tasbih_bebas">Bebas</string>
+    <string name="tasbih_kiraan_bebas">Kiraan bebas</string>
+    <string name="tasbih_tambah">Tambah kiraan</string>
+    <string name="tasbih_tolak_satu">Tolak satu</string>
+    <string name="tasbih_tolak">Tolak</string>
+    <string name="tasbih_sahkan">Tekan sekali lagi untuk sahkan</string>
+    <string name="tasbih_kosongkan_kiraan">Kosongkan kiraan</string>
+    <string name="tasbih_pasti">Kosongkan kiraan?</string>
+    <string name="tasbih_kosongkan">Kosongkan</string>
+    <string name="tasbih_sasaran">Sasaran</string>
+    <string name="tasbih_baki">Baki</string>
+    <string name="tasbih_pusingan">Pusingan</string>
+    <string name="tasbih_tersimpan">Kiraan tersimpan</string>
+    <plurals name="tasbih_bil_pusingan"><item quantity="other">%d pusingan</item></plurals>
+    <string name="tasbih_lengkap">Tasbih lengkap, Alhamdulillah</string>
+    <string name="tasbih_lengkap_huraian">%1$s · pusingan %2$d</string>
+    <string name="tasbih_dikosongkan">Kiraan dikosongkan</string>
+    <string name="istighfar_tajuk">Nafas Istighfar</string>
+    <string name="istighfar_lede">Tarik nafas perlahan-lahan, kemudian hembus sambil beristighfar. Seminit untuk menenangkan hati.</string>
+    <string name="istighfar_masuk">Tarik nafas</string>
+    <string name="istighfar_keluar">Hembus · Astaghfirullah</string>
+    <string name="istighfar_makna">Aku memohon ampun kepada Allah</string>
+    <string name="istighfar_mula">Mula</string>
+    <string name="istighfar_jeda">Jeda</string>
+    <string name="istighfar_sambung">Sambung</string>
+    <string name="istighfar_henti">Henti</string>
+    <string name="istighfar_ulang">Ulang</string>
+    <string name="istighfar_saat">%d saat</string>
+    <string name="istighfar_minit">1 minit</string>
+    <string name="istighfar_tempoh">Tempoh</string>
+    <string name="istighfar_kiraan">%1$d / %2$d istighfar</string>
+    <string name="istighfar_siap">Selesai. Alhamdulillah.</string>
+    <string name="istighfar_siap_nota">%d kali istighfar dengan nafas yang tenang.</string>
+    <string name="istighfar_sedia">Tekan Mula, kemudian ikut bulatan.</string>
+    <string name="istighfar_irama">Tarik 4 saat · hembus 6 saat</string>
+    <string name="istighfar_seksyen">Nafas Istighfar</string>
+    <string name="istighfar_s30">30 saat</string>
+    <string name="istighfar_m1">1 minit</string>
 </resources>

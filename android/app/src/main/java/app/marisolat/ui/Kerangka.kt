@@ -108,6 +108,10 @@ import app.marisolat.ilmu.SyaratSahSkrin
 import app.marisolat.ilmu.SyaratWajibSkrin
 import app.marisolat.lagi.HalamanIlmu
 import app.marisolat.lagi.LagiSkrin
+import app.marisolat.tasbih.IstighfarSkrin
+import app.marisolat.tasbih.TasbihSkrin
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import app.marisolat.waktu.KategoriSkrin
 import app.marisolat.waktu.SepertigaSkrin
 import app.marisolat.qada.QadaSkrin
@@ -159,14 +163,20 @@ private const val LALUAN_SYARAT_SAH = "lagi/syarat-sah-solat"
 private const val LALUAN_PEMBATAL = "lagi/pembatal-solat"
 private const val LALUAN_WAKTU_KATEGORI = "lagi/waktu-kategori"
 private const val LALUAN_WAKTU_SEPERTIGA = "lagi/waktu-sepertiga"
+private const val LALUAN_TASBIH = "lagi/tasbih"
+private const val LALUAN_ISTIGHFAR = "lagi/istighfar?t={t}"
+private fun laluanIstighfarLagi(ms: Long) = "lagi/istighfar?t=$ms"
 
 /** Halaman waktu yang dibuka dari cip kad langit Hari ini, di atas tab Hari ini (seperti Peringatan). */
 private const val LALUAN_HARI_KATEGORI = "hari-ini/waktu-kategori"
 private const val LALUAN_HARI_SEPERTIGA = "hari-ini/waktu-sepertiga"
+private const val LALUAN_HARI_ISTIGHFAR = "hari-ini/istighfar?t={t}"
+private fun laluanIstighfarHari(ms: Long) = "hari-ini/istighfar?t=$ms"
 
 /** Halaman yang ditolak di atas tab Hari ini (Peringatan dan dua halaman waktu). */
 private fun halamanHariIni(laluan: String?) =
-    laluan == LALUAN_PERINGATAN || laluan == LALUAN_HARI_KATEGORI || laluan == LALUAN_HARI_SEPERTIGA
+    laluan == LALUAN_PERINGATAN || laluan == LALUAN_HARI_KATEGORI || laluan == LALUAN_HARI_SEPERTIGA ||
+        laluan?.startsWith("hari-ini/istighfar") == true
 
 /** Tab yang memiliki [laluan], termasuk halaman yang ditolak di atasnya. */
 private fun tabUntuk(laluan: String?): Tab? = when {
@@ -320,6 +330,7 @@ fun Kerangka() {
                                     onBukaPeringatan = { nav.navigate(LALUAN_PERINGATAN) { launchSingleTop = true } },
                                     onBukaKategori = { nav.navigate(LALUAN_HARI_KATEGORI) { launchSingleTop = true } },
                                     onBukaSepertiga = { nav.navigate(LALUAN_HARI_SEPERTIGA) { launchSingleTop = true } },
+                                    onBukaIstighfar = { nav.navigate(laluanIstighfarHari(it)) { launchSingleTop = true } },
                                 )
                             }
                             // Peringatan dibuka dari Hari ini, di atas tab itu (bar kekal pada Hari ini).
@@ -346,6 +357,8 @@ fun Kerangka() {
                                     },
                                     onKategori = { nav.navigate(LALUAN_WAKTU_KATEGORI) { launchSingleTop = true } },
                                     onSepertiga = { nav.navigate(LALUAN_WAKTU_SEPERTIGA) { launchSingleTop = true } },
+                                    onTasbih = { nav.navigate(LALUAN_TASBIH) { launchSingleTop = true } },
+                                    onIstighfar = { nav.navigate(laluanIstighfarLagi(60_000L)) { launchSingleTop = true } },
                                 )
                             }
                             // Empat halaman ilmu natif dari Lagi, di atas tab itu (bar kekal pada Lagi).
@@ -375,6 +388,22 @@ fun Kerangka() {
                                     onKembali = { nav.popBackStack() }, onTetapan = { nav.navigate(LALUAN_TETAPAN) { launchSingleTop = true } },
                                     labelKembali = R.string.tab_hari_ini, keteranganKembali = R.string.peringatan_kembali,
                                 )
+                            }
+                            // Tasbih dan Nafas Istighfar natif. Kad Hari ini membuka Istighfar dengan tempoh dipilih (?t=ms).
+                            ilmu(LALUAN_TASBIH) { TasbihSkrin(onKembali = { nav.popBackStack() }) }
+                            val argT = listOf(navArgument("t") { type = NavType.LongType; defaultValue = 60_000L })
+                            composable(LALUAN_ISTIGHFAR, argT) { e ->
+                                CompositionLocalProvider(LocalLaluanSkrin provides LALUAN_ISTIGHFAR) {
+                                    IstighfarSkrin(e.arguments?.getLong("t") ?: 60_000L, onKembali = { nav.popBackStack() })
+                                }
+                            }
+                            composable(LALUAN_HARI_ISTIGHFAR, argT) { e ->
+                                CompositionLocalProvider(LocalLaluanSkrin provides LALUAN_HARI_ISTIGHFAR) {
+                                    IstighfarSkrin(
+                                        e.arguments?.getLong("t") ?: 60_000L, onKembali = { nav.popBackStack() },
+                                        labelKembali = R.string.tab_hari_ini, keteranganKembali = R.string.peringatan_kembali,
+                                    )
+                                }
                             }
                             // Tetapan dan Peringatan dari Lagi, di atas tab itu (bar kekal pada Lagi).
                             composable(LALUAN_TETAPAN) {
