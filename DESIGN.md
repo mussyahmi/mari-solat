@@ -75,7 +75,8 @@ A new screen states its question before it is designed.
 - Three clients: web (Next.js), Android (Compose) and iOS (SwiftUI). **They must look and behave the same.**
 - **iOS is the reference.** If mobile and web differ, the web follows mobile. If Android and iOS differ, both follow iOS.
 - Make every UI change on all three at the same time, in the same piece of work.
-- **Navigation: the apps follow the website.** Phone tab bar Hari ini · Ibadah · Qada · Kiblat · Lagi on all three; Lagi lists the `lib/nav.ts` groups in order, then Cari masjid, Beri maklum balas, version. (Owner decision, 15 Dec 2026; exception to iOS-as-reference.)
+- **Navigation: the apps follow the website.** Phone tab bar Hari ini · Ibadah · Qada · Kiblat · Lagi on all three; Lagi lists the `lib/nav.ts` groups in order, then Cari masjid, Beri maklum balas, What's new. (Owner decision, 15 Dec 2026; exception to iOS-as-reference.)
+- **Top bar: logo on the left, account avatar on the right, nothing else** on all three (desktop web adds the ☰ menu before the avatar). Language and light/dark live only in Settings: they are set once. The apps' Lagi footer shows "What's new" with no version number (the website keeps its version, which is the list's own). (Owner decision, 21 Dec 2026.)
 - Allowed differences, and only these:
   - Native controls where the platform has its own (date pickers, switches, share sheet).
   - Glass rendering (see section 7).

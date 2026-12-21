@@ -3,8 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useTheme } from 'next-themes';
-import { Loader2Icon, MenuIcon, Moon, Sun } from 'lucide-react';
+import { MenuIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -25,24 +24,17 @@ import ScrollableNav from '@/components/ScrollableNav';
 import ButangAkaun from '@/components/ButangAkaun';
 import { ID_KANDUNGAN, PERISTIWA_BUKA_MENU, PERISTIWA_KEADAAN_MENU } from '@/components/BarBawah';
 import { APP_VERSION } from '@/lib/version';
-import { useBahasa, useTeks } from '@/components/BahasaProvider';
-import { KOD_BAHASA } from '@/lib/bahasa';
+import { useTeks } from '@/components/BahasaProvider';
 import { cn } from '@/lib/utils';
 
 const ms = {
   bukaMenu: 'Buka menu',
   huraian: 'MariSolat: waktu solat Malaysia',
-  keCerah: 'Tukar ke tema cerah',
-  keGelap: 'Tukar ke tema gelap',
-  tukarBahasa: 'Switch to English',
   apaBaru: 'Apa yang baru',
 };
 const en: typeof ms = {
   bukaMenu: 'Open menu',
   huraian: 'MariSolat: Malaysian prayer times',
-  keCerah: 'Switch to light theme',
-  keGelap: 'Switch to dark theme',
-  tukarBahasa: 'Tukar ke Bahasa Melayu',
   apaBaru: "What's new",
 };
 const TEKS = { ms, en };
@@ -55,13 +47,8 @@ const TEKS = { ms, en };
  * AppShell boleh memberi ruang atas yang tepat.
  */
 export default function Header() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
   const [laciBuka, setLaciBuka] = useState(false);
-  const { bahasa, tukar } = useBahasa();
   const t = useTeks(TEKS);
-
-  useEffect(() => setMounted(true), []);
 
   const pathname = usePathname();
   const kepalaRef = useRef<HTMLElement>(null);
@@ -158,40 +145,8 @@ export default function Header() {
         </SheetContent>
       </Sheet>
 
-      {/* Menunjukkan bahasa yang akan ditukar ke, bukan yang aktif — label
-          ialah tindakan, sama seperti ikon tema di sebelahnya. */}
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => tukar(bahasa === 'ms' ? 'en' : 'ms')}
-        aria-label={t.tukarBahasa}
-        className="sentuh text-xs font-semibold tracking-wide"
-      >
-        {KOD_BAHASA[bahasa === 'ms' ? 'en' : 'ms']}
-      </Button>
-
-      {!mounted ? (
-        <Button variant="ghost" size="sm" aria-hidden>
-          <Loader2Icon className="animate-spin" />
-        </Button>
-      ) : (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-          aria-label={resolvedTheme === 'dark' ? t.keCerah : t.keGelap}
-          className="sentuh"
-        >
-          {resolvedTheme === 'dark' ? <Sun /> : <Moon />}
-        </Button>
-      )}
-
-      {/* Avatar di sudut, bukan di antara dua ikon monokrom: ia satu-satunya
-          elemen berwarna penuh di sini, jadi menyelitkannya di tengah
-          menjadikannya sauh visual kepala dan memisahkan dua ikon yang
-          sepatutnya berkumpul. Togol tema juga berpindah keluar dari sudut —
-          ia ditetapkan sekali sahaja seumur hidup, jadi ia tidak sepatutnya
-          memiliki slot paling mudah dicapai. */}
+      {/* Bahasa dan mod cerah/gelap hanya di Tetapan (21 Dis 2026): ia ditetapkan
+          sekali sahaja, jadi kepala hanya memegang logo dan avatar akaun. */}
       <span className="ml-1">
         <ButangAkaun />
       </span>
