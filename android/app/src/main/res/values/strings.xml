@@ -174,10 +174,7 @@
         <item quantity="one">%1$d minit</item>
         <item quantity="other">%1$d minit</item>
     </plurals>
-    <string name="kepala_ke_cerah">Tukar ke tema cerah</string>
-    <string name="kepala_ke_gelap">Tukar ke tema gelap</string>
     <string name="kepala_akaun">Akaun</string>
-    <string name="kepala_tukar_bahasa">Switch to English</string>
     <string name="tetapan_lede">Zon menentukan setiap waktu yang dipaparkan dalam aplikasi ini.</string>
     <string name="tetapan_zon_anda">Zon anda</string>
     <string name="tetapan_mengesan">Mengesan…</string>

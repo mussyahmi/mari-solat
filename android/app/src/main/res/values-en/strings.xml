@@ -169,10 +169,7 @@
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
     </plurals>
-    <string name="kepala_ke_cerah">Switch to light theme</string>
-    <string name="kepala_ke_gelap">Switch to dark theme</string>
     <string name="kepala_akaun">Account</string>
-    <string name="kepala_tukar_bahasa">Tukar ke Bahasa Melayu</string>
     <string name="tetapan_lede">Your zone sets every prayer time shown in this app.</string>
     <string name="tetapan_zon_anda">Your zone</string>
     <string name="tetapan_mengesan">Detecting…</string>

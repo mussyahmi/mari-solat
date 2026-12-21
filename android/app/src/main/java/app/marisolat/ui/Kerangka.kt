@@ -478,12 +478,8 @@ fun Kerangka() {
 
             // Bar atas: biasa di bahagian paling atas, kaca sebaik sahaja kandungan ditatal di bawahnya.
             Kepala(
-                bahasa = t.bahasa,
-                gelap = gelap,
                 kaca = keadaanKepala.ditatal(laluanSemasa),
                 latar = latarKaca,
-                onBahasa = { skop.launch { bekas.tetapan.ubah { it.copy(bahasa = if (t.bahasa == "ms") "en" else "ms") } } },
-                onTema = { skop.launch { bekas.tetapan.ubah { it.copy(gelap = !gelap) } } },
                 onAkaun = {
                     if (pengguna == null) {
                         aktiviti?.let { a ->
@@ -570,17 +566,13 @@ fun Kerangka() {
 }
 
 /**
- * Kepala web (components/Header.tsx): logo dan "Mari:Solat", kemudian togol bahasa (label
- * ialah bahasa sasaran), togol tema dan butang akaun di sudut.
+ * Kepala web (components/Header.tsx): logo dan "Mari:Solat" di kiri, butang akaun di kanan. Bahasa dan
+ * tema hanya di Tetapan (DESIGN.md §2, Top bar).
  */
 @Composable
 private fun Kepala(
-    bahasa: String,
-    gelap: Boolean,
     kaca: Boolean,
     latar: LatarKaca,
-    onBahasa: () -> Unit,
-    onTema: () -> Unit,
     onAkaun: () -> Unit,
     onLogo: () -> Unit,
     modifier: Modifier = Modifier,
@@ -613,18 +605,14 @@ private fun Kepala(
             )
         }
         Box(Modifier.fillMaxWidth().statusBarsPadding()) {
-            KandunganKepala(bahasa, gelap, pengguna, onBahasa, onTema, onAkaun, onLogo)
+            KandunganKepala(pengguna, onAkaun, onLogo)
         }
     }
 }
 
 @Composable
 private fun KandunganKepala(
-    bahasa: String,
-    gelap: Boolean,
     pengguna: com.google.firebase.auth.FirebaseUser?,
-    onBahasa: () -> Unit,
-    onTema: () -> Unit,
     onAkaun: () -> Unit,
     onLogo: () -> Unit,
 ) {
@@ -652,21 +640,6 @@ private fun KandunganKepala(
             )
         }
         Spacer(Modifier.weight(1f))
-        val labelBahasa = stringResource(R.string.kepala_tukar_bahasa)
-        TextButton(onClick = onBahasa, modifier = Modifier.semantics { contentDescription = labelBahasa }) {
-            Text(
-                if (bahasa == "ms") "EN" else "BM",
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp),
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        IconButton(onClick = onTema) {
-            Icon(
-                if (gelap) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                contentDescription = stringResource(if (gelap) R.string.kepala_ke_cerah else R.string.kepala_ke_gelap),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
-        }
         val u = pengguna
         IconButton(onClick = onAkaun) {
             val huruf = (u?.displayName ?: u?.email)?.trim()?.firstOrNull()?.uppercaseChar()
