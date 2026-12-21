@@ -10,6 +10,8 @@ import {
 } from '@/lib/amalan';
 import { ILMU } from '@/lib/ilmu';
 import { PRESETS } from '@/lib/tasbih';
+import { CHANGELOG } from '@/lib/changelog';
+import { DASAR_PRIVASI, EMEL_PRIVASI, PRIVASI_BERKUAT } from '@/lib/privasi';
 import { parseTime, type WaktuSolat } from '@/lib/solat';
 import { julatKategori, kategoriPada, KATEGORI, sepertigaMalam, senaraiJulat } from '@/lib/kategori';
 import {
@@ -343,6 +345,15 @@ for (const fail of [
   'ios/MariSolat/Resources/tasbih.json',
   'android/app/src/main/assets/tasbih.json',
 ]) tulis(fail, isiTasbih);
+
+// Apa yang baru (salinan terbina; aplikasi memuat yang terkini dari /changelog.json) dan
+// kandungan Dasar privasi, untuk kedua-dua aplikasi. Fungsi (kemaskini) tidak disiri.
+const isiApaBaru = JSON.stringify({ entri: CHANGELOG }, null, 2) + '\n';
+const isiPrivasi = JSON.stringify({ berkuat: PRIVASI_BERKUAT, emel: EMEL_PRIVASI, ...DASAR_PRIVASI }, null, 2) + '\n';
+for (const folder of ['ios/MariSolat/Resources', 'android/app/src/main/assets']) {
+  tulis(`${folder}/changelog.json`, isiApaBaru);
+  tulis(`${folder}/privasi.json`, isiPrivasi);
+}
 
 if (SEMAK) {
   if (lapuk.length) {
