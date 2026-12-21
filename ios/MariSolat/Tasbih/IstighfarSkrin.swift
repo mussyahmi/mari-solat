@@ -41,6 +41,9 @@ struct IstighfarSkrin: View {
     @State private var keadaan = KeadaanNafas.sedia
     @State private var berlalu = 0.0
     @State private var asas = 0.0
+    /// Garis pusat bulatan: 288 jika ruang cukup, mengecil ke 200 supaya seluruh skrin muat.
+    @State private var garis: CGFloat = 288
+    @State private var lebihan: CGFloat = 0
     @State private var mulaPada = ContinuousClock.now
 
     /// `tempoh` ialah panjang awal dalam saat (30 atau 60).
@@ -51,8 +54,12 @@ struct IstighfarSkrin: View {
     }
 
     var body: some View {
-        RangkaTasbih(tajuk: T.teks("istighfar_tajuk"), lede: T.teks("istighfar_lede"), kembali: kembali, onTutup: onTutup) {
+        RangkaTasbih(tajuk: T.teks("istighfar_tajuk"), lede: T.teks("istighfar_lede"), kembali: kembali, onTutup: onTutup, lebihan: $lebihan) {
             isi
+        }
+        .onChange(of: lebihan) { _, l in
+            let baru = min(max(garis + l, 200), 288)
+            if abs(baru - garis) > 0.5 { garis = baru }
         }
         // Sentiasa baca jam sebenar semasa berjalan; berhenti sendiri bila keluar daripada "jalan".
         .task(id: keadaan) {
@@ -97,7 +104,7 @@ struct IstighfarSkrin: View {
             .accessibilityHidden(keadaan != .sedia)
 
             ZStack {
-                BolaNafas(garis: 288, skala: skala)
+                BolaNafas(garis: garis, skala: skala)
                 VStack(spacing: 8) {
                     if aktif {
                         Text(T.teks(fasa == .masuk ? "istighfar_masuk" : "istighfar_keluar"))
@@ -114,9 +121,14 @@ struct IstighfarSkrin: View {
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 32)
-                .frame(width: 288, height: 288)
+                .frame(width: garis, height: garis)
             }
-            .padding(.vertical, 40)
+            .contentShape(Circle())
+            .onTapGesture(perform: utama)
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(T.teks(labelUtama))
+            .padding(.vertical, 24)
 
             // Kemajuan: satu titik bagi setiap istighfar.
             HStack(spacing: 8) {
@@ -175,6 +187,24 @@ struct IstighfarSkrin: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+    }
+
+    private var labelUtama: String {
+        switch keadaan {
+        case .sedia: "istighfar_mula"
+        case .jalan: "istighfar_jeda"
+        case .jeda: "istighfar_sambung"
+        case .siap: "istighfar_ulang"
+        }
+    }
+
+    /// Ketikan pada bulatan: tindakan utama keadaan semasa.
+    private func utama() {
+        switch keadaan {
+        case .sedia, .siap: mula()
+        case .jalan: jeda()
+        case .jeda: sambung()
+        }
     }
 
     private func saat(_ d: Duration) -> Double {

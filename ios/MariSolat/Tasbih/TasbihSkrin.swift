@@ -19,7 +19,12 @@ struct RangkaTasbih<Isi: View>: View {
     let lede: String
     let kembali: String
     let onTutup: () -> Void
+    /// Ruang menegak yang berbaki (negatif jika kandungan melebihi paparan), dilaporkan supaya
+    /// skrin boleh mengecilkan bahagian yang boleh dikecilkan.
+    var lebihan: Binding<CGFloat>?
     @ViewBuilder var isi: () -> Isi
+    @State private var paparan: CGFloat = 0
+    @State private var kandungan: CGFloat = 0
 
     var body: some View {
         SkrolTab {
@@ -37,7 +42,24 @@ struct RangkaTasbih<Isi: View>: View {
                     .padding(.bottom, -16)
                 isi()
             }
+            .background {
+                GeometryReader { g in
+                    Color.clear
+                        .onAppear { kandungan = g.size.height }
+                        .onChange(of: g.size.height) { _, h in kandungan = h }
+                }
+            }
         }
+        .background {
+            GeometryReader { g in
+                Color.clear
+                    .onAppear { paparan = g.size.height }
+                    .onChange(of: g.size.height) { _, h in paparan = h }
+            }
+        }
+        // 24 = jarak atas (8) dan bawah (16) SkrolTab.
+        .onChange(of: paparan - kandungan - 24) { _, l in lebihan?.wrappedValue = l }
+        .onChange(of: kandungan) { _, _ in lebihan?.wrappedValue = paparan - kandungan - 24 }
         .simultaneousGesture(
             DragGesture(minimumDistance: 20).onEnded { g in
                 if g.startLocation.x < 32 && g.translation.width > 80 && abs(g.translation.height) < 60 { onTutup() }
