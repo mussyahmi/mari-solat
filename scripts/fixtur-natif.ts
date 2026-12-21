@@ -9,6 +9,7 @@ import {
   type Amalan, type LogTahun, type Nilaian,
 } from '@/lib/amalan';
 import { ILMU } from '@/lib/ilmu';
+import { PRESETS } from '@/lib/tasbih';
 import { parseTime, type WaktuSolat } from '@/lib/solat';
 import { julatKategori, kategoriPada, KATEGORI, sepertigaMalam, senaraiJulat } from '@/lib/kategori';
 import {
@@ -335,6 +336,13 @@ for (const fail of [
   'ios/MariSolat/Resources/ilmu.json',
   'android/app/src/main/assets/ilmu.json',
 ]) tulis(fail, isiIlmu);
+
+// Senarai zikir Tasbih (lib/tasbih.ts) untuk kedua-dua aplikasi.
+const isiTasbih = JSON.stringify({ presets: PRESETS }, null, 2) + '\n';
+for (const fail of [
+  'ios/MariSolat/Resources/tasbih.json',
+  'android/app/src/main/assets/tasbih.json',
+]) tulis(fail, isiTasbih);
 
 if (SEMAK) {
   if (lapuk.length) {
