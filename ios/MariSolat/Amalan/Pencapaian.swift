@@ -32,10 +32,10 @@ struct Pencapaian: View {
             jubin(semua: semua, nilaian: nilaian.map(\.petak)).padding(.top, 20)
             let barisSemua = barisData(semua: semua, nilaian: nilaian)
             if paparan == .tahun {
-                tahun(barisSemua, dari: dari, hingga: hingga).padding(.top, 20)
+                tahun(barisSemua, dari: dari, hingga: hingga, awalRekod: awalRekod).padding(.top, 20)
             } else {
                 Kad {
-                    MatriksAmalan(baris: barisSemua, dari: dari, hingga: hingga, hariIni: hariIni,
+                    MatriksAmalan(baris: barisSemua, dari: dari, hingga: hingga, hariIni: hariIni, awalRekod: awalRekod,
                                   dipilih: dipilih, bahasa: bahasa, onPilih: onPilih)
                     Legenda().padding(.top, 20)
                 }
@@ -50,7 +50,7 @@ struct Pencapaian: View {
         let suis = PilSegmen(pilihan: [(Paparan.minggu, T.teks("jejak_paparan_minggu")),
                                        (Paparan.bulan, T.teks("jejak_paparan_bulan")),
                                        (Paparan.tahun, T.teks("jejak_paparan_tahun"))],
-                             terpilih: paparan) { p in paparan = p; anjakan = 0 }
+                             terpilih: paparan, teksAksenGelap: true) { p in paparan = p; anjakan = 0 }
         let tajuk = Text(T.teks("jejak_pencapaian")).paparan(24).accessibilityAddTraits(.isHeader)
         return ViewThatFits(in: .horizontal) {
             HStack { tajuk; Spacer(minLength: 16); suis }
@@ -137,12 +137,12 @@ struct Pencapaian: View {
 
     // MARK: Tahun
 
-    private func tahun(_ baris: [BarisMatriks], dari: String, hingga: String) -> some View {
+    private func tahun(_ baris: [BarisMatriks], dari: String, hingga: String, awalRekod: String) -> some View {
         Kad(padding: 0) {
             ForEach(Array(baris.enumerated()), id: \.element.id) { i, b in
                 VStack(alignment: .leading, spacing: 12) {
                     tajukBaris(b)
-                    GridTahun(dari: dari, hingga: hingga, petak: b.petak, hariIni: hariIni, dipilih: dipilih,
+                    GridTahun(dari: dari, hingga: hingga, petak: b.petak, hariIni: hariIni, awalRekod: awalRekod, dipilih: dipilih,
                               bahasa: bahasa, onPilih: onPilih)
                 }
                 .padding(.horizontal, 20).padding(.vertical, 20)
@@ -155,7 +155,6 @@ struct Pencapaian: View {
         let nama = HStack(spacing: 4) {
             Button { b.onUbah?() } label: {
                 HStack(spacing: 6) {
-                    if let w = b.warna { Circle().fill(Palet.w[w]).frame(width: 8, height: 8) }
                     Text(b.nama).font(Fon.jakarta(b.utama ? 18 : 16, 500)).foregroundStyle(tema.onSurface)
                         .multilineTextAlignment(.leading)
                 }

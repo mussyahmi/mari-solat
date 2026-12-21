@@ -53,6 +53,7 @@ struct GridTahun: View {
     let hingga: String
     let petak: [String: Petak]
     let hariIni: String
+    let awalRekod: String
     let dipilih: String
     let bahasa: String
     let onPilih: (String) -> Void
@@ -73,9 +74,10 @@ struct GridTahun: View {
                             .frame(height: 12)
                     }
                 }
-                .padding(.trailing, 1)
+                .padding(.trailing, 4)
                 ForEach(minggu, id: \.first) { m in
                     VStack(spacing: 3) { ForEach(m, id: \.self) { petakHari($0) } }
+                        .zIndex(m.contains(dipilih) ? 1 : 0)
                 }
             }
             .padding(4)
@@ -87,7 +89,7 @@ struct GridTahun: View {
         if s < dari || s > hingga {
             Color.clear.frame(width: 12, height: 12)
         } else {
-            let boleh = s <= hariIni
+            let boleh = s <= hariIni && s >= awalRekod
             let pilih = s == dipilih
             Button { onPilih(s) } label: {
                 Color.clear.frame(width: 12, height: 12)
@@ -99,6 +101,7 @@ struct GridTahun: View {
             .disabled(!boleh)
             .accessibilityLabel(teksTarikhPenuh(s))
             .accessibilityAddTraits(pilih ? .isSelected : [])
+            .zIndex(pilih ? 1 : 0)
         }
     }
 

@@ -24,6 +24,7 @@ struct MatriksAmalan: View {
     let dari: String
     let hingga: String
     let hariIni: String
+    let awalRekod: String
     let dipilih: String
     let bahasa: String
     let onPilih: (String) -> Void
@@ -37,7 +38,7 @@ struct MatriksAmalan: View {
                 Color.clear.frame(height: Self.tinggiBaris)
                 ForEach(baris) { lajurNama($0) }
             }
-            .frame(width: 128, alignment: .leading)
+            .frame(width: 116, alignment: .leading)
             .padding(.trailing, 12)
             tatal(hari)
         }
@@ -46,33 +47,34 @@ struct MatriksAmalan: View {
     // MARK: Lajur nama
 
     private func lajurNama(_ b: BarisMatriks) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 4) {
-                Button { b.onUbah?() } label: {
+        HStack(spacing: 4) {
+            Button { b.onUbah?() } label: {
+                VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         if let w = b.warna { Circle().fill(Palet.w[w]).frame(width: 8, height: 8) }
                         Text(b.nama).font(Fon.jakarta(14, b.utama ? 600 : 400)).lineLimit(1)
                             .foregroundStyle(b.utama ? tema.onSurface : tema.onSurface.opacity(0.8))
                         Spacer(minLength: 0)
                     }
-                    // Kawasan sentuh dilanjutkan ke 44 menegak tanpa mengubah susun atur.
-                    .contentShape(Rectangle().inset(by: -2))
+                    if let r = b.ringkasan {
+                        r.font(Fon.jakarta(11)).monospacedDigit().foregroundStyle(tema.onSurfaceVariant.opacity(0.8)).lineLimit(1)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // Kawasan sentuh 44 menegak meliputi nama dan ringkasan, tanpa mengubah susun atur 40.
+                .background { Color.clear.frame(height: 44).contentShape(Rectangle()) }
+            }
+            .buttonStyle(.plain)
+            .disabled(b.onUbah == nil)
+            .accessibilityLabel(b.nama)
+            if let padam = b.onPadam {
+                Button(action: padam) {
+                    Text(T.teks("jejak_padam")).font(Fon.jakarta(12, 600)).foregroundStyle(tema.error)
+                        .padding(.horizontal, 4)
+                        .background { Color.clear.frame(width: 44, height: 44).contentShape(Rectangle()) }
                 }
                 .buttonStyle(.plain)
-                .disabled(b.onUbah == nil)
-                .accessibilityLabel(b.nama)
-                if let padam = b.onPadam {
-                    Button(action: padam) {
-                        Text(T.teks("jejak_padam")).font(Fon.jakarta(12, 600)).foregroundStyle(tema.error)
-                            .padding(.horizontal, 4)
-                            .background { Color.clear.frame(width: 44, height: 44).contentShape(Rectangle()) }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(b.labelPadam)
-                }
-            }
-            if let r = b.ringkasan {
-                r.font(Fon.jakarta(11)).monospacedDigit().foregroundStyle(tema.onSurfaceVariant.opacity(0.8)).lineLimit(1)
+                .accessibilityLabel(b.labelPadam)
             }
         }
         .frame(height: Self.tinggiBaris, alignment: .center)
@@ -143,7 +145,7 @@ struct MatriksAmalan: View {
             Color.clear.frame(width: 28, height: 28).gayaPetak(b.petak[s], sudut: 6)
         }
         .buttonStyle(.plain)
-        .disabled(s > hariIni)
+        .disabled(s > hariIni || s < awalRekod)
         .accessibilityLabel("\(b.nama) · \(teksTarikhPenuh(s))")
         .accessibilityAddTraits(pilih ? .isSelected : [])
     }
