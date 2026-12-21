@@ -562,4 +562,27 @@
     <string name="jejak_gagal_ubah_senarai">Your change wasn\'t saved. The list stays as it was. Check your connection and try again.</string>
     <string name="jejak_zikir_dibuang">%1$s removed</string>
     <string name="jejak_buat_asal">Undo</string>
+    <!-- Pencapaian (Overview), copied from the web `ms`/`en` -->
+    <string name="jejak_pencapaian">Overview</string>
+    <string name="jejak_paparan_minggu">Week</string>
+    <string name="jejak_paparan_bulan">Month</string>
+    <string name="jejak_paparan_tahun">Year</string>
+    <string name="jejak_julat_sebelum">Previous</string>
+    <string name="jejak_julat_selepas">Next</string>
+    <string name="jejak_keseluruhan">Overall</string>
+    <string name="jejak_belum_rekod">No records yet</string>
+    <string name="jejak_stat_hari_lengkap">days with every practice done</string>
+    <string name="jejak_stat_kadar">of practices kept</string>
+    <string name="jejak_stat_baki">%1$s owed</string>
+    <string name="jejak_ringkas">%1$d / %2$d days</string>
+    <string name="jejak_ringkas_streak">%1$d in a row</string>
+    <string name="jejak_legenda_lengkap">Complete</string>
+    <string name="jejak_legenda_sebahagian">Partial</string>
+    <string name="jejak_legenda_qada">Day that cleared a backlog</string>
+    <string name="jejak_legenda_terlepas">Missed</string>
+    <string name="jejak_legenda_belum">Not yet</string>
+    <string name="jejak_legenda_tiada">Not scheduled</string>
+    <string-array name="jejak_hari_pendek">
+        <item>Sun</item><item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item>
+    </string-array>
 </resources>
