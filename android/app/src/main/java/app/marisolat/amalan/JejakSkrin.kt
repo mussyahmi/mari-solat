@@ -19,6 +19,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarVisuals
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
@@ -157,6 +158,9 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
     val snack = LocalSnackKaca.current
     val skop = rememberCoroutineScope()
     var tab by rememberSaveable { mutableStateOf(TabJejak.HariIni) }
+    // Tempoh Ringkasan kekal apabila bertukar tab (seperti web dan iOS).
+    var paparanKod by rememberSaveable { mutableIntStateOf(Paparan.BULAN.ordinal) }
+    var anjakan by rememberSaveable { mutableIntStateOf(0) }
     var borang by remember { mutableStateOf<BorangBuka?>(null) }
     var sahPadam by remember { mutableStateOf<Amalan?>(null) }
     // Toast kaca 3 saat; mesej baharu memulakan semula pemasa.
@@ -198,9 +202,17 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
         }
     }
 
+    val skrol = rememberSkrolKepala()
+    // Menekan hari dalam Ringkasan membuka Hari ini pada tarikh itu, tatal ke atas (web `pilih`).
+    // Jalur 30 hari menatal hari dipilih ke tengah sendiri bila ia dalam julatnya.
+    val bukaHari: (String) -> Unit = { s ->
+        vm.pilih(s)
+        tab = TabJejak.HariIni
+        skop.launch { skrol.scrollTo(0) }
+    }
     Box(Modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala()).padding(start = 16.dp, end = 16.dp, top = ruangAtas() + 16.dp, bottom = ruangBawah()),
+            Modifier.fillMaxSize().verticalScroll(skrol).padding(start = 16.dp, end = 16.dp, top = ruangAtas() + 16.dp, bottom = ruangBawah()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (pengguna != null) {
@@ -232,7 +244,7 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
             } else {
                 Kandungan(
                     vm, d, lokal, hariIni, dipilih, hijri, bahasa, konteks, uzur, bekas.uzur, onBukaQada,
-                    tab, { tab = it },
+                    tab, { tab = it }, bukaHari, paparanKod, { paparanKod = it }, anjakan, { anjakan = it },
                     onAlih = { i, arah -> skop.launch { if (!vm.alihAmalan(i, arah)) toast(mesejGagalSusun) } },
                     onUbah = { borang = BorangBuka(it) },
                     onPadam = { sahPadam = it },
@@ -334,7 +346,8 @@ private fun Kandungan(
     vm: JejakViewModel, d: DataJejak, lokal: Map<Pair<String, String>, LogHari>,
     hariIni: String, dipilih: String, hijri: Hijri, bahasa: String, konteks: Context,
     uzur: List<Uzur>, storUzur: StorUzur, onBukaQada: () -> Unit,
-    tab: TabJejak, onTab: (TabJejak) -> Unit,
+    tab: TabJejak, onTab: (TabJejak) -> Unit, onBukaHari: (String) -> Unit,
+    paparanKod: Int, onPaparanKod: (Int) -> Unit, anjakan: Int, onAnjakan: (Int) -> Unit,
     onAlih: (Int, Int) -> Unit, onUbah: (Amalan) -> Unit, onPadam: (Amalan) -> Unit,
     onBuangZikir: (Amalan, ItemZikir) -> Unit,
     onToast: (String) -> Unit,
@@ -384,8 +397,13 @@ private fun Kandungan(
         ),
         terpilih = tab, teksAksenGelap = true, onPilih = onTab,
     )
-    // Tab Ringkasan: senarai "Amalan saya" (kisi dan statistik menyusul).
+    // Tab Ringkasan: Pencapaian, kemudian senarai "Amalan saya" (jarak 56 antara bahagian, seperti web).
     if (tab == TabJejak.Ringkasan) {
+        Pencapaian(
+            susun, log, hariIni, dipilih, awal, hijri, uzur, bahasa, paparanKod, onPaparanKod, anjakan, onAnjakan,
+            onBukaHari, onUbah, onPadam,
+        )
+        Spacer(Modifier.height(24.dp))
         AmalanSaya(susun, bahasa, onAlih, onUbah, onPadam)
         return
     }
@@ -541,7 +559,7 @@ private fun TajukHari(dipilih: String, hariIni: String, awal: String, onPilih: (
 
 /** Anak panah hari (iOS): sasaran 48 (Android), chevron 15, 30% bila tidak boleh ditekan. */
 @Composable
-private fun AnakPanah(ikon: androidx.compose.ui.graphics.vector.ImageVector, label: String, aktif: Boolean, onKlik: () -> Unit) {
+internal fun AnakPanah(ikon: androidx.compose.ui.graphics.vector.ImageVector, label: String, aktif: Boolean, onKlik: () -> Unit) {
     Box(
         Modifier.size(48.dp).clip(CircleShape).clickable(enabled = aktif, role = Role.Button, onClick = onKlik)
             .semantics { contentDescription = label },

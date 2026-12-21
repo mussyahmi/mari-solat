@@ -568,4 +568,27 @@
     <string name="jejak_gagal_ubah_senarai">Perubahan tidak disimpan. Senarai kekal seperti tadi. Semak sambungan dan cuba lagi.</string>
     <string name="jejak_zikir_dibuang">%1$s dibuang</string>
     <string name="jejak_buat_asal">Buat asal</string>
+    <!-- Pencapaian (Ringkasan), salinan web `ms`/`en` -->
+    <string name="jejak_pencapaian">Ringkasan</string>
+    <string name="jejak_paparan_minggu">Minggu</string>
+    <string name="jejak_paparan_bulan">Bulan</string>
+    <string name="jejak_paparan_tahun">Tahun</string>
+    <string name="jejak_sebelum">Sebelum</string>
+    <string name="jejak_selepas">Selepas</string>
+    <string name="jejak_keseluruhan">Keseluruhan</string>
+    <string name="jejak_belum_rekod">Belum ada rekod</string>
+    <string name="jejak_stat_hari_lengkap">hari semua amalan lengkap</string>
+    <string name="jejak_stat_kadar">amalan ditunaikan</string>
+    <string name="jejak_stat_baki">baki %1$s</string>
+    <string name="jejak_ringkas">%1$d / %2$d hari</string>
+    <string name="jejak_ringkas_streak">%1$d berturut</string>
+    <string name="jejak_legenda_lengkap">Lengkap</string>
+    <string name="jejak_legenda_sebahagian">Sebahagian</string>
+    <string name="jejak_legenda_qada">Hari melunas baki</string>
+    <string name="jejak_legenda_terlepas">Terlepas</string>
+    <string name="jejak_legenda_belum">Belum</string>
+    <string name="jejak_legenda_tiada">Tiada jadual</string>
+    <string-array name="jejak_hari_pendek">
+        <item>Ahd</item><item>Isn</item><item>Sel</item><item>Rab</item><item>Kha</item><item>Jum</item><item>Sab</item>
+    </string-array>
 </resources>

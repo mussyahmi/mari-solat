@@ -2,34 +2,17 @@
 
 import { useEffect, useRef } from 'react';
 
-import { localDateStr } from '@/lib/qada';
 import { tambahHari, tarikhKe, type Petak } from '@/lib/amalan';
 import { BULAN, HARI_PENDEK } from '@/lib/bahasa';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { cn } from '@/lib/utils';
+import { julat, type Paparan } from '@/lib/ringkasan';
 
 const ms = { padam: 'Padam' };
 const en: typeof ms = { padam: 'Delete' };
 const TEKS = { ms, en };
 
-export type Paparan = 'minggu' | 'bulan' | 'tahun';
-
-/** Julat tarikh bagi satu paparan, `anjakan` tempoh ke belakang dari hari ini. */
-export function julat(paparan: Paparan, anjakan: number, hariIni: string) {
-  const d = tarikhKe(hariIni);
-  if (paparan === 'minggu') {
-    // Minggu bermula Isnin.
-    const isnin = tambahHari(hariIni, -((d.getDay() + 6) % 7) - anjakan * 7);
-    return { dari: isnin, hingga: tambahHari(isnin, 6) };
-  }
-  if (paparan === 'bulan') {
-    const awal = new Date(d.getFullYear(), d.getMonth() - anjakan, 1, 12);
-    const akhir = new Date(awal.getFullYear(), awal.getMonth() + 1, 0, 12);
-    return { dari: localDateStr(awal), hingga: localDateStr(akhir) };
-  }
-  const y = d.getFullYear() - anjakan;
-  return { dari: `${y}-01-01`, hingga: `${y}-12-31` };
-}
+export { julat, type Paparan };
 
 /** Warna setiap keadaan — legenda di halaman membaca dari sini juga. */
 export function kelasPetak(p: Petak | undefined) {
