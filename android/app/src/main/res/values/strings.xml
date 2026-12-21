@@ -561,6 +561,9 @@
     <string name="jejak_zikir_buang">Buang</string>
     <string name="jejak_zikir_terbuka">Terbuka</string>
     <string name="jejak_zikir_tertutup">Tertutup</string>
+    <string name="jejak_selepas_setiap">Selepas setiap solat fardu</string>
+    <string name="jejak_kosongkan">Kosongkan</string>
+    <string name="jejak_tanda_semua">Tandakan semua</string>
     <string name="jejak_tanda_waktu">Tandakan semua zikir %1$s</string>
     <string name="jejak_gagal_ubah_senarai">Perubahan tidak disimpan. Senarai kekal seperti tadi. Semak sambungan dan cuba lagi.</string>
     <string name="jejak_zikir_dibuang">%1$s dibuang</string>

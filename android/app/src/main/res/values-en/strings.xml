@@ -555,6 +555,9 @@
     <string name="jejak_zikir_buang">Remove</string>
     <string name="jejak_zikir_terbuka">Expanded</string>
     <string name="jejak_zikir_tertutup">Collapsed</string>
+    <string name="jejak_selepas_setiap">After each obligatory prayer</string>
+    <string name="jejak_kosongkan">Clear</string>
+    <string name="jejak_tanda_semua">Mark all</string>
     <string name="jejak_tanda_waktu">Mark all zikir for %1$s</string>
     <string name="jejak_gagal_ubah_senarai">Your change wasn\'t saved. The list stays as it was. Check your connection and try again.</string>
     <string name="jejak_zikir_dibuang">%1$s removed</string>

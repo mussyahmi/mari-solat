@@ -345,7 +345,7 @@ fun KadZikir(
     val siap = bilWaktuSiap(log, n, hariIni)
     val labelUbah = stringResource(R.string.jejak_zikir_ubah_senarai)
     KadDasar(
-        a, stringResource(R.string.jejak_zikir_bil_waktu, siap),
+        a, stringResource(R.string.jejak_zikir_bil_waktu, siap) + " · " + stringResource(R.string.jejak_selepas_setiap),
         kanan = {
             Row(
                 Modifier.heightIn(min = 48.dp).clip(CircleShape)
@@ -433,20 +433,46 @@ fun KadZikir(
                         Column(Modifier.fillMaxWidth().padding(start = 36.dp, bottom = 8.dp)) {
                             item.forEach { z ->
                                 val ada = z.id in slot
-                                Row(
-                                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                        .clickable(role = Role.Checkbox) { onTogol(w, z.id) }
-                                        .semantics(mergeDescendants = true) { selected = ada },
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    TandaKotak(ada, warna)
-                                    Text(
-                                        z.nama, style = MaterialTheme.typography.bodyMedium,
-                                        color = if (ada) skema.onSurfaceVariant else skema.onSurface,
-                                        textDecoration = if (ada) TextDecoration.LineThrough else null,
-                                    )
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Row(
+                                        Modifier.weight(1f).heightIn(min = 48.dp)
+                                            .clickable(role = Role.Checkbox) { onTogol(w, z.id) }
+                                            .semantics(mergeDescendants = true) { selected = ada },
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        TandaKotak(ada, warna)
+                                        Text(
+                                            z.nama, style = MaterialTheme.typography.bodyMedium,
+                                            color = if (ada) skema.onSurfaceVariant else skema.onSurface,
+                                            textDecoration = if (ada) TextDecoration.LineThrough else null,
+                                        )
+                                    }
+                                    // Buang terus; tersasar dibetulkan dengan Buat asal pada toast.
+                                    if (item.size > 1) {
+                                        val labelBuang = stringResource(R.string.jejak_zikir_buang_n, z.nama)
+                                        Box(
+                                            Modifier.heightIn(min = 48.dp).clip(CircleShape)
+                                                .clickable(role = Role.Button) { onBuang(z) }
+                                                .semantics { contentDescription = labelBuang }
+                                                .padding(horizontal = 12.dp),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Text(stringResource(R.string.jejak_zikir_buang), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = skema.error)
+                                        }
+                                    }
                                 }
+                            }
+                            Box(
+                                Modifier.heightIn(min = 48.dp).clip(CircleShape)
+                                    .clickable(role = Role.Button) { onTulisSlot(w, if (lengkap) emptyList() else item.map { it.id }) }
+                                    .padding(end = 12.dp),
+                                contentAlignment = Alignment.CenterStart,
+                            ) {
+                                Text(
+                                    stringResource(if (lengkap) R.string.jejak_kosongkan else R.string.jejak_tanda_semua),
+                                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = warna,
+                                )
                             }
                         }
                     }
