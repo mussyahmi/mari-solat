@@ -84,7 +84,7 @@
     <string name="jejak_solat_siap">%1$d / 5 prayers</string>
     <string name="jejak_tanda_solat">Mark %1$s prayer</string>
     <string name="jejak_selepas_setiap">After every fard prayer</string>
-    <string name="jejak_zikir_waktu">%1$d zikir x 5 prayers</string>
+    <string name="jejak_zikir_waktu">%1$d zikir × 5 prayers</string>
     <string name="jejak_waktu_kira">%1$d / %2$d</string>
     <string name="jejak_perlu">Need %1$d %2$s · target %3$d + backlog %4$d</string>
     <string name="jejak_sasaran">Target %1$d %2$s</string>

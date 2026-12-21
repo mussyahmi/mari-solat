@@ -4,6 +4,9 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -84,7 +87,7 @@ class RepoAmalan(private val db: FirebaseFirestore, private val uid: String) {
     suspend fun padam(id: String) {
         val doc = amalanKoleksi.document(id)
         val tahun = doc.collection("tahun").get().await()
-        tahun.documents.forEach { it.reference.delete().await() }
+        coroutineScope { tahun.documents.map { d -> async { d.reference.delete().await() } }.awaitAll() }
         doc.delete().await()
     }
 

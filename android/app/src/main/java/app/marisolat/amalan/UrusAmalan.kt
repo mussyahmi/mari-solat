@@ -92,7 +92,7 @@ fun binaAmalan(d: DrafAmalan, id: String, susunan: Int, unitGanti: String, asal:
         item = if (d.jenis == "zikir") d.item else null,
         jadual = if (d.jenis == "jadual") d.jadual else null,
         penanda = asal?.penanda,
-        quran = asal?.quran,
+        quran = asal?.quran?.takeIf { it },
         warna = d.warna,
         mula = d.mula,
         susunan = susunan,
@@ -137,6 +137,10 @@ fun tambahItem(senarai: List<ItemZikir>, nama: String, id: String = idBaru()): L
 
 fun namaItem(senarai: List<ItemZikir>, id: String, nama: String): List<ItemZikir> =
     senarai.map { if (it.id == id) it.copy(nama = nama) else it }
+
+/** Terapkan nama yang sedang ditaip (belum disimpan) pada senarai; nama kosong atau tidak berubah diabaikan. */
+fun terapkanNama(senarai: List<ItemZikir>, draf: Map<String, String>): List<ItemZikir> =
+    senarai.map { z -> draf[z.id]?.trim()?.takeIf { it.isNotEmpty() }?.let { z.copy(nama = it) } ?: z }
 
 fun alihItem(senarai: List<ItemZikir>, i: Int, arah: Int): List<ItemZikir> {
     val j = i + arah

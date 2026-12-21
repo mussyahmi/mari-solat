@@ -50,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -261,7 +262,7 @@ fun KadSolat(
                                         .then(if (ada) Modifier.background(warna) else Modifier.border(2.5.dp, warna.copy(alpha = 0.55f), CircleShape)),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    if (ada) Icon(Icons.Filled.Check, null, Modifier.size(20.dp), tint = Color.White)
+                                    if (ada) Icon(Icons.Filled.Check, null, Modifier.size(20.dp), tint = inkAtas(warna))
                                 }
                             }
                         }
@@ -281,14 +282,27 @@ fun KadSolat(
     }
 }
 
+/** Warna teks/ikon di atas isian [warna]: onPrimary bagi primary; selainnya dakwat gelap pada mod gelap (palet terang). */
+@Composable
+fun inkAtas(warna: Color): Color {
+    val skema = MaterialTheme.colorScheme
+    return when {
+        warna == skema.primary -> skema.onPrimary
+        LocalGelap.current -> Color(0xFF1B1B1F)
+        else -> Color.White
+    }
+}
+
 /** Amalan yang tidak dijadualkan pada hari dipilih: kad dipudarkan (opacity-55 web) dengan tajuk "Tiada jadual hari ini". */
 @Composable
 fun KadPudar(a: Amalan) {
-    KadDasar(a, stringResource(R.string.jejak_tiada_jadual_hari)) {
-        Text(
-            if (a.jenis == "jadual") teksJadual(a.jadual) else stringResource(R.string.jejak_belum_bermula),
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    Box(Modifier.alpha(0.55f)) {
+        KadDasar(a, stringResource(R.string.jejak_tiada_jadual_hari)) {
+            Text(
+                if (a.jenis == "jadual") teksJadual(a.jadual) else stringResource(R.string.jejak_belum_bermula),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -318,6 +332,9 @@ fun KadZikir(
     val skema = MaterialTheme.colorScheme
     val warna = if (adalahLalai(a)) skema.primary else LocalPalet.current.w[indeksWarna(a)]
     var ubah by remember { mutableStateOf(false) }
+    // Nama yang sedang ditaip (belum dikemas), supaya Siap menyimpannya walau medan masih berfokus.
+    val draf = remember { mutableStateMapOf<String, String>() }
+    val fokusUtama = LocalFocusManager.current
     val papar = logPapar(log, n, hariIni)
     val siap = bilWaktuSiap(log, n, hariIni)
     val labelUbah = stringResource(R.string.jejak_zikir_ubah_senarai)
@@ -327,20 +344,28 @@ fun KadZikir(
             Row(
                 Modifier.heightIn(min = 48.dp).clip(CircleShape)
                     .background(if (ubah) warna else skema.surfaceVariant)
-                    .clickable(role = Role.Button) { ubah = !ubah }
+                    .clickable(role = Role.Button) {
+                        if (ubah) {
+                            fokusUtama.clearFocus()
+                            val baru = terapkanNama(item, draf)
+                            if (baru != item) onSimpanSenarai(baru)
+                            draf.clear()
+                        }
+                        ubah = !ubah
+                    }
                     .semantics { contentDescription = labelUbah; selected = ubah }
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                val teks = if (ubah) Color.White else skema.onSurfaceVariant
+                val teks = if (ubah) inkAtas(warna) else skema.primary
                 Icon(if (ubah) Icons.Filled.Check else Icons.Filled.Edit, null, Modifier.size(16.dp), tint = teks)
                 if (ubah) Text(stringResource(R.string.jejak_zikir_siap), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = teks)
             }
         },
     ) {
         if (ubah) {
-            SenaraiUbah(item, warna, onSimpanSenarai, onBuang)
+            SenaraiUbah(item, warna, draf, onSimpanSenarai, onBuang)
             return@KadDasar
         }
         // Lima segmen, satu bagi setiap waktu: sekali pandang berapa yang tinggal.
@@ -422,7 +447,7 @@ fun KadZikir(
 
 /** Mod ubah senarai zikir (web): nama dikemas apabila hilang fokus atau Selesai, naik/turun, buang, tambah. */
 @Composable
-private fun SenaraiUbah(item: List<ItemZikir>, warna: Color, onSimpan: (List<ItemZikir>) -> Unit, onBuang: (ItemZikir) -> Unit) {
+private fun SenaraiUbah(item: List<ItemZikir>, warna: Color, draf: MutableMap<String, String>, onSimpan: (List<ItemZikir>) -> Unit, onBuang: (ItemZikir) -> Unit) {
     val skema = MaterialTheme.colorScheme
     var baru by remember { mutableStateOf("") }
     val tambah = {
@@ -435,15 +460,18 @@ private fun SenaraiUbah(item: List<ItemZikir>, warna: Color, onSimpan: (List<Ite
             key(z.id) {
                 var teks by remember(z.nama) { mutableStateOf(z.nama) }
                 val simpanNama = {
-                    val nama = teks.trim()
-                    if (nama.isNotEmpty() && nama != z.nama) onSimpan(namaItem(item, z.id, nama)) else teks = z.nama
+                    // Sudah dikemas oleh Siap/naik/turun jika tiada draf lagi: jangan tulis semula senarai lama.
+                    if (draf.remove(z.id) != null) {
+                        val nama = teks.trim()
+                        if (nama.isNotEmpty() && nama != z.nama) onSimpan(namaItem(item, z.id, nama)) else teks = z.nama
+                    }
                 }
                 val fokus = LocalFocusManager.current
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     var sudahFokus by remember { mutableStateOf(false) }
                     BasicTextField(
                         value = teks,
-                        onValueChange = { teks = it.take(60) },
+                        onValueChange = { teks = it.take(60); draf[z.id] = teks },
                         singleLine = true,
                         textStyle = MaterialTheme.typography.bodyMedium.copy(color = skema.onSurface),
                         cursorBrush = SolidColor(skema.primary),
@@ -453,8 +481,8 @@ private fun SenaraiUbah(item: List<ItemZikir>, warna: Color, onSimpan: (List<Ite
                             .onFocusChanged { f -> if (f.isFocused) sudahFokus = true else if (sudahFokus) { sudahFokus = false; simpanNama() } }
                             .semantics { contentDescription = z.nama },
                     )
-                    IkonTindakan(Icons.Filled.ArrowUpward, stringResource(R.string.jejak_naik), aktif = i > 0) { onSimpan(alihItem(item, i, -1)) }
-                    IkonTindakan(Icons.Filled.ArrowDownward, stringResource(R.string.jejak_turun), aktif = i < item.size - 1) { onSimpan(alihItem(item, i, 1)) }
+                    IkonTindakan(Icons.Filled.ArrowUpward, stringResource(R.string.jejak_naik), aktif = i > 0) { fokus.clearFocus(); onSimpan(alihItem(terapkanNama(item, draf), i, -1)); draf.clear() }
+                    IkonTindakan(Icons.Filled.ArrowDownward, stringResource(R.string.jejak_turun), aktif = i < item.size - 1) { fokus.clearFocus(); onSimpan(alihItem(terapkanNama(item, draf), i, 1)); draf.clear() }
                     val boleh = bolehBuangItem(item)
                     val labelBuang = stringResource(R.string.jejak_zikir_buang_n, z.nama)
                     Box(
@@ -501,7 +529,7 @@ private fun SenaraiUbah(item: List<ItemZikir>, warna: Color, onSimpan: (List<Ite
             contentAlignment = Alignment.Center,
         ) {
             Box(Modifier.size(40.dp).clip(CircleShape).background(warna), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.Add, null, Modifier.size(20.dp), tint = Color.White)
+                Icon(Icons.Filled.Add, null, Modifier.size(20.dp), tint = inkAtas(warna))
             }
         }
     }
@@ -526,7 +554,7 @@ private fun Pengira(a: Amalan, jumlah: Int, sasaran: Int, unit: String, onUbah: 
             color = if (jumlah >= sasaran) warna else skema.onSurface,
         )
         Spacer(Modifier.width(8.dp).weight(1f))
-        BulatPengira(Icons.Filled.Add, stringResource(R.string.jejak_tambah), warna, Color.White, aktif = true) { onUbah(1) }
+        BulatPengira(Icons.Filled.Add, stringResource(R.string.jejak_tambah), warna, inkAtas(warna), aktif = true) { onUbah(1) }
     }
 }
 
@@ -708,7 +736,7 @@ fun KadJadual(a: Amalan, log: LogHari?, syawal: Int? = null, onTogol: () -> Unit
     KadDasar(a, sub) {
         CipTogol(
             stringResource(if (siap) R.string.jejak_selesai else R.string.jejak_belum_selesai), aktif = siap,
-            latarAktif = warna, teksAktif = Color.White, ikonAktif = Color.White,
+            latarAktif = warna, teksAktif = inkAtas(warna), ikonAktif = inkAtas(warna),
             sempadan = warna.copy(alpha = 0.5f), sempadanAktif = Color.Transparent, aksi = onTogol,
         )
     }

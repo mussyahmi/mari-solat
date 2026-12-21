@@ -222,4 +222,19 @@ class UrusAmalanTest {
     @Test fun buangItem() {
         assertEquals(listOf("1", "3"), buangItem(z, "2").map { it.id })
     }
+
+    @Test fun quranHanyaDitulisBilaBenar() {
+        val d = drafBaru(hariIni, "muka surat").copy(nama = "Baca")
+        assertNull(binaAmalan(d, "x", 0, "kali", a("x", "sasaran", 0, quran = false)).quran)
+        assertNull(binaAmalan(d, "x", 0, "kali", a("x", "sasaran", 0)).quran)
+        assertEquals(true, binaAmalan(d, "x", 0, "kali", a("x", "sasaran", 0, quran = true)).quran)
+        assertFalse(binaAmalan(d, "x", 0, "kali", a("x", "sasaran", 0, quran = false)).kePeta().containsKey("quran"))
+    }
+
+    @Test fun terapkanNamaMenerapkanDrafBerpangkas() {
+        val s = listOf(ItemZikir("1", "A"), ItemZikir("2", "B"))
+        assertEquals(listOf("A2", "B"), terapkanNama(s, mapOf("1" to " A2 ")).map { it.nama })
+        assertEquals(listOf("A", "B"), terapkanNama(s, mapOf("1" to "  ")).map { it.nama })
+        assertEquals(s, terapkanNama(s, emptyMap()))
+    }
 }

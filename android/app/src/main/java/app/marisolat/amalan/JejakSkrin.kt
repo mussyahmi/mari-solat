@@ -21,8 +21,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -155,7 +159,7 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
     var borang by remember { mutableStateOf<BorangBuka?>(null) }
     var sahPadam by remember { mutableStateOf<Amalan?>(null) }
     // Toast kaca 3 saat; mesej baharu memulakan semula pemasa.
-    val toast: (String) -> Unit = { m -> skop.launch { withTimeoutOrNull(3000) { snack.showSnackbar(m, duration = SnackbarDuration.Indefinite) } } }
+    val toast: (String) -> Unit = { m -> skop.launch { tunjukToast(snack, m) } }
     val mesejGagalSimpanAmalan = stringResource(R.string.jejak_gagal_simpan_amalan)
     val mesejGagalSusun = stringResource(R.string.jejak_gagal_susun)
     val mesejGagalPadam = stringResource(R.string.jejak_gagal_padam)
@@ -167,13 +171,16 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
     LaunchedEffect(Unit) {
         vm.gagalSimpan.collectLatest { penanda ->
             val mesej = if (penanda) mesejGagalPenanda else mesejGagal
-            withTimeoutOrNull(3000) { snack.showSnackbar(mesej, duration = SnackbarDuration.Indefinite) }
+            tunjukToast(snack, mesej)
         }
+    }
+    LaunchedEffect(Unit) {
+        vm.gagalPadam.collect { tunjukToast(snack, mesejGagalPadam) }
     }
 
     LaunchedEffect(Unit) {
         vm.gagalUbahSenarai.collectLatest {
-            withTimeoutOrNull(3000) { snack.showSnackbar(mesejGagalUbah, duration = SnackbarDuration.Indefinite) }
+            tunjukToast(snack, mesejGagalUbah)
         }
     }
     // Buang zikir terus, dengan Buat asal dalam toast 5 saat (web `buang`). Apabila toast tamat atau
@@ -184,7 +191,7 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
             val mesej = konteks.getString(R.string.jejak_zikir_dibuang, z.nama)
             snack.currentSnackbarData?.dismiss()
             skop.launch {
-                val hasil = withTimeoutOrNull(5000) { snack.showSnackbar(mesej, labelBuatAsal, duration = SnackbarDuration.Indefinite) }
+                val hasil = tunjukToast(snack, mesej, 5000, labelBuatAsal)
                 if (hasil == SnackbarResult.ActionPerformed) vm.buatAsalBuang(a, potret, tarikh)
             }
         }
@@ -278,6 +285,24 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
     }
 }
 
+/**
+ * Toast kaca: pemasa bermula apabila ia benar-benar kelihatan, jadi mesej yang beratur di belakang
+ * toast Buat asal tidak luput sebelum dipaparkan.
+ */
+internal suspend fun tunjukToast(snack: SnackbarHostState, mesej: String, ms: Long = 3000, aksi: String? = null): SnackbarResult =
+    coroutineScope {
+        val tamat = launch {
+            snapshotFlow { snack.currentSnackbarData?.visuals?.message }.first { it == mesej }
+            delay(ms)
+            snack.currentSnackbarData?.takeIf { it.visuals.message == mesej }?.dismiss()
+        }
+        try {
+            snack.showSnackbar(mesej, aksi, duration = SnackbarDuration.Indefinite)
+        } finally {
+            tamat.cancel()
+        }
+    }
+
 /** Belum log masuk: sama dengan halaman /amalan web (tajuk, pengenalan, butang Google, nota peribadi). */
 @Composable
 private fun KadMasuk(sedang: Boolean, ralat: Boolean, onMasuk: () -> Unit) {
@@ -306,17 +331,21 @@ private fun Kandungan(
     onToast: (String) -> Unit,
 ) {
     // Waktu semasa untuk tag "sekarang" pada kad Zikir; hanya hari ini.
-    val slotKini by produceState<String?>(null, hariIni) { value = vm.slotKini() }
     val susun = remember(d.amalan) { susunAmalan(d.amalan) }
     val dari = remember(hariIni) { tambahHari(hariIni, -29) }
     // Anak panah dan leret sampai `mula` terawal (web `awalRekod`); jalur 30 hari kekal.
     val awal = remember(susun, hariIni) { awalNavigasi(susun, hariIni) }
     // Waktu tersimpan bagi hari dipilih; tanpa data, kad Solat dipaparkan tanpa masa.
-    val masa by produceState<Map<app.marisolat.solat.Waktu, java.time.Instant>?>(null, dipilih) { value = vm.masaHari(dipilih) }
-    // Tag "sekarang" dikemas kini setiap minit pada hari ini.
-    val kini by produceState(java.time.Instant.now(), dipilih == hariIni) {
+    // Dipadankan dengan tarikhnya supaya bertukar hari terus mengosongkan waktu hari lama (tanpa menunggu cakera).
+    val masaDimuat by produceState<Pair<String, Map<app.marisolat.solat.Waktu, java.time.Instant>?>?>(null, dipilih) { value = dipilih to vm.masaHari(dipilih) }
+    val masa = masaDimuat?.takeIf { it.first == dipilih }?.second
+    // Waktu hari ini untuk tag "sekarang" pada kad Zikir.
+    val masaIni by produceState<Pair<String, Map<app.marisolat.solat.Waktu, java.time.Instant>?>?>(null, hariIni) { value = hariIni to vm.masaHari(hariIni) }
+    // Tag "sekarang" dikemas kini setiap 30 saat.
+    val kini by produceState(java.time.Instant.now()) {
         while (true) { value = java.time.Instant.now(); kotlinx.coroutines.delay(30_000) }
     }
+    val slotKini = remember(masaIni, kini, hariIni) { slotSemasa(masaIni?.takeIf { it.first == hariIni }?.second, kini) }
 
     // Log efektif: data Firestore ditindih tulisan optimis.
     val log = remember(d, lokal) {

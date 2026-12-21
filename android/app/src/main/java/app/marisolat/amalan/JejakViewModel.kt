@@ -10,6 +10,7 @@ import app.marisolat.AppContainer
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -193,11 +194,23 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
         }
     }
 
+    private val _gagalPadam = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    /** Padam gagal selepas UI yang memintanya ditutup. */
+    val gagalPadam: SharedFlow<Unit> = _gagalPadam.asSharedFlow()
+
     /** Padam amalan beserta semua log tahunnya. Benar jika berjaya. */
     suspend fun padamAmalan(a: Amalan): Boolean {
         val r = repo ?: return false
         if (!bolehPadam(a)) return false
-        return cuba("padam amalan") { r.padam(a.id) }
+        // Berjalan dalam skop ViewModel supaya menutup lembaran atau skrin tidak membatalkannya separuh jalan.
+        val kerja = viewModelScope.async { cuba("padam amalan") { r.padam(a.id) } }
+        return try {
+            kerja.await()
+        } catch (e: CancellationException) {
+            // Pemanggil sudah pergi: kegagalan tetap dilaporkan melalui [gagalPadam].
+            viewModelScope.launch { if (!kerja.await()) _gagalPadam.emit(Unit) }
+            throw e
+        }
     }
 
     /** Naik/turun satu langkah dalam senarai yang dipaparkan (sudah disusun). Benar jika berjaya atau tiada apa dibuat. */
@@ -265,15 +278,6 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
             }
         }
         logPulih(p, logSemasa(a.id, tarikh))?.let { baru -> ubah(a.id, tarikh) { baru } }
-    }
-
-    /** Waktu fardu terakhir yang sudah masuk hari ini untuk zon semasa; null jika tiada data. */
-    suspend fun slotKini(): String? {
-        val zon = tetapan.first().zon ?: return null
-        val masa = withContext(Dispatchers.IO) {
-            runCatching { c.storWaktu.hari(zon, LocalDate.parse(_hariIni.value)) }.getOrNull()?.masa
-        }
-        return slotSemasa(masa, java.time.Instant.now())
     }
 
     /** Waktu tersimpan bagi [tarikh] untuk zon semasa; null jika tiada data (kad dipaparkan tanpa waktu). */
