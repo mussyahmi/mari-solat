@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -79,12 +80,13 @@ import java.util.Locale
 @Composable
 internal fun teksJadual(j: Jadual?): String {
     val hari = stringArrayResource(R.array.nama_hari)
-    return when (j) {
-        null, Jadual.Harian -> stringResource(R.string.jejak_jadual_setiap_hari)
-        is Jadual.Hari -> j.hari.sortedBy { (it + 6) % 7 }.joinToString(", ") { hari[it] }
-        is Jadual.HijriTarikh -> stringResource(R.string.jejak_jadual_hijri, j.tarikh.sorted().joinToString(", "))
-        Jadual.Syawal -> stringResource(R.string.jejak_jadual_syawal, SASARAN_SYAWAL)
-    }
+    val setiapHari = stringResource(R.string.jejak_jadual_setiap_hari)
+    val context = LocalContext.current
+    return jadualKeTeks(
+        j, setiapHari, { hari[it] },
+        { context.getString(R.string.jejak_jadual_hijri, it) },
+        { context.getString(R.string.jejak_jadual_syawal, it) },
+    )
 }
 
 /** Senarai semua amalan dengan susun semula, ubah dan padam. [senarai] sudah disusun. */

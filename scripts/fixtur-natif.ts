@@ -5,9 +5,10 @@ process.env.TZ = 'Asia/Kuala_Lumpur';
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import {
-  nilai, bakiSebelum, tambahHari,
-  type Amalan, type LogTahun, type Nilaian,
+  nilai, bakiSebelum, tambahHari, teksJadual, TEKS_JADUAL, SASARAN_SYAWAL,
+  type Amalan, type Jadual, type LogTahun, type Nilaian,
 } from '@/lib/amalan';
+import { HARI } from '@/lib/bahasa';
 import { ILMU } from '@/lib/ilmu';
 import { PRESETS } from '@/lib/tasbih';
 import { CHANGELOG } from '@/lib/changelog';
@@ -309,6 +310,34 @@ const fixturWaktu = {
   ],
 };
 
+// teksJadual: kata setiap bahasa (supaya port diuji tanpa sumber rentetan aplikasi) dan kes
+// dengan keluaran sebenar web. Aplikasi pula disemak terhadap kata ini daripada fail rentetannya.
+const kataJadual = Object.fromEntries((['ms', 'en'] as const).map((b) => [b, {
+  setiapHari: TEKS_JADUAL[b].setiapHari,
+  hari: HARI[b],
+  hijri: TEKS_JADUAL[b].hijri('{}'),
+  syawal: TEKS_JADUAL[b].syawal(SASARAN_SYAWAL).replace(String(SASARAN_SYAWAL), '{}'),
+}]));
+const inputJadual: [string, Jadual | undefined][] = [
+  ['tiada-jadual', undefined],
+  ['harian', { jenis: 'harian' }],
+  ['hari-tak-tersusun', { jenis: 'hari', hari: [0, 3, 1, 6, 5] }],
+  ['hari-satu', { jenis: 'hari', hari: [4] }],
+  ['hari-satu-ahad', { jenis: 'hari', hari: [0] }],
+  ['hari-semua-tujuh', { jenis: 'hari', hari: [6, 5, 4, 3, 2, 1, 0] }],
+  ['hari-kosong', { jenis: 'hari', hari: [] }],
+  ['hijri-tak-tersusun', { jenis: 'hijri', tarikh: [15, 13, 14] }],
+  ['hijri-sepuluh-dan-dua', { jenis: 'hijri', tarikh: [10, 2, 1] }],
+  ['hijri-satu', { jenis: 'hijri', tarikh: [1] }],
+  ['syawal', { jenis: 'syawal' }],
+];
+const fixturJadual = {
+  kata: kataJadual,
+  kes: inputJadual.flatMap(([nama, jadual]) => (['ms', 'en'] as const).map((bahasa) => ({
+    nama: `${nama}-${bahasa}`, bahasa, ...(jadual ? { jadual } : {}), jangka: teksJadual(jadual, bahasa),
+  }))),
+};
+
 const SEMAK = process.argv.includes('--semak');
 const lapuk: string[] = [];
 
@@ -325,10 +354,12 @@ function tulis(fail: string, isi: string) {
 
 const isi = JSON.stringify({ hariIni: HARI_INI, kes }, null, 2) + '\n';
 const isiWaktu = JSON.stringify(fixturWaktu, null, 2) + '\n';
+const isiJadual = JSON.stringify(fixturJadual, null, 2) + '\n';
 const isiUzur = JSON.stringify(fixturUzur, null, 2) + '\n';
 for (const folder of FOLDER) {
   tulis(`${folder}/amalan.json`, isi);
   tulis(`${folder}/uzur.json`, isiUzur);
+  tulis(`${folder}/jadual.json`, isiJadual);
   tulis(`${folder}/waktu.json`, isiWaktu);
 }
 

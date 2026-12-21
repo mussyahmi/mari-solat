@@ -1,0 +1,276 @@
+{
+  "kata": {
+    "ms": {
+      "setiapHari": "Setiap hari",
+      "hari": [
+        "Ahad",
+        "Isnin",
+        "Selasa",
+        "Rabu",
+        "Khamis",
+        "Jumaat",
+        "Sabtu"
+      ],
+      "hijri": "{} setiap bulan Hijri",
+      "syawal": "{} hari dalam Syawal"
+    },
+    "en": {
+      "setiapHari": "Every day",
+      "hari": [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ],
+      "hijri": "{} of every Hijri month",
+      "syawal": "{} days in Syawal"
+    }
+  },
+  "kes": [
+    {
+      "nama": "tiada-jadual-ms",
+      "bahasa": "ms",
+      "jangka": "Setiap hari"
+    },
+    {
+      "nama": "tiada-jadual-en",
+      "bahasa": "en",
+      "jangka": "Every day"
+    },
+    {
+      "nama": "harian-ms",
+      "bahasa": "ms",
+      "jadual": {
+        "jenis": "harian"
+      },
+      "jangka": "Setiap hari"
+    },
+    {
+      "nama": "harian-en",
+      "bahasa": "en",
+      "jadual": {
+        "jenis": "harian"
+      },
+      "jangka": "Every day"
+    },
+    {
+      "nama": "hari-tak-tersusun-ms",
+      "bahasa": "ms",
+      "jadual": {
+        "jenis": "hari",
+        "hari": [
+          0,
+          3,
+          1,
+          6,
+          5
+        ]
+      },
+      "jangka": "Isnin, Rabu, Jumaat, Sabtu, Ahad"
+    },
+    {
+      "nama": "hari-tak-tersusun-en",
+      "bahasa": "en",
+      "jadual": {
+        "jenis": "hari",
+        "hari": [
+          0,
+          3,
+          1,
+          6,
+          5
+        ]
+      },
+      "jangka": "Monday, Wednesday, Friday, Saturday, Sunday"
+    },
+    {
+      "nama": "hari-satu-ms",
+      "bahasa": "ms",
+      "jadual": {
+        "jenis": "hari",
+        "hari": [
+          4
+        ]
+      },
+      "jangka": "Khamis"
+    },
+    {
+      "nama": "hari-satu-en",
+      "bahasa": "en",
+      "jadual": {
+        "jenis": "hari",
+        "hari": [
+          4
+        ]
+      },
+      "jangka": "Thursday"
+    },
+    {
+      "nama": "hari-satu-ahad-ms",
+      "bahasa": "ms",
+      "jadual": {
+        "jenis": "hari",
+        "hari": [
+          0
+        ]
+      },
+      "jangka": "Ahad"
+    },
+    {
+      "nama": "hari-satu-ahad-en",
+      "bahasa": "en",
+      "jadual": {
+        "jenis": "hari",
+        "hari": [
+          0
+        ]
+      },
+      "jangka": "Sunday"
+    },
+    {
+      "nama": "hari-semua-tujuh-ms",
+      "bahasa": "ms",
+      "jadual": {
+        "jenis": "hari",
+        "hari": [
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ]
+      },
+      "jangka": "Isnin, Selasa, Rabu, Khamis, Jumaat, Sabtu, Ahad"
+    },
+    {
+      "nama": "hari-semua-tujuh-en",
+      "bahasa": "en",
+      "jadual": {
+        "jenis": "hari",
+        "hari": [
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ]
+      },
+      "jangka": "Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday"
+    },
+    {
+      "nama": "hari-kosong-ms",
+      "bahasa": "ms",
+      "jadual": {
+        "jenis": "hari",
+        "hari": []
+      },
+      "jangka": ""
+    },
+    {
+      "nama": "hari-kosong-en",
+      "bahasa": "en",
+      "jadual": {
+        "jenis": "hari",
+        "hari": []
+      },
+      "jangka": ""
+    },
+    {
+      "nama": "hijri-tak-tersusun-ms",
+      "bahasa": "ms",
+      "jadual": {
+        "jenis": "hijri",
+        "tarikh": [
+          15,
+          13,
+          14
+        ]
+      },
+      "jangka": "13, 14, 15 setiap bulan Hijri"
+    },
+    {
+      "nama": "hijri-tak-tersusun-en",
+      "bahasa": "en",
+      "jadual": {
+        "jenis": "hijri",
+        "tarikh": [
+          15,
+          13,
+          14
+        ]
+      },
+      "jangka": "13, 14, 15 of every Hijri month"
+    },
+    {
+      "nama": "hijri-sepuluh-dan-dua-ms",
+      "bahasa": "ms",
+      "jadual": {
+        "jenis": "hijri",
+        "tarikh": [
+          10,
+          2,
+          1
+        ]
+      },
+      "jangka": "1, 2, 10 setiap bulan Hijri"
+    },
+    {
+      "nama": "hijri-sepuluh-dan-dua-en",
+      "bahasa": "en",
+      "jadual": {
+        "jenis": "hijri",
+        "tarikh": [
+          10,
+          2,
+          1
+        ]
+      },
+      "jangka": "1, 2, 10 of every Hijri month"
+    },
+    {
+      "nama": "hijri-satu-ms",
+      "bahasa": "ms",
+      "jadual": {
+        "jenis": "hijri",
+        "tarikh": [
+          1
+        ]
+      },
+      "jangka": "1 setiap bulan Hijri"
+    },
+    {
+      "nama": "hijri-satu-en",
+      "bahasa": "en",
+      "jadual": {
+        "jenis": "hijri",
+        "tarikh": [
+          1
+        ]
+      },
+      "jangka": "1 of every Hijri month"
+    },
+    {
+      "nama": "syawal-ms",
+      "bahasa": "ms",
+      "jadual": {
+        "jenis": "syawal"
+      },
+      "jangka": "6 hari dalam Syawal"
+    },
+    {
+      "nama": "syawal-en",
+      "bahasa": "en",
+      "jadual": {
+        "jenis": "syawal"
+      },
+      "jangka": "6 days in Syawal"
+    }
+  ]
+}
