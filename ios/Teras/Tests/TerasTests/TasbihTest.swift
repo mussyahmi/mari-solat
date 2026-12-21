@@ -85,4 +85,13 @@ final class TasbihTest: XCTestCase {
         // Medan hilang: guna lalai, seperti web.
         XCTAssertEqual(KeadaanTasbih.pulih(Data(#"{"active":"bebas"}"#.utf8)).kiraan, [:])
     }
+
+    func testIdAktifTidakDikenaliKembaliKePertama() throws {
+        let p = try senarai()
+        let data = Data(#"{"active":"hilang","counts":{"hilang":4}}"#.utf8)
+        let k = KeadaanTasbih.pulih(data, presets: p)
+        XCTAssertEqual(k.aktif, "selawat")
+        XCTAssertEqual(k.kiraan["hilang"], 4)
+        XCTAssertEqual(KeadaanTasbih.pulih(Data(#"{"active":"bebas"}"#.utf8), presets: p).aktif, "bebas")
+    }
 }

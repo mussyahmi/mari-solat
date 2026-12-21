@@ -36,7 +36,10 @@ final class TeksTest: XCTestCase {
 
     /// Setiap `T.teks("kunci"` dalam kod aplikasi wujud dalam fail teks.
     func testKunciDigunaWujud() throws {
-        let ms = try teks("ms")
+        var ms = try teks("ms")
+        // Kunci jamak ada dalam .stringsdict, bukan .strings.
+        let dict = try Data(contentsOf: akarApl.appendingPathComponent("Resources/ms.lproj/Localizable.stringsdict"))
+        for k in (try XCTUnwrap(PropertyListSerialization.propertyList(from: dict, format: nil) as? [String: Any])).keys { ms[k] = "" }
         let regex = try NSRegularExpression(pattern: #"T\.teks\("([A-Za-z0-9_.]+)""#)
         var dijumpa = 0
         let e = FileManager.default.enumerator(at: akarApl, includingPropertiesForKeys: nil)!

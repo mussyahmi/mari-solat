@@ -477,8 +477,6 @@
 "tasbih_baki" = "Baki";
 "tasbih_pusingan" = "Pusingan";
 "tasbih_tersimpan" = "Kiraan tersimpan";
-"tasbih_bil_pusingan" = "%d pusingan";
-"tasbih_bil_pusingan_satu" = "%d pusingan";
 "tasbih_lengkap" = "Tasbih lengkap, Alhamdulillah";
 "tasbih_lengkap_huraian" = "%1$@ · pusingan %2$d";
 "tasbih_dikosongkan" = "Kiraan dikosongkan";

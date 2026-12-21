@@ -71,5 +71,13 @@ public struct KeadaanTasbih: Codable, Equatable, Sendable {
         return k
     }
 
+    /// Seperti `pulih`, tetapi id aktif yang tidak dikenali (zikir dibuang atau ditukar nama)
+    /// dikembalikan ke zikir pertama supaya ketikan tidak mengira zikir yang tidak kelihatan.
+    public static func pulih(_ data: Data?, presets: [PresetTasbih]) -> KeadaanTasbih {
+        var k = pulih(data)
+        if let pertama = presets.first, !presets.contains(where: { $0.id == k.aktif }) { k.aktif = pertama.id }
+        return k
+    }
+
     public func kod() throws -> Data { try JSONEncoder().encode(self) }
 }

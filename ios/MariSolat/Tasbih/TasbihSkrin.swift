@@ -73,9 +73,11 @@ struct TasbihSkrin: View {
     var kembali = "tab_lagi"
 
     private let presets = MuatTasbih.kongsi
-    @State private var keadaan = KeadaanTasbih.pulih(UserDefaults.standard.data(forKey: KUNCI_SIMPAN))
+    @State private var keadaan = KeadaanTasbih.pulih(UserDefaults.standard.data(forKey: KUNCI_SIMPAN), presets: MuatTasbih.kongsi)
     @State private var resetSedia = false
     @State private var denyut = 0
+    /// Lebar tetingkap (kandungan + jarak tepi), diukur supaya gelang mengikut tetingkap, bukan skrin.
+    @State private var lebarTetingkap: CGFloat = 390
     @State private var lengkapKey = 0
     @State private var tost: Tost?
 
@@ -120,8 +122,15 @@ struct TasbihSkrin: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 24)
+        .background {
+            GeometryReader { g in
+                Color.clear
+                    .onAppear { lebarTetingkap = g.size.width + 32 }
+                    .onChange(of: g.size.width) { _, w in lebarTetingkap = w + 32 }
+            }
+        }
         jubin(p, kiraan: kiraan, pusingan: pusingan, i: i)
-            .padding(.top, 16)
+            .padding(.top, 32)
         tersimpan(aktif: p)
     }
 
@@ -154,13 +163,13 @@ struct TasbihSkrin: View {
         }
         // Keluar dari jarak tepi skrin supaya baris tatal sehingga ke tepi (-mx-5 web).
         .padding(.horizontal, -16)
-        .padding(.top, 8)
+        .padding(.top, 16)
     }
 
     // MARK: Gelang
 
     private func gelang(_ p: PresetTasbih, kiraan: Int, i: Int) -> some View {
-        let lebar = UIScreen.main.bounds.width
+        let lebar = lebarTetingkap
         let d = min(lebar * 0.74, 320)
         let w = Palet.w[i % 6]
         let ada = p.target > 0
@@ -180,7 +189,7 @@ struct TasbihSkrin: View {
                 // Cakera putih di bawah gelang.
                 Circle().fill(tema.surfaceContainer).frame(width: d * 0.92, height: d * 0.92).bayangKad()
                 Circle().fill(RadialGradient(colors: [w.opacity(0.1), .clear], center: UnitPoint(x: 0.5, y: 0.4),
-                                             startRadius: 0, endRadius: d * 0.26))
+                                             startRadius: 0, endRadius: d * 0.52))
                     .frame(width: d * 0.867, height: d * 0.867)
                 Circle().stroke(w.opacity(0.18), lineWidth: d * 8 / 300).frame(width: d * 0.92, height: d * 0.92)
                 if ada {
@@ -193,8 +202,13 @@ struct TasbihSkrin: View {
                 VStack(spacing: 8) {
                     Text(verbatim: "\(kiraan)").angkaPaparan(saizAngka)
                         .foregroundStyle(tema.onSurface)
-                        .contentTransition(.numericText(value: Double(kiraan)))
-                        .animation(kurangGerak ? nil : .snappy(duration: 0.18), value: kiraan)
+                        // Denyut kecil hanya pada +1 (digitIn web), bukan tolak, kosongkan atau tukar zikir.
+                        .keyframeAnimator(initialValue: 1.0, trigger: kurangGerak ? 0 : denyut) { v, s in
+                            v.scaleEffect(s)
+                        } keyframes: { _ in
+                            LinearKeyframe(0.88, duration: 0.001)
+                            SpringKeyframe(1.0, duration: 0.25, spring: .bouncy(duration: 0.25, extraBounce: 0.2))
+                        }
                     // Sifar dalam angka Arab ialah satu titik, jadi ia bermula pada 1.
                     if kiraan > 0 {
                         Text(digitArabTasbih(kiraan)).font(Fon.arab(24)).foregroundStyle(w)
@@ -292,7 +306,7 @@ struct TasbihSkrin: View {
                                 HStack(spacing: 12) {
                                     Circle().fill(w).frame(width: 10, height: 10)
                                     Text(namaPreset(p)).font(Fon.jakarta(16, dipilih ? 600 : 400))
-                                        .foregroundStyle(dipilih ? w : tema.onSurface).lineLimit(1)
+                                        .foregroundStyle(dipilih ? w : tema.onSurface)
                                 }
                                 Spacer(minLength: 0)
                                 HStack(spacing: 0) {
@@ -301,10 +315,11 @@ struct TasbihSkrin: View {
                                         Text(verbatim: " / \(p.target)").font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
                                     }
                                     if pus > 0 {
-                                        Text(T.teks(pus == 1 ? "tasbih_bil_pusingan_satu" : "tasbih_bil_pusingan", pus))
+                                        Text(T.teks("tasbih_bil_pusingan", pus))
                                             .font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant).padding(.leading, 12)
                                     }
                                 }
+                                .fixedSize()
                             }
                             .padding(.horizontal, 16).padding(.vertical, 14)
                             .frame(minHeight: 44)
@@ -316,7 +331,7 @@ struct TasbihSkrin: View {
             }
             .frame(maxWidth: 448)
             .frame(maxWidth: .infinity)
-            .padding(.top, 32)
+            .padding(.top, 40)
         }
     }
 

@@ -477,8 +477,6 @@
 "tasbih_baki" = "Remaining";
 "tasbih_pusingan" = "Rounds";
 "tasbih_tersimpan" = "Saved counts";
-"tasbih_bil_pusingan" = "%d rounds";
-"tasbih_bil_pusingan_satu" = "%d round";
 "tasbih_lengkap" = "Tasbih complete, Alhamdulillah";
 "tasbih_lengkap_huraian" = "%1$@ · round %2$d";
 "tasbih_dikosongkan" = "Count cleared";

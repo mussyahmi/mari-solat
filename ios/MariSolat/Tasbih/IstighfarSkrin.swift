@@ -41,7 +41,7 @@ struct IstighfarSkrin: View {
     @State private var keadaan = KeadaanNafas.sedia
     @State private var berlalu = 0.0
     @State private var asas = 0.0
-    @State private var mulaPada = Date()
+    @State private var mulaPada = ContinuousClock.now
 
     /// `tempoh` ialah panjang awal dalam saat (30 atau 60).
     init(onTutup: @escaping () -> Void, kembali: String = "tab_lagi", tempoh: Double = 60) {
@@ -57,8 +57,12 @@ struct IstighfarSkrin: View {
         // Sentiasa baca jam sebenar semasa berjalan; berhenti sendiri bila keluar daripada "jalan".
         .task(id: keadaan) {
             guard keadaan == .jalan else { return }
+            // Dasar dan mula ditangkap sekali: satu denyutan lapuk selepas Jeda atau Henti tidak
+            // boleh mengira masa dua kali.
+            let dasar = asas, mula = mulaPada
             while !Task.isCancelled {
-                let e = asas + Date().timeIntervalSince(mulaPada)
+                guard keadaan == .jalan else { return }
+                let e = dasar + saat(mula.duration(to: .now))
                 if e >= tempoh {
                     berlalu = tempoh
                     keadaan = .siap
@@ -66,18 +70,10 @@ struct IstighfarSkrin: View {
                 }
                 berlalu = e
                 try? await Task.sleep(for: .milliseconds(16))
+                guard keadaan == .jalan else { return }
             }
         }
-        // Skrin kekal hidup semasa sesi berjalan atau dijeda; kemudian kembali ke peraturan aplikasi.
-        .onChange(of: keadaan) { _, k in
-            if k == .jalan || k == .jeda { UIApplication.shared.isIdleTimerDisabled = true } else { pulihSkrin() }
-        }
-        .onDisappear { pulihSkrin() }
-    }
-
-    /// Aplikasi sendiri menjaga skrin hidup selagi di depan (MariSolatApp): jangan padamkannya.
-    private func pulihSkrin() {
-        UIApplication.shared.isIdleTimerDisabled = UIApplication.shared.applicationState == .active
+        // Skrin kekal hidup: dasar seluruh aplikasi dalam MariSolatApp (isIdleTimerDisabled) sudah meliputinya.
     }
 
     @ViewBuilder private var isi: some View {
@@ -94,7 +90,7 @@ struct IstighfarSkrin: View {
                     .font(Fon.jakarta(12, 600)).tracking(1.5)
                     .foregroundStyle(tema.onSurfaceVariant.opacity(0.7))
                 PilSegmen(pilihan: [(30.0, T.teks("istighfar_saat", 30)), (60.0, T.teks("istighfar_minit"))],
-                          terpilih: tempoh) { tempoh = $0 }
+                          terpilih: tempoh, teksAksenGelap: true) { tempoh = $0 }
             }
             .opacity(keadaan == .sedia ? 1 : 0)
             .allowsHitTesting(keadaan == .sedia)
@@ -181,23 +177,27 @@ struct IstighfarSkrin: View {
         .buttonStyle(.plain)
     }
 
+    private func saat(_ d: Duration) -> Double {
+        Double(d.components.seconds) + Double(d.components.attoseconds) / 1e18
+    }
+
     // MARK: Tindakan
 
     private func mula() {
         asas = 0
         berlalu = 0
-        mulaPada = Date()
+        mulaPada = .now
         keadaan = .jalan
     }
 
     private func jeda() {
-        asas = min(asas + Date().timeIntervalSince(mulaPada), tempoh)
+        asas = min(asas + saat(mulaPada.duration(to: .now)), tempoh)
         berlalu = asas
         keadaan = .jeda
     }
 
     private func sambung() {
-        mulaPada = Date()
+        mulaPada = .now
         keadaan = .jalan
     }
 
