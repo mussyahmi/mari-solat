@@ -62,7 +62,6 @@ import app.marisolat.ui.Kad
 import app.marisolat.ui.LocalSnackKaca
 import app.marisolat.ui.TajukHalaman
 import app.marisolat.ui.bukaPautan
-import app.marisolat.ui.ketikLuas
 import app.marisolat.ui.mulaAktiviti
 import app.marisolat.ui.rememberSkrolKepala
 import app.marisolat.ui.ruangAtas
@@ -218,7 +217,7 @@ fun LagiSkrin(
             }
         }
 
-        // Kaki laci web: Cari masjid dan Beri maklum balas bersama, kemudian versi.
+        // Kaki laci web: Cari masjid dan Beri maklum balas bersama. Apa yang baru sudah ada sebagai baris di atas.
         Kad(Modifier.fillMaxWidth(), padding = 8.dp) {
             BarisLagi(
                 Icons.Outlined.PinDrop, 1, stringResource(R.string.lagi_cari_masjid),
@@ -231,13 +230,6 @@ fun LagiSkrin(
                 bukaPautan(konteks, URL_MAKLUM_BALAS)
             }
         }
-        Text(
-            stringResource(R.string.lagi_apa_baru_kaki),
-            // Rata kiri seperti laci web dan iOS, sejajar dengan label kumpulan.
-            Modifier.padding(start = 12.dp).ketikLuas { onApaBaru() },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

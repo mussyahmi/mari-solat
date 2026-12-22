@@ -210,7 +210,7 @@ struct LagiSkrin: View {
         }
     }
 
-    /// Kaki laci web: Cari masjid dan maklum balas bersama, kemudian versi.
+    /// Kaki laci web: Cari masjid dan maklum balas bersama. Apa yang baru sudah ada sebagai baris di atas.
     private var kaki: some View {
         VStack(alignment: .leading, spacing: 8) {
             Kad(padding: 8) {
@@ -225,16 +225,6 @@ struct LagiSkrin: View {
                     if let url = URL(string: "https://insigh.to/b/marisolat") { bukaPautan(url) }
                 }
             }
-            Button { halaman = .apaBaru } label: {
-                Text(T.teks("lagi_apa_baru_kaki"))
-                    .font(Fon.jakarta(12))
-                    .foregroundStyle(tema.onSurfaceVariant)
-                    .kawasanSentuh()
-            }
-            .buttonStyle(.plain)
-            .padding(.leading, 12)
-            .padding(.top, 4)
-            .accessibilityAddTraits(.isButton)
         }
         .padding(.top, 8)
     }

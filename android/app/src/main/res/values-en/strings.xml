@@ -395,7 +395,6 @@
     <string name="lagi_cari_masjid">Find nearby mosques</string>
     <string name="lagi_masjid_gagal">Your location couldn\'t be read. Couldn\'t search for nearby mosques.</string>
     <string name="lagi_maklum_balas">Send feedback</string>
-    <string name="lagi_apa_baru_kaki">What\'s new</string>
     <string name="kembali_lagi">Back to More</string>
     <string name="zon_ditetapkan">Zone set to %1$s.</string>
     <string name="zon_dikesan">Zone detected: %1$s.</string>
