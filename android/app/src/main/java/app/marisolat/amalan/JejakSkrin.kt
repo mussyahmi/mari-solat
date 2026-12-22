@@ -206,6 +206,17 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
         }
     }
 
+    // Sembunyikan butang Haid / Nifas, dengan Buat asal dalam toast 5 saat.
+    val mesejSembunyi = stringResource(R.string.uzur_disembunyikan)
+    val sembunyiUzur: () -> Unit = {
+        skop.launch {
+            if (bekas.uzur.tetapSembunyi(true)) {
+                snack.currentSnackbarData?.dismiss()
+                val hasil = tunjukToast(snack, mesejSembunyi, 5000, labelBuatAsal)
+                if (hasil == SnackbarResult.ActionPerformed) bekas.uzur.tetapSembunyi(false)
+            } else tunjukToast(snack, mesejGagalUbah)
+        }
+    }
     val skrol = rememberSkrolKepala()
     // Menekan hari dalam Ringkasan membuka Hari ini pada tarikh itu, tatal ke atas (web `pilih`).
     // Jalur 30 hari menatal hari dipilih ke tengah sendiri bila ia dalam julatnya.
@@ -254,6 +265,7 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
                     onPadam = { sahPadam = it },
                     onBuangZikir = buangZikir,
                     onToast = toast,
+                    onSembunyi = sembunyiUzur,
                 )
             }
         }
@@ -355,6 +367,7 @@ private fun Kandungan(
     onAlih: (Int, Int) -> Unit, onUbah: (Amalan) -> Unit, onPadam: (Amalan) -> Unit,
     onBuangZikir: (Amalan, ItemZikir) -> Unit,
     onToast: (String) -> Unit,
+    onSembunyi: () -> Unit,
 ) {
     // Waktu semasa untuk tag "sekarang" pada kad Zikir; hanya hari ini.
     val susun = remember(d.amalan) { susunAmalan(d.amalan) }
@@ -465,7 +478,7 @@ private fun Kandungan(
             Text(stringResource(R.string.jejak_tiada_jadual), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (papar.none { it.jenis == "solat" }) {
-            ButangUzur(storUzur, hariIni, dipilih)
+            ButangUzur(storUzur, hariIni, dipilih, onSembunyi = onSembunyi)
             // Nota tetap dipaparkan walaupun tiada kad Solat (seperti web).
             if (hariSelepasUzur(uzur, dipilih) != null) NotaUzur(onBukaQada)
         }
@@ -477,7 +490,7 @@ private fun Kandungan(
                 a.jenis == "solat" -> {
                     KadSolat(
                         a, l, uzurHari?.jenis, masa, kini.takeIf { dipilih == hariIni }, boleh = dipilih >= a.mula || uzurHari != null,
-                        kepala = { ButangUzur(storUzur, hariIni, dipilih, kanan = true) },
+                        kepala = { ButangUzur(storUzur, hariIni, dipilih, kanan = true, onSembunyi = onSembunyi) },
                     ) { w ->
                         // Web `togolSolat`: waktu yang belum masuk hari ini ditolak dengan mesej; hari lepas dibenarkan.
                         if (solatBelumMasuk(w, masa, java.time.Instant.now(), dipilih, hariIni)) {

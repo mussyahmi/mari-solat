@@ -144,8 +144,6 @@
     <string name="tetapan_padam_gagal">The account could not be deleted. Check your internet connection, then try again.</string>
     <string name="tetapan_padam_cuba">Try deleting again</string>
     <string name="tetapan_padam_siap">Your account and all your records have been deleted.</string>
-    <string name="tetapan_apa_baru_huraian">The latest changes to MariSolat</string>
-    <string name="tetapan_apa_baru">What\'s new</string>
     <string name="tetapan_privasi">Privacy policy</string>
     <string name="privasi_tajuk">Privacy policy updated</string>
     <string name="privasi_ringkasan">MariSolat now has a privacy policy explaining what is stored and how to delete it.</string>
@@ -169,7 +167,7 @@
         <item quantity="other">%1$d minutes</item>
     </plurals>
     <string name="akaun_anda">Your account</string>
-    <string name="kepala_masuk">Sign in</string>
+    <string name="kepala_masuk">Menu</string>
     <string name="hari_memuat">Loading prayer times…</string>
     <string name="tetapan_lede">Your zone sets every prayer time shown in this app.</string>
     <string name="tetapan_zon_anda">Your zone</string>
@@ -178,7 +176,6 @@
     <string name="tetapan_cara1">JAKIM divides Malaysia into prayer time zones, each with its own code such as WLY01. Times differ by a few minutes between neighbouring zones, so choose the zone where you actually are.</string>
     <string name="tetapan_cara2">Detecting from your current location picks the nearest zone automatically. It won\'t override a zone you chose yourself.</string>
     <string name="tetapan_warna_tema">Theme colour</string>
-    <string name="tetapan_privasi_huraian">The data we keep and how to delete it</string>
     <string name="tetapan_aplikasi_lain">Other apps</string>
     <string name="tetapan_kirapoket">Track spending by pay cycle, not calendar month.</string>
     <string name="jejak_amalan">Practice</string>
@@ -380,7 +377,6 @@
     <string name="lagi_kump_waktu">Times</string>
     <string name="lagi_kump_amalan">Practices</string>
     <string name="lagi_kump_ilmu">Prayer Knowledge</string>
-    <string name="lagi_kump_lain">Other</string>
     <string name="lagi_kategori">Time Categories</string>
     <string name="lagi_sepertiga">Last Third of the Night</string>
     <string name="lagi_peringatan">Reminders</string>
@@ -394,8 +390,7 @@
     <string name="lagi_apa_baru">What\'s new</string>
     <string name="lagi_cari_masjid">Find nearby mosques</string>
     <string name="lagi_masjid_gagal">Your location couldn\'t be read. Couldn\'t search for nearby mosques.</string>
-    <string name="lagi_maklum_balas">Send feedback</string>
-    <string name="lagi_apa_baru_kaki">What\'s new</string>
+    <string name="lagi_maklum_balas">Give feedback</string>
     <string name="kembali_lagi">Back to More</string>
     <string name="zon_ditetapkan">Zone set to %1$s.</string>
     <string name="zon_dikesan">Zone detected: %1$s.</string>
@@ -414,6 +409,10 @@
     <string name="uzur_simpan">Save</string>
     <string name="uzur_padam">Delete record</string>
     <string name="uzur_batal">Cancel</string>
+    <string name="uzur_sembunyi">I don\'t need this</string>
+    <string name="uzur_disembunyikan">The Haid / Nifas button is hidden. You can show it again in Settings.</string>
+    <string name="tetapan_uzur_tajuk">Haid / Nifas button</string>
+    <string name="tetapan_uzur_huraian">Show the button for marking haid or nifas days in the Ibadah Tracker.</string>
     <string name="uzur_gagal">Nothing has changed. Check your connection and try again.</string>
     <string name="uzur_padam_tajuk">Delete this record?</string>
     <string name="uzur_padam_isi">These days will count for Solat again.</string>
@@ -588,4 +587,11 @@
     <string-array name="jejak_hari_pendek">
         <item>Sun</item><item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item>
     </string-array>
+    <string name="akaun_mod_cerah">Light mode</string>
+    <string name="akaun_mod_gelap">Dark mode</string>
+    <string name="maklum_tajuk">Give feedback</string>
+    <string name="maklum_isi">Help us improve MariSolat. Share your thoughts, report issues, or suggest new features on our feedback board.</string>
+    <string name="maklum_buka">Open feedback board</string>
+    <string name="akaun_masuk_google">Sign in with Google</string>
+    <string name="akaun_masuk_huraian">Keep your tracker and qada saved</string>
 </resources>

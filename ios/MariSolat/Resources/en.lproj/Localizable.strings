@@ -165,8 +165,6 @@
 "tetapan_padam_gagal" = "The account could not be deleted. Check your internet connection, then try again.";
 "tetapan_padam_cuba" = "Try deleting again";
 "tetapan_padam_siap" = "Your account and all your records have been deleted.";
-"tetapan_apa_baru_huraian" = "The latest changes to MariSolat";
-"tetapan_apa_baru" = "What's new";
 "tetapan_privasi" = "Privacy policy";
 "privasi_tajuk" = "Privacy policy updated";
 "privasi_ringkasan" = "MariSolat now has a privacy policy explaining what is stored and how to delete it.";
@@ -188,7 +186,6 @@
 "dhuha_kaedah_lain" = "This is one of several methods. Some calculate dhuha from the sun's height above the horizon, so times you see elsewhere may differ by a few minutes. Check with the authorities in your area if in doubt.";
 "dhuha_minit.one" = "%1$ld minute";
 "dhuha_minit.other" = "%1$ld minutes";
-"kepala_masuk" = "Sign in";
 "kepala_akaun" = "Account";
 "tetapan_lede" = "Your zone sets every prayer time shown in this app.";
 "tetapan_zon_anda" = "Your zone";
@@ -197,7 +194,6 @@
 "tetapan_cara1" = "JAKIM divides Malaysia into prayer time zones, each with its own code such as WLY01. Times differ by a few minutes between neighbouring zones, so choose the zone where you actually are.";
 "tetapan_cara2" = "Detecting from your current location picks the nearest zone automatically. It won't override a zone you chose yourself.";
 "tetapan_warna_tema" = "Theme colour";
-"tetapan_privasi_huraian" = "The data we keep and how to delete it";
 "tetapan_aplikasi_lain" = "Other apps";
 "tetapan_kirapoket" = "Track spending by pay cycle, not calendar month.";
 "jejak_subtajuk" = "Between you and Allah. No comparisons, only istiqamah.";
@@ -348,7 +344,6 @@
 "lagi_kump_waktu" = "Times";
 "lagi_kump_amalan" = "Practices";
 "lagi_kump_ilmu" = "Prayer Knowledge";
-"lagi_kump_lain" = "Other";
 "lagi_kategori" = "Time Categories";
 "lagi_sepertiga" = "Last Third of the Night";
 "lagi_peringatan" = "Reminders";
@@ -362,14 +357,16 @@
 "lagi_apa_baru" = "What's new";
 "lagi_cari_masjid" = "Find nearby mosques";
 "lagi_masjid_gagal" = "Your location couldn't be read. Couldn't search for nearby mosques.";
-"lagi_maklum_balas" = "Send feedback";
-"lagi_buka_laman" = "Opens on the website";
+"lagi_maklum_balas" = "Give feedback";
 "lagi_buka_peta" = "Opens in Google Maps";
 "lagi_buka_pelayar" = "Opens in the browser";
-"lagi_apa_baru_kaki" = "What's new";
 "zon_ditetapkan" = "Zone set to %1$@.";
 "zon_dikesan" = "Zone detected: %1$@.";
 
+"uzur_sembunyi" = "I don't need this";
+"uzur_disembunyi" = "The Haid / Nifas button is hidden. You can show it again in Settings.";
+"tetapan_uzur" = "Haid / Nifas button";
+"tetapan_uzur_huraian" = "Show the button for marking haid or nifas days in the Ibadah Tracker.";
 "uzur_butang" = "Haid / Nifas";
 "uzur_haid_hingga" = "Haid until %1$@";
 "uzur_nifas_hingga" = "Nifas until %1$@";
@@ -613,3 +610,14 @@
 "jejak_legenda_terlepas" = "Missed";
 "jejak_legenda_belum" = "Not yet";
 "jejak_legenda_tiada" = "Not scheduled";
+
+"akaun_mod_cerah" = "Light mode";
+"akaun_mod_gelap" = "Dark mode";
+
+"maklum_tajuk" = "Give feedback";
+"maklum_isi" = "Help us improve MariSolat. Share your thoughts, report issues, or suggest new features on our feedback board.";
+"maklum_buka" = "Open feedback board";
+
+"kepala_menu" = "Menu";
+"akaun_masuk_google" = "Sign in with Google";
+"akaun_masuk_huraian" = "Keep your tracker and qada saved";

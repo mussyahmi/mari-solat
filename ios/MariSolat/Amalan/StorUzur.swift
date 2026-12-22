@@ -1,3 +1,4 @@
+import FirebaseFirestore
 import Foundation
 import Observation
 import Teras
@@ -10,6 +11,10 @@ final class StorUzur {
     /// Dipakai butang untuk menyekat ketikan berganda semasa tulisan berjalan.
     private(set) var sibuk = false
 
+    /// `users/{uid}.sembunyiUzur`; sebelum dimuat dianggap dipaparkan (false).
+    private(set) var sembunyi = false
+
+    @ObservationIgnored private var daftarSembunyi: ListenerRegistration?
     @ObservationIgnored private let repo = RepoUzur()
     @ObservationIgnored private var uid: String?
     @ObservationIgnored private var tugas: Task<Void, Never>?
@@ -17,9 +22,19 @@ final class StorUzur {
     func penggunaBerubah(_ baru: String?) {
         guard baru != uid else { return }
         tugas?.cancel()
+        daftarSembunyi?.remove()
+        daftarSembunyi = nil
         uid = baru
         senarai = []
+        sembunyi = false
         guard let baru else { return }
+        daftarSembunyi = Firestore.firestore().document("users/\(baru)").addSnapshotListener { [weak self] snap, _ in
+            let nilai = snap?.data()?["sembunyiUzur"] as? Bool ?? false
+            Task { @MainActor in
+                guard let self, self.uid == baru else { return }
+                self.sembunyi = nilai
+            }
+        }
         let repo = repo
         tugas = Task { [weak self] in
             do {
@@ -42,6 +57,13 @@ final class StorUzur {
         do { try await kerja(uid); return true } catch {
             print("StorUzur: tulis gagal: \(error)")
             return false
+        }
+    }
+
+    /// Sembunyi atau papar semula butang Haid / Nifas pada akaun (semua peranti).
+    func setSembunyi(_ nilai: Bool) async -> Bool {
+        await jalan { uid in
+            try await Firestore.firestore().document("users/\(uid)").setData(["sembunyiUzur": nilai], merge: true)
         }
     }
 

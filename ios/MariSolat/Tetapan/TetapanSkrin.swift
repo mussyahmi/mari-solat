@@ -11,11 +11,12 @@ var versiApl: String {
 
 /**
  * Tetapan (TetapanSkrin Android, /tetapan web): zon, cara zon dipilih, azan, bahasa, rupa,
- * akaun (termasuk padam akaun), pautan Apa yang baru dan Dasar privasi, dan aplikasi lain.
+ * akaun (termasuk padam akaun), aplikasi lain, dan kaki (versi dan Dasar privasi).
  */
 struct TetapanSkrin: View {
     @Environment(Tema.self) private var tema
     @Environment(Akaun.self) private var akaun
+    @Environment(StorUzur.self) private var storUzur
     @Environment(\.scenePhase) private var fasa
     @State private var model = TetapanModel()
     @State private var dialogZon = false
@@ -47,11 +48,8 @@ struct TetapanSkrin: View {
             kadBahasa(t)
             kadRupa(t)
             kadAkaun
-            KadPautan(ikon: "gift", i: 2, tajuk: T.teks("tetapan_apa_baru"),
-                      huraian: T.teks("tetapan_apa_baru_huraian")) { onApaBaru() }
-            KadPautan(ikon: "checkmark.shield", i: 4, tajuk: T.teks("tetapan_privasi"),
-                      huraian: T.teks("tetapan_privasi_huraian")) { onPrivasi() }
             kadAplikasiLain
+            kaki
         }
         // Leret dari tepi kiri untuk kembali, seperti Peringatan.
         .simultaneousGesture(
@@ -222,6 +220,33 @@ struct TetapanSkrin: View {
                          }, menegak: true) { model.setSaizTeks($0) }
     }
 
+    /// Kaki seperti KiraPoket: "MariSolat © 2026 · v1.0.0 · Dasar privasi". Versi membuka Apa yang baru.
+    private var kaki: some View {
+        let tahun = Calendar.current.component(.year, from: Date())
+        let titik = Text(verbatim: " · ")
+        let isi = HStack(spacing: 0) {
+            Text(verbatim: "MariSolat © \(String(tahun))"); titik
+            Button(action: onApaBaru) { Text(verbatim: "v\(versiApl)").kawasanSentuh() }
+                .accessibilityLabel(Text(T.teks("lagi_apa_baru")))
+                .accessibilityValue(Text(verbatim: "v\(versiApl)"))
+            titik
+            Button(action: onPrivasi) { Text(T.teks("tetapan_privasi")).kawasanSentuh() }
+        }
+        return ViewThatFits(in: .horizontal) {
+            isi
+            VStack(spacing: 0) {
+                Text(verbatim: "MariSolat © \(String(tahun))")
+                Button(action: onApaBaru) { Text(verbatim: "v\(versiApl)").kawasanSentuh() }
+                Button(action: onPrivasi) { Text(T.teks("tetapan_privasi")).kawasanSentuh() }
+            }
+        }
+        .buttonStyle(.plain)
+        .font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+        .accessibilityElement(children: .contain)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 8)
+    }
+
     private func pilMod(_ t: Tetapan) -> some View {
         let pilihan: [(String, String)] = [("cerah", T.teks("tetapan_cerah")), ("gelap", T.teks("tetapan_gelap")),
                                            ("sistem", T.teks("tetapan_sistem"))]
@@ -245,6 +270,12 @@ struct TetapanSkrin: View {
             KepalaKad(ikon: "person", i: 5, tajuk: T.teks("tetapan_akaun"))
                 .padding(.bottom, 4)
             statusPadam
+            if akaun.pengguna != nil {
+                BarisSuis(label: T.teks("tetapan_uzur"), huraian: T.teks("tetapan_uzur_huraian"),
+                          hidup: !storUzur.sembunyi, warna: nil) { v in
+                    Task { _ = await storUzur.setSembunyi(!v) }
+                }
+            }
             if let u = akaun.pengguna {
                 akaunMasuk(email: u.email)
             } else {
@@ -343,15 +374,22 @@ struct TetapanSkrin: View {
 private struct BarisSuis: View {
     @Environment(Tema.self) private var tema
     let label: String
+    var huraian: String?
     let hidup: Bool
     let warna: Color?
     let onUbah: (Bool) -> Void
 
     var body: some View {
         Toggle(isOn: Binding(get: { hidup }, set: onUbah)) {
-            HStack(spacing: 12) {
-                if let warna { Circle().fill(warna).frame(width: 10, height: 10).accessibilityHidden(true) }
-                Text(label).font(Fon.badan).foregroundStyle(tema.onSurface)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 12) {
+                    if let warna { Circle().fill(warna).frame(width: 10, height: 10).accessibilityHidden(true) }
+                    Text(label).font(Fon.badan).foregroundStyle(tema.onSurface)
+                }
+                if let huraian {
+                    Text(huraian).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .tint(tema.primary)
@@ -415,34 +453,6 @@ struct ButangIkon: View {
             .opacity(aktif ? 1 : 0.6)
         }
         .buttonStyle(.plain)
-    }
-}
-
-/// Kad pautan (Apa yang baru, Dasar privasi): cip ikon, tajuk, huraian dan anak panah.
-private struct KadPautan: View {
-    @Environment(Tema.self) private var tema
-    let ikon: String
-    let i: Int
-    let tajuk: String
-    let huraian: String
-    let onKlik: () -> Void
-
-    var body: some View {
-        Kad(onClick: onKlik) {
-            HStack(spacing: 12) {
-                CipIkon(ikon, i: i)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(tajuk).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface)
-                    Text(huraian).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right").font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(tema.onSurfaceVariant)
-                    .accessibilityHidden(true)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isLink)
     }
 }
 

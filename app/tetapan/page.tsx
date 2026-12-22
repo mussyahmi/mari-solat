@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  CheckIcon, ChevronRightIcon, ExternalLinkIcon, GiftIcon, InfoIcon, ShieldCheckIcon, LanguagesIcon, LayoutGridIcon,
+  CheckIcon, ChevronRightIcon, ExternalLinkIcon, InfoIcon, LanguagesIcon, LayoutGridIcon,
   Loader2Icon, LocateFixedIcon, MapPinIcon, PaletteIcon, PencilIcon, type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,8 @@ import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { BAHASA, NAMA_BAHASA } from '@/lib/bahasa';
 import PemilihAksen from '@/components/PemilihAksen';
 import KadAkaun from '@/components/KadAkaun';
+import { useAkaun } from '@/components/AkaunProvider';
+import { useSembunyiUzur } from '@/components/useSembunyiUzur';
 import { APP_VERSION } from '@/lib/version';
 import Link from 'next/link';
 import { palet } from '@/lib/aksen';
@@ -65,11 +67,12 @@ const ms = {
   bahasa: 'Bahasa',
   rupa: 'Rupa',
   aplikasiLain: 'Aplikasi lain',
-  apaBaru: 'Apa yang baru',
   privasi: 'Dasar privasi',
-  privasiHuraian: 'Data yang kami simpan dan cara memadamnya',
-  versi: (v: string) => `Versi ${v}`,
   kiraPoket: 'Jejak perbelanjaan mengikut kitaran gaji, bukan bulan kalendar.',
+  jejak: 'Jejak Ibadah',
+  butangUzur: 'Butang Haid / Nifas',
+  butangUzurHuraian: 'Tunjukkan butang untuk menandakan tempoh haid atau nifas dalam Jejak Ibadah.',
+  gagal: 'Tiada apa yang berubah. Semak sambungan dan cuba lagi.',
 };
 const en: typeof ms = {
   tajuk: 'Settings',
@@ -89,11 +92,12 @@ const en: typeof ms = {
   bahasa: 'Language',
   rupa: 'Appearance',
   aplikasiLain: 'Other apps',
-  apaBaru: "What's new",
   privasi: 'Privacy policy',
-  privasiHuraian: 'The data we keep and how to delete it',
-  versi: v => `Version ${v}`,
   kiraPoket: 'Track spending by pay cycle, not calendar month.',
+  jejak: 'Ibadah Tracker',
+  butangUzur: 'Haid / Nifas button',
+  butangUzurHuraian: 'Show the button for marking haid or nifas days in the Ibadah Tracker.',
+  gagal: 'Nothing has changed. Check your connection and try again.',
 };
 const TEKS = { ms, en };
 
@@ -101,6 +105,8 @@ export default function TetapanPage() {
   const router = useRouter();
   const t = useTeks(TEKS);
   const { bahasa, tukar } = useBahasa();
+  const { user } = useAkaun();
+  const { sembunyi: sembunyiUzur, tetapkan: tetapkanUzur } = useSembunyiUzur();
   const [zone, setZone] = useState<string | null>(null);
   const [showZoneSelector, setShowZoneSelector] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
@@ -262,29 +268,21 @@ export default function TetapanPage() {
           </div>
         </section>
 
-        <KadAkaun />
-
-        <Link href="/apa-baru" className="kad flex items-center gap-3 p-5 transition-colors hover:bg-muted/40">
-          <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-2xl', palet(2).lembut, palet(2).teks)}>
-            <GiftIcon className="size-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">{t.apaBaru}</span>
-            <span className="block text-sm text-muted-foreground">{t.versi(APP_VERSION)}</span>
-          </span>
-          <ChevronRightIcon className="size-4 text-muted-foreground" />
-        </Link>
-
-        <Link href="/privasi" className="kad flex items-center gap-3 p-5 transition-colors hover:bg-muted/40">
-          <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-2xl', palet(4).lembut, palet(4).teks)}>
-            <ShieldCheckIcon className="size-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">{t.privasi}</span>
-            <span className="block text-sm text-muted-foreground">{t.privasiHuraian}</span>
-          </span>
-          <ChevronRightIcon className="size-4 text-muted-foreground" />
-        </Link>
+        <KadAkaun
+          atas={
+            <div className="flex items-center gap-4 border-b border-border pb-4">
+              <span className="min-w-0 flex-1">
+                <span id="butang-uzur-label" className="block font-semibold">{t.butangUzur}</span>
+                <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{t.butangUzurHuraian}</span>
+              </span>
+              <Switch
+                aria-labelledby="butang-uzur-label"
+                checked={!sembunyiUzur}
+                onCheckedChange={v => { tetapkanUzur(!v).catch(() => toast(t.gagal)); }}
+              />
+            </div>
+          }
+        />
 
         {/* Satu-satunya rujukan kepada aplikasi lain dalam keseluruhan MariSolat,
             dan ia diletakkan di sini dengan sengaja: Tetapan ialah tempat orang
@@ -322,6 +320,20 @@ export default function TetapanPage() {
             </span>
           </a>
         </section>
+
+        {/* Kaki seperti KiraPoket: versi membuka Apa yang baru, dan Dasar privasi
+            menggantikan kad pautannya sendiri. */}
+        <p className="pb-2 text-center text-xs text-muted-foreground">
+          <span>MariSolat © {new Date().getFullYear()}</span>
+          <span aria-hidden> · </span>
+          <Link href="/apa-baru" className="sentuh underline-offset-4 hover:text-foreground hover:underline">
+            v{APP_VERSION}
+          </Link>
+          <span aria-hidden> · </span>
+          <Link href="/privasi" className="sentuh underline-offset-4 hover:text-foreground hover:underline">
+            {t.privasi}
+          </Link>
+        </p>
       </div>
 
       {/* Tetapan azan dalam halaman di bawah dimatikan sebelum kerja ini

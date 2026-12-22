@@ -51,13 +51,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/pembatal-solat', label: { ms: 'Pembatal Solat', en: 'Prayer Invalidators' } },
     ],
   },
-  {
-    label: { ms: 'Lain-lain', en: 'Other' },
-    links: [
-      { href: '/tetapan', label: { ms: 'Tetapan', en: 'Settings' } },
-      { href: '/apa-baru', label: { ms: 'Apa yang baru', en: "What's new" } },
-    ],
-  },
 ];
 
 /** Padanan tepat, kecuali '/' yang hanya aktif pada laluan akarnya sendiri. */

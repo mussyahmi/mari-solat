@@ -43,37 +43,73 @@ final class ProfilAkaun {
     }
 }
 
-/// Lembaran akaun (ikon profil, sudah log masuk): qada dan log keluar. Seperti ButangAkaun web.
+/// Lembaran akaun (ikon profil, sudah log masuk): qada, pintasan (tema, Apa yang baru, maklum balas),
+/// log keluar dan versi. Seperti ButangAkaun web.
 struct LembaranAkaun: View {
     @Environment(Tema.self) private var tema
     @Environment(ProfilAkaun.self) private var profil
+    @Environment(Akaun.self) private var akaun
+    @Environment(\.colorScheme) private var skema
+    @State private var maklumBalas = false
     let onQada: () -> Void
+    let onTetapan: () -> Void
+    let onApaBaru: () -> Void
+    let onMasuk: () -> Void
     let onKeluar: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            // Tiada tajuk atau sari kata: satu kad dan Log keluar sahaja (keputusan pemilik).
-            VStack(spacing: 8) {
-                baris(ikon: "arrow.counterclockwise", i: 2, judul: T.teks("akaun_qada"), aksi: onQada) {
-                    Text(profil.bakiQada.map { T.teks("akaun_qada_baki", $0) } ?? T.teks("akaun_qada_belum"))
-                        .font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+        let gelap = skema == .dark
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                // Tiada tajuk atau sari kata (keputusan pemilik): kad Qada, pintasan, Log keluar, versi.
+                VStack(spacing: 8) {
+                    if akaun.pengguna == nil {
+                        baris(ikon: "person.crop.circle", i: nil, judul: T.teks("akaun_masuk_google"), aksi: onMasuk) {
+                            Text(T.teks("akaun_masuk_huraian")).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+                        }
+                    } else {
+                        baris(ikon: "arrow.counterclockwise", i: 2, judul: T.teks("akaun_qada"), aksi: onQada) {
+                            Text(profil.bakiQada.map { T.teks("akaun_qada_baki", $0) } ?? T.teks("akaun_qada_belum"))
+                                .font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+                        }
+                    }
                 }
+                VStack(spacing: 0) {
+                    BarisLagi(ikon: "gearshape", i: 5, tajuk: T.teks("lagi_tetapan"), web: false, aksi: onTetapan)
+                    // Lembaran kekal terbuka supaya perubahan tema kelihatan.
+                    BarisLagi(ikon: gelap ? "sun.max" : "moon", i: 2,
+                              tajuk: T.teks(gelap ? "akaun_mod_cerah" : "akaun_mod_gelap"),
+                              web: false, tiadaPenanda: true) {
+                        Bekas.kongsi.tetapan.ubah { $0.gelap = !gelap }
+                    }
+                    BarisLagi(ikon: "gift", i: 3, tajuk: T.teks("lagi_apa_baru"), web: false, aksi: onApaBaru)
+                    BarisLagi(ikon: "message", i: 5, tajuk: T.teks("lagi_maklum_balas"), web: false) {
+                        maklumBalas = true
+                    }
+                }
+                .padding(4)
+                .background(tema.surfaceContainer, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                if akaun.pengguna != nil {
+                    ButangIkon(ikon: "rectangle.portrait.and.arrow.right", label: T.teks("tetapan_log_keluar"),
+                               gaya: .garis, penuh: true, aksi: onKeluar)
+                }
+                Text(verbatim: "v\(versiApl)").font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+                    .frame(maxWidth: .infinity)
             }
-            ButangIkon(ikon: "rectangle.portrait.and.arrow.right", label: T.teks("tetapan_log_keluar"),
-                       gaya: .garis, penuh: true, aksi: onKeluar)
+            .padding(24)
         }
-        .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(tema.surface)
-        .presentationDetents([.height(230)])
+        .dialogMaklumBalas($maklumBalas)
+        .presentationDetents([.height(akaun.pengguna == nil ? 440 : 500), .large])
         .presentationDragIndicator(.visible)
     }
 
-    private func baris<N: View>(ikon: String, i: Int, judul: String, aksi: @escaping () -> Void,
+    private func baris<N: View>(ikon: String, i: Int?, judul: String, aksi: @escaping () -> Void,
                                 @ViewBuilder nilai: () -> N) -> some View {
         Button(action: aksi) {
             HStack(spacing: 12) {
-                CipIkon(ikon, i: i)
+                if let i { CipIkon(ikon, i: i) } else { CipIkon(ikon, warna: tema.primary, lembut: tema.primaryContainer) }
                 VStack(alignment: .leading, spacing: 0) {
                     Text(judul).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface)
                     nilai()

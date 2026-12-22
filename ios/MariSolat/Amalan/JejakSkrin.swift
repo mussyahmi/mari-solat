@@ -164,6 +164,7 @@ private struct KadMasuk: View {
 
 private struct Kandungan: View {
     @Environment(Tema.self) private var tema
+    @Environment(StorUzur.self) private var storUzur
     let model: JejakModel
     let d: DataJejak
     let bahasa: String
@@ -173,6 +174,12 @@ private struct Kandungan: View {
     let onPadam: (Amalan) -> Void
     let onBukaQada: () -> Void
     let onKeAtas: () -> Void
+    /// Toast selepas butang Haid / Nifas disembunyikan, dengan Buat asal.
+    private func sembunyiToast() {
+        model.tostBuatAsal = Tost(T.teks("uzur_disembunyi"), tindakan: (T.teks("jejak_buat_asal"), { [storUzur] in
+            Task { _ = await storUzur.setSembunyi(false) }
+        }))
+    }
     // Paparan dan anjakan Pencapaian kekal apabila bertukar tab (seperti web).
     @State private var paparan: Paparan = .bulan
     @State private var anjakan = 0
@@ -255,7 +262,7 @@ private struct Kandungan: View {
                 KadRingkasHari(siap: siap, jumlah: nampak.count)
             }
             if !ada {
-                ButangUzur(hariIni: hariIni, dipilih: dipilih)
+                ButangUzur(hariIni: hariIni, dipilih: dipilih, onSembunyi: sembunyiToast)
                 // Nota tetap dipaparkan walaupun tiada kad Solat (seperti web).
                 if hariSelepasUzur(uzur, dipilih) != nil { NotaUzur(onBukaQada: onBukaQada) }
             }
@@ -269,7 +276,7 @@ private struct Kandungan: View {
                              sekarang: dipilih == hariIni ? waktuSemasa(model.masaDipilih, kini: Date()) : nil,
                              belumMasuk: { solatBelumMasuk($0, masa: model.masaDipilih, kini: Date(), dipilih: dipilih, hariIni: hariIni) },
                              bolehTanda: !(uzurHari == nil && dipilih < a.mula),
-                             kanan: AnyView(ButangUzur(hariIni: hariIni, dipilih: dipilih)),
+                             kanan: AnyView(ButangUzur(hariIni: hariIni, dipilih: dipilih, onSembunyi: sembunyiToast)),
                              onTogol: { w in
                         if uzurHari == nil, solatBelumMasuk(w, masa: model.masaDipilih, kini: Date(), dipilih: dipilih, hariIni: hariIni) {
                             model.tolakBelumMasuk(T.teks("waktu_\(w.rawValue)"))

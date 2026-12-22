@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -103,13 +104,15 @@ private fun tarikhPendek(s: String): String {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ButangUzur(stor: StorUzur, hariIni: String, dipilih: String, modifier: Modifier = Modifier, kanan: Boolean = false) {
+fun ButangUzur(stor: StorUzur, hariIni: String, dipilih: String, modifier: Modifier = Modifier, kanan: Boolean = false, onSembunyi: () -> Unit = {}) {
     val senarai by stor.senarai.collectAsState()
     val sibuk by stor.sibuk.collectAsState()
     val skop = rememberCoroutineScope()
     var buka by remember { mutableStateOf(false) }
     var gagal by remember { mutableStateOf(false) }
+    val sembunyi by stor.sembunyi.collectAsState()
     val aktif = uzurPada(senarai, dipilih)
+    if (!tunjukButangUzur(sembunyi, aktif)) return
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = if (kanan) Alignment.End else Alignment.Start) {
         FlowRow(
@@ -133,12 +136,12 @@ fun ButangUzur(stor: StorUzur, hariIni: String, dipilih: String, modifier: Modif
             Text(stringResource(R.string.uzur_gagal), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
     }
-    if (buka) LembaranUzur(stor, hariIni, aktif) { buka = false }
+    if (buka) LembaranUzur(stor, hariIni, aktif, onSembunyi) { buka = false }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun LembaranUzur(stor: StorUzur, hariIni: String, ada: Uzur?, onTutup: () -> Unit) {
+private fun LembaranUzur(stor: StorUzur, hariIni: String, ada: Uzur?, onSembunyi: () -> Unit, onTutup: () -> Unit) {
     val skema = MaterialTheme.colorScheme
     val skop = rememberCoroutineScope()
     val sibuk by stor.sibuk.collectAsState()
@@ -187,6 +190,20 @@ private fun LembaranUzur(stor: StorUzur, hariIni: String, ada: Uzur?, onTutup: (
                 ButangPil(stringResource(R.string.uzur_batal), utama = false) { tutup { } }
                 ButangPil(stringResource(R.string.uzur_simpan), enabled = sah && !sibuk) {
                     selesai { stor.simpan(ada?.id, jenis, mula, tamat) }
+                }
+            }
+            // Hanya pada lembaran tambah: pengguna yang tidak memerlukan butang ini boleh menyembunyikannya.
+            if (ada == null) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    TextButton(
+                        onClick = { tutup { onSembunyi() } },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text(
+                            stringResource(R.string.uzur_sembunyi), style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium, color = skema.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

@@ -296,7 +296,11 @@ fun HariIniSkrin(
                     )
                     BarisTarikh(hari)
                 }
-                RelWaktu(hari, if (offset == 0) sterus?.takeIf { !it.esok }?.waktu else null, if (offset == 0) kini else null)
+                // Waktu seterusnya disorot pada hari ia berlaku: hari ini, atau Subuh pada tab Esok
+                // selepas Isyak (seperti web).
+                val subuhEsok = offset == 1 && m.semalam?.let { seterusnya(it, hari, kini).esok } == true
+                val sorot = if (offset == 0) sterus?.takeIf { !it.esok }?.waktu else if (subuhEsok) Waktu.SUBUH else null
+                RelWaktu(hari, sorot, if (offset == 0) kini else null)
                 if (offset == 0) {
                     val s = status
                     when {
@@ -308,6 +312,8 @@ fun HariIniSkrin(
             // Nafas Istighfar dan peringatan hari ini (web: hari ini sahaja): tidak bergantung
             // pada waktu solat, jadi ia dipapar semasa memuat juga, tetapi tidak di atas ralat.
             if (offset == 0 && !(m != null && m.hari == null)) {
+                // Cari masjid berdekatan (web: selepas Status hari ini, sebelum Nafas Istighfar).
+                app.marisolat.lagi.CariMasjid(Modifier.padding(top = 24.dp))
                 // Nafas Istighfar (web: sebelum peringatan, hari ini sahaja).
                 app.marisolat.tasbih.BahagianIstighfar(onBuka = onBukaIstighfar, modifier = Modifier.padding(top = 24.dp))
                 app.marisolat.peringatan.PeringatanHariIni(

@@ -71,6 +71,9 @@ struct HariIniSkrin: View {
     @Environment(StorUzur.self) private var uzurStor
     let onBukaJejak: () -> Void
     let onBukaTetapan: () -> Void
+    /// Teks toast (dipaparkan oleh kerangka), cth. carian masjid gagal.
+    let onTost: (String) -> Void
+    @State private var masjid = CariMasjid()
 
     var body: some View {
         let t = tema.tetapan
@@ -189,7 +192,10 @@ struct HariIniSkrin: View {
                           onKategori: { bukaHalaman(.kategori) }, onSepertiga: { bukaHalaman(.sepertiga) })
                 BarisTarikh(hari: hari)
             }
-            RelWaktu(hari: hari, seterusnya: offset == 0 && sterus?.esok == false ? sterus?.waktu : nil,
+            // Waktu seterusnya disorot pada hari ia berlaku: hari ini, atau Subuh pada tab Esok
+            // selepas Isyak (seperti web).
+            let subuhEsok = offset == 1 && (m.semalam.map { seterusnyaKad(hariIni: $0, esok: hari, kini: kini).esok } ?? false)
+            RelWaktu(hari: hari, seterusnya: offset == 0 && sterus?.esok == false ? sterus?.waktu : (subuhEsok ? .subuh : nil),
                      kini: offset == 0 ? kini : nil)
             if offset == 0 {
                 if uid == nil {
@@ -208,6 +214,9 @@ struct HariIniSkrin: View {
         }
         // Seperti web: hanya untuk hari ini, semasa memuat atau selepas data tiba (bukan bila gagal).
         if offset == 0 && !(m != nil && m?.hari == nil) {
+            PilCariMasjid(sibuk: masjid.mencari) {
+                Task { if await !masjid.cari() { onTost(T.teks("lagi_masjid_gagal")) } }
+            }
             BahagianIstighfar(aktif: halaman == nil) { bukaHalaman(.istighfar($0)) }
             PeringatanHariIni(tarikh: hariIni, onSemua: { bukaHalaman(.peringatan) })
         }
@@ -701,6 +710,37 @@ private struct BarisTarikh: View {
             CipTarikh(ikon: "calendar", i: 5, label: T.teks("label_masihi"), nilai: masihi)
             CipTarikh(ikon: "moon.stars", i: 0, label: T.teks("label_hijri"), nilai: hijri)
         }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// Pil Cari masjid berdekatan (CariMasjid pil web): cip warna, label dan tanda keluar.
+private struct PilCariMasjid: View {
+    @Environment(Tema.self) private var tema
+    let sibuk: Bool
+    let aksi: () -> Void
+
+    var body: some View {
+        Button(action: aksi) {
+            HStack(spacing: 6) {
+                CipIkon("mappin.and.ellipse", i: 1, saiz: 28)
+                Text(T.teks("lagi_cari_masjid")).font(Fon.jakarta(14, 500)).foregroundStyle(tema.onSurface)
+                if sibuk {
+                    ProgressView().controlSize(.small).tint(tema.primary)
+                } else {
+                    Image(systemName: "arrow.up.right.square").font(.system(size: 13))
+                        .foregroundStyle(tema.onSurfaceVariant).accessibilityHidden(true)
+                }
+            }
+            .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
+            .frame(minHeight: 44)
+            .background(tema.surfaceContainer, in: Capsule())
+            .bayangKad()
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(sibuk)
+        .accessibilityHint(T.teks("lagi_buka_peta"))
         .frame(maxWidth: .infinity)
     }
 }

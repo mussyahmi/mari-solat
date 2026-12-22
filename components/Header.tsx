@@ -16,26 +16,21 @@ import {
 } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
 import Logo from '@/components/Logo';
-import Footer from '@/components/Footer';
 import InstallButton from '@/components/InstallButton';
-import CariMasjid from '@/components/CariMasjid';
 import NavLinks from '@/components/NavLinks';
 import ScrollableNav from '@/components/ScrollableNav';
 import ButangAkaun from '@/components/ButangAkaun';
 import { ID_KANDUNGAN } from '@/components/BarBawah';
-import { APP_VERSION } from '@/lib/version';
 import { useTeks } from '@/components/BahasaProvider';
 import { cn } from '@/lib/utils';
 
 const ms = {
   bukaMenu: 'Buka menu',
   huraian: 'MariSolat: waktu solat Malaysia',
-  apaBaru: 'Apa yang baru',
 };
 const en: typeof ms = {
   bukaMenu: 'Open menu',
   huraian: 'MariSolat: Malaysian prayer times',
-  apaBaru: "What's new",
 };
 const TEKS = { ms, en };
 
@@ -118,17 +113,11 @@ export default function Header() {
               <NavLinks onNavigate={() => setLaciBuka(false)} />
             </div>
           </ScrollableNav>
-          <SheetFooter>
+          {/* Hanya Pasang kekal di kaki: yang lain kini dalam lembaran akaun dan Hari ini.
+              Kaki hilang sepenuhnya bila tiada apa untuk dipasang. */}
+          <SheetFooter className="[&:not(:has(button))]:hidden">
             <Separator />
-            <div className="flex flex-col gap-2.5">
-              <CariMasjid />
-              <Footer />
-              <InstallButton />
-              {/* Nombor versi membuka log perubahan. */}
-              <Link href="/apa-baru" onClick={() => setLaciBuka(false)} className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-                v{APP_VERSION} · {t.apaBaru}
-              </Link>
-            </div>
+            <InstallButton />
           </SheetFooter>
         </SheetContent>
       </Sheet>

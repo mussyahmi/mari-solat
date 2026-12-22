@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  BanIcon, BookHeartIcon, GiftIcon, BookOpenIcon, ClockIcon, CompassIcon, LayersIcon, ListChecksIcon,
-  MoonStarIcon, RotateCcwIcon, ScrollTextIcon, SettingsIcon, ShieldCheckIcon,
+  BanIcon, BookHeartIcon, BookOpenIcon, ClockIcon, CompassIcon, LayersIcon, ListChecksIcon,
+  MoonStarIcon, RotateCcwIcon, ScrollTextIcon, ShieldCheckIcon,
   SparklesIcon, WindIcon, type LucideIcon,
 } from 'lucide-react';
 import { NAV_GROUPS, isActivePath } from '@/lib/nav';
@@ -31,8 +31,6 @@ export const IKON: Record<string, { ikon: LucideIcon; w: number }> = {
   '/syarat-wajib-solat': { ikon: ScrollTextIcon, w: 1 },
   '/syarat-sah-solat': { ikon: ShieldCheckIcon, w: 2 },
   '/pembatal-solat': { ikon: BanIcon, w: 3 },
-  '/tetapan': { ikon: SettingsIcon, w: 5 },
-  '/apa-baru': { ikon: GiftIcon, w: 3 },
 };
 
 /**

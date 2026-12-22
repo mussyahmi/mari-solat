@@ -149,8 +149,6 @@
     <string name="tetapan_padam_gagal">Akaun tidak dapat dipadam. Semak sambungan internet anda, kemudian cuba lagi.</string>
     <string name="tetapan_padam_cuba">Cuba padam lagi</string>
     <string name="tetapan_padam_siap">Akaun dan semua rekod anda telah dipadam.</string>
-    <string name="tetapan_apa_baru_huraian">Perubahan terkini MariSolat</string>
-    <string name="tetapan_apa_baru">Apa yang baru</string>
     <string name="tetapan_privasi">Dasar privasi</string>
     <string name="privasi_tajuk">Dasar privasi dikemas kini</string>
     <string name="privasi_ringkasan">MariSolat kini mempunyai dasar privasi yang menerangkan data yang disimpan dan cara memadamkannya.</string>
@@ -174,7 +172,7 @@
         <item quantity="other">%1$d minit</item>
     </plurals>
     <string name="akaun_anda">Akaun anda</string>
-    <string name="kepala_masuk">Log masuk</string>
+    <string name="kepala_masuk">Menu</string>
     <string name="hari_memuat">Memuatkan waktu solat…</string>
     <string name="tetapan_lede">Zon menentukan setiap waktu yang dipaparkan dalam aplikasi ini.</string>
     <string name="tetapan_zon_anda">Zon anda</string>
@@ -183,7 +181,6 @@
     <string name="tetapan_cara1">JAKIM membahagikan Malaysia kepada zon waktu solat, setiap satu dengan kod tersendiri seperti WLY01. Waktu berbeza beberapa minit antara zon bersebelahan, jadi pilih zon tempat anda benar-benar berada.</string>
     <string name="tetapan_cara2">Mengesan dari lokasi semasa akan memilih zon terdekat secara automatik. Zon yang anda pilih sendiri tidak akan ditukar olehnya.</string>
     <string name="tetapan_warna_tema">Warna tema</string>
-    <string name="tetapan_privasi_huraian">Data yang kami simpan dan cara memadamnya</string>
     <string name="tetapan_aplikasi_lain">Aplikasi lain</string>
     <string name="tetapan_kirapoket">Jejak perbelanjaan mengikut kitaran gaji, bukan bulan kalendar.</string>
     <string name="jejak_amalan">Amalan</string>
@@ -386,7 +383,6 @@
     <string name="lagi_kump_waktu">Waktu</string>
     <string name="lagi_kump_amalan">Amalan</string>
     <string name="lagi_kump_ilmu">Ilmu Solat</string>
-    <string name="lagi_kump_lain">Lain-lain</string>
     <string name="lagi_kategori">Kategori Waktu</string>
     <string name="lagi_sepertiga">Satu Pertiga Malam</string>
     <string name="lagi_peringatan">Peringatan</string>
@@ -401,7 +397,6 @@
     <string name="lagi_cari_masjid">Cari masjid berdekatan</string>
     <string name="lagi_masjid_gagal">Lokasi anda tidak dapat dibaca. Masjid berdekatan tidak dapat dicari.</string>
     <string name="lagi_maklum_balas">Beri maklum balas</string>
-    <string name="lagi_apa_baru_kaki">Apa yang baru</string>
     <string name="kembali_lagi">Kembali ke Lagi</string>
     <string name="zon_ditetapkan">Zon ditetapkan ke %1$s.</string>
     <string name="zon_dikesan">Zon dikesan: %1$s.</string>
@@ -420,6 +415,10 @@
     <string name="uzur_simpan">Simpan</string>
     <string name="uzur_padam">Padam rekod</string>
     <string name="uzur_batal">Batal</string>
+    <string name="uzur_sembunyi">Saya tidak perlukan ini</string>
+    <string name="uzur_disembunyikan">Butang Haid / Nifas disembunyikan. Anda boleh memaparkannya semula di Tetapan.</string>
+    <string name="tetapan_uzur_tajuk">Butang Haid / Nifas</string>
+    <string name="tetapan_uzur_huraian">Tunjukkan butang untuk menandakan tempoh haid atau nifas dalam Jejak Ibadah.</string>
     <string name="uzur_gagal">Tiada apa yang berubah. Semak sambungan dan cuba lagi.</string>
     <string name="uzur_padam_tajuk">Padam rekod ini?</string>
     <string name="uzur_padam_isi">Hari-hari ini akan dikira semula untuk Solat.</string>
@@ -594,4 +593,11 @@
     <string-array name="jejak_hari_pendek">
         <item>Ahd</item><item>Isn</item><item>Sel</item><item>Rab</item><item>Kha</item><item>Jum</item><item>Sab</item>
     </string-array>
+    <string name="akaun_mod_cerah">Mod cerah</string>
+    <string name="akaun_mod_gelap">Mod gelap</string>
+    <string name="maklum_tajuk">Beri maklum balas</string>
+    <string name="maklum_isi">Bantu kami memperbaiki MariSolat. Kongsi pendapat anda, laporkan masalah, atau cadangkan ciri baharu di papan maklum balas kami.</string>
+    <string name="maklum_buka">Buka papan maklum balas</string>
+    <string name="akaun_masuk_google">Log masuk dengan Google</string>
+    <string name="akaun_masuk_huraian">Simpan jejak ibadah dan qada anda</string>
 </resources>

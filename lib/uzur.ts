@@ -56,3 +56,15 @@ export function hariSelepasUzur(senarai: Uzur[], s: string): Uzur | undefined {
   const semalam = tambah(s, -1);
   return senarai.find(u => u.tamat === semalam);
 }
+
+/** Medan pada dokumen Firestore users/{uid}: true bermakna butang Haid / Nifas disembunyikan. */
+export const MEDAN_SEMBUNYI_UZUR = 'sembunyiUzur';
+
+/**
+ * Patutkah butang Haid / Nifas dipaparkan? Hari dalam satu rekod sentiasa
+ * memaparkannya supaya rekod itu boleh diurus walau butang disembunyikan.
+ * `sembunyi` belum dimuat (undefined) dikira dipaparkan.
+ */
+export function tunjukButangUzur(sembunyi: boolean | undefined, hariDalamRekod: boolean): boolean {
+  return !sembunyi || hariDalamRekod;
+}

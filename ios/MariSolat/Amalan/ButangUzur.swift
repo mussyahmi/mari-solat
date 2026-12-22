@@ -45,11 +45,14 @@ struct ButangUzur: View {
     @Environment(StorUzur.self) private var stor
     let hariIni: String
     let dipilih: String
+    /// Dipanggil selepas butang disembunyikan; Jejak Ibadah memaparkan toast dengan Buat asal.
+    var onSembunyi: () -> Void = {}
     @State private var buka = false
     @State private var gagal = false
 
     var body: some View {
         let ada = uzurPada(stor.senarai, dipilih)
+        if tunjukButangUzur(sembunyi: stor.sembunyi, hariDalamRekod: ada != nil) {
         Alir(jarak: 8, jarakBaris: 8) {
             PilUzur(label: ada.map { teksHingga($0) } ?? T.teks("uzur_butang"), ikon: "drop", lembut: ada != nil) {
                 buka = true
@@ -62,8 +65,9 @@ struct ButangUzur: View {
                 .disabled(stor.sibuk)
             }
         }
-        .sheet(isPresented: $buka) { LembaranUzur(hariIni: hariIni, ada: ada) }
+        .sheet(isPresented: $buka) { LembaranUzur(hariIni: hariIni, ada: ada, onSembunyi: onSembunyi) }
         .alert(T.teks("uzur_gagal"), isPresented: $gagal) { Button("OK", role: .cancel) {} }
+        }
     }
 
     private func teksHingga(_ u: Uzur) -> String {
@@ -79,6 +83,7 @@ private struct LembaranUzur: View {
     @Environment(\.dismiss) private var tutup
     let hariIni: String
     let ada: Uzur?
+    let onSembunyi: () -> Void
 
     @State private var jenis: String
     @State private var mula: String
@@ -88,9 +93,10 @@ private struct LembaranUzur: View {
     @State private var gagal = false
     @State private var sahPadam = false
 
-    init(hariIni: String, ada: Uzur?) {
+    init(hariIni: String, ada: Uzur?, onSembunyi: @escaping () -> Void) {
         self.hariIni = hariIni
         self.ada = ada
+        self.onSembunyi = onSembunyi
         _jenis = State(initialValue: ada?.jenis ?? "haid")
         _mula = State(initialValue: ada?.mula ?? hariIni)
         _tamat = State(initialValue: ada?.tamat ?? tamatLalai("haid", hariIni))
@@ -128,6 +134,18 @@ private struct LembaranUzur: View {
                     selesai { await stor.simpan(id: ada?.id, jenis: jenis, mula: mula, tamat: tamat) }
                 }
                 .disabled(!sah || stor.sibuk)
+            }
+            if ada == nil {
+                // Pautan senyap di bawah: sembunyikan butang untuk yang tidak memerlukannya.
+                Button(T.teks("uzur_sembunyi")) {
+                    gagal = false
+                    Task {
+                        if await stor.setSembunyi(true) { onSembunyi(); tutup() } else { gagal = true }
+                    }
+                }
+                .font(Fon.jakarta(14, 600)).foregroundStyle(tema.onSurfaceVariant)
+                .frame(maxWidth: .infinity, minHeight: 44).buttonStyle(.plain)
+                .disabled(stor.sibuk)
             }
             if gagal {
                 Text(T.teks("uzur_gagal")).font(Fon.jakarta(14, 500)).foregroundStyle(tema.error)

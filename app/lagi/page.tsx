@@ -1,23 +1,16 @@
 'use client';
 
-import { MessageCircleIcon } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/nav';
 import { IKON } from '@/components/NavLinks';
 import BarisLagi from '@/components/BarisLagi';
-import CariMasjid from '@/components/CariMasjid';
-import Footer from '@/components/Footer';
 import InstallButton from '@/components/InstallButton';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 
 const ms = {
   tajuk: 'Lagi',
-  lain: 'Pautan',
-  maklumBalas: 'Beri maklum balas',
 };
 const en: typeof ms = {
   tajuk: 'More',
-  lain: 'Links',
-  maklumBalas: 'Send feedback',
 };
 const TEKS = { ms, en };
 
@@ -59,16 +52,11 @@ export default function LagiPage() {
           </section>
         ))}
 
-        <section aria-label={t.lain}>
-          <ul className="kad p-2">
-            <li><CariMasjid baris /></li>
-            <li>
-              <BarisLagi Ikon={MessageCircleIcon} w={5} label={t.maklumBalas} href="https://insigh.to/b/marisolat" luar />
-            </li>
-            <li><Footer baris /></li>
-            <li><InstallButton baris /></li>
-          </ul>
-        </section>
+        {/* Tetapan, Apa yang baru, maklum balas dan kopi kini dalam lembaran akaun (ikon atas
+            kanan); Cari masjid di Hari ini. Pasang kekal di sini, dan hilang bila tiada apa dipasang. */}
+        <div className="kad p-2 empty:hidden">
+          <InstallButton baris />
+        </div>
       </div>
     </main>
   );
