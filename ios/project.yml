@@ -72,6 +72,8 @@ targets:
     sources:
       - WidgetWaktu
       - Kongsi
+      # Nama rasmi zon, supaya widget yang menukar zon menyimpan nama yang sama.
+      - path: MariSolat/Resources/zon.json
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: my.marisolat.widget

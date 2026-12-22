@@ -1,5 +1,6 @@
 package app.marisolat.tetapan
 
+import app.marisolat.solat.NamaZon
 import app.marisolat.solat.Zon
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -10,10 +11,10 @@ import kotlinx.coroutines.launch
 fun putuskanZon(semasa: Tetapan, dikesan: Zon?): Tetapan? {
     if (dikesan == null || semasa.zonManual) return null
     if (semasa.zon == dikesan.jakimCode) return null
-    return semasa.copy(zon = dikesan.jakimCode, namaZon = dikesan.daerah, zonManual = false)
+    return semasa.copy(zon = dikesan.jakimCode, namaZon = NamaZon.rasmi(dikesan.jakimCode, dikesan.daerah), zonManual = false)
 }
 
-fun pilihManual(t: Tetapan, z: Zon) = t.copy(zon = z.jakimCode, namaZon = z.daerah, zonManual = true)
+fun pilihManual(t: Tetapan, z: Zon) = t.copy(zon = z.jakimCode, namaZon = NamaZon.rasmi(z.jakimCode, z.daerah), zonManual = true)
 
 /**
  * "Kesan semula": zon yang dikesan menggantikan zon semasa DAN bendera manual dibuang, tetapi hanya
@@ -21,7 +22,7 @@ fun pilihManual(t: Tetapan, z: Zon) = t.copy(zon = z.jakimCode, namaZon = z.daer
  */
 fun kesanSemula(t: Tetapan, dikesan: Zon?): Tetapan? {
     if (dikesan == null) return null
-    return t.copy(zon = dikesan.jakimCode, namaZon = dikesan.daerah, zonManual = false)
+    return t.copy(zon = dikesan.jakimCode, namaZon = NamaZon.rasmi(dikesan.jakimCode, dikesan.daerah), zonManual = false)
 }
 
 /**
@@ -60,4 +61,10 @@ fun selesaikanZon(
         // Luar talian: waktu dimuat kemudian (Hari ini, KerjaHarian); azan tetap dijadual semula.
     }
     jadualSemula()
+}
+
+/** Migrasi senyap: nama zon tersimpan yang berbeza daripada nama rasmi bagi kodnya diganti. Null = tiada perubahan. */
+fun betulkanNamaZon(t: Tetapan): Tetapan? {
+    val rasmi = NamaZon.peta[t.zon ?: return null] ?: return null
+    return if (t.namaZon == rasmi) null else t.copy(namaZon = rasmi)
 }

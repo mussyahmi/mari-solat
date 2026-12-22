@@ -13,6 +13,7 @@ import {
   berturut, julat, kadarSimpan, keseluruhan, kira, tajukJulat, type Paparan,
 } from '@/lib/ringkasan';
 import { ILMU } from '@/lib/ilmu';
+import { NAMA_ZON } from '@/lib/namaZon';
 import { PRESETS } from '@/lib/tasbih';
 import { CHANGELOG } from '@/lib/changelog';
 import { DASAR_PRIVASI, EMEL_PRIVASI, PRIVASI_BERKUAT } from '@/lib/privasi';
@@ -620,6 +621,13 @@ for (const fail of [
   'ios/MariSolat/Resources/tasbih.json',
   'android/app/src/main/assets/tasbih.json',
 ]) tulis(fail, isiTasbih);
+
+// Nama rasmi zon (lib/namaZon.ts) untuk kedua-dua aplikasi: satu nama bagi setiap zon.
+const isiZon = JSON.stringify(NAMA_ZON, null, 2) + '\n';
+for (const fail of [
+  'ios/MariSolat/Resources/zon.json',
+  'android/app/src/main/assets/zon.json',
+]) tulis(fail, isiZon);
 
 // Apa yang baru (salinan terbina; aplikasi memuat yang terkini dari /changelog.json) dan
 // kandungan Dasar privasi, untuk kedua-dua aplikasi. Fungsi (kemaskini) tidak disiri.

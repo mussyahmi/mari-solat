@@ -26,6 +26,7 @@ import { APP_VERSION } from '@/lib/version';
 import Link from 'next/link';
 import { palet } from '@/lib/aksen';
 import { cn } from '@/lib/utils';
+import { namaZonRasmi } from '@/lib/namaZon';
 
 /** Cip ikon berwarna — setiap bahagian tetapan mendapat warna paletnya sendiri. */
 function CipIkon({ ikon: Ikon, i }: { ikon: LucideIcon; i: number }) {
@@ -108,7 +109,12 @@ export default function TetapanPage() {
 
   useEffect(() => {
     const savedName = localStorage.getItem('msolat_zone_name');
-    if (savedName) setZone(savedName);
+    const savedCode = localStorage.getItem('msolat_zone_code');
+    if (savedName && savedCode) {
+      const rasmi = `${savedCode} · ${namaZonRasmi(savedCode, savedName.replace(/^[A-Z]{3}\d{2} · /, ''))}`;
+      if (rasmi !== savedName) localStorage.setItem('msolat_zone_name', rasmi);
+      setZone(rasmi);
+    } else if (savedName) setZone(savedName);
 
 
     setAzanOn(isGlobalAzanOn());
@@ -141,8 +147,9 @@ export default function TetapanPage() {
           const res = await fetch(`https://api.waktusolat.app/zones/${c.latitude}/${c.longitude}`);
           const data = await res.json();
           if (!res.ok || 'error' in data) throw new Error();
-          saveZone(data.zone, `${data.zone} · ${data.district}`, false);
-          toast.success(t.zonDikesan(data.district));
+          const nama = namaZonRasmi(data.zone, data.district);
+          saveZone(data.zone, `${data.zone} · ${nama}`, false);
+          toast.success(t.zonDikesan(nama));
           router.push('/');
         } catch {
           toast.error(RALAT_LOKASI.tiadaZon);

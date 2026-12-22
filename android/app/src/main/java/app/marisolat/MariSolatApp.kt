@@ -38,7 +38,12 @@ class MariSolatApp : Application() {
         // tetingkap sepadan dari awal tanpa kelipan atau cipta semula.
         runCatching { runBlocking { container.tetapan.aliran.first().gelap } }
             .onSuccess { AppCompatDelegate.setDefaultNightMode(modMalam(it)) }
+        app.marisolat.solat.NamaZon.muat(this)
         KerjaHarian.daftar(this)
+        container.skop.launch {
+            runCatching { container.tetapan.ubah { app.marisolat.tetapan.betulkanNamaZon(it) ?: it } }
+                .onFailure { Log.e("MariSolatApp", "Betulkan nama zon gagal", it) }
+        }
         container.skop.launch {
             runCatching { container.penjadual.jadualSemula() }
                 .onFailure { Log.e("MariSolatApp", "Jadual azan gagal", it) }

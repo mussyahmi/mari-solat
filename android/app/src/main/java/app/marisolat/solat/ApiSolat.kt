@@ -46,6 +46,6 @@ class ApiSolat(
 
     suspend fun zonTerdekat(lat: Double, lng: Double): Zon {
         val z = json.decodeFromString(ZonTerdekat.serializer(), ambil("/zones/$lat/$lng", tiadaZon404 = true))
-        return Zon(z.zone, z.state, z.district)
+        return Zon(z.zone, z.state, NamaZon.rasmi(z.zone, z.district) ?: z.district)
     }
 }

@@ -1,5 +1,6 @@
 package app.marisolat.tetapan
 
+import app.marisolat.solat.NamaZon
 import app.marisolat.solat.WAKTU_FARDU
 import app.marisolat.solat.Zon
 import org.junit.Assert.assertEquals
@@ -101,5 +102,19 @@ class PilihZonTest {
             maklum = { log += "maklum" },
         ).join()
         assertEquals(listOf("simpan", "maklum", "jadual"), log)
+    }
+
+    @Test fun namaRasmi_gantiDaerahApi_dan_migrasi() {
+        val lama = NamaZon.peta
+        NamaZon.peta = mapOf("WLY01" to "Kuala Lumpur, Putrajaya")
+        try {
+            val h = kesanSemula(asas, Zon("WLY01", "WP", "W.P. Kuala Lumpur"))!!
+            assertEquals("Kuala Lumpur, Putrajaya", h.namaZon)
+            assertEquals("Kuala Lumpur, Putrajaya", betulkanNamaZon(asas.copy(namaZon = "W.P. Kuala Lumpur"))!!.namaZon)
+            assertNull(betulkanNamaZon(asas.copy(namaZon = "Kuala Lumpur, Putrajaya")))
+            // Kod tiada dalam senarai: nama tersimpan kekal.
+            assertNull(betulkanNamaZon(asas.copy(zon = "XXX99", namaZon = "Entah")))
+            assertEquals("Entah", NamaZon.rasmi("XXX99", "Entah"))
+        } finally { NamaZon.peta = lama }
     }
 }
