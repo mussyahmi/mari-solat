@@ -235,7 +235,12 @@ private struct KandunganKiblat: View {
 
         // Cari masjid di sini, bukan di Hari ini: halaman ini menjawab "di mana", lokasi sudah ada,
         // jadi peta dibuka terus tanpa meminta kebenaran lagi.
-        PilCariMasjid { masjid.buka(CLLocationCoordinate2D(latitude: lat, longitude: lng)) }
+        Kad(padding: 8) {
+            BarisLagi(ikon: "mappin.and.ellipse", i: 1, tajuk: T.teks("lagi_cari_masjid"), web: true,
+                      petunjuk: T.teks("lagi_buka_peta")) {
+                masjid.buka(CLLocationCoordinate2D(latitude: lat, longitude: lng))
+            }
+        }
 
         Kad {
             CipIkon("globe", i: 5)
