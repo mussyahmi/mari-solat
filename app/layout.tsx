@@ -36,6 +36,8 @@ export const metadata: Metadata = {
   // WhatsApp dan Facebook terpapar rosak. Tukar ini jika marisolat.com
   // disambungkan kelak.
   metadataBase: new URL("https://marisolat.web.app"),
+  // Bukti pemilikan untuk Google Search Console (pengesahan jenama skrin log masuk Google).
+  verification: { google: "EmhCQrx8r9zCv013IbnCXYVJ6Jhh2R4aIOum8xQFKvA" },
   title: "MariSolat - Waktu Solat Malaysia",
   description:
     "Pantau waktu solat harian di Malaysia termasuk tarikh Miladi & Hijri, jadual lengkap solat untuk semua zon dengan MariSolat.",
