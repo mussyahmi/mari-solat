@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   CheckIcon, ChevronRightIcon, ExternalLinkIcon, GiftIcon, InfoIcon, ShieldCheckIcon, LanguagesIcon, LayoutGridIcon,
-  DropletIcon, Loader2Icon, LocateFixedIcon, MapPinIcon, PaletteIcon, PencilIcon, type LucideIcon,
+  Loader2Icon, LocateFixedIcon, MapPinIcon, PaletteIcon, PencilIcon, type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -274,10 +274,9 @@ export default function TetapanPage() {
           </div>
         </section>
 
-        {user && (
-          <section className="kad p-5">
-            <KepalaKad ikon={DropletIcon} i={1} tajuk={t.jejak} />
-            <div className="mt-4 flex items-center gap-4">
+        <KadAkaun
+          atas={
+            <div className="flex items-center gap-4 border-b border-border pb-4">
               <span className="min-w-0 flex-1">
                 <span id="butang-uzur-label" className="block font-semibold">{t.butangUzur}</span>
                 <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{t.butangUzurHuraian}</span>
@@ -288,10 +287,8 @@ export default function TetapanPage() {
                 onCheckedChange={v => { tetapkanUzur(!v).catch(() => toast(t.gagal)); }}
               />
             </div>
-          </section>
-        )}
-
-        <KadAkaun />
+          }
+        />
 
         <Link href="/apa-baru" className="kad flex items-center gap-3 p-5 transition-colors hover:bg-muted/40">
           <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-2xl', palet(2).lembut, palet(2).teks)}>

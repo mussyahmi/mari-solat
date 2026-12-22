@@ -1,5 +1,7 @@
 'use client';
 
+import type React from 'react';
+
 import { useState } from 'react';
 import { Loader2, UserRoundIcon } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -52,7 +54,8 @@ type Keadaan = 'sedia' | 'memadam' | 'akaunKekal' | 'gagal' | 'siap';
  * Log keluar dan Padam akaun. Padam akaun mesti ada di web juga (pengguna web sahaja, dan
  * Google Play memerlukan cara padam dari web).
  */
-export default function KadAkaun() {
+/** [atas]: baris tetapan akaun (cth. suis butang Haid / Nifas), di bahagian atas kad bila log masuk, seperti kad Akaun iOS dan Android. */
+export default function KadAkaun({ atas }: { atas?: React.ReactNode } = {}) {
   const t = useTeks(TEKS);
   const { user, memuat, masuk, keluar } = useAkaun();
   const [sah, setSah] = useState(false);
@@ -99,6 +102,7 @@ export default function KadAkaun() {
           </>
         ) : (
           <>
+            {atas}
             {user.email && <p className="text-sm text-muted-foreground">{user.email}</p>}
             <div className="flex flex-wrap gap-2">
               <button onClick={keluar} disabled={keadaan === 'memadam'} className={butangGaris}>{t.logKeluar}</button>
