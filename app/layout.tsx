@@ -103,7 +103,7 @@ export default function RootLayout({
       >
         {/* Cerah lembut sebagai lalai, berwarna mengikut tema pilihan; mod
             gelap kekal satu ketikan di kepala. */}
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <WarnaTemaInit />
           <WarnaTema />
           <WakeLock />

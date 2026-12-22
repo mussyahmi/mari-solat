@@ -16,16 +16,16 @@ export const PERISTIWA_KEADAAN_MENU = 'msolat-keadaan-menu';
 export const ID_KANDUNGAN = 'kandungan-utama';
 
 const ms = {
-  waktu: 'Waktu',
-  amalan: 'Amalan',
+  waktu: 'Hari ini',
+  amalan: 'Jejak Ibadah',
   qada: 'Qada',
   kiblat: 'Kiblat',
   lagi: 'Lagi',
   navigasi: 'Navigasi utama',
 };
 const en: typeof ms = {
-  waktu: 'Times',
-  amalan: 'Ibadah',
+  waktu: 'Today',
+  amalan: 'Ibadah Tracker',
   qada: 'Qada',
   kiblat: 'Qibla',
   lagi: 'More',

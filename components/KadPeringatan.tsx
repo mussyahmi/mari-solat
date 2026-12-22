@@ -24,6 +24,7 @@ const ms = {
   simpan: 'Simpan',
   buang: 'Buang dari simpanan',
   gagal: 'Teks tidak dapat dimuatkan. Semak sambungan internet.',
+  cubaLagi: 'Cuba lagi',
   kongsi: 'Kongsi',
   disalin: 'Disalin. Tampal untuk berkongsi.',
 };
@@ -39,6 +40,7 @@ const en: typeof ms = {
   simpan: 'Save',
   buang: 'Remove from saved',
   gagal: "Couldn't load the text. Check your internet connection.",
+  cubaLagi: 'Try again',
   kongsi: 'Share',
   disalin: 'Copied. Paste to share.',
 };
@@ -68,6 +70,7 @@ export default function KadPeringatan({ p, kedudukan }: { p: Peringatan; keduduk
   const { bahasa } = useBahasa();
   const [teks, setTeks] = useState<Teks | null>(null);
   const [gagal, setGagal] = useState(false);
+  const [cubaan, setCubaan] = useState(0);
   const [mod, setMod] = useState<Mod>('dua');
   const [penuh, setPenuh] = useState(false);
   const [disimpan, setDisimpan] = useState(false);
@@ -81,7 +84,7 @@ export default function KadPeringatan({ p, kedudukan }: { p: Peringatan; keduduk
     let batal = false;
     ambilTeks(p).then(x => { if (!batal) setTeks(x); }).catch(() => { if (!batal) setGagal(true); });
     return () => { batal = true; };
-  }, [p]);
+  }, [p, cubaan]);
 
   useEffect(() => {
     const kemas = () => setDisimpan(bacaSimpanan().includes(p.id));
@@ -166,7 +169,16 @@ export default function KadPeringatan({ p, kedudukan }: { p: Peringatan; keduduk
 
       <div className="mt-5">
         {gagal ? (
-          <p className="text-sm text-muted-foreground">{t.gagal}</p>
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-sm text-muted-foreground">{t.gagal}</p>
+            <button
+              type="button"
+              onClick={() => { setGagal(false); setCubaan(n => n + 1); }}
+              className="sentuh rounded-full bg-muted px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
+            >
+              {t.cubaLagi}
+            </button>
+          </div>
         ) : !teks ? (
           <div className="space-y-2">
             <Skeleton className="mx-auto h-8 w-4/5" />

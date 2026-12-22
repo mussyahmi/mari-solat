@@ -1,7 +1,6 @@
 "use client";
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { motion } from "motion/react";
 import { toast } from "sonner";
 import { Info } from "lucide-react";
@@ -40,7 +39,8 @@ import {
   type Waktu,
   type WaktuSolat,
 } from "@/lib/solat";
-import { isManualZone } from "@/lib/zoneState";
+import { isManualZone, setManualZone } from "@/lib/zoneState";
+import PilihZon from "@/components/PilihZon";
 import { RALAT_LOKASI, susulanPilihZon } from "@/lib/lokasi";
 import { trackVisit } from "@/lib/track";
 import { AZAN_PRAYERS, isGlobalAzanOn, isAzanEnabled, triggerAzan } from "@/lib/azan";
@@ -55,28 +55,7 @@ const ms = {
   hari: { semalam: "Semalam", hariIni: "Hari ini", esok: "Esok" } as Record<Hari, string>,
   masihi: "Masihi",
   hijri: "Hijri",
-  zon: "Zon",
-  sekilas: 'Sekilas pandang',
   nafasIstighfar: 'Nafas Istighfar',
-  kategoriWaktu: "Kategori waktu",
-  diLuarWaktu: "Di luar waktu",
-  bertukarDalam: "Bertukar dalam",
-  tiadaFardu: "Tiada waktu fardu sedang berjalan",
-  satuPertigaMalam: "Satu pertiga malam",
-  menungguWaktu: "Menunggu waktu",
-  berakhirDalam: "Berakhir dalam",
-  hingga: "Hingga",
-  qadaSolat: "Qada solat",
-  belumAdaRekod: "Belum ada rekod",
-  tiadaBaki: "Tiada baki tertinggal",
-  solatLagi: "solat lagi untuk diqada",
-  arahKiblat: "Arah kiblat",
-  benarkanLokasi: "Benarkan lokasi untuk mengira",
-  dariUtara: (arah: string) => `${arah} dari utara`,
-  kiraanHanya: "Kiraan detik hanya berjalan untuk waktu yang belum masuk.",
-  jam: "jam",
-  minit: "minit",
-  saat: "saat",
   pilihZonTajuk: "Pilih zon anda",
   pilihZonHurai:
     "Waktu solat berbeza mengikut zon. Benarkan akses lokasi supaya zon dikesan sendiri, atau pilih zon secara manual.",
@@ -100,28 +79,7 @@ const en: typeof ms = {
   hari: { semalam: "Yesterday", hariIni: "Today", esok: "Tomorrow" },
   masihi: "Gregorian",
   hijri: "Hijri",
-  zon: "Zone",
-  sekilas: 'At a glance',
   nafasIstighfar: 'Istighfar Breathing',
-  kategoriWaktu: "Prayer time category",
-  diLuarWaktu: "Outside prayer time",
-  bertukarDalam: "Changes in",
-  tiadaFardu: "No obligatory prayer time in progress",
-  satuPertigaMalam: "Last third of the night",
-  menungguWaktu: "Waiting for prayer times",
-  berakhirDalam: "Ends in",
-  hingga: "Until",
-  qadaSolat: "Qada prayers",
-  belumAdaRekod: "No records yet",
-  tiadaBaki: "Nothing left to make up",
-  solatLagi: "prayers left to make up",
-  arahKiblat: "Qibla direction",
-  benarkanLokasi: "Allow location access to calculate",
-  dariUtara: arah => `${arah}, from north`,
-  kiraanHanya: "The countdown only runs for prayer times still to come.",
-  jam: "hours",
-  minit: "minutes",
-  saat: "seconds",
   pilihZonTajuk: "Choose your zone",
   pilihZonHurai:
     "Prayer times differ by zone. Allow location access so your zone is detected automatically, or choose a zone manually.",
@@ -189,7 +147,10 @@ export default function HalamanUtama() {
   /* ── Muat zon dan waktu ───────────────────────────────── */
   useEffect(() => {
     const kod = localStorage.getItem("msolat_zone_code");
-    const nama = localStorage.getItem("msolat_zone_name");
+    let nama = localStorage.getItem("msolat_zone_name");
+    // Zon yang dikesan dahulu disimpan sebagai "WLY01 Kuala Lumpur"; ubah ke "WLY01 · Kuala Lumpur".
+    const lama = nama?.match(/^([A-Z]{3}\d{2}) (.+)$/);
+    if (lama) nama = `${lama[1]} · ${lama[2]}`;
 
     if (!kod || !nama) {
       mintaLokasi();
@@ -208,7 +169,7 @@ export default function HalamanUtama() {
           const data = await res.json();
           if (!res.ok || "error" in data) return;
           trackVisit(data.zone, { lat: latitude, lng: longitude });
-          if (data.zone !== kod) await muatZon(data.zone, `${data.zone} ${data.district}`);
+          if (data.zone !== kod) await muatZon(data.zone, `${data.zone} · ${data.district}`);
         } catch {
           /* senyap — zon tersimpan masih boleh digunakan */
         }
@@ -235,19 +196,26 @@ export default function HalamanUtama() {
           const data = await res.json();
           if (!res.ok || "error" in data) throw new Error();
           trackVisit(data.zone, { lat: latitude, lng: longitude });
-          await muatZon(data.zone, `${data.zone} ${data.district}`);
+          if (isManualZone()) return; // pengguna sudah memilih zon sendiri semasa menunggu
+          await muatZon(data.zone, `${data.zone} · ${data.district}`);
         } catch {
           toast.error(`${RALAT_LOKASI.tiadaZon} ${susulanPilihZon()}`);
           setTiadaZon(true);
         }
       },
-      () => {
+      (ralat) => {
         clearTimeout(hadMasa);
-        toast.error(RALAT_LOKASI.tidakDibaca(susulanPilihZon()));
+        toast.error(RALAT_LOKASI.daripada(ralat));
         setTiadaZon(true);
       },
       { enableHighAccuracy: true, timeout: 10_000 }
     );
+  };
+
+  const pilihZonDiTempat = (z: { jakimCode: string; daerah: string }) => {
+    setManualZone(true);
+    setTiadaZon(false);
+    muatZon(z.jakimCode, `${z.jakimCode} · ${z.daerah}`);
   };
 
   const muatZon = async (kod: string, nama: string) => {
@@ -372,7 +340,7 @@ export default function HalamanUtama() {
       )}
 
       {tiadaZon && !waktuDipapar ? (
-        <TiadaZon onCubaLagi={mintaLokasi} />
+        <TiadaZon onCubaLagi={mintaLokasi} onPilih={pilihZonDiTempat} />
       ) : ralat && !waktuDipapar ? (
         <GagalMuat
           onCubaLagi={() => {
@@ -576,8 +544,9 @@ const RelWaktu = memo(function RelWaktu({
 
 /* ── Keadaan sokongan ───────────────────────────────────── */
 
-function TiadaZon({ onCubaLagi }: { onCubaLagi: () => void }) {
+function TiadaZon({ onCubaLagi, onPilih }: { onCubaLagi: () => void; onPilih: (z: { jakimCode: string; daerah: string }) => void }) {
   const t = useTeks(TEKS);
+  const [pemilih, setPemilih] = useState(false);
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
       <h1 className="paparan text-4xl ">{t.pilihZonTajuk}</h1>
@@ -591,13 +560,14 @@ function TiadaZon({ onCubaLagi }: { onCubaLagi: () => void }) {
         >
           {t.kesanLokasi}
         </button>
-        <Link
-          href="/tetapan"
+        <button
+          onClick={() => setPemilih(true)}
           className="rounded-full px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
         >
           {t.pilihZon}
-        </Link>
+        </button>
       </div>
+      <PilihZon buka={pemilih} onBukaBerubah={setPemilih} onPilih={onPilih} />
     </div>
   );
 }
