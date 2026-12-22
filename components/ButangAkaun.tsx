@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronRightIcon, LogOutIcon, RotateCcwIcon, UserRoundIcon } from 'lucide-react';
+import { ChevronRightIcon, GiftIcon, LogOutIcon, MessageCircleIcon, MoonIcon, RotateCcwIcon, SunIcon, UserRoundIcon } from 'lucide-react';
+import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -12,6 +13,9 @@ import {
 } from '@/components/ui/dialog';
 import { useAkaun } from '@/components/AkaunProvider';
 import { useTeks } from '@/components/BahasaProvider';
+import BarisLagi from '@/components/BarisLagi';
+import Footer from '@/components/Footer';
+import { APP_VERSION } from '@/lib/version';
 
 const ms = {
   logMasuk: 'Log masuk',
@@ -21,6 +25,10 @@ const ms = {
   belumBermula: 'Belum bermula',
   baki: (n: number) => `${n} baki`,
   logKeluar: 'Log keluar',
+  modCerah: 'Mod cerah',
+  modGelap: 'Mod gelap',
+  apaBaru: 'Apa yang baru',
+  maklumBalas: 'Beri maklum balas',
 };
 const en: typeof ms = {
   logMasuk: 'Sign in',
@@ -30,6 +38,10 @@ const en: typeof ms = {
   belumBermula: 'Not started',
   baki: n => `${n} left`,
   logKeluar: 'Sign out',
+  modCerah: 'Light mode',
+  modGelap: 'Dark mode',
+  apaBaru: "What's new",
+  maklumBalas: 'Send feedback',
 };
 const TEKS = { ms, en };
 
@@ -44,6 +56,8 @@ export default function ButangAkaun() {
   const { user, bakiQada, memuat, masuk, keluar } = useAkaun();
   const [buka, setBuka] = useState(false);
   const t = useTeks(TEKS);
+  const { resolvedTheme, setTheme } = useTheme();
+  const gelap = resolvedTheme === 'dark';
 
   const huruf = (user?.displayName ?? user?.email)?.trim().charAt(0).toUpperCase() || null;
 
@@ -99,6 +113,26 @@ export default function ButangAkaun() {
               </span>
               <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
             </Link>
+            {/* Pintasan seperti menu akaun KiraPoket. Semuanya juga ada di Lagi, kerana
+                tanpa log masuk tiada lembaran ini. */}
+            <ul className="rounded-2xl bg-muted/60 p-1">
+              <li>
+                {/* Lembaran kekal terbuka supaya perubahan kelihatan. Sistem kekal di Tetapan. */}
+                <BarisLagi
+                  Ikon={gelap ? SunIcon : MoonIcon}
+                  w={2}
+                  label={gelap ? t.modCerah : t.modGelap}
+                  onClick={() => setTheme(gelap ? 'light' : 'dark')}
+                />
+              </li>
+              <li>
+                <BarisLagi Ikon={GiftIcon} w={3} label={t.apaBaru} href="/apa-baru" onNavigate={() => setBuka(false)} />
+              </li>
+              <li>
+                <BarisLagi Ikon={MessageCircleIcon} w={5} label={t.maklumBalas} href="https://insigh.to/b/marisolat" luar />
+              </li>
+              <li><Footer baris /></li>
+            </ul>
             <button
               onClick={() => { setBuka(false); keluar(); }}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-muted px-5 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
@@ -106,6 +140,7 @@ export default function ButangAkaun() {
               <LogOutIcon className="size-4" />
               {t.logKeluar}
             </button>
+            <p className="text-center text-xs text-muted-foreground">v{APP_VERSION}</p>
           </div>
         </DialogContent>
       </Dialog>
