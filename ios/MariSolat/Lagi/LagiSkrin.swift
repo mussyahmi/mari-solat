@@ -231,7 +231,7 @@ struct LagiSkrin: View {
 }
 
 /// Satu baris laci: cip warna, label, dan anak panah (asli) atau tanda "dibuka di laman web".
-private struct BarisLagi: View {
+struct BarisLagi: View {
     @Environment(Tema.self) private var tema
     let ikon: String
     let i: Int
@@ -240,6 +240,8 @@ private struct BarisLagi: View {
     /// Petunjuk VoiceOver: ke mana pautan luar dibuka (laman web, Google Maps, pelayar).
     var petunjuk: String?
     var sibuk = false
+    /// Tiada anak panah atau tanda pautan luar (baris yang bertindak di tempat, mis. tukar tema).
+    var tiadaPenanda = false
     let aksi: () -> Void
 
     var body: some View {
@@ -249,7 +251,9 @@ private struct BarisLagi: View {
                 Text(tajuk).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Group {
-                    if sibuk {
+                    if tiadaPenanda {
+                        EmptyView()
+                    } else if sibuk {
                         ProgressView().controlSize(.small).tint(tema.primary)
                     } else if web {
                         Image(systemName: "arrow.up.right.square").font(.system(size: 15))

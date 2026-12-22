@@ -165,8 +165,6 @@
 "tetapan_padam_gagal" = "Akaun tidak dapat dipadam. Semak sambungan internet anda, kemudian cuba lagi.";
 "tetapan_padam_cuba" = "Cuba padam lagi";
 "tetapan_padam_siap" = "Akaun dan semua rekod anda telah dipadam.";
-"tetapan_apa_baru_huraian" = "Perubahan terkini MariSolat";
-"tetapan_apa_baru" = "Apa yang baru";
 "tetapan_privasi" = "Dasar privasi";
 "privasi_tajuk" = "Dasar privasi dikemas kini";
 "privasi_ringkasan" = "MariSolat kini mempunyai dasar privasi yang menerangkan data yang disimpan dan cara memadamkannya.";
@@ -197,7 +195,6 @@
 "tetapan_cara1" = "JAKIM membahagikan Malaysia kepada zon waktu solat, setiap satu dengan kod tersendiri seperti WLY01. Waktu berbeza beberapa minit antara zon bersebelahan, jadi pilih zon tempat anda benar-benar berada.";
 "tetapan_cara2" = "Mengesan dari lokasi semasa akan memilih zon terdekat secara automatik. Zon yang anda pilih sendiri tidak akan ditukar olehnya.";
 "tetapan_warna_tema" = "Warna tema";
-"tetapan_privasi_huraian" = "Data yang kami simpan dan cara memadamnya";
 "tetapan_aplikasi_lain" = "Aplikasi lain";
 "tetapan_kirapoket" = "Jejak perbelanjaan mengikut kitaran gaji, bukan bulan kalendar.";
 "jejak_subtajuk" = "Antara kamu dan Allah. Tiada perbandingan, hanya istiqamah.";
@@ -616,3 +613,6 @@
 "jejak_legenda_terlepas" = "Terlepas";
 "jejak_legenda_belum" = "Belum";
 "jejak_legenda_tiada" = "Tiada jadual";
+
+"akaun_mod_cerah" = "Mod cerah";
+"akaun_mod_gelap" = "Mod gelap";

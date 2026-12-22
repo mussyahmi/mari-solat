@@ -165,8 +165,6 @@
 "tetapan_padam_gagal" = "The account could not be deleted. Check your internet connection, then try again.";
 "tetapan_padam_cuba" = "Try deleting again";
 "tetapan_padam_siap" = "Your account and all your records have been deleted.";
-"tetapan_apa_baru_huraian" = "The latest changes to MariSolat";
-"tetapan_apa_baru" = "What's new";
 "tetapan_privasi" = "Privacy policy";
 "privasi_tajuk" = "Privacy policy updated";
 "privasi_ringkasan" = "MariSolat now has a privacy policy explaining what is stored and how to delete it.";
@@ -197,7 +195,6 @@
 "tetapan_cara1" = "JAKIM divides Malaysia into prayer time zones, each with its own code such as WLY01. Times differ by a few minutes between neighbouring zones, so choose the zone where you actually are.";
 "tetapan_cara2" = "Detecting from your current location picks the nearest zone automatically. It won't override a zone you chose yourself.";
 "tetapan_warna_tema" = "Theme colour";
-"tetapan_privasi_huraian" = "The data we keep and how to delete it";
 "tetapan_aplikasi_lain" = "Other apps";
 "tetapan_kirapoket" = "Track spending by pay cycle, not calendar month.";
 "jejak_subtajuk" = "Between you and Allah. No comparisons, only istiqamah.";
@@ -616,3 +613,6 @@
 "jejak_legenda_terlepas" = "Missed";
 "jejak_legenda_belum" = "Not yet";
 "jejak_legenda_tiada" = "Not scheduled";
+
+"akaun_mod_cerah" = "Light mode";
+"akaun_mod_gelap" = "Dark mode";

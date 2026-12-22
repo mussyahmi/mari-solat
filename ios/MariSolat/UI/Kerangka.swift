@@ -103,6 +103,7 @@ struct Kerangka: View {
             .sheet(isPresented: $lembaranAkaun) {
                 LembaranAkaun(
                     onQada: { lembaranAkaun = false; tab = .qada },
+                    onApaBaru: { lembaranAkaun = false; halamanLagi = .apaBaru; tab = .lagi },
                     onKeluar: { lembaranAkaun = false; akaun.keluar() }
                 )
                 .environment(tema).environment(akaun).environment(profil)

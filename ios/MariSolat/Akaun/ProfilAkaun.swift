@@ -43,29 +43,52 @@ final class ProfilAkaun {
     }
 }
 
-/// Lembaran akaun (ikon profil, sudah log masuk): qada dan log keluar. Seperti ButangAkaun web.
+/// Lembaran akaun (ikon profil, sudah log masuk): qada, pintasan (tema, Apa yang baru, maklum balas),
+/// log keluar dan versi. Seperti ButangAkaun web.
 struct LembaranAkaun: View {
     @Environment(Tema.self) private var tema
     @Environment(ProfilAkaun.self) private var profil
+    @Environment(\.colorScheme) private var skema
     let onQada: () -> Void
+    let onApaBaru: () -> Void
     let onKeluar: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            // Tiada tajuk atau sari kata: satu kad dan Log keluar sahaja (keputusan pemilik).
-            VStack(spacing: 8) {
-                baris(ikon: "arrow.counterclockwise", i: 2, judul: T.teks("akaun_qada"), aksi: onQada) {
-                    Text(profil.bakiQada.map { T.teks("akaun_qada_baki", $0) } ?? T.teks("akaun_qada_belum"))
-                        .font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+        let gelap = skema == .dark
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                // Tiada tajuk atau sari kata (keputusan pemilik): kad Qada, pintasan, Log keluar, versi.
+                VStack(spacing: 8) {
+                    baris(ikon: "arrow.counterclockwise", i: 2, judul: T.teks("akaun_qada"), aksi: onQada) {
+                        Text(profil.bakiQada.map { T.teks("akaun_qada_baki", $0) } ?? T.teks("akaun_qada_belum"))
+                            .font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+                    }
                 }
+                VStack(spacing: 0) {
+                    // Lembaran kekal terbuka supaya perubahan tema kelihatan.
+                    BarisLagi(ikon: gelap ? "sun.max" : "moon", i: 2,
+                              tajuk: T.teks(gelap ? "akaun_mod_cerah" : "akaun_mod_gelap"),
+                              web: false, tiadaPenanda: true) {
+                        Bekas.kongsi.tetapan.ubah { $0.gelap = !gelap }
+                    }
+                    BarisLagi(ikon: "gift", i: 3, tajuk: T.teks("lagi_apa_baru"), web: false, aksi: onApaBaru)
+                    BarisLagi(ikon: "message", i: 5, tajuk: T.teks("lagi_maklum_balas"), web: true,
+                              petunjuk: T.teks("lagi_buka_pelayar")) {
+                        if let url = URL(string: "https://insigh.to/b/marisolat") { bukaPautan(url) }
+                    }
+                }
+                .padding(4)
+                .background(tema.surfaceContainer, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                ButangIkon(ikon: "rectangle.portrait.and.arrow.right", label: T.teks("tetapan_log_keluar"),
+                           gaya: .garis, penuh: true, aksi: onKeluar)
+                Text(verbatim: "v\(versiApl)").font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+                    .frame(maxWidth: .infinity)
             }
-            ButangIkon(ikon: "rectangle.portrait.and.arrow.right", label: T.teks("tetapan_log_keluar"),
-                       gaya: .garis, penuh: true, aksi: onKeluar)
+            .padding(24)
         }
-        .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(tema.surface)
-        .presentationDetents([.height(230)])
+        .presentationDetents([.height(440), .large])
         .presentationDragIndicator(.visible)
     }
 
