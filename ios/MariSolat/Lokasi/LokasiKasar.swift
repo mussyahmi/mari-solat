@@ -51,8 +51,15 @@ final class LokasiKasar: NSObject, CLLocationManagerDelegate {
 
     /// Zon terdekat dengan lokasi kasar, atau nil.
     func zonDikesan(api: ApiSolat) async -> Zon? {
-        guard let l = await lokasi() else { return nil }
-        return try? await api.zonTerdekat(lat: l.coordinate.latitude, lng: l.coordinate.longitude)
+        await hasilKesan(api: api).zon
+    }
+
+    /// Seperti `zonDikesan`, tetapi membezakan lokasi tidak dapat dibaca daripada lokasi dibaca
+    /// tanpa zon sepadan (mesej `tiadaZon` web).
+    func hasilKesan(api: ApiSolat) async -> (zon: Zon?, lokasiDibaca: Bool) {
+        guard let l = await lokasi() else { return (nil, false) }
+        let z = try? await api.zonTerdekat(lat: l.coordinate.latitude, lng: l.coordinate.longitude)
+        return (z, true)
     }
 
     private func selesai(_ l: CLLocation?) {

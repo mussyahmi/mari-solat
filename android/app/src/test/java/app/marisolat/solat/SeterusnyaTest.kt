@@ -35,8 +35,11 @@ class SeterusnyaTest {
     }
 
     @Test
-    fun selepasIsyak_tanpaEsok_null() {
-        assertNull(seterusnya(hari(2), null, pada(21, 0)))
+    fun selepasIsyak_tanpaEsok_subuhHariIniTambahSehari() {
+        val s = seterusnya(hari(2), null, pada(21, 0))
+        assertEquals(Waktu.SUBUH, s.waktu)
+        assertEquals(hari(2).pada(Waktu.SUBUH).plus(Duration.ofDays(1)), s.masa)
+        assertEquals(true, s.esok)
     }
 
     @Test

@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name" translatable="false">MariSolat</string>
     <string name="tab_hari_ini">Today</string>
-    <string name="tab_jejak">Ibadah Tracker</string>
+    <string name="tab_jejak">Tracker</string>
     <string name="tab_kiblat">Qibla</string>
     <string name="tab_tetapan">Settings</string>
     <string name="navigasi_utama">Main navigation</string>
@@ -45,6 +45,7 @@
     <string name="zon_pilih">Choose zone</string>
     <string name="zon_kesan_sedang">Detecting location…</string>
     <string name="zon_ditolak">Location permission was not granted. You can still choose a zone yourself.</string>
+    <string name="zon_tiada_dijumpai">No prayer time zone was found for this location.</string>
     <string name="zon_gagal_kesan">Your location could not be detected. Try again or choose a zone yourself.</string>
     <string name="zon_dialog_tajuk">Choose zone</string>
     <string name="zon_cari">Search zone or state</string>
@@ -61,7 +62,7 @@
     <string name="status_quran">Quran</string>
     <string name="status_belum_dibaca">Not read yet</string>
     <string name="status_kemas_kini">Update in Ibadah Tracker</string>
-    <string name="laman_qada">Qada Solat</string>
+    <string name="laman_qada">Qada prayers</string>
     <string-array name="nama_bulan">
         <item>January</item><item>February</item><item>March</item><item>April</item>
         <item>May</item><item>June</item><item>July</item><item>August</item>
@@ -167,7 +168,9 @@
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
     </plurals>
-    <string name="kepala_akaun">Account</string>
+    <string name="akaun_anda">Your account</string>
+    <string name="kepala_masuk">Sign in</string>
+    <string name="hari_memuat">Loading prayer times…</string>
     <string name="tetapan_lede">Your zone sets every prayer time shown in this app.</string>
     <string name="tetapan_zon_anda">Your zone</string>
     <string name="tetapan_mengesan">Detecting…</string>
@@ -418,7 +421,7 @@
     <string name="uzur_label_haid">Excused (haid)</string>
     <string name="uzur_label_nifas">Excused (nifas)</string>
     <string name="uzur_nota">If your period ended within a prayer\'s time, that prayer is still due.</string>
-    <string name="uzur_qada_solat">Qada Solat</string>
+    <string name="uzur_qada_solat">Qada Prayers</string>
     <!-- Native learning pages: main text comes from ilmu.json -->
     <string name="ilmu_fili">Fi\'li</string>
     <string name="ilmu_qauli">Qauli</string>

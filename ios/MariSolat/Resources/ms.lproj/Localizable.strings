@@ -3,7 +3,7 @@
 
 "app_name" = "MariSolat";
 "tab_hari_ini" = "Hari ini";
-"tab_jejak" = "Jejak Ibadah";
+"tab_jejak" = "Ibadah";
 "tab_kiblat" = "Kiblat";
 "tab_tetapan" = "Tetapan";
 "navigasi_utama" = "Navigasi utama";
@@ -44,6 +44,7 @@
 "zon_pilih" = "Pilih zon";
 "zon_kesan_sedang" = "Mengesan lokasi…";
 "zon_ditolak" = "Kebenaran lokasi tidak diberi. Anda masih boleh memilih zon sendiri.";
+"zon_tiada_dijumpai" = "Tiada zon waktu solat ditemui untuk lokasi ini.";
 "zon_gagal_kesan" = "Lokasi tidak dapat dikesan. Cuba lagi atau pilih zon sendiri.";
 "zon_dialog_tajuk" = "Pilih zon";
 "zon_cari" = "Cari zon atau negeri";
@@ -187,6 +188,7 @@
 "dhuha_kaedah_lain" = "Ini satu daripada beberapa kaedah. Ada yang mengira dhuha berdasarkan ketinggian matahari di ufuk, jadi waktu yang anda lihat di tempat lain mungkin berbeza beberapa minit. Rujuk pihak berautoriti di kawasan anda jika ragu.";
 "dhuha_minit.one" = "%1$ld minit";
 "dhuha_minit.other" = "%1$ld minit";
+"kepala_masuk" = "Log masuk";
 "kepala_akaun" = "Akaun";
 "tetapan_lede" = "Zon menentukan setiap waktu yang dipaparkan dalam aplikasi ini.";
 "tetapan_zon_anda" = "Zon anda";

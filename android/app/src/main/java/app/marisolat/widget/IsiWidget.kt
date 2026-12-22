@@ -16,7 +16,9 @@ data class IsiWidget(val waktu: Waktu, val masa: Instant, val hariIni: List<Pair
  * supaya Subuh yang disorot ialah Subuh esok. Null jika tiada waktu seterusnya dalam simpanan.
  */
 fun isiWidget(hari: WaktuHari, esok: WaktuHari?, kini: Instant): IsiWidget? {
-    val s = seterusnya(hari, esok, kini) ?: return null
+    val s = seterusnya(hari, esok, kini)
+    // Widget tidak meneka: tanpa esok dalam simpanan selepas Isyak, tiada waktu seterusnya.
+    if (s.esok && esok == null) return null
     val senarai = if (s.esok && esok != null) esok else hari
     return IsiWidget(s.waktu, s.masa, WAKTU_FARDU.map { it to senarai.pada(it) })
 }

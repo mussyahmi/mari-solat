@@ -7,7 +7,7 @@ object SaizTeks {
     /** Susunan paparan dalam Tetapan: kecil ke besar. */
     val SEMUA: List<Pair<String, Float>> = listOf("kecil" to 0.875f, "sederhana" to 0.9375f, "normal" to 1f)
 
-    /** Saiz "Aa" pada pilihan (sp), sama seperti iOS dan web. */
+    /** Saiz "Aa" pada pilihan (sp): 14/16/18, sama seperti iOS; web kini mengikut nilai yang sama. */
     val CONTOH: Map<String, Float> = mapOf("kecil" to 14f, "sederhana" to 16f, "normal" to 18f)
 
     /** Pekali bagi id; id tidak dikenali jatuh ke Normal (1.0). */

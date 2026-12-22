@@ -368,7 +368,11 @@ private fun NotisPrivasi(onBaca: () -> Unit, onTutup: () -> Unit) {
 private fun RangkaMuat(status: Boolean?) {
     val rangka = MaterialTheme.colorScheme.surfaceVariant
     // Kad langit (tinggi sebenar ~265-297dp bergantung pada cip), kemudian cip tarikh.
-    Box(Modifier.fillMaxWidth().height(280.dp).clip(RoundedCornerShape(28.dp)).background(rangka.copy(alpha = 0.6f)))
+    val labelMemuat = stringResource(R.string.hari_memuat)
+    Box(
+        Modifier.fillMaxWidth().height(280.dp).clip(RoundedCornerShape(28.dp)).background(rangka.copy(alpha = 0.6f))
+            .semantics { contentDescription = labelMemuat },
+    )
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
         Box(Modifier.size(150.dp, 36.dp).clip(CircleShape).background(rangka.copy(alpha = 0.6f)))
         Box(Modifier.size(170.dp, 36.dp).clip(CircleShape).background(rangka.copy(alpha = 0.6f)))
@@ -470,6 +474,7 @@ private fun PromptZon(mengesan: Boolean, ralat: RalatLokasi?, onKesan: () -> Uni
         when (ralat) {
             RalatLokasi.DITOLAK -> Text(stringResource(R.string.zon_ditolak), color = MaterialTheme.colorScheme.error, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             RalatLokasi.GAGAL -> Text(stringResource(R.string.zon_gagal_kesan), color = MaterialTheme.colorScheme.error, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            RalatLokasi.TIADA_ZON -> Text(stringResource(R.string.zon_tiada_dijumpai), color = MaterialTheme.colorScheme.error, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             null -> {}
         }
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -773,7 +778,12 @@ private fun RelWaktu(hari: WaktuHari, seterusnya: Waktu?, kini: Instant?) {
                     Column(
                         Modifier.weight(1f).clip(RoundedCornerShape(24.dp))
                             .background(if (akanDatang) warnaWaktuLembut(w) else Color.Transparent)
-                            .then(if (w == Waktu.DHUHA) Modifier.clickable { dhuha = true } else Modifier)
+                            .then(
+                                if (w == Waktu.DHUHA) Modifier.clickable(
+                                    onClickLabel = stringResource(R.string.dhuha_tajuk),
+                                    role = androidx.compose.ui.semantics.Role.Button,
+                                ) { dhuha = true } else Modifier,
+                            )
                             .padding(horizontal = 4.dp, vertical = 14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(6.dp),

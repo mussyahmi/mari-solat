@@ -8,13 +8,17 @@ data class Seterusnya(val waktu: Waktu, val masa: Instant, val esok: Boolean)
 /** Waktu yang dikira detik, sama dengan `urutan` di halaman utama web (tiada Imsak dan Dhuha). */
 val URUTAN_SETERUSNYA = listOf(Waktu.SUBUH, Waktu.SYURUK, Waktu.ZOHOR, Waktu.ASAR, Waktu.MAGHRIB, Waktu.ISYAK)
 
-/** Waktu pertama selepas [kini] dalam [URUTAN_SETERUSNYA], atau SUBUH esok; null jika esok tiada dalam simpanan. */
-fun seterusnya(hariIni: WaktuHari, esok: WaktuHari?, kini: Instant): Seterusnya? {
+/**
+ * Waktu pertama selepas [kini] dalam [URUTAN_SETERUSNYA], atau SUBUH esok. Jika esok tiada dalam simpanan,
+ * jatuh balik ke SUBUH hari ini tambah sehari, seperti `app/page.tsx` web, supaya kad penuh kekal.
+ */
+fun seterusnya(hariIni: WaktuHari, esok: WaktuHari?, kini: Instant): Seterusnya {
     for (w in URUTAN_SETERUSNYA) {
         val m = hariIni.pada(w)
         if (m.isAfter(kini)) return Seterusnya(w, m, esok = false)
     }
-    return esok?.let { Seterusnya(Waktu.SUBUH, it.pada(Waktu.SUBUH), esok = true) }
+    val subuhEsok = esok?.pada(Waktu.SUBUH) ?: hariIni.pada(Waktu.SUBUH).plus(Duration.ofDays(1))
+    return Seterusnya(Waktu.SUBUH, subuhEsok, esok = true)
 }
 
 /**

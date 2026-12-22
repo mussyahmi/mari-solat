@@ -1,5 +1,15 @@
 package app.marisolat.waktu
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -70,13 +80,13 @@ fun rememberKini(): Instant {
  * Hari jiran yang tiada tidak menjadi ralat; logik waktu menggunakan waktu hari ini sebagai ganti.
  */
 @Composable
-fun rememberDataWaktu(kini: Instant): DataWaktu {
+fun rememberDataWaktu(kini: Instant, percubaan: Int = 0): DataWaktu {
     val bekas = (LocalContext.current.applicationContext as MariSolatApp).container
     val tetapan by bekas.tetapan.aliran.collectAsState(initial = null)
     val disegarkan by bekas.storWaktu.disegarkan.collectAsState()
     val tarikh = kini.atZone(MYT).toLocalDate()
     val zon = tetapan?.zon
-    val data by produceState<DataWaktu>(DataWaktu.Memuat, zon, tarikh, disegarkan) {
+    val data by produceState<DataWaktu>(DataWaktu.Memuat, zon, tarikh, disegarkan, percubaan) {
         if (zon == null) return@produceState
         aliranMuatan(bekas.storWaktu, zon, tarikh).flowOn(Dispatchers.IO).collect {
             value = if (it.hari == null) DataWaktu.Ralat else DataWaktu.Ada(it.hari, it.semalam, it.esok)
@@ -117,6 +127,41 @@ fun KadPanduan(tajuk: String, teks: String, butang: String? = null, onButang: ()
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (butang != null) ButangPil(butang, Modifier.padding(top = 16.dp), onClick = onButang)
+    }
+}
+
+/**
+ * Rangka semasa memuat (rangka web): blok kad hero dan, bila [jubin], empat jubin dan kad jalur.
+ * Hanya bentuk dan warna; bacaan skrin diberi "Memuatkan waktu solat…".
+ */
+@Composable
+fun RangkaMuatWaktu(tinggiHero: androidx.compose.ui.unit.Dp, jubin: Boolean, hero: androidx.compose.ui.graphics.Color) {
+    val rangka = MaterialTheme.colorScheme.surfaceVariant
+    val label = stringResource(R.string.hari_memuat)
+    Column(
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = label },
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(20.dp),
+    ) {
+        Box(Modifier.fillMaxWidth().height(tinggiHero).clip(RoundedCornerShape(24.dp)).background(hero))
+        if (jubin) {
+            repeat(2) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                    repeat(2) {
+                        Kad(Modifier.weight(1f)) {
+                            Box(Modifier.size(56.dp, 12.dp).clip(CircleShape).background(rangka))
+                            Box(Modifier.padding(top = 8.dp).size(96.dp, 20.dp).clip(CircleShape).background(rangka))
+                        }
+                    }
+                }
+            }
+            Kad(Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth().height(16.dp).clip(CircleShape).background(rangka))
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween) {
+                    Box(Modifier.size(56.dp, 12.dp).clip(CircleShape).background(rangka))
+                    Box(Modifier.size(56.dp, 12.dp).clip(CircleShape).background(rangka))
+                }
+            }
+        }
     }
 }
 

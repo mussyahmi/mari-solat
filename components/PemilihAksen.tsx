@@ -96,7 +96,7 @@ export default function PemilihAksen() {
                 )}
               >
                 {/* "Aa" dalam saiz berbeza menunjukkan pilihan tanpa perlu dibaca. */}
-                <span className="font-semibold leading-none" style={{ fontSize: `${14 + i * 3}px` }}>Aa</span>
+                <span className="font-semibold leading-none" style={{ fontSize: `${14 + i * 2}px` }}>Aa</span>
                 <span className="text-xs">{z.nama[bahasa]}</span>
               </button>
             );

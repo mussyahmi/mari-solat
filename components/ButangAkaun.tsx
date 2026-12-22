@@ -45,6 +45,8 @@ export default function ButangAkaun() {
   const [buka, setBuka] = useState(false);
   const t = useTeks(TEKS);
 
+  const huruf = (user?.displayName ?? user?.email)?.trim().charAt(0).toUpperCase() || null;
+
   if (memuat) {
     return (
       <Button variant="ghost" size="sm" aria-hidden>
@@ -64,9 +66,11 @@ export default function ButangAkaun() {
   return (
     <>
       <Button variant="ghost" size="sm" onClick={() => setBuka(true)} aria-label={t.akaunAnda} className="sentuh">
-        {user.photoURL ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={user.photoURL} alt="" className="size-5 rounded-full" referrerPolicy="no-referrer" />
+        {huruf ? (
+          // Huruf pertama dalam bulatan warna tema, seperti kepala aplikasi iOS dan Android.
+          <span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+            {huruf}
+          </span>
         ) : (
           <UserRoundIcon />
         )}

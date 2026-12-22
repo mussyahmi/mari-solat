@@ -26,6 +26,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,17 +86,21 @@ fun SepertigaSkrin(
     labelKembali: Int = R.string.tab_lagi, keteranganKembali: Int = R.string.kembali_lagi,
 ) {
     val kini = rememberKini()
-    val data = rememberDataWaktu(kini)
+    var percubaan by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val data = rememberDataWaktu(kini, percubaan)
     val dibukaPada = remember { Instant.now() }
     val beku = remember { arrayOfNulls<Malam>(1) }
     RangkaWaktu(stringResource(R.string.sp_tajuk), stringResource(R.string.sp_lede), onKembali, labelKembali, keteranganKembali) {
         when (data) {
-            DataWaktu.Memuat -> {}
+            DataWaktu.Memuat -> RangkaMuatWaktu(280.dp, false, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
             DataWaktu.TiadaZon -> KadPanduan(
                 stringResource(R.string.sp_tiada_zon_tajuk), stringResource(R.string.sp_tiada_zon_teks),
                 stringResource(R.string.kat_ke_tetapan), onTetapan,
             )
-            DataWaktu.Ralat -> KadPanduan(stringResource(R.string.data_gagal_tajuk), stringResource(R.string.data_gagal_isi))
+            DataWaktu.Ralat -> KadPanduan(
+                stringResource(R.string.data_gagal_tajuk), stringResource(R.string.data_gagal_isi),
+                stringResource(R.string.data_cuba_lagi), { percubaan++ },
+            )
             is DataWaktu.Ada -> {
                 // Malam dikira sekali bila data tiba, seperti web: bila Subuh lalu semasa skrin terbuka,
                 // kad menunjukkan "Telah berlalu" dengan kiraan sifar, bukan terus beralih ke malam berikutnya.

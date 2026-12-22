@@ -31,6 +31,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -96,15 +98,22 @@ fun KategoriSkrin(
     labelKembali: Int = R.string.tab_lagi, keteranganKembali: Int = R.string.kembali_lagi,
 ) {
     val kini = rememberKini()
-    val data = rememberDataWaktu(kini)
+    var percubaan by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val data = rememberDataWaktu(kini, percubaan)
     RangkaWaktu(stringResource(R.string.kat_tajuk), stringResource(R.string.kat_lede), onKembali, labelKembali, keteranganKembali) {
         when (data) {
-            DataWaktu.Memuat -> {}
+            DataWaktu.Memuat -> {
+                RangkaMuatWaktu(170.dp, true, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+                SenaraiKategori(null, null)
+            }
             DataWaktu.TiadaZon -> KadPanduan(
                 stringResource(R.string.kat_tiada_zon_tajuk), stringResource(R.string.kat_tiada_zon_teks),
                 stringResource(R.string.kat_ke_tetapan), onTetapan,
             )
-            DataWaktu.Ralat -> KadPanduan(stringResource(R.string.data_gagal_tajuk), stringResource(R.string.data_gagal_isi))
+            DataWaktu.Ralat -> KadPanduan(
+                stringResource(R.string.data_gagal_tajuk), stringResource(R.string.data_gagal_isi),
+                stringResource(R.string.data_cuba_lagi), { percubaan++ },
+            )
             is DataWaktu.Ada -> {
                 val semasa = julatSemasa(data.hari, kini, data.semalam, data.esok)
                 if (semasa == null) {

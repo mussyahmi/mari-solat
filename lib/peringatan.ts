@@ -206,7 +206,11 @@ export function ambilTeks(p: Peringatan): Promise<Teks> {
 
 /* ── Pilihan harian ──────────────────────────────────────────────────── */
 
-const hariKe = (d = new Date()) => Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86_400_000);
+/**
+ * Nombor hari mengikut waktu Malaysia (UTC+8), supaya pasangan sama di semua peranti dan zon waktu.
+ * Sama dengan aplikasi: tengah malam MYT dibahagi 86 400 000 ms, dilantai (iaitu hari epoch tolak satu).
+ */
+const hariKe = (d = new Date()) => Math.floor((d.getTime() + 8 * 3_600_000) / 86_400_000) - 1;
 
 /**
  * Sepasang peringatan — satu ayat, satu hadis — bagi topik itu. Pasangan

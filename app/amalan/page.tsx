@@ -252,7 +252,7 @@ const en: typeof ms = {
   solatBelum: "Your five daily prayers aren't tracked yet. Add them to tick each prayer and see them in your progress table.",
   tambahSolat: 'Add five daily prayers',
   notaHariTerakhir: "If your period ended within a prayer's time, that prayer is still due.",
-  qadaSolat: 'Qada Solat',
+  qadaSolat: 'Qada Prayers',
 };
 const TEKS = { ms, en };
 type Teks = typeof ms;

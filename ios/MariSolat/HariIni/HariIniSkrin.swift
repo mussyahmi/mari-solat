@@ -176,7 +176,7 @@ struct HariIniSkrin: View {
             }
             .task(id: "\(uid ?? "-")|\(hariIni)") { await model.pantauStatus(uid: uid, tarikh: hariIni) }
         if let hari = m?.hari, let m {
-            let sterus = offset == 0 ? seterusnya(hariIni: hari, esok: m.esok, kini: kini) : nil
+            let sterus = offset == 0 ? seterusnyaKad(hariIni: hari, esok: m.esok, kini: kini) : nil
             VStack(spacing: 12) {
                 KadLangit(hari: hari, offset: offset, sterus: sterus, kini: kini, namaZon: t.namaZon,
                           semalam: m.semalam, esok: m.esok,
@@ -264,7 +264,7 @@ private struct PromptZon: View {
                 .foregroundStyle(tema.onSurfaceVariant).multilineTextAlignment(.center)
                 .frame(maxWidth: 384)
             if let ralat {
-                Text(T.teks(ralat == .ditolak ? "zon_ditolak" : "zon_gagal_kesan"))
+                Text(T.teks(ralat == .ditolak ? "zon_ditolak" : ralat == .tiadaZon ? "zon_tiada_dijumpai" : "zon_gagal_kesan"))
                     .foregroundStyle(tema.error).multilineTextAlignment(.center)
             }
             HStack(spacing: 12) {

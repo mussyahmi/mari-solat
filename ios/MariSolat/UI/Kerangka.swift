@@ -239,7 +239,7 @@ private struct Kepala: View {
             Spacer(minLength: 8)
             Button(action: onAkaun) { avatar.frame(width: 44, height: 44).contentShape(Rectangle()) }
                 .buttonStyle(.plain)
-                .accessibilityLabel(T.teks("kepala_akaun"))
+                .accessibilityLabel(T.teks(akaun.pengguna == nil ? "kepala_masuk" : "akaun_anda"))
         }
         .padding(.leading, 20)
         .padding(.trailing, 12)

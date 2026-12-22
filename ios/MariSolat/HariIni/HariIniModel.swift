@@ -16,7 +16,7 @@ struct StatusIbadah: Equatable {
     var quranPenanda: Penanda?
 }
 
-enum RalatLokasi { case ditolak, gagal }
+enum RalatLokasi { case ditolak, gagal, tiadaZon }
 
 /**
  * Port HariIniViewModel Android: segar semula dan kesan zon setiap kali skrin disambung,
@@ -116,7 +116,7 @@ final class HariIniModel {
             ralatLokasi = nil
             mengesan = true
             defer { mengesan = false }
-            let z = await lokasi.zonDikesan(api: api)
+            let (z, dibaca) = await lokasi.hasilKesan(api: api)
             var t = bekas.tetapan.baca()
             if kesanSemula(&t, dikesan: z), let z {
                 // Gagal tidak mengubah apa-apa: zon dan bendera manual kekal.
@@ -124,7 +124,7 @@ final class HariIniModel {
                 _ = try? await bekas.waktu.segarkan(zon: z.jakimCode, kini: Date())
                 await bekas.penjadual.jadualSemula()
             } else {
-                ralatLokasi = .gagal
+                ralatLokasi = dibaca ? .tiadaZon : .gagal
             }
             versi += 1
         }

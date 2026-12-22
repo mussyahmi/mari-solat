@@ -675,9 +675,9 @@ export default function QadaSolatPage() {
                     <CalendarCheck className="size-3 text-w6" />{t.kadarHarian}
                   </dt>
                   <dd className="mt-1.5 flex items-center justify-center gap-1.5">
-                    <button onClick={() => updateRate(-1)} disabled={memuat || dailyRate <= 1} aria-label={t.kurangKadar} className={cn(btnBulat, 'size-6 text-sm bg-muted text-w6')}>−</button>
+                    <button onClick={() => updateRate(-1)} disabled={saving || memuat || dailyRate <= 1} aria-label={t.kurangKadar} className={cn(btnBulat, 'size-6 text-sm bg-muted text-w6')}>−</button>
                     <span className="angka-paparan min-w-5 text-xl leading-none text-w6">{dailyRate}</span>
-                    <button onClick={() => updateRate(1)} disabled={memuat} aria-label={t.tambahKadar} className={cn(btnBulat, 'size-6 text-sm bg-muted text-w6')}>+</button>
+                    <button onClick={() => updateRate(1)} disabled={saving || memuat} aria-label={t.tambahKadar} className={cn(btnBulat, 'size-6 text-sm bg-muted text-w6')}>+</button>
                   </dd>
                 </div>
                 <div className="px-2">
@@ -766,7 +766,7 @@ export default function QadaSolatPage() {
                       </div>
 
                       {doneToday && preLogCounts !== null && (
-                        <button type="button" onClick={undoToday} disabled={memuat} className="mt-3 text-sm disabled:opacity-40 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline pointer-coarse:min-h-11">
+                        <button type="button" onClick={undoToday} disabled={saving || memuat} className="mt-3 text-sm disabled:opacity-40 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline pointer-coarse:min-h-11">
                           {t.batalLog}
                         </button>
                       )}
@@ -798,7 +798,7 @@ export default function QadaSolatPage() {
                             <div className="flex items-center gap-2">
                               <button
                                 onClick={() => updateCount(prayer, -1)}
-                                disabled={memuat || counts[prayer] === 0}
+                                disabled={saving || memuat || counts[prayer] === 0}
                                 aria-label={t.kurang(prayer)}
                                 className={cn(btnBulat, 'bg-muted text-muted-foreground hover:text-foreground')}
                               >−</button>
@@ -818,13 +818,13 @@ export default function QadaSolatPage() {
                               ) : (
                                 <button
                                   onClick={() => { setEditingPrayer(prayer); setEditValue(String(counts[prayer])); }}
-                                  disabled={memuat}
+                                  disabled={saving || memuat}
                                   className={cn('angka-paparan min-w-12 rounded-xl py-1 text-center text-xl transition-colors hover:bg-muted', counts[prayer] === 0 ? 'text-muted-foreground' : w.teks)}
                                 >{counts[prayer]}</button>
                               )}
                               <button
                                 onClick={() => updateCount(prayer, 1)}
-                                disabled={memuat}
+                                disabled={saving || memuat}
                                 aria-label={t.tambah(prayer)}
                                 className={cn(btnBulat, w.lembut, w.teks, 'hover:opacity-80')}
                               >+</button>

@@ -44,11 +44,24 @@ suspend fun lokasiKasar(k: Context, tepat: Boolean = false): Location? = try {
     null
 }
 
-/** Zon terdekat dengan lokasi kasar, atau null jika tidak dapat dikesan (tiada izin, tamat masa, luar talian). */
-suspend fun zonDikesan(k: Context, api: app.marisolat.solat.ApiSolat): app.marisolat.solat.Zon? = try {
-    lokasiKasar(k)?.let { api.zonTerdekat(it.latitude, it.longitude) }
+/** Hasil pengesanan zon: zon ditemui, lokasi tidak dapat dibaca (atau rangkaian gagal), atau lokasi tiada zon. */
+sealed interface HasilZon {
+    data class Ada(val zon: app.marisolat.solat.Zon) : HasilZon
+    data object Gagal : HasilZon
+    data object TiadaZon : HasilZon
+}
+
+suspend fun kesanZon(k: Context, api: app.marisolat.solat.ApiSolat): HasilZon = try {
+    val lokasi = lokasiKasar(k)
+    if (lokasi == null) HasilZon.Gagal else HasilZon.Ada(api.zonTerdekat(lokasi.latitude, lokasi.longitude))
 } catch (e: CancellationException) {
     throw e
+} catch (e: app.marisolat.solat.TiadaZonException) {
+    HasilZon.TiadaZon
 } catch (e: Exception) {
-    null
+    HasilZon.Gagal
 }
+
+/** Zon terdekat dengan lokasi kasar, atau null jika tidak dapat dikesan (tiada izin, tamat masa, luar talian). */
+suspend fun zonDikesan(k: Context, api: app.marisolat.solat.ApiSolat): app.marisolat.solat.Zon? =
+    (kesanZon(k, api) as? HasilZon.Ada)?.zon
