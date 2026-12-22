@@ -6,7 +6,12 @@ import { ShieldCheckIcon, XIcon } from 'lucide-react';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { palet } from '@/lib/aksen';
 import { cn } from '@/lib/utils';
-import { PRIVASI_BERKUAT, RINGKASAN_PRIVASI, privasiDilihat, tandaPrivasiDilihat } from '@/lib/privasi';
+import { useAkaun } from '@/components/AkaunProvider';
+import { db } from '@/firebase';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import {
+  MEDAN_PRIVASI_DILIHAT, PRIVASI_BERKUAT, RINGKASAN_PRIVASI, keputusanPrivasi, privasiDilihat, tandaPrivasiDilihat,
+} from '@/lib/privasi';
 
 const ms = { tajuk: 'Dasar privasi dikemas kini', baca: 'Baca', tutup: 'Tutup' };
 const en: typeof ms = { tajuk: 'Privacy policy updated', baca: 'Read it', tutup: 'Dismiss' };
@@ -17,40 +22,50 @@ const TEKS = { ms, en };
  * melihatnya. Bukan pintu dan tiada butang Setuju: ia hanya berkata sesuatu
  * berubah dan menunjukkan jalannya. Sama corak dengan notis dasar KiraPoket.
  *
- * Keadaan dilihat disimpan pada peranti, bukan Firestore, kerana kebanyakan
- * pengguna tidak log masuk. Pelawat kali pertama (tiada tanda dilihat dan
- * tiada zon tersimpan) terus ditandakan tanpa notis, kerana mereka melihat
- * dasar semasa sejak mula.
+ * Hanya untuk pengguna yang log masuk. Keadaan dilihat disimpan pada akaun
+ * (Firestore users/{uid}, medan privasiDilihat) supaya tidak muncul lagi pada
+ * peranti lain. Tanda pada peranti ini hanya membantu memindahkan nilai lama
+ * ke akaun, dan akaun yang dicipta selepas tarikh berkuat kuasa ditanda senyap.
  */
 export default function NotisPrivasi({ onBuka }: { onBuka?: (buka: boolean) => void } = {}) {
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
   const router = useRouter();
+  const { user } = useAkaun();
   const [buka, setBuka] = useState(false);
 
-  // Diputuskan selepas mount supaya HTML pelayan dan klien sepadan.
+  // Nilai pada akaun dimuat dahulu; selagi belum siap, tiada apa dipaparkan.
   useEffect(() => {
-    const dilihat = privasiDilihat();
-    if (dilihat === PRIVASI_BERKUAT) return;
-    let adaZon = false;
-    try { adaZon = !!localStorage.getItem('msolat_zone_code'); } catch { /* storan disekat */ }
-    if (dilihat === null && !adaZon) {
-      tandaPrivasiDilihat();
-      return;
-    }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setBuka(true);
-  }, []);
+    if (!user) return;
+    let batal = false;
+    const rujuk = doc(db, 'users', user.uid);
+    getDoc(rujuk).then(snap => {
+      if (batal) return;
+      const nilai = snap.data()?.[MEDAN_PRIVASI_DILIHAT];
+      const akaun = typeof nilai === 'string' ? nilai : null;
+      const ct = user.metadata.creationTime;
+      const k = keputusanPrivasi(true, akaun, privasiDilihat(), ct ? new Date(ct) : null);
+      if (k === 'tanda') {
+        tandaPrivasiDilihat();
+        setDoc(rujuk, { [MEDAN_PRIVASI_DILIHAT]: PRIVASI_BERKUAT }, { merge: true }).catch(() => {});
+      } else if (k === 'tunjuk') {
+        setBuka(true);
+      }
+    }).catch(() => { /* luar talian: jangan paparkan */ });
+    return () => { batal = true; };
+  }, [user]);
 
   // Hari ini memaparkan paling banyak satu kad yang meminta sesuatu; halaman
   // perlu tahu bila notis ini terbuka supaya kad log masuk disembunyikan.
-  useEffect(() => { onBuka?.(buka); }, [buka, onBuka]);
+  const tampil = buka && !!user;
+  useEffect(() => { onBuka?.(tampil); }, [tampil, onBuka]);
 
-  if (!buka) return null;
+  if (!tampil) return null;
 
   const p = palet(0);
   const tutup = () => {
     tandaPrivasiDilihat();
+    if (user) setDoc(doc(db, 'users', user.uid), { [MEDAN_PRIVASI_DILIHAT]: PRIVASI_BERKUAT }, { merge: true }).catch(() => {});
     setBuka(false);
   };
 

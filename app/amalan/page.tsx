@@ -642,7 +642,6 @@ export default function AmalanPage() {
                   onTulis={(a, isi) => tulis(a, dipilih, isi)}
                   ciptaSolat={uzurHari || senarai.some(a => a.jenis === 'solat') ? undefined : ciptaSolat}
                   uzur={uzurHari?.jenis}
-                  seragam
                 />
                 </div>
                 {hariBersihUzur && (
