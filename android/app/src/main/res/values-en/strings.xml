@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name" translatable="false">MariSolat</string>
     <string name="tab_hari_ini">Today</string>
-    <string name="tab_jejak">Ibadah</string>
+    <string name="tab_jejak">Tracker</string>
     <string name="tab_kiblat">Qibla</string>
     <string name="tab_tetapan">Settings</string>
     <string name="navigasi_utama">Main navigation</string>

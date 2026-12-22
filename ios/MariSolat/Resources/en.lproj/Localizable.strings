@@ -3,7 +3,7 @@
 
 "app_name" = "MariSolat";
 "tab_hari_ini" = "Today";
-"tab_jejak" = "Ibadah";
+"tab_jejak" = "Tracker";
 "tab_kiblat" = "Qibla";
 "tab_tetapan" = "Settings";
 "navigasi_utama" = "Main navigation";

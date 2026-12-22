@@ -25,7 +25,7 @@ const ms = {
 };
 const en: typeof ms = {
   waktu: 'Today',
-  amalan: 'Ibadah',
+  amalan: 'Tracker',
   qada: 'Qada',
   kiblat: 'Qibla',
   lagi: 'More',
