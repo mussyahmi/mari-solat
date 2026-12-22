@@ -49,7 +49,12 @@ public final class StorTetapan: @unchecked Sendable {
     private let kunci = NSLock()
     private var pelanggan: [UUID: AsyncStream<Tetapan>.Continuation] = [:]
 
-    public init(defaults: UserDefaults) { self.defaults = defaults }
+    public init(defaults: UserDefaults) {
+        self.defaults = defaults
+        // Migrasi senyap ke nama rasmi zon (disimpan sekali).
+        let t = bacaTanpaKunci()
+        if t.namaZon != defaults.string(forKey: K.namaZon) { tulis(K.namaZon, t.namaZon) }
+    }
 
     public func baca() -> Tetapan {
         kunci.lock(); defer { kunci.unlock() }
@@ -110,7 +115,7 @@ public final class StorTetapan: @unchecked Sendable {
         let aksen = defaults.string(forKey: K.aksen).flatMap {
             $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0
         } ?? asal.aksen
-        return Tetapan(
+        return migrasiNamaZon(Tetapan(
             zon: defaults.string(forKey: K.zon),
             namaZon: defaults.string(forKey: K.namaZon),
             zonManual: defaults.object(forKey: K.manual) as? Bool ?? asal.zonManual,
@@ -118,7 +123,7 @@ public final class StorTetapan: @unchecked Sendable {
             azanWaktu: waktu, bahasa: bahasa, aksen: aksen,
             gelap: defaults.object(forKey: K.gelap) as? Bool,
             saizTeks: SaizTeks.sah(defaults.string(forKey: K.saizTeks)),
-            privasiDilihat: defaults.string(forKey: K.privasiDilihat))
+            privasiDilihat: defaults.string(forKey: K.privasiDilihat)))
     }
 
     private func tulisTanpaKunci(_ t: Tetapan) {

@@ -103,3 +103,27 @@ final class TetapanTest: XCTestCase {
         XCTAssertEqual(s.bilanganPelanggan, 0)
     }
 }
+
+final class NamaZonTest: XCTestCase {
+    let jadual = ["WLY01": "Kuala Lumpur, Putrajaya"]
+
+    func testRasmiDanGanti() {
+        XCTAssertEqual(namaZonRasmi("WLY01", ganti: "W.P. Kuala Lumpur", jadual: jadual), "Kuala Lumpur, Putrajaya")
+        XCTAssertEqual(namaZonRasmi("XXX99", ganti: "Daerah", jadual: jadual), "Daerah")
+    }
+
+    func testMigrasiGantiNamaDaerah() {
+        let t = Tetapan(zon: "WLY01", namaZon: "W.P. Kuala Lumpur")
+        XCTAssertEqual(migrasiNamaZon(t, jadual: jadual).namaZon, "Kuala Lumpur, Putrajaya")
+    }
+
+    func testMigrasiKekalkanKodTakDikenali() {
+        let t = Tetapan(zon: "XXX99", namaZon: "Tempat")
+        XCTAssertEqual(migrasiNamaZon(t, jadual: jadual), t)
+    }
+
+    func testDikesanSimpanNamaRasmi() {
+        let z = Zon(jakimCode: "WLY01", negeri: "WP", daerah: "W.P. Kuala Lumpur")
+        XCTAssertEqual(putuskanZon(Tetapan(), dikesan: z, jadual: jadual).namaZon, "Kuala Lumpur, Putrajaya")
+    }
+}
