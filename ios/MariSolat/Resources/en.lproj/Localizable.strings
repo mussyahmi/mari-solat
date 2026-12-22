@@ -44,6 +44,7 @@
 "zon_pilih" = "Choose zone";
 "zon_kesan_sedang" = "Detecting location…";
 "zon_ditolak" = "Location permission was not granted. You can still choose a zone yourself.";
+"zon_tiada_dijumpai" = "No prayer time zone was found for this location.";
 "zon_gagal_kesan" = "Your location could not be detected. Try again or choose a zone yourself.";
 "zon_dialog_tajuk" = "Choose zone";
 "zon_cari" = "Search zone or state";
@@ -187,6 +188,7 @@
 "dhuha_kaedah_lain" = "This is one of several methods. Some calculate dhuha from the sun's height above the horizon, so times you see elsewhere may differ by a few minutes. Check with the authorities in your area if in doubt.";
 "dhuha_minit.one" = "%1$ld minute";
 "dhuha_minit.other" = "%1$ld minutes";
+"kepala_masuk" = "Sign in";
 "kepala_akaun" = "Account";
 "tetapan_lede" = "Your zone sets every prayer time shown in this app.";
 "tetapan_zon_anda" = "Your zone";
@@ -387,7 +389,7 @@
 "uzur_label.haid" = "Excused (haid)";
 "uzur_label.nifas" = "Excused (nifas)";
 "uzur_nota" = "If your period ended within a prayer's time, that prayer is still due.";
-"uzur_qada_solat" = "Qada Solat";
+"uzur_qada_solat" = "Qada Prayers";
 "ilmu_fili_huraian" = "physical action";
 "ilmu_qauli_huraian" = "uttered with the tongue";
 "ilmu_qalbi_huraian" = "held in the heart";

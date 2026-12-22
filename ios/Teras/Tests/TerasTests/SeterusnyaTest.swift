@@ -26,6 +26,23 @@ final class SeterusnyaTest: XCTestCase {
         XCTAssertNil(seterusnya(hariIni: try hari(2), esok: nil, kini: pada(21)))
     }
 
+    func testKadSelepasIsyakTanpaEsokGantiSubuhHariIniTambahSehari() throws {
+        let s = seterusnyaKad(hariIni: try hari(2), esok: nil, kini: pada(21))
+        XCTAssertEqual(s.waktu, .subuh)
+        XCTAssertTrue(s.esok)
+        XCTAssertEqual(s.masa, try hari(2).pada(.subuh).addingTimeInterval(86_400))
+    }
+
+    func testKadSelepasIsyakDenganEsokPakaiEsok() throws {
+        let s = seterusnyaKad(hariIni: try hari(2), esok: try hari(3), kini: pada(21))
+        XCTAssertEqual(s.masa, try hari(3).pada(.subuh))
+        XCTAssertTrue(s.esok)
+    }
+
+    func testKadSebelumIsyakSamaSepertiBiasa() throws {
+        XCTAssertEqual(seterusnyaKad(hariIni: try hari(2), esok: nil, kini: pada(12)).waktu, .zohor)
+    }
+
     func testAwalPagiSubukBukanImsak() throws {
         XCTAssertEqual(seterusnya(hariIni: try hari(2), esok: try hari(3), kini: pada(3))?.waktu, .subuh)
     }

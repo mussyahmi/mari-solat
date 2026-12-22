@@ -102,6 +102,8 @@ struct TetapanSkrin: View {
                 }
                 if model.kesanGagal {
                     Text(T.teks("tetapan_kesan_gagal")).font(Fon.kecil).foregroundStyle(tema.error)
+                } else if model.kesanTiadaZon {
+                    Text(T.teks("zon_tiada_dijumpai")).font(Fon.kecil).foregroundStyle(tema.error)
                 }
                 // Zon automatik sahaja: zon pilihan sendiri tidak pernah ditukar oleh widget.
                 if !t.zonManual && model.lokasiApl == true {

@@ -18,6 +18,15 @@ public func seterusnya(hariIni: WaktuHari, esok: WaktuHari?, kini: Date) -> Sete
     return esok.map { Seterusnya(waktu: .subuh, masa: $0.pada(.subuh), esok: true) }
 }
 
+/// Seperti `seterusnya`, tetapi untuk kad Hari ini: selepas Isyak, jika esok tiada dalam simpanan,
+/// jatuh balik ke Subuh hari ini + 1 hari (seperti web, app/page.tsx), supaya kad penuh kekal.
+/// Widget kekal memakai `seterusnya` kerana ia memerlukan senarai esok yang sebenar.
+public func seterusnyaKad(hariIni: WaktuHari, esok: WaktuHari?, kini: Date) -> Seterusnya {
+    if let s = seterusnya(hariIni: hariIni, esok: esok, kini: kini) { return s }
+    let ganti = kalendarMYT.date(byAdding: .day, value: 1, to: hariIni.pada(.subuh)) ?? hariIni.pada(.subuh).addingTimeInterval(86_400)
+    return Seterusnya(waktu: .subuh, masa: ganti, esok: true)
+}
+
 /// Baki untuk kad: "1j 4m 22s", "4m 02s", "5s"; di bawah sesaat `sekejap`.
 /// Format sama dengan `formatBakiRingkas` Android dan `jamMinitSaat` web.
 public func formatBaki(_ saat: Int, jam: String, minit: String, sekejap: String) -> String {

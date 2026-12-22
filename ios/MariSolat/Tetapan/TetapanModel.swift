@@ -15,6 +15,8 @@ import UserNotifications
 final class TetapanModel {
     private(set) var mengesan = false
     private(set) var kesanGagal = false
+    /// Lokasi dibaca tetapi tiada zon sepadan (mesej `tiadaZon` web).
+    private(set) var kesanTiadaZon = false
     /// nil = belum dibaca. False bila pengguna menyekat notifikasi dalam Tetapan iOS.
     private(set) var notifBoleh: Bool?
     /// Lokasi dibenarkan untuk aplikasi, dan untuk widget juga? nil = belum dibaca.
@@ -69,6 +71,7 @@ final class TetapanModel {
 
     func pilihZon(_ z: Zon) {
         kesanGagal = false
+        kesanTiadaZon = false
         stor.ubah { pilihManual(&$0, z) }
     }
 
@@ -77,15 +80,18 @@ final class TetapanModel {
     func kesan(berjaya: @escaping (Zon) -> Void = { _ in }) {
         guard !mengesan else { return }
         kesanGagal = false
+        kesanTiadaZon = false
         mengesan = true
         Task {
             defer { mengesan = false }
             guard await lokasi.mintaIzin() else { kesanGagal = true; return }
-            let z = await lokasi.zonDikesan(api: api)
+            let (z, dibaca) = await lokasi.hasilKesan(api: api)
             var t = stor.baca()
             if kesanSemula(&t, dikesan: z), let z {
                 stor.ubah { kesanSemula(&$0, dikesan: z) }
                 berjaya(z)
+            } else if dibaca {
+                kesanTiadaZon = true
             } else {
                 kesanGagal = true
             }

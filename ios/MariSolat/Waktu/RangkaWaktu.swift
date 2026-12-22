@@ -33,6 +33,8 @@ struct RangkaWaktu<Isi: View>: View {
     @State private var kini = Date()
     @State private var muatan: Muatan?
     @State private var kunciMuatan: String?
+    /// Bertambah bila "Cuba lagi" diketik: memulakan semula bacaan dan pengambilan data.
+    @State private var ulang = 0
 
     var body: some View {
         let zon = tema.tetapan.zon
@@ -58,10 +60,17 @@ struct RangkaWaktu<Isi: View>: View {
                     if let hari = m.hari {
                         isi(DataWaktu(hari: hari, semalam: m.semalam, esok: m.esok, kini: kini))
                     } else {
-                        Panduan(tajuk: T.teks("data_gagal_tajuk"), teks: T.teks("data_gagal_isi"), butang: nil, aksi: {})
+                        Panduan(tajuk: T.teks("data_gagal_tajuk"), teks: T.teks("data_gagal_isi"),
+                                butang: T.teks("data_cuba_lagi")) {
+                            kunciMuatan = nil
+                            muatan = nil
+                            ulang += 1
+                        }
                     }
+                } else {
+                    // Belum ada apa-apa dalam simpanan: rangka sebentuk halaman sebenar (seperti web).
+                    RangkaKosong(awalan: awalan)
                 }
-                // Selagi data belum tiba (bacaan dari cakera) tiada pemegang tempat: kandungan muncul serta-merta.
             }
         }
         .task {
@@ -72,7 +81,7 @@ struct RangkaWaktu<Isi: View>: View {
                 try? await Task.sleep(for: .seconds(baki))
             }
         }
-        .task(id: kunci) {
+        .task(id: kunci.map { "\($0)|\(ulang)" }) {
             guard let zon, let kunci else { return }
             for await baru in aliranMuatan(stor: Bekas.kongsi.waktu, zon: zon, tarikh: tarikh) {
                 muatan = baru
@@ -85,6 +94,73 @@ struct RangkaWaktu<Isi: View>: View {
                 if g.startLocation.x < 32 && g.translation.width > 80 && abs(g.translation.height) < 60 { onTutup() }
             }
         )
+    }
+}
+
+/// Rangka semasa data belum tiba: Kategori (kad semasa, empat jubin, jalur) atau Satu Pertiga Malam
+/// (kad kiraan detik dan butiran), mengikut bentuk skeleton web.
+private struct RangkaKosong: View {
+    @Environment(Tema.self) private var tema
+    let awalan: String
+
+    private func blok(_ l: CGFloat, _ t: CGFloat, kad: Bool = false) -> some View {
+        RoundedRectangle(cornerRadius: 6, style: .continuous)
+            .fill(kad ? tema.surfaceContainer.opacity(0.7) : tema.surfaceVariant.opacity(0.8))
+            .frame(width: l, height: t)
+    }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            if awalan == "sp" {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous).fill(tema.surfaceContainer.opacity(0.7)).frame(width: 44, height: 44)
+                        blok(100, 24, kad: true)
+                        Spacer()
+                        Capsule().fill(tema.surfaceContainer.opacity(0.7)).frame(width: 110, height: 28)
+                    }
+                    HStack(spacing: 16) {
+                        ForEach(0..<3, id: \.self) { _ in blok(saizAngkaBesar() * 0.9, saizAngkaBesar(), kad: true) }
+                    }
+                    blok(240, 16, kad: true)
+                    blok(160, 16, kad: true)
+                    Capsule().fill(tema.surfaceContainer.opacity(0.7)).frame(height: 12)
+                }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(tema.primaryContainer.opacity(0.6), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                ForEach(0..<2, id: \.self) { _ in
+                    Kad(padding: 20, jarak: 10) {
+                        blok(120, 18)
+                        blok(260, 14)
+                        blok(200, 14)
+                    }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 12) {
+                    blok(160, 14, kad: true)
+                    HStack(spacing: 16) {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous).fill(tema.surfaceContainer.opacity(0.7)).frame(width: 56, height: 56)
+                        blok(saizAngkaBesar() * 3.6, saizAngkaBesar() * 0.8, kad: true)
+                    }
+                    blok(240, 14, kad: true)
+                }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(tema.primaryContainer.opacity(0.6), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    ForEach(0..<4, id: \.self) { _ in
+                        Kad(padding: 16, jarak: 8) { blok(56, 12); blok(96, 20) }
+                    }
+                }
+                Kad(padding: 20, jarak: 12) {
+                    Capsule().fill(tema.surfaceVariant.opacity(0.8)).frame(height: 16)
+                    HStack { blok(56, 12); Spacer(); blok(56, 12) }
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T.teks("hari_memuat"))
     }
 }
 
