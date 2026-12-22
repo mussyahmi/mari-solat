@@ -296,7 +296,11 @@ fun HariIniSkrin(
                     )
                     BarisTarikh(hari)
                 }
-                RelWaktu(hari, if (offset == 0) sterus?.takeIf { !it.esok }?.waktu else null, if (offset == 0) kini else null)
+                // Waktu seterusnya disorot pada hari ia berlaku: hari ini, atau Subuh pada tab Esok
+                // selepas Isyak (seperti web).
+                val subuhEsok = offset == 1 && m.semalam?.let { seterusnya(it, hari, kini).esok } == true
+                val sorot = if (offset == 0) sterus?.takeIf { !it.esok }?.waktu else if (subuhEsok) Waktu.SUBUH else null
+                RelWaktu(hari, sorot, if (offset == 0) kini else null)
                 if (offset == 0) {
                     val s = status
                     when {

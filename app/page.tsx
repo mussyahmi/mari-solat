@@ -415,7 +415,7 @@ export default function HalamanUtama() {
 
           {/* Grid lapan waktu untuk setiap hari; hari ini juga mendapat kad lima
               waktu yang boleh ditanda di bawahnya. */}
-          <RelWaktu waktu={waktuDipapar} minit={minit} seterusnya={hariIni && !seterusnya.esok ? seterusnya.label : null} hariIni={hariIni} />
+          <RelWaktu waktu={waktuDipapar} minit={minit} seterusnya={(hariIni && !seterusnya.esok) || hari === "esok" ? seterusnya.label : null} hariIni={hariIni} />
           {hariIni && <StatusHariIni waktu={waktuDipapar} kini={kini} sembunyiLogMasuk={notisPrivasiBuka} />}
 
           {/* Kategori waktu dan satu pertiga malam kini dalam kad langit; kiblat

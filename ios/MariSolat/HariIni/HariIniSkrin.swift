@@ -189,7 +189,10 @@ struct HariIniSkrin: View {
                           onKategori: { bukaHalaman(.kategori) }, onSepertiga: { bukaHalaman(.sepertiga) })
                 BarisTarikh(hari: hari)
             }
-            RelWaktu(hari: hari, seterusnya: offset == 0 && sterus?.esok == false ? sterus?.waktu : nil,
+            // Waktu seterusnya disorot pada hari ia berlaku: hari ini, atau Subuh pada tab Esok
+            // selepas Isyak (seperti web).
+            let subuhEsok = offset == 1 && (m.semalam.map { seterusnyaKad(hariIni: $0, esok: hari, kini: kini).esok } ?? false)
+            RelWaktu(hari: hari, seterusnya: offset == 0 && sterus?.esok == false ? sterus?.waktu : (subuhEsok ? .subuh : nil),
                      kini: offset == 0 ? kini : nil)
             if offset == 0 {
                 if uid == nil {
