@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ChevronLeftIcon, ChevronRightIcon, CoffeeIcon, ExternalLinkIcon, MessageCircleIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, CoffeeIcon, ExternalLinkIcon } from "lucide-react";
+import MaklumBalas from "@/components/MaklumBalas";
 import {
   Dialog,
   DialogContent,
@@ -26,7 +27,6 @@ const ms = {
   bankApa: 'Mana-mana aplikasi bank',
   bukaPautan: 'Buka pautan',
   altQr: (l: string) => `Kod QR ${l}`,
-  maklumBalas: 'Beri maklum balas',
   belanjaKopi: 'Belanja kopi',
   huraian: 'MariSolat percuma dan tiada iklan. Kalau ia berguna kepada anda, imbas mana-mana kod di bawah.',
   sebelum: 'Kod sebelumnya',
@@ -37,7 +37,6 @@ const en: typeof ms = {
   bankApa: 'Any banking app',
   bukaPautan: 'Open link',
   altQr: l => `${l} QR code`,
-  maklumBalas: 'Send feedback',
   belanjaKopi: 'Buy me a coffee',
   huraian: "MariSolat is free and has no ads. If it's useful to you, scan either code below.",
   sebelum: 'Previous code',
@@ -84,18 +83,7 @@ export default function Footer({ baris }: { baris?: boolean } = {}) {
 
   return (
     <>
-      {!baris && <a
-        href="https://insigh.to/b/marisolat"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center gap-2.5 rounded-2xl text-left text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-w6-lembut text-w6">
-          <MessageCircleIcon className="size-3.5" />
-        </span>
-        {t.maklumBalas}
-        <ExternalLinkIcon className="size-3.5" />
-      </a>}
+      {!baris && <MaklumBalas />}
       {baris ? (
         <BarisLagi Ikon={CoffeeIcon} w={4} label={t.belanjaKopi} onClick={() => setBukaSokongan(true)} />
       ) : (

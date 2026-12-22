@@ -551,6 +551,7 @@ fun Kerangka() {
                         onLogKeluar = { bekas.akaun.keluar() },
                         gelap = gelap,
                         onTukarTema = { g -> skop.launch { bekas.tetapan.ubah { it.copy(gelap = g) } } },
+                        onTetapan = { nav.navigate(LALUAN_TETAPAN) { launchSingleTop = true } },
                         onApaBaru = { nav.navigate(LALUAN_APA_BARU) { launchSingleTop = true } },
                     )
                 }

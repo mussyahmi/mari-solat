@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronRightIcon, GiftIcon, LogOutIcon, MessageCircleIcon, MoonIcon, RotateCcwIcon, SunIcon, UserRoundIcon } from 'lucide-react';
+import { ChevronRightIcon, GiftIcon, LogOutIcon, MoonIcon, RotateCcwIcon, SettingsIcon, SunIcon, UserRoundIcon } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,6 +15,7 @@ import { useAkaun } from '@/components/AkaunProvider';
 import { useTeks } from '@/components/BahasaProvider';
 import BarisLagi from '@/components/BarisLagi';
 import Footer from '@/components/Footer';
+import MaklumBalas from '@/components/MaklumBalas';
 import { APP_VERSION } from '@/lib/version';
 
 const ms = {
@@ -27,8 +28,8 @@ const ms = {
   logKeluar: 'Log keluar',
   modCerah: 'Mod cerah',
   modGelap: 'Mod gelap',
+  tetapan: 'Tetapan',
   apaBaru: 'Apa yang baru',
-  maklumBalas: 'Beri maklum balas',
 };
 const en: typeof ms = {
   logMasuk: 'Sign in',
@@ -40,8 +41,8 @@ const en: typeof ms = {
   logKeluar: 'Sign out',
   modCerah: 'Light mode',
   modGelap: 'Dark mode',
+  tetapan: 'Settings',
   apaBaru: "What's new",
-  maklumBalas: 'Send feedback',
 };
 const TEKS = { ms, en };
 
@@ -117,6 +118,9 @@ export default function ButangAkaun() {
                 tanpa log masuk tiada lembaran ini. */}
             <ul className="rounded-2xl bg-muted/60 p-1">
               <li>
+                <BarisLagi Ikon={SettingsIcon} w={5} label={t.tetapan} href="/tetapan" onNavigate={() => setBuka(false)} />
+              </li>
+              <li>
                 {/* Lembaran kekal terbuka supaya perubahan kelihatan. Sistem kekal di Tetapan. */}
                 <BarisLagi
                   Ikon={gelap ? SunIcon : MoonIcon}
@@ -129,7 +133,7 @@ export default function ButangAkaun() {
                 <BarisLagi Ikon={GiftIcon} w={3} label={t.apaBaru} href="/apa-baru" onNavigate={() => setBuka(false)} />
               </li>
               <li>
-                <BarisLagi Ikon={MessageCircleIcon} w={5} label={t.maklumBalas} href="https://insigh.to/b/marisolat" luar />
+                <MaklumBalas baris />
               </li>
               <li><Footer baris /></li>
             </ul>

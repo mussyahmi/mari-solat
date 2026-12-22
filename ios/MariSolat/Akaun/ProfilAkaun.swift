@@ -50,6 +50,7 @@ struct LembaranAkaun: View {
     @Environment(ProfilAkaun.self) private var profil
     @Environment(\.colorScheme) private var skema
     let onQada: () -> Void
+    let onTetapan: () -> Void
     let onApaBaru: () -> Void
     let onKeluar: () -> Void
 
@@ -65,6 +66,7 @@ struct LembaranAkaun: View {
                     }
                 }
                 VStack(spacing: 0) {
+                    BarisLagi(ikon: "gearshape", i: 5, tajuk: T.teks("lagi_tetapan"), web: false, aksi: onTetapan)
                     // Lembaran kekal terbuka supaya perubahan tema kelihatan.
                     BarisLagi(ikon: gelap ? "sun.max" : "moon", i: 2,
                               tajuk: T.teks(gelap ? "akaun_mod_cerah" : "akaun_mod_gelap"),
@@ -88,7 +90,7 @@ struct LembaranAkaun: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(tema.surface)
-        .presentationDetents([.height(440), .large])
+        .presentationDetents([.height(500), .large])
         .presentationDragIndicator(.visible)
     }
 

@@ -103,10 +103,14 @@ struct Kerangka: View {
             .sheet(isPresented: $lembaranAkaun) {
                 LembaranAkaun(
                     onQada: { lembaranAkaun = false; tab = .qada },
+                    onTetapan: { lembaranAkaun = false; halamanLagi = .tetapan; tab = .lagi },
                     onApaBaru: { lembaranAkaun = false; halamanLagi = .apaBaru; tab = .lagi },
                     onKeluar: { lembaranAkaun = false; akaun.keluar() }
                 )
                 .environment(tema).environment(akaun).environment(profil)
+                // Lembaran ialah persembahan berasingan: tanpa ini ia kekal dalam mod lama
+                // apabila Mod cerah / gelap diketik di dalamnya.
+                .preferredColorScheme(t.gelap.map { $0 ? .dark : .light })
             }
             .task(id: t.zon) { await jejakFasa(zon: t.zon) }
             #if DEBUG

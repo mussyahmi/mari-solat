@@ -1,23 +1,21 @@
 'use client';
 
-import { MessageCircleIcon } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/nav';
 import { IKON } from '@/components/NavLinks';
 import BarisLagi from '@/components/BarisLagi';
 import CariMasjid from '@/components/CariMasjid';
 import Footer from '@/components/Footer';
 import InstallButton from '@/components/InstallButton';
+import MaklumBalas from '@/components/MaklumBalas';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 
 const ms = {
   tajuk: 'Lagi',
   lain: 'Pautan',
-  maklumBalas: 'Beri maklum balas',
 };
 const en: typeof ms = {
   tajuk: 'More',
   lain: 'Links',
-  maklumBalas: 'Send feedback',
 };
 const TEKS = { ms, en };
 
@@ -63,7 +61,7 @@ export default function LagiPage() {
           <ul className="kad p-2">
             <li><CariMasjid baris /></li>
             <li>
-              <BarisLagi Ikon={MessageCircleIcon} w={5} label={t.maklumBalas} href="https://insigh.to/b/marisolat" luar />
+              <MaklumBalas baris />
             </li>
             <li><Footer baris /></li>
             <li><InstallButton baris /></li>

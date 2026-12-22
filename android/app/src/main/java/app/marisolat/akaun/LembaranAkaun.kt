@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +56,7 @@ fun LembaranAkaun(
     onLogKeluar: () -> Unit,
     gelap: Boolean,
     onTukarTema: (Boolean) -> Unit,
+    onTetapan: () -> Unit,
     onApaBaru: () -> Unit,
 ) {
     val konteks = LocalContext.current
@@ -72,6 +74,10 @@ fun LembaranAkaun(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)).padding(4.dp),
             ) {
+                BarisLagi(
+                    Icons.Outlined.Settings, 5, stringResource(R.string.lagi_tetapan),
+                    luar = false, petunjuk = null,
+                ) { tutup { onTetapan() } }
                 BarisLagi(
                     if (gelap) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, 2,
                     stringResource(if (gelap) R.string.akaun_mod_cerah else R.string.akaun_mod_gelap),
