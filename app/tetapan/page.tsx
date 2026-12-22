@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   CheckIcon, ChevronRightIcon, ExternalLinkIcon, GiftIcon, InfoIcon, ShieldCheckIcon, LanguagesIcon, LayoutGridIcon,
-  Loader2Icon, LocateFixedIcon, MapPinIcon, PaletteIcon, PencilIcon, type LucideIcon,
+  DropletIcon, Loader2Icon, LocateFixedIcon, MapPinIcon, PaletteIcon, PencilIcon, type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -22,6 +22,8 @@ import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { BAHASA, NAMA_BAHASA } from '@/lib/bahasa';
 import PemilihAksen from '@/components/PemilihAksen';
 import KadAkaun from '@/components/KadAkaun';
+import { useAkaun } from '@/components/AkaunProvider';
+import { useSembunyiUzur } from '@/components/useSembunyiUzur';
 import { APP_VERSION } from '@/lib/version';
 import Link from 'next/link';
 import { palet } from '@/lib/aksen';
@@ -70,6 +72,10 @@ const ms = {
   privasiHuraian: 'Data yang kami simpan dan cara memadamnya',
   versi: (v: string) => `Versi ${v}`,
   kiraPoket: 'Jejak perbelanjaan mengikut kitaran gaji, bukan bulan kalendar.',
+  jejak: 'Jejak Ibadah',
+  butangUzur: 'Butang Haid / Nifas',
+  butangUzurHuraian: 'Tunjukkan butang untuk menandakan tempoh haid atau nifas dalam Jejak Ibadah.',
+  gagal: 'Tiada apa yang berubah. Semak sambungan dan cuba lagi.',
 };
 const en: typeof ms = {
   tajuk: 'Settings',
@@ -94,6 +100,10 @@ const en: typeof ms = {
   privasiHuraian: 'The data we keep and how to delete it',
   versi: v => `Version ${v}`,
   kiraPoket: 'Track spending by pay cycle, not calendar month.',
+  jejak: 'Ibadah Tracker',
+  butangUzur: 'Haid / Nifas button',
+  butangUzurHuraian: 'Show the button for marking haid or nifas days in the Ibadah Tracker.',
+  gagal: 'Nothing has changed. Check your connection and try again.',
 };
 const TEKS = { ms, en };
 
@@ -101,6 +111,8 @@ export default function TetapanPage() {
   const router = useRouter();
   const t = useTeks(TEKS);
   const { bahasa, tukar } = useBahasa();
+  const { user } = useAkaun();
+  const { sembunyi: sembunyiUzur, tetapkan: tetapkanUzur } = useSembunyiUzur();
   const [zone, setZone] = useState<string | null>(null);
   const [showZoneSelector, setShowZoneSelector] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
@@ -261,6 +273,23 @@ export default function TetapanPage() {
             <PemilihAksen />
           </div>
         </section>
+
+        {user && (
+          <section className="kad p-5">
+            <KepalaKad ikon={DropletIcon} i={1} tajuk={t.jejak} />
+            <div className="mt-4 flex items-center gap-4">
+              <span className="min-w-0 flex-1">
+                <span id="butang-uzur-label" className="block font-semibold">{t.butangUzur}</span>
+                <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{t.butangUzurHuraian}</span>
+              </span>
+              <Switch
+                aria-labelledby="butang-uzur-label"
+                checked={!sembunyiUzur}
+                onCheckedChange={v => { tetapkanUzur(!v).catch(() => toast(t.gagal)); }}
+              />
+            </div>
+          </section>
+        )}
 
         <KadAkaun />
 

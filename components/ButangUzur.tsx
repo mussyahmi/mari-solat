@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Droplet } from 'lucide-react';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { useUzur } from '@/components/useUzur';
+import { useSembunyiUzur } from '@/components/useSembunyiUzur';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { BULAN_PENDEK } from '@/lib/bahasa';
 import { sahUzur, tamatLalai, uzurPada, type JenisUzur } from '@/lib/uzur';
@@ -28,6 +29,9 @@ const ms = {
   padamTajuk: 'Padam rekod ini?',
   padamTeks: 'Hari-hari ini akan dikira semula untuk Solat.',
   padam: 'Padam',
+  tidakPerlu: 'Saya tidak perlukan ini',
+  disembunyikan: 'Butang Haid / Nifas disembunyikan. Anda boleh memaparkannya semula di Tetapan.',
+  buatAsal: 'Buat asal',
 };
 const en: typeof ms = {
   butang: 'Haid / Nifas',
@@ -46,6 +50,9 @@ const en: typeof ms = {
   padamTajuk: 'Delete this record?',
   padamTeks: 'These days will count for Solat again.',
   padam: 'Delete',
+  tidakPerlu: "I don't need this",
+  disembunyikan: 'The Haid / Nifas button is hidden. You can show it again in Settings.',
+  buatAsal: 'Undo',
 };
 const TEKS = { ms, en };
 
@@ -60,6 +67,7 @@ export default function ButangUzur({ hariIni, dipilih }: { hariIni: string; dipi
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
   const { senarai, simpan, tamatkan, padam } = useUzur();
+  const { tetapkan } = useSembunyiUzur();
   const aktif = uzurPada(senarai, dipilih);
 
   const [buka, setBuka] = useState(false);
@@ -100,6 +108,14 @@ export default function ButangUzur({ hariIni, dipilih }: { hariIni: string; dipi
     try { await kerja(); if (tutup) setBuka(false); }
     catch { toast(t.gagal); }
     finally { setSibuk(false); }
+  };
+
+  const sembunyikan = () => {
+    setBuka(false);
+    tetapkan(true).then(
+      () => toast(t.disembunyikan, { action: { label: t.buatAsal, onClick: () => { tetapkan(false).catch(() => toast(t.gagal)); } } }),
+      () => toast(t.gagal),
+    );
   };
 
   const jenisPil: { j: JenisUzur; label: string }[] = [{ j: 'haid', label: t.haid }, { j: 'nifas', label: t.nifas }];
@@ -177,6 +193,9 @@ export default function ButangUzur({ hariIni, dipilih }: { hariIni: string; dipi
               </button>
             </div>
           </div>
+          <button type="button" onClick={sembunyikan} className="justify-self-center text-sm text-muted-foreground underline-offset-4 hover:underline pointer-coarse:min-h-11">
+            {t.tidakPerlu}
+          </button>
         </DialogContent>
       </Dialog>
 

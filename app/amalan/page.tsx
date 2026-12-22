@@ -33,7 +33,8 @@ import KadQuran from '@/components/KadQuran';
 import SenaraiSolat from '@/components/SenaraiSolat';
 import ButangUzur from '@/components/ButangUzur';
 import { useUzur } from '@/components/useUzur';
-import { hariSelepasUzur, uzurPada } from '@/lib/uzur';
+import { useSembunyiUzur } from '@/components/useSembunyiUzur';
+import { hariSelepasUzur, tunjukButangUzur, uzurPada } from '@/lib/uzur';
 import Link from 'next/link';
 import { useWaktuTarikh } from '@/components/useWaktuTarikh';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -278,6 +279,7 @@ function teksTarikh(s: string, hariIni: string, bahasa: Bahasa, t: Teks) {
 export default function AmalanPage() {
   const { user, memuat, masuk } = useAkaun();
   const { senarai: uzur } = useUzur();
+  const { sembunyi: sembunyiUzur } = useSembunyiUzur();
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
   const [hariIni, setHariIni] = useState(todayStr);
@@ -630,7 +632,7 @@ export default function AmalanPage() {
                   <div className="min-w-0 flex-1">
                     <TajukBahagian Ikon={Clock3} lalai>{amalanSolat?.nama ?? t.tajukSolat}</TajukBahagian>
                   </div>
-                  {user && <div className="mb-3"><ButangUzur hariIni={hariIni} dipilih={dipilih} /></div>}
+                  {user && tunjukButangUzur(sembunyiUzur, !!uzurHari) && <div className="mb-3"><ButangUzur hariIni={hariIni} dipilih={dipilih} /></div>}
                 </div>
                 <div className={cn(uzurHari && 'opacity-55')}>
                 <SenaraiSolat
