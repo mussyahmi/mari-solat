@@ -19,7 +19,7 @@ private data class ZonTerdekat(
     val district: String,
 )
 
-/** Lokasi dibaca dengan baik tetapi tiada zon waktu solat untuknya (API menjawab 404, cth. di luar Malaysia). */
+/** Lokasi dibaca dengan baik tetapi tiada zon waktu solat untuknya (API menjawab 404, atau 500 dengan {"error": ...}, cth. di luar Malaysia). */
 class TiadaZonException : IOException("Tiada zon untuk lokasi ini")
 
 class ApiSolat(
@@ -30,9 +30,11 @@ class ApiSolat(
 
     private suspend fun ambil(path: String, tiadaZon404: Boolean = false): String = withContext(Dispatchers.IO) {
         http.newCall(Request.Builder().url(asas + path).build()).execute().use { r ->
-            if (tiadaZon404 && r.code == 404) throw TiadaZonException()
+            val isi = r.body.string()
+            // API menjawab 500 {"error":"No zone found for the given coordinates."} untuk lokasi tanpa zon.
+            if (tiadaZon404 && (r.code == 404 || (!r.isSuccessful && isi.contains("\"error\"")))) throw TiadaZonException()
             if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
-            r.body.string()
+            isi
         }
     }
 
