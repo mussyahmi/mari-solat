@@ -1,4 +1,5 @@
 import CoreLocation
+import FirebaseFirestore
 import Foundation
 import Observation
 import Teras
@@ -42,21 +43,46 @@ final class HariIniModel {
     /// Kesan senyap seterusnya dilangkau: kembali dari amaran izin, `kesanLokasi` sudah mengesan.
     @ObservationIgnored private var langkauKesanSenyap = false
 
-    init() {
-        // Pemasangan baharu (tiada nilai disimpan) bermula pada dasar semasa, jadi tiada notis.
-        let dilihat = bekas.tetapan.baca().privasiDilihat
-        if keputusanPrivasi(dilihat: dilihat, pertamaKali: dilihat == nil) == .tandaDiam {
-            tandaPrivasiDilihat()
+    /// Nilai `users/{uid}.privasiDilihat` untuk `uidPrivasi`; hanya sah bila `privasiDimuat`.
+    private(set) var privasiAkaun: String?
+    private(set) var privasiDimuat = false
+    @ObservationIgnored private var uidPrivasi: String?
+    @ObservationIgnored private var diciptaPrivasi: Date?
+
+    /// Notis dasar privasi: hanya untuk akaun, dan hanya selepas nilai akaun dimuat (tiada kelipan).
+    func tunjukPrivasi(_ t: Tetapan) -> Bool {
+        privasiDimuat && keputusanPrivasi(
+            masuk: uidPrivasi != nil, akaun: privasiAkaun,
+            peranti: t.privasiDilihat, dicipta: diciptaPrivasi) == .tunjuk
+    }
+
+    /// Muat nilai akaun bila pengguna bertukar; tandakan senyap bagi migrasi dan akaun baharu.
+    func muatPrivasi(uid: String?, dicipta: Date?) async {
+        uidPrivasi = uid
+        diciptaPrivasi = dicipta
+        privasiDimuat = false
+        privasiAkaun = nil
+        guard let uid else { return }
+        guard let d = try? await Firestore.firestore().document("users/\(uid)").getDocument(),
+              uidPrivasi == uid else { return }
+        privasiAkaun = d.data()?["privasiDilihat"] as? String
+        privasiDimuat = true
+        if keputusanPrivasi(masuk: true, akaun: privasiAkaun, peranti: bekas.tetapan.baca().privasiDilihat,
+                            dicipta: dicipta) == .tandaDiam {
+            tulisPrivasi(uid)
         }
     }
 
-    /// Notis dasar privasi: tunjuk hanya bila dasar berubah sejak kali terakhir dilihat.
-    func tunjukPrivasi(_ t: Tetapan) -> Bool {
-        keputusanPrivasi(dilihat: t.privasiDilihat, pertamaKali: t.privasiDilihat == nil) == .tunjuk
-    }
-
+    /// Tutup atau baca notis: tanda pada akaun (semua peranti) dan pada peranti ini.
     func tandaPrivasiDilihat() {
         bekas.tetapan.ubah { $0.privasiDilihat = PRIVASI_BERKUAT }
+        if let uid = uidPrivasi { tulisPrivasi(uid) }
+    }
+
+    private func tulisPrivasi(_ uid: String) {
+        privasiAkaun = PRIVASI_BERKUAT
+        Firestore.firestore().document("users/\(uid)")
+            .setData(["privasiDilihat": PRIVASI_BERKUAT], merge: true)
     }
 
     private func bersiri(_ kerja: @escaping @MainActor () async -> Void) {

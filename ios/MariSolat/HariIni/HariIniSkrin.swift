@@ -94,6 +94,9 @@ struct HariIniSkrin: View {
             case nil: EmptyView()
             }
         }
+        .task(id: akaun.pengguna?.uid) {
+            await model.muatPrivasi(uid: akaun.pengguna?.uid, dicipta: akaun.pengguna?.metadata.creationDate)
+        }
         .onChange(of: t.zon) { _, z in if z == nil, halaman == .peringatan { tutupPeringatan() } }
         // Ketik semula tab Hari ini: tutup Peringatan dan mula semula dari atas (bukan kedudukan lama).
         .onChange(of: semula) {

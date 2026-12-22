@@ -25,24 +25,39 @@ private struct KadDasar<Isi: View>: View {
     var kanan: AnyView? = nil
     @ViewBuilder var isi: () -> Isi
 
-    var body: some View {
+    @ViewBuilder private var cip: some View {
         let i = indeksWarna(a)
+        // Amalan lalai memakai warna tema (PALET_UTAMA web); yang lain warna paletnya sendiri.
+        if adalahLalai(a) {
+            CipIkon(ikonAmalan(a), warna: tema.primary, lembut: tema.primaryContainer, saiz: 44)
+        } else {
+            CipIkon(ikonAmalan(a), warna: Palet.w[i], lembut: Palet.lembut[i], saiz: 44)
+        }
+    }
+
+    private var tajuk: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(a.nama).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface)
+            if let subtajuk {
+                Text(subtajuk).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    var body: some View {
         Kad(jarak: 16) {
-            HStack(spacing: 12) {
-                // Amalan lalai memakai warna tema (PALET_UTAMA web); yang lain warna paletnya sendiri.
-                if adalahLalai(a) {
-                    CipIkon(ikonAmalan(a), warna: tema.primary, lembut: tema.primaryContainer, saiz: 44)
-                } else {
-                    CipIkon(ikonAmalan(a), warna: Palet.w[i], lembut: Palet.lembut[i], saiz: 44)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(a.nama).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface)
-                    if let subtajuk {
-                        Text(subtajuk).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+            // Tajuk dan kanan sebaris; jika tidak muat (tajuk panjang, dua pil), kanan turun di bawah tajuk.
+            if let kanan {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) { cip; tajuk; kanan }
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 12) { cip; tajuk }
+                        kanan
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if let kanan { kanan }
+            } else {
+                HStack(spacing: 12) { cip; tajuk }
             }
             isi()
         }
@@ -98,12 +113,14 @@ struct KadSolat: View {
     var belumMasuk: (Waktu) -> Bool = { _ in false }
     /// Sebelum `mula` amalan Solat: waktu dipaparkan tetapi tanpa butang tanda (seperti web).
     var bolehTanda = true
+    /// Butang Haid / Nifas di sebelah kanan kepala kad.
+    var kanan: AnyView? = nil
     let onTogol: (Waktu) -> Void
 
     var body: some View {
         let dibuat = log?.solat ?? []
         // Hari uzur: tiada kiraan "n daripada 5", label uzur sudah cukup.
-        KadDasar(a: a, subtajuk: uzur != nil ? nil : T.teks("jejak_solat_siap", dibuat.filter { SLOT.contains($0) }.count)) {
+        KadDasar(a: a, subtajuk: uzur != nil ? nil : T.teks("jejak_solat_siap", dibuat.filter { SLOT.contains($0) }.count), kanan: kanan) {
             if let uzur {
                 Text(T.teks("uzur_label.\(uzur)")).font(Fon.jakarta(12, 600))
                     .foregroundStyle(tema.onSurfaceVariant)
