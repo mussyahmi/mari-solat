@@ -41,6 +41,20 @@ class RepoUzur(private val db: FirebaseFirestore = FirebaseFirestore.getInstance
         awaitClose { reg.remove() }
     }
 
+    /** `users/{uid}.sembunyiUzur`, dipantau langsung. Tiada medan = dipaparkan (false). */
+    fun sembunyi(uid: String): Flow<Boolean> = callbackFlow {
+        val reg = db.collection("users").document(uid).addSnapshotListener { snap, err ->
+            if (err != null) { close(err); return@addSnapshotListener }
+            trySend(snap?.getBoolean("sembunyiUzur") == true)
+        }
+        awaitClose { reg.remove() }
+    }
+
+    suspend fun tetapSembunyi(uid: String, sembunyi: Boolean) {
+        db.collection("users").document(uid)
+            .set(mapOf("sembunyiUzur" to sembunyi), com.google.firebase.firestore.SetOptions.merge()).await()
+    }
+
     /** Satu kumpulan tulis: simpan rekod, padam rekod lain yang bertindih. `id` null = rekod baharu. */
     suspend fun simpan(uid: String, id: String?, jenis: String, mula: String, tamat: String, senarai: List<Uzur>) {
         val lajur = koleksi(uid)

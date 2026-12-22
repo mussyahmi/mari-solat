@@ -78,4 +78,13 @@ class UzurTest {
         assertEquals(40, PANJANG_LALAI["nifas"])
         assertEquals(60, PANJANG_MAKS)
     }
+
+    @Test
+    fun butangUzurDisembunyikanKecualiHariDalamRekod() {
+        val rekod = Uzur("a", "haid", "2026-12-20", "2026-12-26")
+        assertTrue(tunjukButangUzur(false, null))
+        assertTrue(tunjukButangUzur(false, rekod))
+        assertTrue(tunjukButangUzur(true, rekod))
+        assertEquals(false, tunjukButangUzur(true, null))
+    }
 }

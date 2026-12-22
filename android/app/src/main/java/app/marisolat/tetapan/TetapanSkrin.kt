@@ -385,6 +385,19 @@ fun TetapanSkrin(t: Tetapan, onKembali: () -> Unit, onZonBaru: (String) -> Unit,
             } else {
                 u.email?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
                 val sibuk = padam == PadamKeadaan.MEMADAM
+                val skopUzur = rememberCoroutineScope()
+                val sembunyiUzur by bekas.uzur.sembunyi.collectAsState()
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(R.string.tetapan_uzur_tajuk))
+                        Text(
+                            stringResource(R.string.tetapan_uzur_huraian),
+                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Switch(checked = !sembunyiUzur, onCheckedChange = { on -> skopUzur.launch { bekas.uzur.tetapSembunyi(!on) } })
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         onClick = vm::logKeluar, enabled = !sibuk, shape = CircleShape,

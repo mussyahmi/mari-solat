@@ -414,6 +414,10 @@
     <string name="uzur_simpan">Save</string>
     <string name="uzur_padam">Delete record</string>
     <string name="uzur_batal">Cancel</string>
+    <string name="uzur_sembunyi">I don\'t need this</string>
+    <string name="uzur_disembunyikan">The Haid / Nifas button is hidden. You can show it again in Settings.</string>
+    <string name="tetapan_uzur_tajuk">Haid / Nifas button</string>
+    <string name="tetapan_uzur_huraian">Show the button for marking haid or nifas days in the Ibadah Tracker.</string>
     <string name="uzur_gagal">Nothing has changed. Check your connection and try again.</string>
     <string name="uzur_padam_tajuk">Delete this record?</string>
     <string name="uzur_padam_isi">These days will count for Solat again.</string>

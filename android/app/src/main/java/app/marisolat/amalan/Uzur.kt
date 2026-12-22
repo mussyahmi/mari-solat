@@ -16,6 +16,9 @@ const val PANJANG_MAKS = 60
 fun uzurPada(senarai: List<Uzur>, s: String): Uzur? =
     senarai.firstOrNull { it.mula <= s && s <= it.tamat }
 
+/** Butang Haid / Nifas dipaparkan melainkan disembunyikan; hari dalam rekod tetap menunjukkan pil untuk diurus. */
+fun tunjukButangUzur(sembunyi: Boolean, aktif: Uzur?): Boolean = !sembunyi || aktif != null
+
 fun tamatLalai(jenis: String, mula: String): String =
     tambahHari(mula, (PANJANG_LALAI[jenis] ?: 7) - 1)
 

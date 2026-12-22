@@ -420,6 +420,10 @@
     <string name="uzur_simpan">Simpan</string>
     <string name="uzur_padam">Padam rekod</string>
     <string name="uzur_batal">Batal</string>
+    <string name="uzur_sembunyi">Saya tidak perlukan ini</string>
+    <string name="uzur_disembunyikan">Butang Haid / Nifas disembunyikan. Anda boleh memaparkannya semula di Tetapan.</string>
+    <string name="tetapan_uzur_tajuk">Butang Haid / Nifas</string>
+    <string name="tetapan_uzur_huraian">Tunjukkan butang untuk menandakan tempoh haid atau nifas dalam Jejak Ibadah.</string>
     <string name="uzur_gagal">Tiada apa yang berubah. Semak sambungan dan cuba lagi.</string>
     <string name="uzur_padam_tajuk">Padam rekod ini?</string>
     <string name="uzur_padam_isi">Hari-hari ini akan dikira semula untuk Solat.</string>

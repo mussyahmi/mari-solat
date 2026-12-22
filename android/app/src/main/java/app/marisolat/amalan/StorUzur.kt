@@ -23,7 +23,24 @@ class StorUzur(private val akaun: Akaun, skop: CoroutineScope, private val repo:
     private val _sibuk = MutableStateFlow(false)
     val sibuk: StateFlow<Boolean> = _sibuk.asStateFlow()
 
+    /** Pilihan "sembunyikan butang Haid / Nifas" pada akaun. Selagi belum dimuat: dipaparkan. */
+    private val _sembunyi = MutableStateFlow(false)
+    val sembunyi: StateFlow<Boolean> = _sembunyi.asStateFlow()
+
     init {
+        skop.launch {
+            akaun.pengguna.collectLatest { u ->
+                _sembunyi.value = false
+                val uid = u?.uid ?: return@collectLatest
+                repo.sembunyi(uid)
+                    .catch { e ->
+                        if (e is CancellationException) throw e
+                        Log.w(TAG, "pantau sembunyi gagal", e)
+                        _sembunyi.value = false
+                    }
+                    .collect { _sembunyi.value = it }
+            }
+        }
         skop.launch {
             akaun.pengguna.collectLatest { u ->
                 _senarai.value = emptyList()
@@ -64,6 +81,23 @@ class StorUzur(private val akaun: Akaun, skop: CoroutineScope, private val repo:
     suspend fun tamatkan(u: Uzur, hariIni: String): Boolean {
         val s = _senarai.value
         return jalan { repo.tamatkan(it, u, hariIni, s) }
+    }
+
+    /** Sembunyi / papar butang Haid / Nifas; true jika berjaya. Nilai tempatan dikemas kini serta-merta. */
+    suspend fun tetapSembunyi(nilai: Boolean): Boolean {
+        val uid = akaun.pengguna.value?.uid ?: return false
+        val lama = _sembunyi.value
+        _sembunyi.value = nilai
+        return try {
+            repo.tetapSembunyi(uid, nilai)
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "tulis sembunyi gagal", e)
+            _sembunyi.value = lama
+            false
+        }
     }
 
     suspend fun padam(id: String): Boolean = jalan { repo.padam(it, id) }
