@@ -15,6 +15,18 @@ public func buangItemZikir(_ item: [ItemZikir], _ id: String) -> [ItemZikir] {
     return item.filter { $0.id != id }
 }
 
+/// Senarai yang dipaparkan dan dijadikan asas suntingan seterusnya: tindihan tempatan (tulisan yang belum
+/// kembali dalam snapshot) jika ada, jika tidak senarai pelayan. Mengelakkan suntingan pantas bermula daripada senarai lapuk.
+public func itemEfektif(_ pelayan: [ItemZikir]?, _ tempatan: [ItemZikir]?) -> [ItemZikir]? {
+    tempatan ?? pelayan
+}
+
+/// Tindihan yang masih diperlukan selepas snapshot pelayan: dilepaskan (nil) apabila pelayan sudah sama.
+public func tindihanSelepasSnapshot(_ pelayan: [ItemZikir]?, _ tempatan: [ItemZikir]?) -> [ItemZikir]? {
+    guard let tempatan, tempatan != pelayan else { return nil }
+    return tempatan
+}
+
 /// Log hari ini mengikut senarai baharu: hanya id yang masih ada disimpan dan `n` ikut bilangan.
 /// Nil jika hari itu tiada tanda zikir (web tidak menulis apa-apa).
 public func logSelepasSenarai(_ log: LogHari?, _ senarai: [ItemZikir]) -> LogHari? {

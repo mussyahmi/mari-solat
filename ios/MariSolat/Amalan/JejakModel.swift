@@ -47,6 +47,10 @@ final class JejakModel {
     var tostBuatAsal: Tost?
     private(set) var data: DataJejak?
     private(set) var lokal: [KunciLog: LogHari] = [:]
+    /// Senarai zikir tulisan optimis per amalan: asas suntingan seterusnya dan paparan sehingga snapshot sama.
+    private(set) var itemLokal: [String: [ItemZikir]] = [:]
+    /// Gambar sebelum pembuangan pertama selagi toast Buat asal untuk amalan itu masih dipaparkan.
+    @ObservationIgnored private var petikanTertunda: (id: String, petikan: PetikanBuang)?
     /// Bertambah setiap kali tulisan gagal (paparan menunjukkan mesej sebentar).
     private(set) var gagalSimpan = 0
     /// Kunci teks untuk mesej gagal terakhir (tanda dibatalkan, atau penanda tidak disimpan).
@@ -113,6 +117,8 @@ final class JejakModel {
     /// Dengar data `uid` sehingga tugas dibatalkan (uid, tahun atau cubaan bertukar).
     func pantau(uid: String?, bahasa: String) async {
         lokal = [:]
+        itemLokal = [:]
+        petikanTertunda = nil
         self.uid = uid
         guard let uid else { data = nil; return }
         data = DataJejak()
@@ -157,6 +163,10 @@ final class JejakModel {
                 log[a.id] = gabung
             }
             self.data = DataJejak(amalan: senarai, log: log, memuat: false)
+            for (id, l) in self.itemLokal {
+                let baki = tindihanSelepasSnapshot(senarai.first { $0.id == id }?.item, l)
+                if baki == nil { self.itemLokal[id] = nil }
+            }
         }
         if kerja.isEmpty { terbit(); return }
         let repo = repo
@@ -179,6 +189,16 @@ final class JejakModel {
                 print("JejakModel: log gagal: \(error)")
                 data = DataJejak(memuat: false, gagal: true)
             }
+        }
+    }
+
+    /// Amalan dengan senarai zikir ditindih tulisan optimis (paparan dan asas suntingan).
+    func amalanEfektif(_ senarai: [Amalan]) -> [Amalan] {
+        senarai.map { a in
+            guard let l = itemLokal[a.id] else { return a }
+            var b = a
+            b.item = itemEfektif(a.item, l)
+            return b
         }
     }
 
@@ -269,10 +289,13 @@ final class JejakModel {
         guard let uid, let d = data, !d.memuat, !d.gagal else { return }
         let repo = repo
         let id = a.id
+        itemLokal[id] = senarai
         Task { [weak self] in
             do { try await repo.kemasItem(uid: uid, id: id, item: senarai) } catch {
                 print("JejakModel: senarai zikir gagal: \(error)")
-                self?.beritahu("jejak_gagal_ubah_senarai")
+                guard let self, self.uid == uid else { return }
+                if self.itemLokal[id] == senarai { self.itemLokal[id] = nil }
+                self.beritahu("jejak_gagal_ubah_senarai")
             }
         }
         guard hariDipilih == hariIni else { return }
@@ -283,11 +306,19 @@ final class JejakModel {
     /// Buang satu zikir terus, dengan Buat asal dalam toast: senarai dan tanda hari ini dipulihkan tepat.
     /// Apabila toast tamat atau skrin ditutup, pembuangan kekal.
     func buangZikir(_ a: Amalan, _ it: ItemZikir, hariDipilih: String) {
-        let item = a.item ?? []
+        let item = itemEfektif(a.item, itemLokal[a.id]) ?? []
         guard item.count > 1 else { return }
-        let petikan = petikanBuang(item, logEfektifAmalan(a.id)[hariIni], hariIni: hariDipilih == hariIni)
+        // Selagi toast untuk amalan ini masih ada, kekalkan gambar asal supaya Buat asal memulihkan semua yang dibuang.
+        let petikan: PetikanBuang
+        if tostBuatAsal != nil, let t = petikanTertunda, t.id == a.id {
+            petikan = t.petikan
+        } else {
+            petikan = petikanBuang(item, logEfektifAmalan(a.id)[hariIni], hariIni: hariDipilih == hariIni)
+        }
+        petikanTertunda = (a.id, petikan)
         simpanSenarai(a, buangItemZikir(item, it.id), hariDipilih: hariDipilih)
         tostBuatAsal = Tost(T.teks("jejak_zikir_dibuang", it.nama), tindakan: (T.teks("jejak_buat_asal"), { [weak self] in
+            self?.petikanTertunda = nil
             self?.pulihZikir(a.id, petikan)
         }))
     }
@@ -295,9 +326,11 @@ final class JejakModel {
     private func pulihZikir(_ id: String, _ p: PetikanBuang) {
         guard let uid else { return }
         let repo = repo
+        itemLokal[id] = p.item
         Task { [weak self] in
             do { try await repo.kemasItem(uid: uid, id: id, item: p.item) } catch {
                 print("JejakModel: pulih zikir gagal: \(error)")
+                if let self, self.uid == uid, self.itemLokal[id] == p.item { self.itemLokal[id] = nil }
                 self?.beritahu("jejak_gagal_ubah_senarai")
             }
         }
