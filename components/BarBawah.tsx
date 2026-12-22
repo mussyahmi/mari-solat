@@ -17,7 +17,7 @@ export const ID_KANDUNGAN = 'kandungan-utama';
 
 const ms = {
   waktu: 'Hari ini',
-  amalan: 'Jejak Ibadah',
+  amalan: 'Ibadah',
   qada: 'Qada',
   kiblat: 'Kiblat',
   lagi: 'Lagi',
@@ -25,7 +25,7 @@ const ms = {
 };
 const en: typeof ms = {
   waktu: 'Today',
-  amalan: 'Ibadah Tracker',
+  amalan: 'Ibadah',
   qada: 'Qada',
   kiblat: 'Qibla',
   lagi: 'More',
