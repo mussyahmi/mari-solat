@@ -67,7 +67,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -575,7 +574,7 @@ private fun KakiTetapan(onApaBaru: () -> Unit, onPrivasi: () -> Unit) {
             Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
                 .clickable(role = Role.Button, onClick = onKlik).padding(horizontal = 4.dp),
             contentAlignment = Alignment.Center,
-        ) { Text(teks, style = gaya.copy(textDecoration = TextDecoration.Underline), color = warna) }
+        ) { Text(teks, style = gaya, color = warna) }
     }
     FlowRow(
         Modifier.fillMaxWidth(),
