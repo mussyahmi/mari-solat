@@ -22,7 +22,7 @@ import CariMasjid from '@/components/CariMasjid';
 import NavLinks from '@/components/NavLinks';
 import ScrollableNav from '@/components/ScrollableNav';
 import ButangAkaun from '@/components/ButangAkaun';
-import { ID_KANDUNGAN, PERISTIWA_BUKA_MENU, PERISTIWA_KEADAAN_MENU } from '@/components/BarBawah';
+import { ID_KANDUNGAN } from '@/components/BarBawah';
 import { APP_VERSION } from '@/lib/version';
 import { useTeks } from '@/components/BahasaProvider';
 import { cn } from '@/lib/utils';
@@ -80,18 +80,6 @@ export default function Header() {
     return () => ro.disconnect();
   }, []);
 
-  // Tab "Lagi" di bar bawah membuka laci yang sama.
-  useEffect(() => {
-    const buka = () => setLaciBuka(true);
-    window.addEventListener(PERISTIWA_BUKA_MENU, buka);
-    return () => window.removeEventListener(PERISTIWA_BUKA_MENU, buka);
-  }, []);
-
-  // Beritahu tab "Lagi" sama ada laci terbuka (untuk aria-expanded).
-  useEffect(() => {
-    window.dispatchEvent(new CustomEvent(PERISTIWA_KEADAAN_MENU, { detail: laciBuka }));
-  }, [laciBuka]);
-
   return (
     <header
       ref={kepalaRef}
@@ -111,7 +99,7 @@ export default function Header() {
       <div className="flex items-center gap-1">
       <Sheet open={laciBuka} onOpenChange={setLaciBuka}>
         <SheetTrigger asChild>
-          {/* Pada telefon, tab "Lagi" di bawah menggantikan butang ini. */}
+          {/* Pada telefon, tab "Lagi" di bawah (halaman /lagi) menggantikan butang ini. */}
           <Button variant="ghost" size="sm" aria-label={t.bukaMenu} className="max-lg:hidden">
             <MenuIcon />
           </Button>
