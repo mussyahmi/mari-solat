@@ -749,34 +749,34 @@ function RangkaMuat({ hariIni, sembunyiLogMasuk }: { hariIni: boolean; sembunyiL
           {adaAkaun || memuat ? (
             <>
               <div className="kad divide-y divide-border/50 p-5">
-                <div className="pb-3.5">
+                <div className="pb-4">
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <span><Skeleton className={`${baris} h-3.5 w-12`} /></span>
+                    <span className="text-base"><Skeleton className={`${baris} h-4 w-12`} /></span>
                     <span><Skeleton className={`${baris} h-3.5 w-7`} /></span>
                   </div>
-                  <div className="mt-2 grid grid-cols-5 gap-1">
+                  <div className="mt-3 grid grid-cols-5 gap-1 sm:gap-1.5">
                     {Array.from({ length: 5 }, (_, i) => (
-                      <Skeleton key={i} className="rounded-full border border-transparent py-1 text-[11px]">{"\u00a0"}</Skeleton>
+                      <Skeleton key={i} className="rounded-full border border-transparent py-1 text-[11px] sm:py-1.5 sm:text-sm">{"\u00a0"}</Skeleton>
                     ))}
                   </div>
                 </div>
-                <div className="py-3.5">
+                <div className="py-4">
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <span><Skeleton className={`${baris} h-3.5 w-32`} /></span>
+                    <span className="text-base"><Skeleton className={`${baris} h-4 w-32`} /></span>
                     <span><Skeleton className={`${baris} h-3.5 w-7`} /></span>
                   </div>
-                  <div className="mt-2 flex gap-1.5">
+                  <div className="mt-3 flex gap-1.5">
                     {Array.from({ length: 5 }, (_, i) => (
-                      <Skeleton key={i} className="h-1.5 flex-1 rounded-full" />
+                      <Skeleton key={i} className="h-2 flex-1 rounded-full" />
                     ))}
                   </div>
                 </div>
-                <div className="pt-3.5">
+                <div className="pt-4">
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <span><Skeleton className={`${baris} h-3.5 w-16`} /></span>
+                    <span className="text-base"><Skeleton className={`${baris} h-4 w-16`} /></span>
                     <span><Skeleton className={`${baris} h-3.5 w-20`} /></span>
                   </div>
-                  <div className="mt-2" />
+                  <div className="mt-3" />
                 </div>
               </div>
               <span className="mt-3 inline-flex items-center text-sm">

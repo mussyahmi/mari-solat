@@ -102,12 +102,12 @@ export default function StatusHariIni({ waktu, kini, sembunyiLogMasuk = false }:
   }
 
   const baris = (label: React.ReactNode, kanan: React.ReactNode, isi: React.ReactNode) => (
-    <div className="py-3.5 first:pt-0 last:pb-0">
+    <div className="py-4 first:pt-0 last:pb-0">
       <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-sm font-semibold">{label}</p>
+        <p className="flex items-center gap-2 text-base font-semibold">{label}</p>
         <span className="text-sm text-muted-foreground tabular-nums">{kanan}</span>
       </div>
-      <div className="mt-2">{isi}</div>
+      <div className="mt-3">{isi}</div>
     </div>
   );
 
@@ -119,7 +119,7 @@ export default function StatusHariIni({ waktu, kini, sembunyiLogMasuk = false }:
           t.solat,
           uzur ? t.uzur(uzur.jenis) : `${ditunai.length}/${SLOT.length}`,
           // Lima lencana sebaris, sama lebar — tidak terbalut ke baris kedua.
-          <div className="grid grid-cols-5 gap-1">
+          <div className="grid grid-cols-5 gap-1 sm:gap-1.5">
             {SLOT.map(sl => {
               const w = palet(WARNA_WAKTU[sl]);
               const sudah = !uzur && ditunai.includes(sl);
@@ -127,7 +127,8 @@ export default function StatusHariIni({ waktu, kini, sembunyiLogMasuk = false }:
                 <span
                   key={sl}
                   className={cn(
-                    'flex min-w-0 items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[11px] font-medium sm:gap-1 sm:text-xs',
+                    // Telefon: 11 (lima pil berkongsi ~50px setiap satu, DESIGN.md §4). Lebih lebar: 14, lebih tinggi.
+                    'flex min-w-0 items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[11px] font-medium sm:gap-1 sm:py-1.5 sm:text-sm',
                     uzur && 'opacity-55',
                     sudah ? cn(w.lembut, w.teks) : 'border border-dashed border-border text-muted-foreground',
                     kiniSlot === sl && !sudah && 'border-solid'
@@ -135,7 +136,7 @@ export default function StatusHariIni({ waktu, kini, sembunyiLogMasuk = false }:
                   style={kiniSlot === sl && !sudah ? { borderColor: w.css } : undefined}
                 >
                   {/* Warna tidak bekerja sendirian: ✓ menandakan "selesai" pada semua saiz skrin. */}
-                  {sudah && <Check className="size-3 shrink-0" strokeWidth={3} />}
+                  {sudah && <Check className="size-3 shrink-0 sm:size-3.5" strokeWidth={3} />}
                   <span className="truncate">{LABEL_SLOT[sl]}</span>
                 </span>
               );
@@ -148,7 +149,7 @@ export default function StatusHariIni({ waktu, kini, sembunyiLogMasuk = false }:
           `${zikirSiap.length}/${SLOT.length}`,
           <div className="flex gap-1.5" aria-hidden>
             {SLOT.map(sl => (
-              <span key={sl} className={cn('h-1.5 flex-1 rounded-full', zikirSiap.includes(sl) ? 'bg-primary' : 'bg-muted')} />
+              <span key={sl} className={cn('h-2 flex-1 rounded-full', zikirSiap.includes(sl) ? 'bg-primary' : 'bg-foreground/10')} />
             ))}
           </div>
         )}
