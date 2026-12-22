@@ -29,6 +29,7 @@ class KerjaLokasi(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
     override suspend fun doWork(): Result {
         val k = applicationContext
         val c = (k as MariSolatApp).container
+        app.marisolat.solat.NamaZon.muat(k)
         try {
             val izin = adaIzinLokasiLatar(k)
             if (!perluKesanLatar(c.tetapan.aliran.first(), izin)) return Result.success()
