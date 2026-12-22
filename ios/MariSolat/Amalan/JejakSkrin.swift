@@ -182,7 +182,7 @@ private struct Kandungan: View {
         let dipilih = model.dipilih
         let hijri = model.hijri
         let dari = model.awal
-        let susun = susunAmalan(d.amalan)
+        let susun = susunAmalan(model.amalanEfektif(d.amalan))
         // Log efektif: data Firestore ditindih tulisan optimis.
         let log = Dictionary(uniqueKeysWithValues: susun.map { ($0.id, model.logEfektifAmalan($0.id)) })
         let nilaian = Dictionary(uniqueKeysWithValues: susun.map { a in

@@ -24,6 +24,23 @@ final class ZikirTest: XCTestCase {
         XCTAssertEqual(alihItemZikir([a, b, c], 2, 1), [a, b, c])
     }
 
+    func testSuntinganPantasGunaTindihan() {
+        // Dua alih berturut-turut sebelum snapshot kembali: kedua bermula daripada tindihan, bukan senarai pelayan.
+        let pelayan: [ItemZikir]? = [a, b, c]
+        var tempatan: [ItemZikir]?
+        tempatan = alihItemZikir(itemEfektif(pelayan, tempatan) ?? [], 0, 1)
+        tempatan = alihItemZikir(itemEfektif(pelayan, tempatan) ?? [], 1, 1)
+        XCTAssertEqual(tempatan, [b, c, a])
+        // Buang kemudian tambah pantas: zikir yang dibuang tidak hidup semula.
+        var t2 = buangItemZikir(itemEfektif(pelayan, nil) ?? [], "b")
+        t2 = tambahItemZikir(itemEfektif(pelayan, t2) ?? [], nama: "D", id: "d")
+        XCTAssertEqual(t2.map(\.id), ["a", "c", "d"])
+        // Tindihan dilepaskan hanya apabila snapshot sama.
+        XCTAssertEqual(tindihanSelepasSnapshot([a, b, c], [b, c, a]), [b, c, a])
+        XCTAssertNil(tindihanSelepasSnapshot([b, c, a], [b, c, a]))
+        XCTAssertNil(tindihanSelepasSnapshot([a], nil))
+    }
+
     func testBuangTidakMengosongkanSenarai() {
         XCTAssertEqual(buangItemZikir([a, b, c], "b"), [a, c])
         XCTAssertEqual(buangItemZikir([a], "a"), [a])

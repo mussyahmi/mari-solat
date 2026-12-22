@@ -114,7 +114,7 @@ fun ButangUzur(stor: StorUzur, hariIni: String, dipilih: String, modifier: Modif
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = if (kanan) Alignment.End else Alignment.Start) {
         FlowRow(
             horizontalArrangement = if (kanan) Arrangement.spacedBy(8.dp, Alignment.End) else Arrangement.spacedBy(8.dp),
-            modifier = if (kanan) Modifier.fillMaxWidth() else Modifier,
+            modifier = Modifier,
             verticalArrangement = Arrangement.spacedBy(0.dp)) {
             val label = if (aktif == null) stringResource(R.string.uzur_butang)
             else stringResource(

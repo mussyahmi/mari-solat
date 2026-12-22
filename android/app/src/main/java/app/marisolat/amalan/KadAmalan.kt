@@ -25,6 +25,7 @@ import app.marisolat.ui.warnaPembahagi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDecoration
@@ -132,7 +133,9 @@ private fun KadDasar(a: Amalan, subtajuk: String?, kanan: (@Composable () -> Uni
                     Text(subtajuk, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            if (kanan != null) Box(Modifier.weight(1f, fill = false)) { kanan() }
+            // Tanpa weight: butang mengambil lebar sebenarnya sahaja (had 180dp untuk dua pil Haid),
+            // dan tajuk mendapat selebihnya. weight(1f, fill = false) memberi tajuk separuh baris sahaja.
+            if (kanan != null) Box(Modifier.widthIn(max = 180.dp)) { kanan() }
         }
         Column(Modifier.alpha(pudar), verticalArrangement = Arrangement.spacedBy(16.dp)) { content() }
     }

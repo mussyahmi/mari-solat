@@ -164,6 +164,24 @@ data class HasilBuang(val baru: List<ItemZikir>, val potret: PotretBuang)
 fun buangDenganPotret(senarai: List<ItemZikir>, id: String, logHariIni: LogHari?, hariIni: Boolean): HasilBuang =
     HasilBuang(buangItem(senarai, id), PotretBuang(senarai, if (hariIni) logHariIni?.slot else null))
 
+/** Senarai item yang sebenar: tulisan tempatan yang belum disahkan menindih snapshot pelayan. */
+fun itemEfektif(pelayan: List<ItemZikir>?, lokal: List<ItemZikir>?): List<ItemZikir>? = lokal ?: pelayan
+
+/** Letakkan senarai item tempatan pada amalan yang ada tindihan. */
+fun gunaItemLokal(amalan: List<Amalan>, lokal: Map<String, List<ItemZikir>>): List<Amalan> =
+    if (lokal.isEmpty()) amalan else amalan.map { a -> lokal[a.id]?.let { a.copy(item = it) } ?: a }
+
+/** Buang tindihan yang sudah sama dengan snapshot pelayan. */
+fun bersihItemLokal(amalan: List<Amalan>, lokal: Map<String, List<ItemZikir>>): Map<String, List<ItemZikir>> =
+    if (lokal.isEmpty()) lokal else lokal.filter { (id, senarai) -> amalan.firstOrNull { it.id == id }?.item != senarai }
+
+/**
+ * Potret untuk Buat asal: jika toast untuk amalan yang sama masih ada ([lama]), kekalkan potret asal
+ * supaya Buat asal memulihkan semua yang dibuang sejak itu; selain itu potret baharu.
+ */
+fun potretKekal(lama: Pair<String, PotretBuang>?, idAmalan: String, baru: PotretBuang): PotretBuang =
+    if (lama != null && lama.first == idAmalan) lama.second else baru
+
 /**
  * Web `simpanSenarai`: rekod hari ini mengikut senarai baharu (id yang tinggal sahaja, `n` baharu).
  * Null jika hari ini belum ada tanda `slot` (tiada apa untuk ditulis).
