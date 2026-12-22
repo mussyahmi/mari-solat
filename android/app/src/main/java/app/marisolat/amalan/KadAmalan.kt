@@ -113,26 +113,28 @@ internal fun ikonAmalan(a: Amalan): ImageVector = when {
 
 /** Kad putih dengan cip ikon berwarna dan tajuk; setiap amalan ada warnanya sendiri. */
 @Composable
-private fun KadDasar(a: Amalan, subtajuk: String?, kanan: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
+private fun KadDasar(a: Amalan, subtajuk: String?, kanan: (@Composable () -> Unit)? = null, pudar: Float = 1f, content: @Composable () -> Unit) {
     val p = LocalPalet.current
     val i = indeksWarna(a)
     app.marisolat.ui.Kad(Modifier.fillMaxWidth(), jarak = 16.dp) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // Amalan lalai memakai warna tema (PALET_UTAMA web); yang lain warna paletnya sendiri.
-            if (adalahLalai(a)) {
-                app.marisolat.ui.CipIkon(ikonAmalan(a), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer, saiz = 44.dp)
-            } else {
-                app.marisolat.ui.CipIkon(ikonAmalan(a), p.w[i], p.lembut[i], saiz = 44.dp)
+            Box(Modifier.alpha(pudar)) {
+                if (adalahLalai(a)) {
+                    app.marisolat.ui.CipIkon(ikonAmalan(a), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer, saiz = 44.dp)
+                } else {
+                    app.marisolat.ui.CipIkon(ikonAmalan(a), p.w[i], p.lembut[i], saiz = 44.dp)
+                }
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f).alpha(pudar), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(a.nama, fontWeight = FontWeight.SemiBold)
                 if (subtajuk != null) {
                     Text(subtajuk, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            kanan?.invoke()
+            if (kanan != null) Box(Modifier.weight(1f, fill = false)) { kanan() }
         }
-        content()
+        Column(Modifier.alpha(pudar), verticalArrangement = Arrangement.spacedBy(16.dp)) { content() }
     }
 }
 
@@ -195,6 +197,7 @@ private fun jam(m: Map<Waktu, java.time.Instant>?, w: Waktu): String? = m?.get(w
 fun KadSolat(
     a: Amalan, log: LogHari?, uzur: String? = null,
     masa: Map<Waktu, java.time.Instant>? = null, kini: java.time.Instant? = null, boleh: Boolean = true,
+    kepala: (@Composable () -> Unit)? = null,
     onTogol: (Waktu) -> Unit,
 ) {
     val dibuat = log?.solat.orEmpty()
@@ -202,9 +205,10 @@ fun KadSolat(
     val semasa = if (kini != null) waktuSemasa(masa, kini) else null
     val syuruk = stringResource(R.string.waktu_syuruk)
     // Gaya "tidak dijadualkan hari ini" yang sama (opacity-55 web): kad dipudarkan dan tidak boleh ditanda.
-    Box(Modifier.alpha(if (uzur != null) 0.55f else 1f)) {
+    // Butang Haid / Nifas dalam kepala tidak dipudarkan, hanya selebihnya kad.
+    Box {
         // Hari uzur: tiada kiraan "n daripada 5", label uzur sudah cukup.
-        KadDasar(a, if (uzur != null) null else stringResource(R.string.jejak_solat_siap, dibuat.count { it in SLOT })) {
+        KadDasar(a, if (uzur != null) null else stringResource(R.string.jejak_solat_siap, dibuat.count { it in SLOT }), kepala, if (uzur != null) 0.55f else 1f) {
             if (uzur != null) {
                 Text(
                     stringResource(if (uzur == "haid") R.string.uzur_label_haid else R.string.uzur_label_nifas),

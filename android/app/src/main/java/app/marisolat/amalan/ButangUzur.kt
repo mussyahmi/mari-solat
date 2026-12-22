@@ -103,7 +103,7 @@ private fun tarikhPendek(s: String): String {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ButangUzur(stor: StorUzur, hariIni: String, dipilih: String, modifier: Modifier = Modifier) {
+fun ButangUzur(stor: StorUzur, hariIni: String, dipilih: String, modifier: Modifier = Modifier, kanan: Boolean = false) {
     val senarai by stor.senarai.collectAsState()
     val sibuk by stor.sibuk.collectAsState()
     val skop = rememberCoroutineScope()
@@ -111,8 +111,11 @@ fun ButangUzur(stor: StorUzur, hariIni: String, dipilih: String, modifier: Modif
     var gagal by remember { mutableStateOf(false) }
     val aktif = uzurPada(senarai, dipilih)
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = if (kanan) Alignment.End else Alignment.Start) {
+        FlowRow(
+            horizontalArrangement = if (kanan) Arrangement.spacedBy(8.dp, Alignment.End) else Arrangement.spacedBy(8.dp),
+            modifier = if (kanan) Modifier.fillMaxWidth() else Modifier,
+            verticalArrangement = Arrangement.spacedBy(0.dp)) {
             val label = if (aktif == null) stringResource(R.string.uzur_butang)
             else stringResource(
                 if (aktif.jenis == "haid") R.string.uzur_haid_hingga else R.string.uzur_nifas_hingga,

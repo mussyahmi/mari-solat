@@ -23,6 +23,32 @@ export function privasiDilihat(): string | null {
   try { return localStorage.getItem(KUNCI_PRIVASI_DILIHAT); } catch { return null; }
 }
 
+/** Medan pada dokumen Firestore users/{uid}. */
+export const MEDAN_PRIVASI_DILIHAT = 'privasiDilihat';
+
+export type KeputusanPrivasi = 'tunjuk' | 'tanda' | 'tiada';
+
+/**
+ * Keputusan notis privasi. Hanya untuk akaun yang log masuk.
+ * - tiada: jangan paparkan apa-apa (belum log masuk, akaun belum dimuat, atau sudah dilihat)
+ * - tanda: tulis nilai ke akaun secara senyap (peranti ini sudah melihatnya, atau akaun baharu)
+ * - tunjuk: paparkan notis
+ * `akaun` ialah nilai pada akaun; undefined bermakna belum dimuat, null bermakna tiada.
+ * `dicipta` ialah masa akaun dicipta (tarikh ISO atau masa).
+ */
+export function keputusanPrivasi(
+  masuk: boolean,
+  akaun: string | null | undefined,
+  tempatan: string | null,
+  dicipta: Date | null,
+): KeputusanPrivasi {
+  if (!masuk || akaun === undefined) return 'tiada';
+  if (akaun === PRIVASI_BERKUAT) return 'tiada';
+  if (tempatan === PRIVASI_BERKUAT) return 'tanda';
+  if (dicipta && !Number.isNaN(dicipta.getTime()) && dicipta.getTime() >= Date.parse(PRIVASI_BERKUAT + 'T00:00:00Z')) return 'tanda';
+  return 'tunjuk';
+}
+
 export function tandaPrivasiDilihat() {
   try { localStorage.setItem(KUNCI_PRIVASI_DILIHAT, PRIVASI_BERKUAT); } catch { /* storan disekat */ }
 }
