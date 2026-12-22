@@ -62,7 +62,8 @@ final class CariMasjid {
         return true
     }
 
-    private func buka(_ k: CLLocationCoordinate2D) {
+    /// Buka Google Maps pada kedudukan yang sudah diketahui (Kiblat), tanpa meminta lokasi lagi.
+    func buka(_ k: CLLocationCoordinate2D) {
         // Di luar aplikasi: Google Maps (jika dipasang) atau Safari.
         if let url = urlCariMasjid(lat: k.latitude, lng: k.longitude) { UIApplication.shared.open(url) }
     }
