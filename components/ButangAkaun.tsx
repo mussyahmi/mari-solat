@@ -133,9 +133,6 @@ export default function ButangAkaun() {
                 tanpa log masuk tiada lembaran ini. */}
             <ul className="rounded-2xl bg-muted/60 p-1">
               <li>
-                <BarisLagi Ikon={SettingsIcon} w={5} label={t.tetapan} href="/tetapan" onNavigate={() => setBuka(false)} />
-              </li>
-              <li>
                 {/* Lembaran kekal terbuka supaya perubahan kelihatan. Sistem kekal di Tetapan. */}
                 <BarisLagi
                   Ikon={gelap ? SunIcon : MoonIcon}
@@ -143,6 +140,9 @@ export default function ButangAkaun() {
                   label={gelap ? t.modCerah : t.modGelap}
                   onClick={() => setTheme(gelap ? 'light' : 'dark')}
                 />
+              </li>
+              <li>
+                <BarisLagi Ikon={SettingsIcon} w={5} label={t.tetapan} href="/tetapan" onNavigate={() => setBuka(false)} />
               </li>
               <li>
                 <BarisLagi Ikon={GiftIcon} w={3} label={t.apaBaru} href="/apa-baru" onNavigate={() => setBuka(false)} />
