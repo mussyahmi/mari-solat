@@ -357,7 +357,7 @@ private struct RangkaStatus: View {
                         pembahagi
                         baris(128, 28) {
                             HStack(spacing: 6) {
-                                ForEach(0..<5, id: \.self) { _ in Capsule().fill(tema.surfaceVariant).frame(height: 6) }
+                                ForEach(0..<5, id: \.self) { _ in Capsule().fill(tema.surfaceVariant).frame(height: 8) }
                             }
                         }
                         pembahagi
@@ -376,7 +376,7 @@ private struct RangkaStatus: View {
     }
 
     private var pembahagi: some View {
-        Rectangle().fill(tema.warnaPembahagi).frame(height: 1).padding(.vertical, 14)
+        Rectangle().fill(tema.warnaPembahagi).frame(height: 1).padding(.vertical, 16)
     }
 
     private func bar(_ lebar: CGFloat, _ tinggi: CGFloat) -> some View {
@@ -384,9 +384,9 @@ private struct RangkaStatus: View {
     }
 
     private func baris<Isi: View>(_ kiri: CGFloat, _ kanan: CGFloat, @ViewBuilder isi: () -> Isi) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
-                bar(kiri, 14)
+                bar(kiri, 16)
                 Spacer(minLength: 8)
                 bar(kanan, 14)
             }
@@ -991,7 +991,7 @@ private struct StatusHariIni: View {
                         BarisStatus(label: T.teks("status_zikir"), ikon: "sparkles", kanan: "\(s.zikirSiap.count)/\(SLOT.count)") {
                             HStack(spacing: 6) {
                                 ForEach(SLOT, id: \.self) { sl in
-                                    Capsule().fill(s.zikirSiap.contains(sl) ? tema.primary : tema.surfaceVariant).frame(height: 6)
+                                    Capsule().fill(s.zikirSiap.contains(sl) ? tema.primary : tema.onSurface.opacity(0.1)).frame(height: 8)
                                 }
                             }
                         }
@@ -1070,15 +1070,15 @@ private struct BarisStatus<Isi: View>: View {
 
     var body: some View {
         if !pertama {
-            Rectangle().fill(tema.warnaPembahagi).frame(height: 1).padding(.vertical, 14)
+            Rectangle().fill(tema.warnaPembahagi).frame(height: 1).padding(.vertical, 16)
         }
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 0) {
                 if let ikon {
                     Image(systemName: ikon).font(.system(size: 14)).foregroundStyle(tema.onSurfaceVariant)
                         .frame(width: 16).padding(.trailing, 8)
                 }
-                Text(label).font(Fon.jakarta(14, 600))
+                Text(label).font(Fon.jakarta(16, 600))
                 Spacer(minLength: 8)
                 if kananSiap {
                     Image(systemName: "checkmark").font(.system(size: 12, weight: .bold))
