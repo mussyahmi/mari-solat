@@ -149,6 +149,7 @@ fun LagiSkrin(
     // Kedudukan disimpan supaya ketikan kedua tidak meminta lokasi lagi (seperti web).
     var kedudukan by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var mencari by remember { mutableStateOf(false) }
+    var dialogMaklum by remember { mutableStateOf(false) }
     val bukaPeta = { lat: Double, lng: Double ->
         // Aplikasi Google Maps jika ada, jika tidak pelayar.
         mulaAktiviti(konteks, Intent(Intent.ACTION_VIEW, urlCariMasjid(lat, lng).toUri()))
@@ -226,11 +227,10 @@ fun LagiSkrin(
             BarisLagi(
                 Icons.AutoMirrored.Outlined.Chat, 5, stringResource(R.string.lagi_maklum_balas),
                 luar = true, petunjuk = stringResource(R.string.lagi_buka_pelayar),
-            ) {
-                bukaPautan(konteks, URL_MAKLUM_BALAS)
-            }
+            ) { dialogMaklum = true }
         }
     }
+    if (dialogMaklum) DialogMaklumBalas { dialogMaklum = false }
 }
 
 /**

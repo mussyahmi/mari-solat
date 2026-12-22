@@ -28,10 +28,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -40,8 +42,7 @@ import androidx.compose.ui.unit.dp
 import app.marisolat.BuildConfig
 import app.marisolat.R
 import app.marisolat.lagi.BarisLagi
-import app.marisolat.lagi.URL_MAKLUM_BALAS
-import app.marisolat.ui.bukaPautan
+import app.marisolat.lagi.DialogMaklumBalas
 import app.marisolat.ui.CipIkon
 import app.marisolat.ui.LembaranKaca
 
@@ -59,7 +60,8 @@ fun LembaranAkaun(
     onTetapan: () -> Unit,
     onApaBaru: () -> Unit,
 ) {
-    val konteks = LocalContext.current
+    var dialogMaklum by remember { mutableStateOf(false) }
+    if (dialogMaklum) DialogMaklumBalas { dialogMaklum = false }
     val baki by st.bakiQada.collectAsState()
     LaunchedEffect(Unit) { st.muatQada() }
     LembaranKaca(onTutup = onTutup) { tutup ->
@@ -90,7 +92,7 @@ fun LembaranAkaun(
                 BarisLagi(
                     Icons.AutoMirrored.Outlined.Chat, 5, stringResource(R.string.lagi_maklum_balas),
                     luar = true, petunjuk = stringResource(R.string.lagi_buka_pelayar),
-                ) { bukaPautan(konteks, URL_MAKLUM_BALAS) }
+                ) { dialogMaklum = true }
             }
             OutlinedButton(
                 onClick = { tutup { onLogKeluar() } },

@@ -596,4 +596,7 @@
     </string-array>
     <string name="akaun_mod_cerah">Mod cerah</string>
     <string name="akaun_mod_gelap">Mod gelap</string>
+    <string name="maklum_tajuk">Beri maklum balas</string>
+    <string name="maklum_isi">Bantu kami memperbaiki MariSolat. Kongsi pendapat anda, laporkan masalah, atau cadangkan ciri baharu di papan maklum balas kami.</string>
+    <string name="maklum_buka">Buka papan maklum balas</string>
 </resources>

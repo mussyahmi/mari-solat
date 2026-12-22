@@ -391,7 +391,7 @@
     <string name="lagi_apa_baru">What\'s new</string>
     <string name="lagi_cari_masjid">Find nearby mosques</string>
     <string name="lagi_masjid_gagal">Your location couldn\'t be read. Couldn\'t search for nearby mosques.</string>
-    <string name="lagi_maklum_balas">Send feedback</string>
+    <string name="lagi_maklum_balas">Give feedback</string>
     <string name="kembali_lagi">Back to More</string>
     <string name="zon_ditetapkan">Zone set to %1$s.</string>
     <string name="zon_dikesan">Zone detected: %1$s.</string>
@@ -590,4 +590,7 @@
     </string-array>
     <string name="akaun_mod_cerah">Light mode</string>
     <string name="akaun_mod_gelap">Dark mode</string>
+    <string name="maklum_tajuk">Give feedback</string>
+    <string name="maklum_isi">Help us improve MariSolat. Share your thoughts, report issues, or suggest new features on our feedback board.</string>
+    <string name="maklum_buka">Open feedback board</string>
 </resources>
