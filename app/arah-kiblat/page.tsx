@@ -9,6 +9,7 @@ import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { namaArah } from '@/lib/kiblat';
 import { palet } from '@/lib/aksen';
 import { cn } from '@/lib/utils';
+import CariMasjid from '@/components/CariMasjid';
 
 type RalatLokasi = 'tiadaSokongan' | 'ditolak';
 
@@ -294,6 +295,12 @@ export default function ArahKiblatPage() {
               </div>
             ))}
           </dl>
+
+          {/* Cari masjid di sini, bukan di Hari ini: halaman ini menjawab "di mana", dan
+              lokasi sudah ada, jadi peta dibuka terus tanpa meminta kebenaran lagi. */}
+          <div className="flex">
+            <CariMasjid pil koordinat={coords} />
+          </div>
 
           <section className="kad max-w-3xl p-5 sm:p-6">
             <span className="flex size-10 items-center justify-center rounded-2xl bg-w6-lembut text-w6">

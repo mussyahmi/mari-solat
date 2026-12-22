@@ -21,7 +21,12 @@ const TEKS = { ms, en };
  * Membuka carian masjid berdekatan dalam Google Maps.
  * Kedudukan disimpan supaya klik kedua tidak meminta lokasi sekali lagi.
  */
-export default function CariMasjid({ baris, pil }: { baris?: boolean; pil?: boolean } = {}) {
+export default function CariMasjid({ baris, pil, koordinat }: {
+  baris?: boolean;
+  pil?: boolean;
+  /** Kedudukan yang sudah diketahui (halaman Kiblat): terus ke peta tanpa meminta lokasi lagi. */
+  koordinat?: { lat: number; lng: number } | null;
+} = {}) {
   const kedudukan = useRef<{ lat: number; lng: number } | null>(null);
   const t = useTeks(TEKS);
 
@@ -29,8 +34,9 @@ export default function CariMasjid({ baris, pil }: { baris?: boolean; pil?: bool
     window.open(`https://www.google.com/maps/search/masjid/@${lat},${lng},15z`, '_blank');
 
   const kendali = () => {
-    if (kedudukan.current) {
-      buka(kedudukan.current.lat, kedudukan.current.lng);
+    const sedia = koordinat ?? kedudukan.current;
+    if (sedia) {
+      buka(sedia.lat, sedia.lng);
       return;
     }
     if (!navigator.geolocation) {
@@ -49,7 +55,7 @@ export default function CariMasjid({ baris, pil }: { baris?: boolean; pil?: bool
     );
   };
 
-  // Pil di Hari ini, sebaris dengan pil tarikh: chip warna, label, tanda keluar.
+  // Pil di halaman Kiblat, di bawah kompas: chip warna, label, tanda keluar.
   if (pil) {
     return (
       <button

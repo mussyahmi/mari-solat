@@ -33,6 +33,12 @@ export function formatHijriDate(hijri: string) {
   return `${Number(hDayStr)} ${BULAN_HIJRI[Number(hMonthStr) - 1]} ${hYear}`;
 }
 
+/** Tarikh Masihi dengan bulan pendek ("22 Dis 2026"), untuk pil yang sempit. */
+export function formatGregorianDatePendek(gregorian: string, bahasa: Bahasa = "ms") {
+  const gDate = tarikhApi(gregorian);
+  return `${gDate.getDate()} ${BULAN_PENDEK[bahasa][gDate.getMonth()]} ${gDate.getFullYear()}`;
+}
+
 export function formatShortDate(date: Date, bahasa: Bahasa = "ms") {
   return `${date.getDate()} ${BULAN_PENDEK[bahasa][date.getMonth()]}`;
 }
