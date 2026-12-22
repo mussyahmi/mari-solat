@@ -383,11 +383,10 @@ fun TetapanSkrin(t: Tetapan, onKembali: () -> Unit, onZonBaru: (String) -> Unit,
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                 ) { Text(stringResource(R.string.tetapan_log_masuk)) }
             } else {
-                u.email?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
                 val sibuk = padam == PadamKeadaan.MEMADAM
                 val skopUzur = rememberCoroutineScope()
                 val sembunyiUzur by bekas.uzur.sembunyi.collectAsState()
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(stringResource(R.string.tetapan_uzur_tajuk))
                         Text(
@@ -398,6 +397,7 @@ fun TetapanSkrin(t: Tetapan, onKembali: () -> Unit, onZonBaru: (String) -> Unit,
                     Spacer(Modifier.width(12.dp))
                     Switch(checked = !sembunyiUzur, onCheckedChange = { on -> skopUzur.launch { bekas.uzur.tetapSembunyi(!on) } })
                 }
+                u.email?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         onClick = vm::logKeluar, enabled = !sibuk, shape = CircleShape,
