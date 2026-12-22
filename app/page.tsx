@@ -43,6 +43,7 @@ import { isManualZone, setManualZone } from "@/lib/zoneState";
 import PilihZon from "@/components/PilihZon";
 import { RALAT_LOKASI, susulanPilihZon } from "@/lib/lokasi";
 import { trackVisit } from "@/lib/track";
+import { namaZonRasmi } from "@/lib/namaZon";
 import { AZAN_PRAYERS, isGlobalAzanOn, isAzanEnabled, triggerAzan } from "@/lib/azan";
 import { spring } from "@/lib/motion";
 
@@ -152,6 +153,15 @@ export default function HalamanUtama() {
     const lama = nama?.match(/^([A-Z]{3}\d{2}) (?!· )(.+)$/);
     if (lama) nama = `${lama[1]} · ${lama[2]}`;
 
+    // Satu nama rasmi bagi setiap zon: gantikan nama daerah lama secara senyap.
+    if (kod && nama) {
+      const rasmi = `${kod} · ${namaZonRasmi(kod, nama.replace(/^[A-Z]{3}\d{2} · /, ""))}`;
+      if (rasmi !== nama) {
+        nama = rasmi;
+        localStorage.setItem("msolat_zone_name", nama);
+      }
+    }
+
     if (!kod || !nama) {
       mintaLokasi();
       return;
@@ -169,7 +179,7 @@ export default function HalamanUtama() {
           const data = await res.json();
           if (!res.ok || "error" in data) return;
           trackVisit(data.zone, { lat: latitude, lng: longitude });
-          if (data.zone !== kod) await muatZon(data.zone, `${data.zone} · ${data.district}`);
+          if (data.zone !== kod) await muatZon(data.zone, `${data.zone} · ${namaZonRasmi(data.zone, data.district)}`);
         } catch {
           /* senyap — zon tersimpan masih boleh digunakan */
         }
@@ -197,7 +207,7 @@ export default function HalamanUtama() {
           if (!res.ok || "error" in data) throw new Error();
           trackVisit(data.zone, { lat: latitude, lng: longitude });
           if (isManualZone()) return; // pengguna sudah memilih zon sendiri semasa menunggu
-          await muatZon(data.zone, `${data.zone} · ${data.district}`);
+          await muatZon(data.zone, `${data.zone} · ${namaZonRasmi(data.zone, data.district)}`);
         } catch {
           toast.error(`${RALAT_LOKASI.tiadaZon} ${susulanPilihZon()}`);
           setTiadaZon(true);
