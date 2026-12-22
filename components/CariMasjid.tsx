@@ -21,7 +21,7 @@ const TEKS = { ms, en };
  * Membuka carian masjid berdekatan dalam Google Maps.
  * Kedudukan disimpan supaya klik kedua tidak meminta lokasi sekali lagi.
  */
-export default function CariMasjid({ baris }: { baris?: boolean } = {}) {
+export default function CariMasjid({ baris, pil }: { baris?: boolean; pil?: boolean } = {}) {
   const kedudukan = useRef<{ lat: number; lng: number } | null>(null);
   const t = useTeks(TEKS);
 
@@ -48,6 +48,22 @@ export default function CariMasjid({ baris }: { baris?: boolean } = {}) {
       { enableHighAccuracy: true, timeout: 10000 }
     );
   };
+
+  // Pil di Hari ini, sebaris dengan pil tarikh: chip warna, label, tanda keluar.
+  if (pil) {
+    return (
+      <button
+        onClick={kendali}
+        className="mx-auto flex min-h-11 items-center gap-1.5 rounded-full bg-card py-1.5 pl-1.5 pr-3.5 text-sm font-medium shadow-[var(--bayang-kad)] transition-colors hover:bg-muted"
+      >
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-w2-lembut text-w2">
+          <MapPinnedIcon className="size-4" />
+        </span>
+        {t.cari}
+        <ExternalLinkIcon className="size-3.5 text-muted-foreground" />
+      </button>
+    );
+  }
 
   if (baris) return <BarisLagi Ikon={MapPinnedIcon} w={1} label={t.cari} hujung="luar" onClick={kendali} />;
 

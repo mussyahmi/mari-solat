@@ -16,9 +16,7 @@ import {
 } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
 import Logo from '@/components/Logo';
-import Footer from '@/components/Footer';
 import InstallButton from '@/components/InstallButton';
-import CariMasjid from '@/components/CariMasjid';
 import NavLinks from '@/components/NavLinks';
 import ScrollableNav from '@/components/ScrollableNav';
 import ButangAkaun from '@/components/ButangAkaun';
@@ -115,13 +113,11 @@ export default function Header() {
               <NavLinks onNavigate={() => setLaciBuka(false)} />
             </div>
           </ScrollableNav>
-          <SheetFooter>
+          {/* Hanya Pasang kekal di kaki: yang lain kini dalam lembaran akaun dan Hari ini.
+              Kaki hilang sepenuhnya bila tiada apa untuk dipasang. */}
+          <SheetFooter className="[&:not(:has(button))]:hidden">
             <Separator />
-            <div className="flex flex-col gap-2.5">
-              <CariMasjid />
-              <Footer />
-              <InstallButton />
-            </div>
+            <InstallButton />
           </SheetFooter>
         </SheetContent>
       </Sheet>
