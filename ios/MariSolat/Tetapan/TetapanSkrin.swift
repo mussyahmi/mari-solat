@@ -16,6 +16,7 @@ var versiApl: String {
 struct TetapanSkrin: View {
     @Environment(Tema.self) private var tema
     @Environment(Akaun.self) private var akaun
+    @Environment(StorUzur.self) private var storUzur
     @Environment(\.scenePhase) private var fasa
     @State private var model = TetapanModel()
     @State private var dialogZon = false
@@ -245,6 +246,12 @@ struct TetapanSkrin: View {
             KepalaKad(ikon: "person", i: 5, tajuk: T.teks("tetapan_akaun"))
                 .padding(.bottom, 4)
             statusPadam
+            if akaun.pengguna != nil {
+                BarisSuis(label: T.teks("tetapan_uzur"), huraian: T.teks("tetapan_uzur_huraian"),
+                          hidup: !storUzur.sembunyi, warna: nil) { v in
+                    Task { _ = await storUzur.setSembunyi(!v) }
+                }
+            }
             if let u = akaun.pengguna {
                 akaunMasuk(email: u.email)
             } else {
@@ -343,15 +350,22 @@ struct TetapanSkrin: View {
 private struct BarisSuis: View {
     @Environment(Tema.self) private var tema
     let label: String
+    var huraian: String?
     let hidup: Bool
     let warna: Color?
     let onUbah: (Bool) -> Void
 
     var body: some View {
         Toggle(isOn: Binding(get: { hidup }, set: onUbah)) {
-            HStack(spacing: 12) {
-                if let warna { Circle().fill(warna).frame(width: 10, height: 10).accessibilityHidden(true) }
-                Text(label).font(Fon.badan).foregroundStyle(tema.onSurface)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 12) {
+                    if let warna { Circle().fill(warna).frame(width: 10, height: 10).accessibilityHidden(true) }
+                    Text(label).font(Fon.badan).foregroundStyle(tema.onSurface)
+                }
+                if let huraian {
+                    Text(huraian).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .tint(tema.primary)

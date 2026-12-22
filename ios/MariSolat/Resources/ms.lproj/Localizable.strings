@@ -370,6 +370,10 @@
 "zon_ditetapkan" = "Zon ditetapkan ke %1$@.";
 "zon_dikesan" = "Zon dikesan: %1$@.";
 
+"uzur_sembunyi" = "Saya tidak perlukan ini";
+"uzur_disembunyi" = "Butang Haid / Nifas disembunyikan. Anda boleh memaparkannya semula di Tetapan.";
+"tetapan_uzur" = "Butang Haid / Nifas";
+"tetapan_uzur_huraian" = "Tunjukkan butang untuk menandakan tempoh haid atau nifas dalam Jejak Ibadah.";
 "uzur_butang" = "Haid / Nifas";
 "uzur_haid_hingga" = "Haid hingga %1$@";
 "uzur_nifas_hingga" = "Nifas hingga %1$@";

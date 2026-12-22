@@ -23,6 +23,12 @@ public func uzurPada(_ senarai: [Uzur], _ s: String) -> Uzur? {
     senarai.first { $0.mula <= s && s <= $0.tamat }
 }
 
+/// Butang Haid / Nifas dipaparkan melainkan disembunyikan; hari dalam satu rekod tetap memaparkan pil
+/// supaya rekod boleh diurus.
+public func tunjukButangUzur(sembunyi: Bool, hariDalamRekod: Bool) -> Bool {
+    !sembunyi || hariDalamRekod
+}
+
 public func tamatLalai(_ jenis: String, _ mula: String) -> String {
     tambahHari(mula, (PANJANG_LALAI[jenis] ?? 7) - 1)
 }

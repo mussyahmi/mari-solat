@@ -370,6 +370,10 @@
 "zon_ditetapkan" = "Zone set to %1$@.";
 "zon_dikesan" = "Zone detected: %1$@.";
 
+"uzur_sembunyi" = "I don't need this";
+"uzur_disembunyi" = "The Haid / Nifas button is hidden. You can show it again in Settings.";
+"tetapan_uzur" = "Haid / Nifas button";
+"tetapan_uzur_huraian" = "Show the button for marking haid or nifas days in the Ibadah Tracker.";
 "uzur_butang" = "Haid / Nifas";
 "uzur_haid_hingga" = "Haid until %1$@";
 "uzur_nifas_hingga" = "Nifas until %1$@";

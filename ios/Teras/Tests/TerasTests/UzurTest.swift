@@ -52,4 +52,11 @@ final class UzurTest: XCTestCase {
         XCTAssertEqual(PANJANG_LALAI["nifas"], 40)
         XCTAssertEqual(PANJANG_MAKS, 60)
     }
+
+    func testTunjukButangUzur() {
+        XCTAssertTrue(tunjukButangUzur(sembunyi: false, hariDalamRekod: false))
+        XCTAssertTrue(tunjukButangUzur(sembunyi: false, hariDalamRekod: true))
+        XCTAssertFalse(tunjukButangUzur(sembunyi: true, hariDalamRekod: false))
+        XCTAssertTrue(tunjukButangUzur(sembunyi: true, hariDalamRekod: true))
+    }
 }
