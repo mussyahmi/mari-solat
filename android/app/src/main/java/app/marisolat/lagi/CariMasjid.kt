@@ -52,7 +52,7 @@ fun urlCariMasjid(lat: Double, lng: Double) = "https://www.google.com/maps/searc
  * Google Maps. Pemutar menggantikan tanda semasa mencari.
  */
 @Composable
-fun CariMasjid(modifier: Modifier = Modifier) {
+fun CariMasjid(modifier: Modifier = Modifier, awal: Pair<Double, Double>? = null) {
     val konteks = LocalContext.current
     val snack = LocalSnackKaca.current
     val skop = rememberCoroutineScope()
@@ -61,7 +61,7 @@ fun CariMasjid(modifier: Modifier = Modifier) {
     val petunjuk = stringResource(R.string.lagi_buka_peta)
 
     // Kedudukan disimpan supaya ketikan kedua tidak meminta lokasi lagi (seperti web).
-    var kedudukan by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var kedudukan by remember(awal) { mutableStateOf(awal) }
     var mencari by remember { mutableStateOf(false) }
     val bukaPeta = { lat: Double, lng: Double ->
         // Aplikasi Google Maps jika ada, jika tidak pelayar.

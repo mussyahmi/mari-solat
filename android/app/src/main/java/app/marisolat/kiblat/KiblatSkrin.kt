@@ -277,6 +277,9 @@ private fun Kompas(t: Titik, bahasa: String) {
         Jubin(Modifier.weight(1f), kompas, stringResource(R.string.kiblat_kompas), 1, angka = false, hadap = false)
     }
 
+    // Cari masjid berdekatan (web: selepas jubin, sebelum "Cara arah ini dikira"), guna lokasi sedia ada.
+    app.marisolat.lagi.CariMasjid(awal = t.lat to t.lng)
+
     Kad(Modifier.fillMaxWidth()) {
         CipIkon(Icons.Outlined.Public, 5)
         Text(stringResource(R.string.kiblat_cara_dikira), Modifier.padding(top = 16.dp), style = paparan(24.sp, 30.sp))
