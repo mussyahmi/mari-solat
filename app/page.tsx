@@ -149,7 +149,7 @@ export default function HalamanUtama() {
     const kod = localStorage.getItem("msolat_zone_code");
     let nama = localStorage.getItem("msolat_zone_name");
     // Zon yang dikesan dahulu disimpan sebagai "WLY01 Kuala Lumpur"; ubah ke "WLY01 · Kuala Lumpur".
-    const lama = nama?.match(/^([A-Z]{3}\d{2}) (.+)$/);
+    const lama = nama?.match(/^([A-Z]{3}\d{2}) (?!· )(.+)$/);
     if (lama) nama = `${lama[1]} · ${lama[2]}`;
 
     if (!kod || !nama) {
