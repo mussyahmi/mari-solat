@@ -92,6 +92,11 @@ export default function Header() {
       </Link>
 
       <div className="flex items-center gap-1">
+      {/* Avatar dahulu, ☰ paling kanan (pilihan pemilik 22 Dis): laci terbuka dari kanan,
+          betul-betul di sebelah butangnya. Bahasa dan mod hanya di Tetapan dan lembaran akaun. */}
+      <span className="mr-1">
+        <ButangAkaun />
+      </span>
       <Sheet open={laciBuka} onOpenChange={setLaciBuka}>
         <SheetTrigger asChild>
           {/* Pada telefon, tab "Lagi" di bawah (halaman /lagi) menggantikan butang ini. */}
@@ -122,11 +127,6 @@ export default function Header() {
         </SheetContent>
       </Sheet>
 
-      {/* Bahasa dan mod cerah/gelap hanya di Tetapan (21 Dis 2026): ia ditetapkan
-          sekali sahaja, jadi kepala hanya memegang logo dan avatar akaun. */}
-      <span className="ml-1">
-        <ButangAkaun />
-      </span>
       </div>
       </div>
     </header>

@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { toast } from "sonner";
 import { Info } from "lucide-react";
@@ -28,9 +28,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { palet, WARNA_WAKTU } from "@/lib/aksen";
-import { formatGregorianDate, formatHijriDate, tarikhApi } from "@/utils/format";
+import { formatGregorianDate, formatGregorianDatePendek, formatHijriDate, tarikhApi } from "@/utils/format";
 import { HARI } from "@/lib/bahasa";
-import CariMasjid from "@/components/CariMasjid";
 import {
   WAKTU,
   binaWaktu,
@@ -400,17 +399,21 @@ export default function HalamanUtama() {
               />
             )}
 
-            {/* Tarikh Masihi dan Hijri sebagai satu baris cip padat di tengah,
-                sama untuk semalam, hari ini dan esok. Zon dipaparkan pada kad
-                langit hari ini dan di Tetapan. */}
-            <dl className="flex flex-wrap justify-center gap-2 text-sm">
-              <BarisTarikh ikon={CalendarDays} warna={5} label={t.masihi}>
-                {formatGregorianDate(waktuDipapar.gregorianDate, bahasa)}
-              </BarisTarikh>
-              <BarisTarikh ikon={MoonStar} warna={0} label={t.hijri}>
-                {formatHijriDate(waktuDipapar.hijriDate)}
-              </BarisTarikh>
-            </dl>
+            {/* Tarikh Masihi dan Hijri: dua pil separuh lebar, sejajar dengan tepi kad
+                langit dan grid waktu. Bulan Masihi dipendekkan hanya bila nama
+                penuhnya tidak muat; ikon pula dilepaskan jika masih tidak muat. */}
+            <BarisTarikh
+              item={[
+                {
+                  ikon: CalendarDays,
+                  warna: 5,
+                  label: t.masihi,
+                  penuh: formatGregorianDate(waktuDipapar.gregorianDate, bahasa),
+                  pendek: formatGregorianDatePendek(waktuDipapar.gregorianDate, bahasa),
+                },
+                { ikon: MoonStar, warna: 0, label: t.hijri, penuh: formatHijriDate(waktuDipapar.hijriDate) },
+              ]}
+            />
           </section>
 
 
@@ -418,7 +421,6 @@ export default function HalamanUtama() {
               waktu yang boleh ditanda di bawahnya. */}
           <RelWaktu waktu={waktuDipapar} minit={minit} seterusnya={(hariIni && !seterusnya.esok) || hari === "esok" ? seterusnya.label : null} hariIni={hariIni} />
           {hariIni && <StatusHariIni waktu={waktuDipapar} kini={kini} sembunyiLogMasuk={notisPrivasiBuka} />}
-          {hariIni && <div className="mt-6 flex"><CariMasjid pil /></div>}
 
           {/* Kategori waktu dan satu pertiga malam kini dalam kad langit; kiblat
               dan qada dibuang dari halaman utama — kedua-duanya di bar bawah. */}
@@ -449,25 +451,89 @@ export default function HalamanUtama() {
   );
 }
 
-function BarisTarikh({
+type ItemTarikh = { ikon: LucideIcon; warna: number; label: string; penuh: string; pendek?: string };
+
+/**
+ * Dua pil tarikh separuh lebar. Baris memilih bentuk pertama yang muat untuk KEDUA-DUA pil,
+ * supaya kedua-duanya sentiasa sama: tarikh penuh dengan ikon, bulan pendek dengan ikon,
+ * tanpa ikon, kemudian teks 13px. "…" hanya jika semua itu pun tidak muat. Lebar diukur,
+ * bukan diteka: nama bulan Hijri berbeza panjang sehingga 30px.
+ */
+function BarisTarikh({ item }: { item: [ItemTarikh, ItemTarikh] }) {
+  const [perlu, setPerlu] = useState<[number, number]>([0, 0]);
+  const tahap = Math.max(...perlu);
+  // Stabil: halaman dilukis semula setiap saat untuk kiraan detik, dan pengukuran tidak perlu ikut.
+  const lapor = useMemo(
+    () => [0, 1].map(i => (n: number) => setPerlu(p => (p[i] === n ? p : i === 0 ? [n, p[1]] : [p[0], n]))),
+    [],
+  );
+  return (
+    <dl className="grid grid-cols-2 gap-3 text-sm">
+      {item.map((it, i) => (
+        <PilTarikh
+          key={it.label}
+          {...it}
+          tahap={tahap}
+          onPerlu={lapor[i]}
+        />
+      ))}
+    </dl>
+  );
+}
+
+/** 0 penuh + ikon, 1 pendek + ikon, 2 pendek tanpa ikon, 3 pendek tanpa ikon 13px. */
+function PilTarikh({
   ikon: Ikon,
   warna,
   label,
-  children,
-}: {
-  ikon: LucideIcon;
-  warna: number;
-  label: string;
-  children: React.ReactNode;
-}) {
+  penuh,
+  pendek = penuh,
+  tahap,
+  onPerlu,
+}: ItemTarikh & { tahap: number; onPerlu: (n: number) => void }) {
   const p = palet(warna);
+  const pil = useRef<HTMLDivElement>(null);
+  const ukurPenuh = useRef<HTMLSpanElement>(null);
+  const ukurPendek = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const el = pil.current;
+    if (!el) return;
+    const ukur = () => {
+      const lebar = el.clientWidth;
+      // Dengan ikon: pad 6 + 12, ikon 24, jarak 6 (48). Tanpa ikon: pad 12 + 12 (24).
+      const wPenuh = ukurPenuh.current?.offsetWidth ?? 0;
+      const wPendek = ukurPendek.current?.offsetWidth ?? 0;
+      onPerlu(
+        wPenuh <= lebar - 48 ? 0 : wPendek <= lebar - 48 ? 1 : wPendek <= lebar - 24 ? 2 : 3,
+      );
+    };
+    ukur();
+    const ro = new ResizeObserver(ukur);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [penuh, pendek, onPerlu]);
+
+  const ikon = tahap < 2;
   return (
-    <div className="flex min-w-0 items-center gap-1.5 rounded-full bg-card py-1.5 pl-1.5 pr-3 shadow-[var(--bayang-kad)]">
-      <span className={`flex size-6 shrink-0 items-center justify-center rounded-full ${p.lembut} ${p.teks}`}>
-        <Ikon className="size-3.5" />
-      </span>
+    <div
+      ref={pil}
+      className={`relative flex min-w-0 items-center justify-center gap-1.5 rounded-full bg-card py-1.5 pr-3 shadow-[var(--bayang-kad)] ${ikon ? "pl-1.5" : "pl-3"}`}
+    >
+      {ikon && (
+        <span className={`flex size-6 shrink-0 items-center justify-center rounded-full ${p.lembut} ${p.teks}`}>
+          <Ikon className="size-3.5" />
+        </span>
+      )}
       <dt className="sr-only">{label}</dt>
-      <dd className="min-w-0 truncate font-medium">{children}</dd>
+      {/* Pembaca skrin sentiasa mendengar tarikh penuh. */}
+      <dd className={`min-w-0 truncate font-medium ${tahap === 3 ? "text-[13px]" : ""}`} aria-label={penuh}>
+        {tahap === 0 ? penuh : pendek}
+      </dd>
+      <span aria-hidden className="pointer-events-none invisible absolute whitespace-nowrap font-medium">
+        <span ref={ukurPenuh}>{penuh}</span>
+        <span ref={ukurPendek} className="absolute left-0">{pendek}</span>
+      </span>
     </div>
   );
 }
@@ -643,9 +709,9 @@ function RangkaMuat({ hariIni, sembunyiLogMasuk }: { hariIni: boolean; sembunyiL
         </div>
 
         {/* Cip tarikh Masihi dan Hijri. */}
-        <div className="flex flex-wrap justify-center gap-2 text-sm">
-          {["w-32", "w-36"].map(w => (
-            <div key={w} className="flex items-center gap-1.5 rounded-full bg-card py-1.5 pl-1.5 pr-3 shadow-[var(--bayang-kad)]">
+        <div className="grid grid-cols-2 gap-3 text-sm">
+          {["w-20", "w-24"].map(w => (
+            <div key={w} className="flex items-center justify-center gap-1.5 rounded-full bg-card py-1.5 pl-1.5 pr-3 shadow-[var(--bayang-kad)]">
               <Skeleton className="size-6 shrink-0 rounded-full" />
               <span className="font-medium">
                 <Skeleton className={`${baris} h-3.5 ${w}`} />
@@ -683,34 +749,34 @@ function RangkaMuat({ hariIni, sembunyiLogMasuk }: { hariIni: boolean; sembunyiL
           {adaAkaun || memuat ? (
             <>
               <div className="kad divide-y divide-border/50 p-5">
-                <div className="pb-3.5">
+                <div className="pb-4">
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <span><Skeleton className={`${baris} h-3.5 w-12`} /></span>
+                    <span className="text-base"><Skeleton className={`${baris} h-4 w-12`} /></span>
                     <span><Skeleton className={`${baris} h-3.5 w-7`} /></span>
                   </div>
-                  <div className="mt-2 grid grid-cols-5 gap-1">
+                  <div className="mt-3 grid grid-cols-5 gap-1 sm:gap-1.5">
                     {Array.from({ length: 5 }, (_, i) => (
-                      <Skeleton key={i} className="rounded-full border border-transparent py-1 text-[11px]">{"\u00a0"}</Skeleton>
+                      <Skeleton key={i} className="rounded-full border border-transparent py-1 text-[11px] sm:py-1.5 sm:text-sm">{"\u00a0"}</Skeleton>
                     ))}
                   </div>
                 </div>
-                <div className="py-3.5">
+                <div className="py-4">
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <span><Skeleton className={`${baris} h-3.5 w-32`} /></span>
+                    <span className="text-base"><Skeleton className={`${baris} h-4 w-32`} /></span>
                     <span><Skeleton className={`${baris} h-3.5 w-7`} /></span>
                   </div>
-                  <div className="mt-2 flex gap-1.5">
+                  <div className="mt-3 flex gap-1.5">
                     {Array.from({ length: 5 }, (_, i) => (
-                      <Skeleton key={i} className="h-1.5 flex-1 rounded-full" />
+                      <Skeleton key={i} className="h-2 flex-1 rounded-full" />
                     ))}
                   </div>
                 </div>
-                <div className="pt-3.5">
+                <div className="pt-4">
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <span><Skeleton className={`${baris} h-3.5 w-16`} /></span>
+                    <span className="text-base"><Skeleton className={`${baris} h-4 w-16`} /></span>
                     <span><Skeleton className={`${baris} h-3.5 w-20`} /></span>
                   </div>
-                  <div className="mt-2" />
+                  <div className="mt-3" />
                 </div>
               </div>
               <span className="mt-3 inline-flex items-center text-sm">

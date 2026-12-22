@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -312,8 +314,6 @@ fun HariIniSkrin(
             // Nafas Istighfar dan peringatan hari ini (web: hari ini sahaja): tidak bergantung
             // pada waktu solat, jadi ia dipapar semasa memuat juga, tetapi tidak di atas ralat.
             if (offset == 0 && !(m != null && m.hari == null)) {
-                // Cari masjid berdekatan (web: selepas Status hari ini, sebelum Nafas Istighfar).
-                app.marisolat.lagi.CariMasjid(Modifier.padding(top = 24.dp))
                 // Nafas Istighfar (web: sebelum peringatan, hari ini sahaja).
                 app.marisolat.tasbih.BahagianIstighfar(onBuka = onBukaIstighfar, modifier = Modifier.padding(top = 24.dp))
                 app.marisolat.peringatan.PeringatanHariIni(
@@ -379,9 +379,17 @@ private fun RangkaMuat(status: Boolean?) {
         Modifier.fillMaxWidth().height(280.dp).clip(RoundedCornerShape(28.dp)).background(rangka.copy(alpha = 0.6f))
             .semantics { contentDescription = labelMemuat },
     )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-        Box(Modifier.size(150.dp, 36.dp).clip(CircleShape).background(rangka.copy(alpha = 0.6f)))
-        Box(Modifier.size(170.dp, 36.dp).clip(CircleShape).background(rangka.copy(alpha = 0.6f)))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        repeat(2) {
+            Row(
+                Modifier.weight(1f).height(36.dp).clip(CircleShape).background(rangka.copy(alpha = 0.6f)).padding(start = 6.dp, end = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            ) {
+                Box(Modifier.size(24.dp).clip(CircleShape).background(rangka))
+                Box(Modifier.size(80.dp, 14.dp).clip(CircleShape).background(rangka))
+            }
+        }
     }
     Kad(Modifier.fillMaxWidth(), padding = 8.dp) {
         repeat(2) {
@@ -405,8 +413,8 @@ private fun RangkaMuat(status: Boolean?) {
 /** Rangka Status hari ini (web: app/page.tsx, bahagian "Status hari ini" dalam rangka). */
 @Composable
 private fun RangkaStatus(logMasuk: Boolean, rangka: Color) {
-    val garis = @Composable { lebar: androidx.compose.ui.unit.Dp ->
-        Box(Modifier.size(lebar, 14.dp).clip(CircleShape).background(rangka))
+    val garis = @Composable { lebar: androidx.compose.ui.unit.Dp, tinggi: androidx.compose.ui.unit.Dp ->
+        Box(Modifier.size(lebar, tinggi).clip(CircleShape).background(rangka))
     }
     Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -417,21 +425,21 @@ private fun RangkaStatus(logMasuk: Boolean, rangka: Color) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Kad(Modifier.fillMaxWidth()) {
                     // Solat: label, x/5 dan lima lencana.
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(48.dp); garis(28.dp) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(48.dp, 16.dp); garis(28.dp, 14.dp) }
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         repeat(5) { Box(Modifier.weight(1f).height(22.dp).clip(CircleShape).background(rangka)) }
                     }
                     Box(Modifier.fillMaxWidth().padding(vertical = 14.dp).height(1.dp).background(app.marisolat.ui.warnaPembahagi()))
                     // Zikir: label, x/5 dan lima bar.
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(128.dp); garis(28.dp) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(128.dp, 16.dp); garis(28.dp, 14.dp) }
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         repeat(5) { Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(rangka)) }
                     }
                     Box(Modifier.fillMaxWidth().padding(vertical = 14.dp).height(1.dp).background(app.marisolat.ui.warnaPembahagi()))
                     // Al-Quran: label dan bacaan.
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(64.dp); garis(80.dp) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(64.dp, 16.dp); garis(80.dp, 14.dp) }
                 }
-                garis(176.dp)
+                garis(176.dp, 14.dp)
             }
         } else {
             Kad(Modifier.fillMaxWidth()) {
@@ -737,33 +745,63 @@ private fun Lengkung(hari: WaktuHari, kini: Instant, statik: Boolean, nampakMata
     }
 }
 
-/** Tarikh Masihi dan Hijri sebagai cip padat di tengah; labelnya untuk pembaca skrin sahaja. */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * Tarikh Masihi dan Hijri: dua lajur sama lebar (web: BarisTarikh). Kedua-dua pil sentiasa guna
+ * langkah yang sama, iaitu langkah pertama yang muat untuk KEDUANYA (diukur):
+ * 0 penuh + cip, 1 Masihi pendek + cip, 2 pendek tanpa cip, 3 pendek tanpa cip 13sp.
+ */
 @Composable
 private fun BarisTarikh(hari: WaktuHari) {
     val (masihi, hijri) = teksTarikh(hari)
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        CipTarikh(Icons.Outlined.CalendarMonth, 5, stringResource(R.string.label_masihi), masihi)
-        CipTarikh(Icons.Outlined.NightsStay, 0, stringResource(R.string.label_hijri), hijri)
+    val bulanPendek = stringArrayResource(R.array.nama_bulan_pendek)
+    val d = hari.tarikh
+    val masihiPendek = "${d.dayOfMonth} ${bulanPendek[d.monthValue - 1]} ${d.year}"
+    val labelMasihi = stringResource(R.string.label_masihi)
+    val labelHijri = stringResource(R.string.label_hijri)
+    val pengukur = rememberTextMeasurer()
+    val gaya = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val lajur = (maxWidth - 12.dp) / 2
+        val langkah = with(LocalDensity.current) {
+            val lebar = lajur.toPx()
+            fun w(t: String, g: TextStyle) = pengukur.measure(t, g, maxLines = 1, softWrap = false).size.width.toFloat()
+            // Dengan cip: 6 + 12 padding, cip 24, jarak 6 (48dp). Tanpa cip: 12 + 12 (24dp).
+            val dgCip = 48.dp.toPx()
+            val tanpa = 24.dp.toPx()
+            fun perlu(penuh: String, pendek: String) = when {
+                w(penuh, gaya) <= lebar - dgCip -> 0
+                w(pendek, gaya) <= lebar - dgCip -> 1
+                w(pendek, gaya) <= lebar - tanpa -> 2
+                else -> 3
+            }
+            maxOf(perlu(masihi, masihiPendek), perlu(hijri, hijri))
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CipTarikh(Icons.Outlined.CalendarMonth, 5, labelMasihi, masihi, if (langkah == 0) masihi else masihiPendek, langkah, Modifier.weight(1f))
+            CipTarikh(Icons.Outlined.NightsStay, 0, labelHijri, hijri, hijri, langkah, Modifier.weight(1f))
+        }
     }
 }
 
 @Composable
-private fun CipTarikh(ikon: ImageVector, i: Int, label: String, nilai: String) {
+private fun CipTarikh(ikon: ImageVector, i: Int, label: String, penuh: String, nilai: String, langkah: Int, modifier: Modifier) {
     val p = LocalPalet.current
     Row(
-        Modifier.bayangKad(CircleShape).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer)
-            .padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "$label: $nilai" },
+        modifier.bayangKad(CircleShape).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(
+                start = if (langkah <= 1) 6.dp else 12.dp, end = 12.dp, top = 6.dp, bottom = 6.dp,
+            )
+            .heightIn(min = 24.dp)
+            .semantics(mergeDescendants = true) { contentDescription = "$label: $penuh" },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
-        CipIkon(ikon, p.w[i], p.lembut[i], saiz = 24.dp, saizIkon = 14.dp)
-        Text(nilai, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1)
+        if (langkah <= 1) CipIkon(ikon, p.w[i], p.lembut[i], saiz = 24.dp, saizIkon = 14.dp)
+        Text(
+            nilai,
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = if (langkah >= 3) 13.sp else MaterialTheme.typography.bodyMedium.fontSize),
+            fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -983,8 +1021,8 @@ private fun StatusHariIni(s: StatusIbadah, hari: WaktuHari, kini: Instant, bahas
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         SLOT.forEach { sl ->
                             Box(
-                                Modifier.weight(1f).height(6.dp).clip(CircleShape).background(
-                                    if (sl in s.zikirSiap) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                Modifier.weight(1f).height(8.dp).clip(CircleShape).background(
+                                    if (sl in s.zikirSiap) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
                                 ),
                             )
                         }
@@ -1035,15 +1073,15 @@ private fun BarisStatus(
     isi: @Composable () -> Unit,
 ) {
     if (!pertama) {
-        Box(Modifier.fillMaxWidth().padding(vertical = 14.dp).height(1.dp).background(app.marisolat.ui.warnaPembahagi()))
+        Box(Modifier.fillMaxWidth().padding(vertical = 16.dp).height(1.dp).background(app.marisolat.ui.warnaPembahagi()))
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             if (ikon != null) {
                 Icon(ikon, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(8.dp))
             }
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
             if (kananSiap) {
                 Icon(Icons.Filled.Check, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(4.dp))

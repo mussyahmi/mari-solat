@@ -75,13 +75,13 @@ struct LembaranAkaun: View {
                     }
                 }
                 VStack(spacing: 0) {
-                    BarisLagi(ikon: "gearshape", i: 5, tajuk: T.teks("lagi_tetapan"), web: false, aksi: onTetapan)
                     // Lembaran kekal terbuka supaya perubahan tema kelihatan.
                     BarisLagi(ikon: gelap ? "sun.max" : "moon", i: 2,
                               tajuk: T.teks(gelap ? "akaun_mod_cerah" : "akaun_mod_gelap"),
                               web: false, tiadaPenanda: true) {
                         Bekas.kongsi.tetapan.ubah { $0.gelap = !gelap }
                     }
+                    BarisLagi(ikon: "gearshape", i: 5, tajuk: T.teks("lagi_tetapan"), web: false, aksi: onTetapan)
                     BarisLagi(ikon: "gift", i: 3, tajuk: T.teks("lagi_apa_baru"), web: false, aksi: onApaBaru)
                     BarisLagi(ikon: "message", i: 5, tajuk: T.teks("lagi_maklum_balas"), web: false) {
                         maklumBalas = true

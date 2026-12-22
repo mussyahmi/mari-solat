@@ -7,12 +7,12 @@
         "ms": [
           "Ikon akaun di atas kanan kini membuka menu, juga tanpa log masuk: Tetapan, mod cerah atau gelap, Apa yang baru, Beri maklum balas dan Belanja kopi",
           "Jejak Ibadah: butang Haid / Nifas boleh disembunyikan jika anda tidak memerlukannya, dan dipaparkan semula di Tetapan",
-          "Cari masjid berdekatan kini di Hari ini"
+          "Cari masjid berdekatan kini di Kiblat"
         ],
         "en": [
           "The account icon at the top right now opens a menu, even when signed out: Settings, light or dark mode, What's new, Give feedback and Buy me a coffee",
           "Ibadah Tracker: the Haid / Nifas button can be hidden if you don't need it, and shown again in Settings",
-          "Find nearby mosques is now on Today"
+          "Find nearby mosques is now on Qibla"
         ]
       },
       "baiki": {
@@ -32,7 +32,9 @@
           "Selepas Isyak, tab Esok kini menyorot Subuh sebagai waktu seterusnya",
           "Beri maklum balas kini menerangkan papan maklum balas sebelum membukanya",
           "Versi dan Dasar privasi kini di bahagian bawah Tetapan",
-          "Halaman Lagi lebih ringkas: Tetapan, Apa yang baru, maklum balas dan kopi kini dalam menu akaun"
+          "Halaman Lagi lebih ringkas: Tetapan, Apa yang baru, maklum balas dan kopi kini dalam menu akaun",
+          "Hari ini: tarikh Masihi dan Hijrah kini sama lebar, sebelah-menyebelah",
+          "Status hari ini lebih selesa dibaca: tajuk lebih besar, ruang lebih lapang dan bar zikir lebih tebal"
         ],
         "en": [
           "The bottom bar on phones is now Today, Tracker, Qada, Qibla and More",
@@ -50,7 +52,9 @@
           "After Isyak, the Tomorrow tab now highlights Subuh as the next prayer",
           "Give feedback now explains the feedback board before opening it",
           "The version and Privacy policy are now at the bottom of Settings",
-          "The More page is simpler: Settings, What's new, feedback and coffee are now in the account menu"
+          "The More page is simpler: Settings, What's new, feedback and coffee are now in the account menu",
+          "Today: the Gregorian and Hijri dates now sit side by side at the same width",
+          "Today's status is easier to read: larger titles, more room and thicker zikir bars"
         ]
       }
     },

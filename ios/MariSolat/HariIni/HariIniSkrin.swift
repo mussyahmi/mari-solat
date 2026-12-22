@@ -26,16 +26,17 @@ func formatJamMinit(_ saat: TimeInterval, jam: String) -> String {
 }
 
 /// Tarikh Masihi dan Hijri sebagai teks: "3 Disember 2026", "12 Jamadilakhir 1448".
-private func teksTarikh(_ h: WaktuHari) -> (masihi: String, hijri: String) {
+private func teksTarikh(_ h: WaktuHari) -> (masihi: String, masihiPendek: String, hijri: String) {
     let d = h.tarikh.split(separator: "-").compactMap { Int($0) }
     let masihi = d.count == 3 ? "\(d[2]) \(T.teks("nama_bulan.\(d[1] - 1)")) \(d[0])" : h.tarikh
+    let masihiPendek = d.count == 3 ? "\(d[2]) \(T.teks("nama_bulan_pendek.\(d[1] - 1)")) \(d[0])" : h.tarikh
     let p = h.hijri.split(separator: "-").map(String.init)
     var hijri = h.hijri
     if p.count == 3 {
         let b = Int(p[1]).map { (1...12).contains($0) ? T.teks("nama_bulan_hijri.\($0 - 1)") : "" } ?? ""
         hijri = "\(Int(p[2]).map(String.init) ?? p[2]) \(b) \(p[0])"
     }
-    return (masihi, hijri)
+    return (masihi, masihiPendek, hijri)
 }
 
 private func waktuSlot(_ s: String) -> Waktu { Waktu(rawValue: s) ?? .subuh }
@@ -71,9 +72,6 @@ struct HariIniSkrin: View {
     @Environment(StorUzur.self) private var uzurStor
     let onBukaJejak: () -> Void
     let onBukaTetapan: () -> Void
-    /// Teks toast (dipaparkan oleh kerangka), cth. carian masjid gagal.
-    let onTost: (String) -> Void
-    @State private var masjid = CariMasjid()
 
     var body: some View {
         let t = tema.tetapan
@@ -214,9 +212,6 @@ struct HariIniSkrin: View {
         }
         // Seperti web: hanya untuk hari ini, semasa memuat atau selepas data tiba (bukan bila gagal).
         if offset == 0 && !(m != nil && m?.hari == nil) {
-            PilCariMasjid(sibuk: masjid.mencari) {
-                Task { if await !masjid.cari() { onTost(T.teks("lagi_masjid_gagal")) } }
-            }
             BahagianIstighfar(aktif: halaman == nil) { bukaHalaman(.istighfar($0)) }
             PeringatanHariIni(tarikh: hariIni, onSemua: { bukaHalaman(.peringatan) })
         }
@@ -302,11 +297,18 @@ private struct RangkaMuat: View {
             // Kad langit (tinggi sebenar ~265-297pt bergantung pada cip), kemudian cip tarikh.
             RoundedRectangle(cornerRadius: 28, style: .continuous).fill(tema.surfaceVariant.opacity(0.6))
                 .frame(height: 280)
-            HStack(spacing: 8) {
-                Capsule().fill(tema.surfaceVariant.opacity(0.6)).frame(width: 150, height: 36)
-                Capsule().fill(tema.surfaceVariant.opacity(0.6)).frame(width: 170, height: 36)
+            // Dua pil separuh lebar, seperti BarisTarikh: cip bulat dan bar selebar "22 Dis 2026".
+            HStack(spacing: 12) {
+                ForEach(0..<2, id: \.self) { _ in
+                    Capsule().fill(tema.surfaceVariant.opacity(0.6)).frame(height: 36)
+                        .overlay {
+                            HStack(spacing: 6) {
+                                Circle().fill(tema.surfaceVariant).frame(width: 24, height: 24)
+                                Capsule().fill(tema.surfaceVariant).frame(width: 84, height: 14)
+                            }
+                        }
+                }
             }
-            .frame(maxWidth: .infinity)
             Kad(padding: 8) {
                 ForEach(0..<2, id: \.self) { _ in
                     HStack(spacing: 0) {
@@ -355,7 +357,7 @@ private struct RangkaStatus: View {
                         pembahagi
                         baris(128, 28) {
                             HStack(spacing: 6) {
-                                ForEach(0..<5, id: \.self) { _ in Capsule().fill(tema.surfaceVariant).frame(height: 6) }
+                                ForEach(0..<5, id: \.self) { _ in Capsule().fill(tema.surfaceVariant).frame(height: 8) }
                             }
                         }
                         pembahagi
@@ -374,7 +376,7 @@ private struct RangkaStatus: View {
     }
 
     private var pembahagi: some View {
-        Rectangle().fill(tema.warnaPembahagi).frame(height: 1).padding(.vertical, 14)
+        Rectangle().fill(tema.warnaPembahagi).frame(height: 1).padding(.vertical, 16)
     }
 
     private func bar(_ lebar: CGFloat, _ tinggi: CGFloat) -> some View {
@@ -382,9 +384,9 @@ private struct RangkaStatus: View {
     }
 
     private func baris<Isi: View>(_ kiri: CGFloat, _ kanan: CGFloat, @ViewBuilder isi: () -> Isi) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
-                bar(kiri, 14)
+                bar(kiri, 16)
                 Spacer(minLength: 8)
                 bar(kanan, 14)
             }
@@ -471,7 +473,7 @@ private struct KadLangit: View {
         let statik = offset != 0 || sterus == nil
         VStack(alignment: .leading, spacing: 0) {
             if offset != 0 {
-                let (masihi, hijri) = teksTarikh(hari)
+                let (masihi, _, hijri) = teksTarikh(hari)
                 tajuk(T.teks(offset < 0 ? "hari_semalam" : "hari_esok"))
                 Text(T.teks("langit_keterangan", T.teks("nama_hari.\(hariMinggu(hari.tarikh))"), masihi, hijri))
                     .font(Fon.kecil).foregroundStyle(lembut).padding(.top, 4)
@@ -700,70 +702,103 @@ private struct Lengkung: View {
 
 // MARK: - Tarikh dan grid waktu
 
-/// Tarikh Masihi dan Hijri sebagai cip padat di tengah; labelnya untuk pembaca skrin sahaja.
-private struct BarisTarikh: View {
-    let hari: WaktuHari
-
-    var body: some View {
-        let (masihi, hijri) = teksTarikh(hari)
-        HStack(spacing: 8) {
-            CipTarikh(ikon: "calendar", i: 5, label: T.teks("label_masihi"), nilai: masihi)
-            CipTarikh(ikon: "moon.stars", i: 0, label: T.teks("label_hijri"), nilai: hijri)
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-/// Pil Cari masjid berdekatan (CariMasjid pil web): cip warna, label dan tanda keluar.
-private struct PilCariMasjid: View {
-    @Environment(Tema.self) private var tema
-    let sibuk: Bool
-    let aksi: () -> Void
-
-    var body: some View {
-        Button(action: aksi) {
-            HStack(spacing: 6) {
-                CipIkon("mappin.and.ellipse", i: 1, saiz: 28)
-                Text(T.teks("lagi_cari_masjid")).font(Fon.jakarta(14, 500)).foregroundStyle(tema.onSurface)
-                if sibuk {
-                    ProgressView().controlSize(.small).tint(tema.primary)
-                } else {
-                    Image(systemName: "arrow.up.right.square").font(.system(size: 13))
-                        .foregroundStyle(tema.onSurfaceVariant).accessibilityHidden(true)
-                }
-            }
-            .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-            .frame(minHeight: 44)
-            .background(tema.surfaceContainer, in: Capsule())
-            .bayangKad()
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .disabled(sibuk)
-        .accessibilityHint(T.teks("lagi_buka_peta"))
-        .frame(maxWidth: .infinity)
-    }
-}
-
-private struct CipTarikh: View {
-    @Environment(Tema.self) private var tema
+/// Satu pil tarikh: ikon palet, teks penuh dan teks pendek (bulan pendek), label untuk pembaca skrin.
+private struct ItemTarikh: Identifiable {
     let ikon: String
     let i: Int
     let label: String
-    let nilai: String
+    let penuh: String
+    let pendek: String
+    var id: String { label }
+}
+
+private struct LebarTeks: PreferenceKey {
+    static var defaultValue: [String: CGFloat] = [:]
+    static func reduce(value: inout [String: CGFloat], nextValue: () -> [String: CGFloat]) {
+        value.merge(nextValue()) { $1 }
+    }
+}
+
+/**
+ * Tarikh Masihi dan Hijri: dua pil separuh lebar (jarak 12). Baris memilih bentuk pertama yang muat
+ * untuk KEDUA-DUA pil supaya sentiasa sama: 0 penuh + ikon, 1 bulan pendek + ikon, 2 tanpa ikon,
+ * 3 tanpa ikon 13pt; "..." hanya jika semua itu pun tidak muat. Lebar teks diukur, bukan diteka.
+ * Pembaca skrin sentiasa mendengar tarikh penuh.
+ */
+private struct BarisTarikh: View {
+    let hari: WaktuHari
+    @State private var lebarBaris: CGFloat = 0
+    @State private var lebarTeks: [String: CGFloat] = [:]
+
+    private static let jarak: CGFloat = 12
 
     var body: some View {
-        HStack(spacing: 6) {
-            CipIkon(ikon, warna: Palet.w[i], lembut: Palet.lembut[i], saiz: 24, saizIkon: 14)
-            Text(nilai).font(Fon.jakarta(14, 500)).lineLimit(1).minimumScaleFactor(0.8)
+        let (masihi, masihiPendek, hijri) = teksTarikh(hari)
+        let item = [
+            ItemTarikh(ikon: "calendar", i: 5, label: T.teks("label_masihi"), penuh: masihi, pendek: masihiPendek),
+            ItemTarikh(ikon: "moon.stars", i: 0, label: T.teks("label_hijri"), penuh: hijri, pendek: hijri),
+        ]
+        let lajur = max(0, (lebarBaris - Self.jarak) / 2)
+        let tahap = item.map { langkah($0, lajur: lajur) }.max() ?? 0
+        HStack(spacing: Self.jarak) {
+            ForEach(item) { PilTarikh(item: $0, tahap: tahap) }
         }
-        .padding(.leading, 6)
+        .frame(maxWidth: .infinity)
+        .background(GeometryReader { g in
+            Color.clear.onAppear { lebarBaris = g.size.width }
+                .onChange(of: g.size.width) { _, w in lebarBaris = w }
+        })
+        // Pengukur tersembunyi: lebar semula jadi setiap teks pada fon pil.
+        .background {
+            VStack(alignment: .leading) {
+                ForEach(item) { it in
+                    ukur(it.penuh, kunci: it.label + "|penuh")
+                    ukur(it.pendek, kunci: it.label + "|pendek")
+                }
+            }
+            .hidden().accessibilityHidden(true)
+        }
+        .onPreferenceChange(LebarTeks.self) { lebarTeks = $0 }
+    }
+
+    private func ukur(_ teks: String, kunci: String) -> some View {
+        Text(teks).font(Fon.jakarta(14, 500)).fixedSize()
+            .background(GeometryReader { g in Color.clear.preference(key: LebarTeks.self, value: [kunci: g.size.width]) })
+    }
+
+    /// Langkah (0 hingga 3) yang diperlukan satu pil. Sebelum diukur: 0.
+    private func langkah(_ it: ItemTarikh, lajur: CGFloat) -> Int {
+        guard lajur > 0, let wPenuh = lebarTeks[it.label + "|penuh"], let wPendek = lebarTeks[it.label + "|pendek"] else { return 0 }
+        // Dengan ikon: pad 6 + 12, ikon 24, jarak 6 (48). Tanpa ikon: pad 12 + 12 (24).
+        if wPenuh <= lajur - 48 { return 0 }
+        if wPendek <= lajur - 48 { return 1 }
+        return wPendek <= lajur - 24 ? 2 : 3
+    }
+}
+
+private struct PilTarikh: View {
+    @Environment(Tema.self) private var tema
+    let item: ItemTarikh
+    let tahap: Int
+
+    var body: some View {
+        let ikon = tahap < 2
+        HStack(spacing: 6) {
+            if ikon {
+                CipIkon(item.ikon, warna: Palet.w[item.i], lembut: Palet.lembut[item.i], saiz: 24, saizIkon: 14)
+            }
+            Text(tahap == 0 ? item.penuh : item.pendek)
+                .font(Fon.jakarta(tahap == 3 ? 13 : 14, 500))
+                .lineLimit(1).truncationMode(.tail)
+        }
+        .padding(.leading, ikon ? 6 : 12)
         .padding(.trailing, 12)
         .padding(.vertical, 6)
+        .frame(maxWidth: .infinity)
         .background(tema.surfaceContainer, in: Capsule())
         .bayangKad()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label): \(nilai)")
+        .accessibilityLabel("\(item.label): \(item.penuh)")
     }
 }
 
@@ -956,7 +991,7 @@ private struct StatusHariIni: View {
                         BarisStatus(label: T.teks("status_zikir"), ikon: "sparkles", kanan: "\(s.zikirSiap.count)/\(SLOT.count)") {
                             HStack(spacing: 6) {
                                 ForEach(SLOT, id: \.self) { sl in
-                                    Capsule().fill(s.zikirSiap.contains(sl) ? tema.primary : tema.surfaceVariant).frame(height: 6)
+                                    Capsule().fill(s.zikirSiap.contains(sl) ? tema.primary : tema.onSurface.opacity(0.1)).frame(height: 8)
                                 }
                             }
                         }
@@ -1035,15 +1070,15 @@ private struct BarisStatus<Isi: View>: View {
 
     var body: some View {
         if !pertama {
-            Rectangle().fill(tema.warnaPembahagi).frame(height: 1).padding(.vertical, 14)
+            Rectangle().fill(tema.warnaPembahagi).frame(height: 1).padding(.vertical, 16)
         }
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 0) {
                 if let ikon {
                     Image(systemName: ikon).font(.system(size: 14)).foregroundStyle(tema.onSurfaceVariant)
                         .frame(width: 16).padding(.trailing, 8)
                 }
-                Text(label).font(Fon.jakarta(14, 600))
+                Text(label).font(Fon.jakarta(16, 600))
                 Spacer(minLength: 8)
                 if kananSiap {
                     Image(systemName: "checkmark").font(.system(size: 12, weight: .bold))

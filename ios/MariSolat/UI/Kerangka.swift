@@ -184,8 +184,7 @@ struct Kerangka: View {
         switch k {
         case .hariIni:
             HariIniSkrin(semula: hariIniSemula, onBukaJejak: { tab = .jejak },
-                         onBukaTetapan: { halamanLagi = .tetapan; tab = .lagi },
-                         onTost: { tostHariIni = Tost($0) })
+                         onBukaTetapan: { halamanLagi = .tetapan; tab = .lagi })
                 .tost($tostHariIni)
         case .jejak: JejakSkrin(onBukaQada: { tab = .qada })
         case .qada: QadaSkrin(keAtas: qadaSemula)

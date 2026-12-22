@@ -137,7 +137,7 @@ struct KiblatSkrin: View {
                     }
                 }
             case .ada(let lat, let lng):
-                KandunganKiblat(bearing: bearingKiblat(lat: lat, lng: lng), kompas: kompas)
+                KandunganKiblat(bearing: bearingKiblat(lat: lat, lng: lng), kompas: kompas, lat: lat, lng: lng)
             }
         }
         .onAppear { kelihatan = true; model.disambung(); kompas.mula() }
@@ -178,6 +178,9 @@ private struct KandunganKiblat: View {
     @Environment(\.colorScheme) private var skema
     let bearing: Double
     let kompas: Kompas
+    let lat: Double
+    let lng: Double
+    @State private var masjid = CariMasjid()
 
     var body: some View {
         let heading = kompas.tersedia ? kompas.heading : nil
@@ -229,6 +232,15 @@ private struct KandunganKiblat: View {
             Jubin(nilai: T.teks(status), label: T.teks("kiblat_kompas"), i: 1, angka: false, hadap: false)
         }
         .fixedSize(horizontal: false, vertical: true) // tiga jubin sama tinggi
+
+        // Cari masjid di sini, bukan di Hari ini: halaman ini menjawab "di mana", lokasi sudah ada,
+        // jadi peta dibuka terus tanpa meminta kebenaran lagi.
+        Kad(padding: 8) {
+            BarisLagi(ikon: "mappin.and.ellipse", i: 1, tajuk: T.teks("lagi_cari_masjid"), web: true,
+                      petunjuk: T.teks("lagi_buka_peta")) {
+                masjid.buka(CLLocationCoordinate2D(latitude: lat, longitude: lng))
+            }
+        }
 
         Kad {
             CipIkon("globe", i: 5)
