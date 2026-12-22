@@ -1021,8 +1021,8 @@ private fun StatusHariIni(s: StatusIbadah, hari: WaktuHari, kini: Instant, bahas
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         SLOT.forEach { sl ->
                             Box(
-                                Modifier.weight(1f).height(6.dp).clip(CircleShape).background(
-                                    if (sl in s.zikirSiap) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                Modifier.weight(1f).height(8.dp).clip(CircleShape).background(
+                                    if (sl in s.zikirSiap) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
                                 ),
                             )
                         }
@@ -1073,15 +1073,15 @@ private fun BarisStatus(
     isi: @Composable () -> Unit,
 ) {
     if (!pertama) {
-        Box(Modifier.fillMaxWidth().padding(vertical = 14.dp).height(1.dp).background(app.marisolat.ui.warnaPembahagi()))
+        Box(Modifier.fillMaxWidth().padding(vertical = 16.dp).height(1.dp).background(app.marisolat.ui.warnaPembahagi()))
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             if (ikon != null) {
                 Icon(ikon, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(8.dp))
             }
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
             if (kananSiap) {
                 Icon(Icons.Filled.Check, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(4.dp))
