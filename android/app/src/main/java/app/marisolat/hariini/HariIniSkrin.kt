@@ -413,8 +413,8 @@ private fun RangkaMuat(status: Boolean?) {
 /** Rangka Status hari ini (web: app/page.tsx, bahagian "Status hari ini" dalam rangka). */
 @Composable
 private fun RangkaStatus(logMasuk: Boolean, rangka: Color) {
-    val garis = @Composable { lebar: androidx.compose.ui.unit.Dp ->
-        Box(Modifier.size(lebar, 14.dp).clip(CircleShape).background(rangka))
+    val garis = @Composable { lebar: androidx.compose.ui.unit.Dp, tinggi: androidx.compose.ui.unit.Dp ->
+        Box(Modifier.size(lebar, tinggi).clip(CircleShape).background(rangka))
     }
     Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -425,21 +425,21 @@ private fun RangkaStatus(logMasuk: Boolean, rangka: Color) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Kad(Modifier.fillMaxWidth()) {
                     // Solat: label, x/5 dan lima lencana.
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(48.dp); garis(28.dp) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(48.dp, 16.dp); garis(28.dp, 14.dp) }
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         repeat(5) { Box(Modifier.weight(1f).height(22.dp).clip(CircleShape).background(rangka)) }
                     }
                     Box(Modifier.fillMaxWidth().padding(vertical = 14.dp).height(1.dp).background(app.marisolat.ui.warnaPembahagi()))
                     // Zikir: label, x/5 dan lima bar.
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(128.dp); garis(28.dp) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(128.dp, 16.dp); garis(28.dp, 14.dp) }
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         repeat(5) { Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(rangka)) }
                     }
                     Box(Modifier.fillMaxWidth().padding(vertical = 14.dp).height(1.dp).background(app.marisolat.ui.warnaPembahagi()))
                     // Al-Quran: label dan bacaan.
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(64.dp); garis(80.dp) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(64.dp, 16.dp); garis(80.dp, 14.dp) }
                 }
-                garis(176.dp)
+                garis(176.dp, 14.dp)
             }
         } else {
             Kad(Modifier.fillMaxWidth()) {
