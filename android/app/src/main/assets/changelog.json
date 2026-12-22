@@ -16,7 +16,9 @@
           "Mesej lokasi lebih jelas apabila kebenaran tidak diberi atau zon tidak ditemui",
           "Peringatan menunjukkan butang Cuba lagi jika gagal dimuat",
           "Butang akaun kini menunjukkan huruf pertama nama anda",
-          "Qada Solat: butang lain dijeda seketika semasa menyimpan"
+          "Qada Solat: butang lain dijeda seketika semasa menyimpan",
+          "Notis dasar privasi kini hanya untuk akaun yang log masuk, dan sekali ditutup ia tidak muncul lagi pada peranti lain",
+          "Jejak Ibadah: setiap waktu solat kini dengan warnanya sendiri"
         ],
         "en": [
           "The bottom bar on phones is now Today, Tracker, Qada, Qibla and More",
@@ -26,7 +28,9 @@
           "Clearer location messages when permission is not given or no zone is found",
           "Reminders show a Try again button if they fail to load",
           "The account button now shows the first letter of your name",
-          "Qada Prayers: other buttons pause briefly while saving"
+          "Qada Prayers: other buttons pause briefly while saving",
+          "The privacy policy notice is now only for signed-in accounts, and once dismissed it will not show again on your other devices",
+          "Ibadah Tracker: each prayer now has its own colour"
         ]
       }
     },
