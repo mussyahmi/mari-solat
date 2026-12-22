@@ -19,14 +19,18 @@ private data class ZonTerdekat(
     val district: String,
 )
 
+/** Lokasi dibaca dengan baik tetapi tiada zon waktu solat untuknya (API menjawab 404, cth. di luar Malaysia). */
+class TiadaZonException : IOException("Tiada zon untuk lokasi ini")
+
 class ApiSolat(
     private val http: OkHttpClient,
     private val asas: String = "https://api.waktusolat.app",
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
-    private suspend fun ambil(path: String): String = withContext(Dispatchers.IO) {
+    private suspend fun ambil(path: String, tiadaZon404: Boolean = false): String = withContext(Dispatchers.IO) {
         http.newCall(Request.Builder().url(asas + path).build()).execute().use { r ->
+            if (tiadaZon404 && r.code == 404) throw TiadaZonException()
             if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
             r.body.string()
         }
@@ -39,7 +43,7 @@ class ApiSolat(
         json.decodeFromString(ListSerializer(Zon.serializer()), ambil("/zones"))
 
     suspend fun zonTerdekat(lat: Double, lng: Double): Zon {
-        val z = json.decodeFromString(ZonTerdekat.serializer(), ambil("/zones/$lat/$lng"))
+        val z = json.decodeFromString(ZonTerdekat.serializer(), ambil("/zones/$lat/$lng", tiadaZon404 = true))
         return Zon(z.zone, z.state, z.district)
     }
 }

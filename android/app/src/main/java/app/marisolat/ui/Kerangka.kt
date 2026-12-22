@@ -641,7 +641,7 @@ private fun KandunganKepala(
         IconButton(onClick = onAkaun) {
             val huruf = (u?.displayName ?: u?.email)?.trim()?.firstOrNull()?.uppercaseChar()
             if (u != null && huruf != null) {
-                val labelAkaun = stringResource(R.string.kepala_akaun)
+                val labelAkaun = stringResource(R.string.akaun_anda)
                 Box(
                     Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
                         .semantics(mergeDescendants = true) { contentDescription = labelAkaun },
@@ -656,7 +656,7 @@ private fun KandunganKepala(
             } else {
                 Icon(
                     Icons.Outlined.Person,
-                    contentDescription = stringResource(R.string.kepala_akaun),
+                    contentDescription = stringResource(R.string.kepala_masuk),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }

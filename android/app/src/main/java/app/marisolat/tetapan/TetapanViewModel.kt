@@ -9,7 +9,8 @@ import androidx.lifecycle.viewModelScope
 import app.marisolat.AppContainer
 import app.marisolat.akaun.padamAkaun
 import app.marisolat.lokasi.KerjaLokasi
-import app.marisolat.lokasi.zonDikesan
+import app.marisolat.lokasi.HasilZon
+import app.marisolat.lokasi.kesanZon
 import app.marisolat.solat.MYT
 import app.marisolat.solat.Waktu
 import app.marisolat.solat.Zon
@@ -53,6 +54,8 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
 
     private val _mengesan = MutableStateFlow(false)
     val mengesan: StateFlow<Boolean> = _mengesan.asStateFlow()
+    private val _kesanTiadaZon = MutableStateFlow(false)
+    val kesanTiadaZon: StateFlow<Boolean> = _kesanTiadaZon.asStateFlow()
     private val _kesanGagal = MutableStateFlow(false)
     val kesanGagal: StateFlow<Boolean> = _kesanGagal.asStateFlow()
     private val _padam = MutableStateFlow(PadamKeadaan.SEDIA)
@@ -122,6 +125,7 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
 
     fun pilihZon(z: Zon) {
         _kesanGagal.value = false
+        _kesanTiadaZon.value = false
         simpanZon(z, manual = true) { pilihManual(it, z) }
     }
 
@@ -129,12 +133,14 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
     fun kesan(konteks: Context) {
         val k = konteks.applicationContext
         _kesanGagal.value = false
+        _kesanTiadaZon.value = false
         _mengesan.value = true
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val z = zonDikesan(k, c.api)
+                val hasil = kesanZon(k, c.api)
+                val z = (hasil as? HasilZon.Ada)?.zon
                 if (kesanSemula(c.tetapan.aliran.first(), z) == null) {
-                    _kesanGagal.value = true
+                    if (hasil is HasilZon.TiadaZon) _kesanTiadaZon.value = true else _kesanGagal.value = true
                 } else {
                     simpanZon(z!!, manual = false) { kesanSemula(it, z) ?: it }
                 }
@@ -144,7 +150,7 @@ class TetapanViewModel(private val c: AppContainer) : ViewModel() {
         }
     }
 
-    fun izinLokasiDitolak() { _kesanGagal.value = true }
+    fun izinLokasiDitolak() { _kesanTiadaZon.value = false; _kesanGagal.value = true }
 
     fun logMasuk(activity: Activity) {
         _logMasukGagal.value = false

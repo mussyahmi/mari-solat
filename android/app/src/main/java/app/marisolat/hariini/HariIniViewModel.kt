@@ -76,7 +76,7 @@ data class StatusIbadah(
     val quranPenanda: Penanda?,
 )
 
-enum class RalatLokasi { DITOLAK, GAGAL }
+enum class RalatLokasi { DITOLAK, GAGAL, TIADA_ZON }
 
 class HariIniViewModel(private val c: AppContainer) : ViewModel() {
     val tetapan = c.tetapan.aliran
@@ -159,11 +159,12 @@ class HariIniViewModel(private val c: AppContainer) : ViewModel() {
                 _ralatLokasi.value = null
                 _mengesan.value = true
                 try {
-                    val z = zonDikesan(k)
+                    val hasil = app.marisolat.lokasi.kesanZon(k, c.api)
+                    val z = (hasil as? app.marisolat.lokasi.HasilZon.Ada)?.zon
                     val sedia = c.tetapan.aliran.first()
                     if (kesanSemula(sedia, z) == null) {
                         // Gagal: zon dan bendera manual kekal.
-                        _ralatLokasi.value = RalatLokasi.GAGAL
+                        _ralatLokasi.value = if (hasil is app.marisolat.lokasi.HasilZon.TiadaZon) RalatLokasi.TIADA_ZON else RalatLokasi.GAGAL
                     } else {
                         c.tetapan.ubah { kesanSemula(it, z) ?: it }
                         c.storWaktu.segarkan(z!!.jakimCode, LocalDate.now(MYT))

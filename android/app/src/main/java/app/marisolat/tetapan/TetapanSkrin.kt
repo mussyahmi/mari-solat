@@ -159,6 +159,7 @@ fun TetapanSkrin(t: Tetapan, onKembali: () -> Unit, onZonBaru: (String) -> Unit,
     val pengguna by vm.akaun.pengguna.collectAsState()
     val mengesan by vm.mengesan.collectAsState()
     val kesanGagal by vm.kesanGagal.collectAsState()
+    val kesanTiadaZon by vm.kesanTiadaZon.collectAsState()
     val padam by vm.padam.collectAsState()
     val logMasukGagal by vm.logMasukGagal.collectAsState()
     var dialogZon by remember { mutableStateOf(false) }
@@ -217,7 +218,9 @@ fun TetapanSkrin(t: Tetapan, onKembali: () -> Unit, onZonBaru: (String) -> Unit,
                             .padding(horizontal = 12.dp, vertical = 4.dp),
                     )
                 }
-                if (kesanGagal) {
+                if (kesanTiadaZon) {
+                    Text(stringResource(R.string.zon_tiada_dijumpai), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                } else if (kesanGagal) {
                     Text(stringResource(R.string.tetapan_kesan_gagal), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 }
             }
