@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { ExternalLinkIcon, MapPinnedIcon } from 'lucide-react';
 import { toast } from 'sonner';
+import BarisLagi from '@/components/BarisLagi';
 import { RALAT_LOKASI } from '@/lib/lokasi';
 import { useTeks } from '@/components/BahasaProvider';
 
@@ -20,7 +21,7 @@ const TEKS = { ms, en };
  * Membuka carian masjid berdekatan dalam Google Maps.
  * Kedudukan disimpan supaya klik kedua tidak meminta lokasi sekali lagi.
  */
-export default function CariMasjid() {
+export default function CariMasjid({ baris }: { baris?: boolean } = {}) {
   const kedudukan = useRef<{ lat: number; lng: number } | null>(null);
   const t = useTeks(TEKS);
 
@@ -47,6 +48,8 @@ export default function CariMasjid() {
       { enableHighAccuracy: true, timeout: 10000 }
     );
   };
+
+  if (baris) return <BarisLagi Ikon={MapPinnedIcon} w={1} label={t.cari} hujung="luar" onClick={kendali} />;
 
   return (
     <button

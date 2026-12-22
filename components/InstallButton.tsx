@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { DownloadIcon, ShareIcon, SquarePlusIcon } from 'lucide-react';
 import { palet } from '@/lib/aksen';
 import { cn } from '@/lib/utils';
+import BarisLagi from '@/components/BarisLagi';
 import { useTeks } from '@/components/BahasaProvider';
 import type { Kamus } from '@/lib/bahasa';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -52,7 +53,7 @@ const en: typeof ms = {
 };
 const TEKS = { ms, en };
 
-export default function InstallButton() {
+export default function InstallButton({ baris }: { baris?: boolean } = {}) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isIos, setIsIos] = useState(false);
   const [showIosDialog, setShowIosDialog] = useState(false);
@@ -111,6 +112,9 @@ export default function InstallButton() {
 
   return (
     <>
+      {baris ? (
+        <BarisLagi Ikon={DownloadIcon} w={0} label={t.pasang} onClick={install} />
+      ) : (
       <button
         onClick={install}
         className="flex items-center gap-2.5 rounded-2xl text-left text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -120,6 +124,7 @@ export default function InstallButton() {
         </span>
         {t.pasang}
       </button>
+      )}
 
       <Dialog open={showIosDialog} onOpenChange={setShowIosDialog}>
         <DialogContent className="max-w-sm">

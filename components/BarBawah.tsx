@@ -8,10 +8,6 @@ import { isActivePath } from '@/lib/nav';
 import { cn } from '@/lib/utils';
 import { bolehKanta, KANTA_PX, petaKanta } from '@/lib/kaca';
 
-export const PERISTIWA_BUKA_MENU = 'msolat-buka-menu';
-/** Dihantar oleh Header apabila laci dibuka/ditutup (detail: boolean), untuk aria-expanded. */
-export const PERISTIWA_KEADAAN_MENU = 'msolat-keadaan-menu';
-
 /** id bekas kandungan yang menatal (dalam AppShell). */
 export const ID_KANDUNGAN = 'kandungan-utama';
 
@@ -104,12 +100,12 @@ const BAWAH = 'max(1.25rem, calc(env(safe-area-inset-bottom) + 0.25rem))';
 export default function BarBawah() {
   const pathname = usePathname();
   const t = useTeks(TEKS);
+  // Lagi aktif pada /lagi dan pada setiap halaman yang dicapai daripadanya (bukan salah satu tab).
   const lagiAktif = !TAB.some(tab => isActivePath(pathname, tab.href));
   const indeksAktif = lagiAktif ? INDEKS_LAGI : TAB.findIndex(tab => isActivePath(pathname, tab.href));
 
   const idPenapis = `kaca-${useId().replace(/:/g, '')}`;
   const [kanta, setKanta] = useState<{ url: string; w: number; h: number } | null>(null);
-  const [laciBuka, setLaciBuka] = useState(false);
   const [kurangGerak, setKurangGerak] = useState(false);
 
   // Pil meregang hanya apabila tab benar-benar bertukar (bukan pada muat pertama).
@@ -127,13 +123,6 @@ export default function BarBawah() {
     segerak();
     mq.addEventListener('change', segerak);
     return () => mq.removeEventListener('change', segerak);
-  }, []);
-
-  // aria-expanded pada tab "Lagi" mengikut laci di Header.
-  useEffect(() => {
-    const ikut = (e: Event) => setLaciBuka(!!(e as CustomEvent<boolean>).detail);
-    window.addEventListener(PERISTIWA_KEADAAN_MENU, ikut);
-    return () => window.removeEventListener(PERISTIWA_KEADAAN_MENU, ikut);
   }, []);
 
   // Peta kanta dibina mengikut saiz bar. Dibina semula apabila lebar tetingkap berubah
@@ -241,15 +230,14 @@ export default function BarBawah() {
               <Isi Ikon={Ikon} label={t[kunci]} aktif={i === indeksAktif} />
             </Link>
           ))}
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-expanded={laciBuka}
-            onClick={() => window.dispatchEvent(new Event(PERISTIWA_BUKA_MENU))}
+          {/* Seperti aplikasi: Lagi ialah halaman penuh (/lagi), bukan laci. */}
+          <Link
+            href="/lagi"
+            aria-current={lagiAktif ? 'page' : undefined}
             className="relative z-10 min-w-0 flex-1 rounded-full"
           >
             <Isi Ikon={IkonLagi} label={t.lagi} aktif={lagiAktif} />
-          </button>
+          </Link>
         </div>
       </nav>
     </>

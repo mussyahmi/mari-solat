@@ -17,7 +17,7 @@ import { useBahasa } from '@/components/BahasaProvider';
  * lib/nav.ts, kerana ia hal paparan laci sahaja. Warna digilirkan supaya
  * pautan bersebelahan tidak sama.
  */
-const IKON: Record<string, { ikon: LucideIcon; w: number }> = {
+export const IKON: Record<string, { ikon: LucideIcon; w: number }> = {
   '/': { ikon: ClockIcon, w: 2 },
   '/kategori-solat': { ikon: LayersIcon, w: 0 },
   '/satu-pertiga-malam': { ikon: MoonStarIcon, w: 5 },

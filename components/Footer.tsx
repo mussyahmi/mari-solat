@@ -10,6 +10,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import BarisLagi from "@/components/BarisLagi";
 import { useTeks } from "@/components/BahasaProvider";
 
 /**
@@ -72,7 +73,8 @@ const senaraiKodQr = (t: typeof ms): KodQr[] => [
   },
 ];
 
-export default function Footer() {
+/** `baris`: halaman Lagi: hanya baris Belanja kopi (maklum balas dipaparkan oleh halaman itu). */
+export default function Footer({ baris }: { baris?: boolean } = {}) {
   const [bukaSokongan, setBukaSokongan] = useState(false);
   const [indeks, setIndeks] = useState(0);
   const t = useTeks(TEKS);
@@ -82,7 +84,7 @@ export default function Footer() {
 
   return (
     <>
-      <a
+      {!baris && <a
         href="https://insigh.to/b/marisolat"
         target="_blank"
         rel="noopener noreferrer"
@@ -93,7 +95,10 @@ export default function Footer() {
         </span>
         {t.maklumBalas}
         <ExternalLinkIcon className="size-3.5" />
-      </a>
+      </a>}
+      {baris ? (
+        <BarisLagi Ikon={CoffeeIcon} w={4} label={t.belanjaKopi} onClick={() => setBukaSokongan(true)} />
+      ) : (
       <button
         onClick={() => setBukaSokongan(true)}
         className="flex items-center gap-2.5 rounded-2xl text-left text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -103,6 +108,7 @@ export default function Footer() {
         </span>
         {t.belanjaKopi}
       </button>
+      )}
 
       <Dialog open={bukaSokongan} onOpenChange={setBukaSokongan}>
         <DialogContent className="max-w-sm sm:!max-w-2xl">
