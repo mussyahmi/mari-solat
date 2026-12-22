@@ -98,6 +98,7 @@ struct LagiSkrin: View {
     @State private var dariTetapan = false
     @State private var masjid = CariMasjid()
     @State private var tost: Tost?
+    @State private var maklumBalas = false
     @Environment(TatalBasuh.self) private var tatalBasuh: TatalBasuh?
 
     var body: some View {
@@ -198,6 +199,7 @@ struct LagiSkrin: View {
             kaki
         }
         .tost($tost, saat: 5)
+        .dialogMaklumBalas($maklumBalas)
     }
 
     @ViewBuilder private func baris(_ item: ItemLagi) -> some View {
@@ -222,7 +224,7 @@ struct LagiSkrin: View {
                 .disabled(masjid.mencari)
                 BarisLagi(ikon: "message", i: 5, tajuk: T.teks("lagi_maklum_balas"), web: true,
                           petunjuk: T.teks("lagi_buka_pelayar")) {
-                    if let url = URL(string: "https://insigh.to/b/marisolat") { bukaPautan(url) }
+                    maklumBalas = true
                 }
             }
         }

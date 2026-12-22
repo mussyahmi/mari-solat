@@ -49,6 +49,7 @@ struct LembaranAkaun: View {
     @Environment(Tema.self) private var tema
     @Environment(ProfilAkaun.self) private var profil
     @Environment(\.colorScheme) private var skema
+    @State private var maklumBalas = false
     let onQada: () -> Void
     let onTetapan: () -> Void
     let onApaBaru: () -> Void
@@ -76,7 +77,7 @@ struct LembaranAkaun: View {
                     BarisLagi(ikon: "gift", i: 3, tajuk: T.teks("lagi_apa_baru"), web: false, aksi: onApaBaru)
                     BarisLagi(ikon: "message", i: 5, tajuk: T.teks("lagi_maklum_balas"), web: true,
                               petunjuk: T.teks("lagi_buka_pelayar")) {
-                        if let url = URL(string: "https://insigh.to/b/marisolat") { bukaPautan(url) }
+                        maklumBalas = true
                     }
                 }
                 .padding(4)
@@ -90,6 +91,7 @@ struct LembaranAkaun: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(tema.surface)
+        .dialogMaklumBalas($maklumBalas)
         .presentationDetents([.height(500), .large])
         .presentationDragIndicator(.visible)
     }

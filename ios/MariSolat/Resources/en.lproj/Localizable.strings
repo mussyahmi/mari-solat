@@ -359,7 +359,7 @@
 "lagi_apa_baru" = "What's new";
 "lagi_cari_masjid" = "Find nearby mosques";
 "lagi_masjid_gagal" = "Your location couldn't be read. Couldn't search for nearby mosques.";
-"lagi_maklum_balas" = "Send feedback";
+"lagi_maklum_balas" = "Give feedback";
 "lagi_buka_laman" = "Opens on the website";
 "lagi_buka_peta" = "Opens in Google Maps";
 "lagi_buka_pelayar" = "Opens in the browser";
@@ -616,3 +616,7 @@
 
 "akaun_mod_cerah" = "Light mode";
 "akaun_mod_gelap" = "Dark mode";
+
+"maklum_tajuk" = "Give feedback";
+"maklum_isi" = "Help us improve MariSolat. Share your thoughts, report issues, or suggest new features on our feedback board.";
+"maklum_buka" = "Open feedback board";
