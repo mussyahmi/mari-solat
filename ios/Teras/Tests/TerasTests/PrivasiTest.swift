@@ -3,7 +3,7 @@ import XCTest
 
 final class PrivasiTest: XCTestCase {
     private let lama = Date(timeIntervalSince1970: 1_700_000_000) // Nov 2023
-    private let baharu = Date(timeIntervalSince1970: 1_790_000_000) // selepas 3 Dis 2026
+    private let baharu = Date(timeIntervalSince1970: 1_800_000_000) // Jan 2027, selepas 3 Dis 2026
 
     func testBelumLogMasukTidakPernahTunjuk() {
         XCTAssertEqual(keputusanPrivasi(masuk: false, akaun: nil, peranti: nil, dicipta: lama), .sembunyi)
