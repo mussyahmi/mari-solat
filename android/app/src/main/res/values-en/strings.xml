@@ -167,7 +167,7 @@
         <item quantity="other">%1$d minutes</item>
     </plurals>
     <string name="akaun_anda">Your account</string>
-    <string name="kepala_masuk">Sign in</string>
+    <string name="kepala_masuk">Menu</string>
     <string name="hari_memuat">Loading prayer times…</string>
     <string name="tetapan_lede">Your zone sets every prayer time shown in this app.</string>
     <string name="tetapan_zon_anda">Your zone</string>
@@ -377,7 +377,6 @@
     <string name="lagi_kump_waktu">Times</string>
     <string name="lagi_kump_amalan">Practices</string>
     <string name="lagi_kump_ilmu">Prayer Knowledge</string>
-    <string name="lagi_kump_lain">Other</string>
     <string name="lagi_kategori">Time Categories</string>
     <string name="lagi_sepertiga">Last Third of the Night</string>
     <string name="lagi_peringatan">Reminders</string>
@@ -593,4 +592,6 @@
     <string name="maklum_tajuk">Give feedback</string>
     <string name="maklum_isi">Help us improve MariSolat. Share your thoughts, report issues, or suggest new features on our feedback board.</string>
     <string name="maklum_buka">Open feedback board</string>
+    <string name="akaun_masuk_google">Sign in with Google</string>
+    <string name="akaun_masuk_huraian">Keep your tracker and qada saved</string>
 </resources>

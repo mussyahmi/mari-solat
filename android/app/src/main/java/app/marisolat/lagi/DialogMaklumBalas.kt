@@ -1,6 +1,10 @@
 package app.marisolat.lagi
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -17,32 +21,36 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.marisolat.R
-import app.marisolat.ui.AlertKaca
+import app.marisolat.ui.DialogKaca
 import app.marisolat.ui.bukaPautan
 
 /** Popup Beri maklum balas seperti KiraPoket: penerangan dahulu, kemudian papan maklum balas di pelayar. */
 @Composable
 fun DialogMaklumBalas(onTutup: () -> Unit) {
     val konteks = LocalContext.current
-    AlertKaca(
-        onTutup = onTutup,
-        tajuk = { Text(stringResource(R.string.maklum_tajuk)) },
-        isi = { Text(stringResource(R.string.maklum_isi)) },
-        sahkan = {
-            Button(
-                onClick = { onTutup(); bukaPautan(konteks, URL_MAKLUM_BALAS) },
-                shape = CircleShape,
-            ) {
-                Text(stringResource(R.string.maklum_buka))
-                Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.padding(start = 8.dp).size(16.dp))
-            }
-        },
-        batal = {
-            OutlinedButton(
-                onClick = onTutup,
-                shape = CircleShape,
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            ) { Text(stringResource(R.string.tetapan_batal)) }
-        },
-    )
+    DialogKaca(onTutup, Modifier.fillMaxWidth()) {
+        ProvideTextStyle(MaterialTheme.typography.headlineSmall) { Text(stringResource(R.string.maklum_tajuk)) }
+        Spacer(Modifier.height(16.dp))
+        Text(
+            stringResource(R.string.maklum_isi),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(24.dp))
+        Button(
+            onClick = { onTutup(); bukaPautan(konteks, URL_MAKLUM_BALAS) },
+            modifier = Modifier.fillMaxWidth(),
+            shape = CircleShape,
+        ) {
+            Text(stringResource(R.string.maklum_buka))
+            Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.padding(start = 8.dp).size(16.dp))
+        }
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = onTutup,
+            modifier = Modifier.fillMaxWidth(),
+            shape = CircleShape,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+        ) { Text(stringResource(R.string.tetapan_batal)) }
+    }
 }

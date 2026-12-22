@@ -172,7 +172,7 @@
         <item quantity="other">%1$d minit</item>
     </plurals>
     <string name="akaun_anda">Akaun anda</string>
-    <string name="kepala_masuk">Log masuk</string>
+    <string name="kepala_masuk">Menu</string>
     <string name="hari_memuat">Memuatkan waktu solat…</string>
     <string name="tetapan_lede">Zon menentukan setiap waktu yang dipaparkan dalam aplikasi ini.</string>
     <string name="tetapan_zon_anda">Zon anda</string>
@@ -383,7 +383,6 @@
     <string name="lagi_kump_waktu">Waktu</string>
     <string name="lagi_kump_amalan">Amalan</string>
     <string name="lagi_kump_ilmu">Ilmu Solat</string>
-    <string name="lagi_kump_lain">Lain-lain</string>
     <string name="lagi_kategori">Kategori Waktu</string>
     <string name="lagi_sepertiga">Satu Pertiga Malam</string>
     <string name="lagi_peringatan">Peringatan</string>
@@ -599,4 +598,6 @@
     <string name="maklum_tajuk">Beri maklum balas</string>
     <string name="maklum_isi">Bantu kami memperbaiki MariSolat. Kongsi pendapat anda, laporkan masalah, atau cadangkan ciri baharu di papan maklum balas kami.</string>
     <string name="maklum_buka">Buka papan maklum balas</string>
+    <string name="akaun_masuk_google">Log masuk dengan Google</string>
+    <string name="akaun_masuk_huraian">Simpan jejak ibadah dan qada anda</string>
 </resources>

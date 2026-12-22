@@ -312,6 +312,8 @@ fun HariIniSkrin(
             // Nafas Istighfar dan peringatan hari ini (web: hari ini sahaja): tidak bergantung
             // pada waktu solat, jadi ia dipapar semasa memuat juga, tetapi tidak di atas ralat.
             if (offset == 0 && !(m != null && m.hari == null)) {
+                // Cari masjid berdekatan (web: selepas Status hari ini, sebelum Nafas Istighfar).
+                app.marisolat.lagi.CariMasjid(Modifier.padding(top = 24.dp))
                 // Nafas Istighfar (web: sebelum peringatan, hari ini sahaja).
                 app.marisolat.tasbih.BahagianIstighfar(onBuka = onBukaIstighfar, modifier = Modifier.padding(top = 24.dp))
                 app.marisolat.peringatan.PeringatanHariIni(

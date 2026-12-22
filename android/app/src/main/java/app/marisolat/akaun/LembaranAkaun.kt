@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -52,6 +53,8 @@ import app.marisolat.ui.LembaranKaca
 @Composable
 fun LembaranAkaun(
     st: StorBakiQada,
+    masuk: Boolean,
+    onMasuk: () -> Unit,
     onTutup: () -> Unit,
     onQada: () -> Unit,
     onLogKeluar: () -> Unit,
@@ -63,15 +66,24 @@ fun LembaranAkaun(
     var dialogMaklum by remember { mutableStateOf(false) }
     if (dialogMaklum) DialogMaklumBalas { dialogMaklum = false }
     val baki by st.bakiQada.collectAsState()
-    LaunchedEffect(Unit) { st.muatQada() }
+    LaunchedEffect(masuk) { if (masuk) st.muatQada() }
     LembaranKaca(onTutup = onTutup) { tutup ->
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            BarisAkaun(
-                ikon = Icons.Outlined.History, warna = 2,
-                label = stringResource(R.string.laman_qada),
-                nilai = baki?.let { stringResource(R.string.akaun_baki, it) } ?: stringResource(R.string.akaun_belum_bermula),
-                onKetik = { tutup { onQada() } },
-            )
+            if (masuk) {
+                BarisAkaun(
+                    ikon = Icons.Outlined.History, warna = 2,
+                    label = stringResource(R.string.laman_qada),
+                    nilai = baki?.let { stringResource(R.string.akaun_baki, it) } ?: stringResource(R.string.akaun_belum_bermula),
+                    onKetik = { tutup { onQada() } },
+                )
+            } else {
+                BarisAkaun(
+                    ikon = Icons.Outlined.Person, warna = 2, utama = true,
+                    label = stringResource(R.string.akaun_masuk_google),
+                    nilai = stringResource(R.string.akaun_masuk_huraian),
+                    onKetik = { tutup { onMasuk() } },
+                )
+            }
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)).padding(4.dp),
@@ -91,17 +103,19 @@ fun LembaranAkaun(
                 ) { tutup { onApaBaru() } }
                 BarisLagi(
                     Icons.AutoMirrored.Outlined.Chat, 5, stringResource(R.string.lagi_maklum_balas),
-                    luar = true, petunjuk = stringResource(R.string.lagi_buka_pelayar),
+                    luar = false, petunjuk = null,
                 ) { dialogMaklum = true }
             }
-            OutlinedButton(
-                onClick = { tutup { onLogKeluar() } },
-                modifier = Modifier.fillMaxWidth(),
-                shape = CircleShape,
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            ) {
-                Icon(Icons.AutoMirrored.Outlined.Logout, null, Modifier.size(18.dp))
-                Text(stringResource(R.string.tetapan_log_keluar), Modifier.padding(start = 8.dp))
+            if (masuk) {
+                OutlinedButton(
+                    onClick = { tutup { onLogKeluar() } },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = CircleShape,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                ) {
+                    Icon(Icons.AutoMirrored.Outlined.Logout, null, Modifier.size(18.dp))
+                    Text(stringResource(R.string.tetapan_log_keluar), Modifier.padding(start = 8.dp))
+                }
             }
             Text(
                 "v${BuildConfig.VERSION_NAME}",
@@ -115,7 +129,7 @@ fun LembaranAkaun(
 }
 
 @Composable
-private fun BarisAkaun(ikon: ImageVector, warna: Int, label: String, nilai: String, onKetik: () -> Unit) {
+private fun BarisAkaun(ikon: ImageVector, warna: Int, label: String, nilai: String, onKetik: () -> Unit, utama: Boolean = false) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
@@ -123,7 +137,8 @@ private fun BarisAkaun(ikon: ImageVector, warna: Int, label: String, nilai: Stri
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        CipIkon(ikon, warna)
+        if (utama) CipIkon(ikon, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer)
+        else CipIkon(ikon, warna)
         Column(Modifier.weight(1f)) {
             Text(label, fontWeight = FontWeight.SemiBold)
             Text(

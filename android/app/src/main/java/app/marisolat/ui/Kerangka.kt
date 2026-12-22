@@ -273,6 +273,22 @@ fun Kerangka() {
         val pengguna by bekas.akaun.pengguna.collectAsState()
         var lembaranAkaun by remember { mutableStateOf(false) }
         val gagalMasuk = stringResource(R.string.tetapan_log_masuk_gagal)
+        val aktivitiMasuk = androidx.activity.compose.LocalActivity.current
+        val masukGoogle: () -> Unit = {
+            aktivitiMasuk?.let { a ->
+                skop.launch {
+                    try {
+                        bekas.akaun.masukGoogle(a)
+                    } catch (e: GetCredentialCancellationException) {
+                        // Dibatalkan pengguna: tiada mesej.
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        snack.showSnackbar(gagalMasuk)
+                    }
+                }
+            }
+        }
         val basuh = warnaBasuh(fasa, LocalRona.current, LocalGelap.current)
         val latarKaca = rememberLatarKaca()
         val laluanSemasa = sekarang?.destination?.route
@@ -348,7 +364,6 @@ fun Kerangka() {
                             skrin(Tab.KIBLAT) { KiblatSkrin(t.bahasa) }
                             skrin(Tab.LAGI) {
                                 LagiSkrin(
-                                    onTetapan = { nav.navigate(LALUAN_TETAPAN) { launchSingleTop = true } },
                                     onPeringatan = { nav.navigate(LALUAN_PERINGATAN_LAGI) { launchSingleTop = true } },
                                     onIlmu = { h ->
                                         val laluan = when (h) {
@@ -363,7 +378,6 @@ fun Kerangka() {
                                     onSepertiga = { nav.navigate(LALUAN_WAKTU_SEPERTIGA) { launchSingleTop = true } },
                                     onTasbih = { nav.navigate(LALUAN_TASBIH) { launchSingleTop = true } },
                                     onIstighfar = { nav.navigate(laluanIstighfarLagi(60_000L)) { launchSingleTop = true } },
-                                    onApaBaru = { nav.navigate(LALUAN_APA_BARU) { launchSingleTop = true } },
                                 )
                             }
                             // Empat halaman ilmu natif dari Lagi, di atas tab itu (bar kekal pada Lagi).
@@ -477,23 +491,7 @@ fun Kerangka() {
             Kepala(
                 kaca = keadaanKepala.ditatal(laluanSemasa),
                 latar = latarKaca,
-                onAkaun = {
-                    if (pengguna == null) {
-                        aktiviti?.let { a ->
-                            skop.launch {
-                                try {
-                                    bekas.akaun.masukGoogle(a)
-                                } catch (e: GetCredentialCancellationException) {
-                                    // Dibatalkan pengguna: tiada mesej.
-                                } catch (e: CancellationException) {
-                                    throw e
-                                } catch (e: Exception) {
-                                    snack.showSnackbar(gagalMasuk)
-                                }
-                            }
-                        }
-                    } else lembaranAkaun = true
-                },
+                onAkaun = { lembaranAkaun = true },
                 onLogo = { if (halamanHariIni(laluanSemasa)) nav.popBackStack() else ke(Tab.HARI_INI) },
                 modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { ruangKepala = with(ketumpatan) { it.height.toDp() } },
             )
@@ -543,9 +541,11 @@ fun Kerangka() {
             )
 
             CompositionLocalProvider(LocalSnackKaca provides snack) {
-                if (lembaranAkaun && pengguna != null) {
+                if (lembaranAkaun) {
                     LembaranAkaun(
                         st = bekas.bakiQada,
+                        masuk = pengguna != null,
+                        onMasuk = masukGoogle,
                         onTutup = { lembaranAkaun = false },
                         onQada = { lembaranAkaun = false; ke(Tab.QADA) },
                         onLogKeluar = { bekas.akaun.keluar() },
