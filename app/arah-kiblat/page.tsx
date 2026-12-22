@@ -297,9 +297,10 @@ export default function ArahKiblatPage() {
           </dl>
 
           {/* Cari masjid di sini, bukan di Hari ini: halaman ini menjawab "di mana", dan
-              lokasi sudah ada, jadi peta dibuka terus tanpa meminta kebenaran lagi. */}
-          <div className="flex">
-            <CariMasjid pil koordinat={coords} />
+              lokasi sudah ada, jadi peta dibuka terus tanpa meminta kebenaran lagi. Baris selebar
+              penuh dalam kad, seperti baris Lagi, sejajar dengan kotak di atasnya. */}
+          <div className="kad p-2">
+            <CariMasjid baris koordinat={coords} />
           </div>
 
           <section className="kad max-w-3xl p-5 sm:p-6">
