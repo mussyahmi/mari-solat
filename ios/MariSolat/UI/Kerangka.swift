@@ -105,6 +105,7 @@ struct Kerangka: View {
                     onQada: { lembaranAkaun = false; tab = .qada },
                     onTetapan: { lembaranAkaun = false; halamanLagi = .tetapan; tab = .lagi },
                     onApaBaru: { lembaranAkaun = false; halamanLagi = .apaBaru; tab = .lagi },
+                    onMasuk: { lembaranAkaun = false; masukGoogle() },
                     onKeluar: { lembaranAkaun = false; akaun.keluar() }
                 )
                 .environment(tema).environment(akaun).environment(profil)
@@ -165,17 +166,17 @@ struct Kerangka: View {
         )
     }
 
-    /// Ikon profil: log keluar = terus log masuk Google; log masuk = lembaran akaun.
+    /// Ikon profil: sentiasa membuka lembaran (log masuk ada di dalamnya bila belum log masuk).
     private func ketikAkaun() {
-        if akaun.pengguna == nil {
-            Task {
-                do { try await akaun.masukGoogle() }
-                catch let e as GIDSignInError where e.code == .canceled { }
-                catch { print("Kerangka: log masuk gagal: \(error)") }
-            }
-        } else {
-            profil.muatBaki()
-            lembaranAkaun = true
+        if akaun.pengguna != nil { profil.muatBaki() }
+        lembaranAkaun = true
+    }
+
+    private func masukGoogle() {
+        Task {
+            do { try await akaun.masukGoogle() }
+            catch let e as GIDSignInError where e.code == .canceled { }
+            catch { print("Kerangka: log masuk gagal: \(error)") }
         }
     }
 
@@ -183,7 +184,8 @@ struct Kerangka: View {
         switch k {
         case .hariIni:
             HariIniSkrin(semula: hariIniSemula, onBukaJejak: { tab = .jejak },
-                         onBukaTetapan: { halamanLagi = .tetapan; tab = .lagi })
+                         onBukaTetapan: { halamanLagi = .tetapan; tab = .lagi },
+                         onTost: { tostHariIni = Tost($0) })
                 .tost($tostHariIni)
         case .jejak: JejakSkrin(onBukaQada: { tab = .qada })
         case .qada: QadaSkrin(keAtas: qadaSemula)
@@ -244,7 +246,7 @@ private struct Kepala: View {
             Spacer(minLength: 8)
             Button(action: onAkaun) { avatar.frame(width: 44, height: 44).contentShape(Rectangle()) }
                 .buttonStyle(.plain)
-                .accessibilityLabel(T.teks(akaun.pengguna == nil ? "kepala_masuk" : "akaun_anda"))
+                .accessibilityLabel(T.teks(akaun.pengguna == nil ? "kepala_menu" : "akaun_anda"))
         }
         .padding(.leading, 20)
         .padding(.trailing, 12)

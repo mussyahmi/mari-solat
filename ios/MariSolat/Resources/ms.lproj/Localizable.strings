@@ -186,7 +186,6 @@
 "dhuha_kaedah_lain" = "Ini satu daripada beberapa kaedah. Ada yang mengira dhuha berdasarkan ketinggian matahari di ufuk, jadi waktu yang anda lihat di tempat lain mungkin berbeza beberapa minit. Rujuk pihak berautoriti di kawasan anda jika ragu.";
 "dhuha_minit.one" = "%1$ld minit";
 "dhuha_minit.other" = "%1$ld minit";
-"kepala_masuk" = "Log masuk";
 "kepala_akaun" = "Akaun";
 "tetapan_lede" = "Zon menentukan setiap waktu yang dipaparkan dalam aplikasi ini.";
 "tetapan_zon_anda" = "Zon anda";
@@ -345,7 +344,6 @@
 "lagi_kump_waktu" = "Waktu";
 "lagi_kump_amalan" = "Amalan";
 "lagi_kump_ilmu" = "Ilmu Solat";
-"lagi_kump_lain" = "Lain-lain";
 "lagi_kategori" = "Kategori Waktu";
 "lagi_sepertiga" = "Satu Pertiga Malam";
 "lagi_peringatan" = "Peringatan";
@@ -360,7 +358,6 @@
 "lagi_cari_masjid" = "Cari masjid berdekatan";
 "lagi_masjid_gagal" = "Lokasi anda tidak dapat dibaca. Masjid berdekatan tidak dapat dicari.";
 "lagi_maklum_balas" = "Beri maklum balas";
-"lagi_buka_laman" = "Dibuka di laman web";
 "lagi_buka_peta" = "Dibuka di Google Maps";
 "lagi_buka_pelayar" = "Dibuka di pelayar";
 "zon_ditetapkan" = "Zon ditetapkan ke %1$@.";
@@ -620,3 +617,7 @@
 "maklum_tajuk" = "Beri maklum balas";
 "maklum_isi" = "Bantu kami memperbaiki MariSolat. Kongsi pendapat anda, laporkan masalah, atau cadangkan ciri baharu di papan maklum balas kami.";
 "maklum_buka" = "Buka papan maklum balas";
+
+"kepala_menu" = "Menu";
+"akaun_masuk_google" = "Log masuk dengan Google";
+"akaun_masuk_huraian" = "Simpan jejak ibadah dan qada anda";
