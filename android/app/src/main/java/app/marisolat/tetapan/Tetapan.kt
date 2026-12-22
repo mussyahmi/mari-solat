@@ -42,7 +42,7 @@ class StorTetapan(private val ds: DataStore<Preferences>) {
 
     val aliran: Flow<Tetapan> = ds.data.map { baca(it) }
 
-    /** Tarikh dasar privasi yang terakhir dilihat, atau null jika belum pernah ditetapkan. */
+    /** Tarikh dasar privasi yang terakhir dilihat pada peranti ini (untuk pemindahan ke akaun), atau null. */
     val privasiDilihat: Flow<String?> = ds.data.map { it[K.privasiDilihat] }
 
     suspend fun tandaPrivasiDilihat() {

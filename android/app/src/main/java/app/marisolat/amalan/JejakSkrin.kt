@@ -471,9 +471,9 @@ private fun Kandungan(
             when {
                 pudarPada(a, dipilih, hijri, uzur) -> KadPudar(a)
                 a.jenis == "solat" -> {
-                    ButangUzur(storUzur, hariIni, dipilih)
                     KadSolat(
                         a, l, uzurHari?.jenis, masa, kini.takeIf { dipilih == hariIni }, boleh = dipilih >= a.mula || uzurHari != null,
+                        kepala = { ButangUzur(storUzur, hariIni, dipilih, kanan = true) },
                     ) { w ->
                         // Web `togolSolat`: waktu yang belum masuk hari ini ditolak dengan mesej; hari lepas dibenarkan.
                         if (solatBelumMasuk(w, masa, java.time.Instant.now(), dipilih, hariIni)) {

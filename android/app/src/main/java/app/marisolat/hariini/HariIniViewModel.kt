@@ -17,11 +17,14 @@ import app.marisolat.solat.StorWaktu
 import app.marisolat.solat.WaktuHari
 import app.marisolat.solat.Zon
 import app.marisolat.tetapan.KeputusanPrivasi
+import app.marisolat.tetapan.PRIVASI_BERKUAT
 import app.marisolat.tetapan.keputusanPrivasi
 import app.marisolat.tetapan.pilihManual
 import app.marisolat.tetapan.kesanSemula
 import app.marisolat.tetapan.putuskanZon
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -81,19 +84,51 @@ enum class RalatLokasi { DITOLAK, GAGAL, TIADA_ZON }
 class HariIniViewModel(private val c: AppContainer) : ViewModel() {
     val tetapan = c.tetapan.aliran
 
-    /** Notis dasar privasi: tunjuk hanya bila dasar berubah sejak kali terakhir dilihat. */
-    val tunjukPrivasi: Flow<Boolean> = c.tetapan.privasiDilihat.map { keputusanPrivasi(it) == KeputusanPrivasi.TUNJUK }
+    private val ditutupUid = MutableStateFlow<String?>(null)
 
-    fun tandaPrivasiDilihat() {
-        viewModelScope.launch { c.tetapan.tandaPrivasiDilihat() }
+    /**
+     * Notis dasar privasi, hanya untuk pengguna log masuk. Nilai "dilihat" disimpan pada akaun
+     * (Firestore users/{uid}.privasiDilihat). Selagi nilai akaun belum dimuat, atau gagal dimuat,
+     * tidak dipaparkan.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val tunjukPrivasi: Flow<Boolean> = c.akaun.pengguna.flatMapLatest { u ->
+        if (u == null) flowOf(false)
+        else combine(flow { emit(keputusanAkaun(u)) }, ditutupUid) { tunjuk, tutup -> tunjuk && tutup != u.uid }
     }
 
-    init {
-        // Pemasangan baharu bermula pada dasar semasa, jadi tiada notis.
+    private suspend fun keputusanAkaun(u: com.google.firebase.auth.FirebaseUser): Boolean {
+        val doc = FirebaseFirestore.getInstance().collection("users").document(u.uid)
+        val akaun = try {
+            doc.get().await().getString("privasiDilihat")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return false
+        }
+        val dicipta = u.metadata?.creationTimestamp?.takeIf { it > 0 }
+            ?.let { java.time.Instant.ofEpochMilli(it).atZone(MYT).toLocalDate() }
+        val k = keputusanPrivasi(true, akaun, c.tetapan.privasiDilihat.first(), dicipta)
+        if (k == KeputusanPrivasi.TANDA_DIAM) tulisPrivasi(u.uid)
+        return k == KeputusanPrivasi.TUNJUK
+    }
+
+    private suspend fun tulisPrivasi(uid: String) {
+        try {
+            FirebaseFirestore.getInstance().collection("users").document(uid)
+                .set(mapOf("privasiDilihat" to PRIVASI_BERKUAT), SetOptions.merge()).await()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+        }
+    }
+
+    fun tandaPrivasiDilihat() {
+        val uid = c.akaun.pengguna.value?.uid ?: return
+        ditutupUid.value = uid
         viewModelScope.launch {
-            if (keputusanPrivasi(c.tetapan.privasiDilihat.first()) == KeputusanPrivasi.TANDA_DIAM) {
-                c.tetapan.tandaPrivasiDilihat()
-            }
+            c.tetapan.tandaPrivasiDilihat()
+            tulisPrivasi(uid)
         }
     }
 
