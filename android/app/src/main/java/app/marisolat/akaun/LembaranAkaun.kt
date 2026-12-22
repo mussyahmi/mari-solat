@@ -13,7 +13,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.automirrored.outlined.Chat
+import androidx.compose.material.icons.outlined.CardGiftcard
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,11 +30,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.marisolat.BuildConfig
 import app.marisolat.R
+import app.marisolat.lagi.BarisLagi
+import app.marisolat.lagi.URL_MAKLUM_BALAS
+import app.marisolat.ui.bukaPautan
 import app.marisolat.ui.CipIkon
 import app.marisolat.ui.LembaranKaca
 
@@ -43,7 +53,11 @@ fun LembaranAkaun(
     onTutup: () -> Unit,
     onQada: () -> Unit,
     onLogKeluar: () -> Unit,
+    gelap: Boolean,
+    onTukarTema: (Boolean) -> Unit,
+    onApaBaru: () -> Unit,
 ) {
+    val konteks = LocalContext.current
     val baki by st.bakiQada.collectAsState()
     LaunchedEffect(Unit) { st.muatQada() }
     LembaranKaca(onTutup = onTutup) { tutup ->
@@ -54,6 +68,24 @@ fun LembaranAkaun(
                 nilai = baki?.let { stringResource(R.string.akaun_baki, it) } ?: stringResource(R.string.akaun_belum_bermula),
                 onKetik = { tutup { onQada() } },
             )
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)).padding(4.dp),
+            ) {
+                BarisLagi(
+                    if (gelap) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, 2,
+                    stringResource(if (gelap) R.string.akaun_mod_cerah else R.string.akaun_mod_gelap),
+                    luar = false, petunjuk = null, tanda = false,
+                ) { onTukarTema(!gelap) }
+                BarisLagi(
+                    Icons.Outlined.CardGiftcard, 3, stringResource(R.string.lagi_apa_baru),
+                    luar = false, petunjuk = null,
+                ) { tutup { onApaBaru() } }
+                BarisLagi(
+                    Icons.AutoMirrored.Outlined.Chat, 5, stringResource(R.string.lagi_maklum_balas),
+                    luar = true, petunjuk = stringResource(R.string.lagi_buka_pelayar),
+                ) { bukaPautan(konteks, URL_MAKLUM_BALAS) }
+            }
             OutlinedButton(
                 onClick = { tutup { onLogKeluar() } },
                 modifier = Modifier.fillMaxWidth(),
@@ -63,6 +95,13 @@ fun LembaranAkaun(
                 Icon(Icons.AutoMirrored.Outlined.Logout, null, Modifier.size(18.dp))
                 Text(stringResource(R.string.tetapan_log_keluar), Modifier.padding(start = 8.dp))
             }
+            Text(
+                "v${BuildConfig.VERSION_NAME}",
+                Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

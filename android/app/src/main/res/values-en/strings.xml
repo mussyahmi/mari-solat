@@ -144,8 +144,6 @@
     <string name="tetapan_padam_gagal">The account could not be deleted. Check your internet connection, then try again.</string>
     <string name="tetapan_padam_cuba">Try deleting again</string>
     <string name="tetapan_padam_siap">Your account and all your records have been deleted.</string>
-    <string name="tetapan_apa_baru_huraian">The latest changes to MariSolat</string>
-    <string name="tetapan_apa_baru">What\'s new</string>
     <string name="tetapan_privasi">Privacy policy</string>
     <string name="privasi_tajuk">Privacy policy updated</string>
     <string name="privasi_ringkasan">MariSolat now has a privacy policy explaining what is stored and how to delete it.</string>
@@ -178,7 +176,6 @@
     <string name="tetapan_cara1">JAKIM divides Malaysia into prayer time zones, each with its own code such as WLY01. Times differ by a few minutes between neighbouring zones, so choose the zone where you actually are.</string>
     <string name="tetapan_cara2">Detecting from your current location picks the nearest zone automatically. It won\'t override a zone you chose yourself.</string>
     <string name="tetapan_warna_tema">Theme colour</string>
-    <string name="tetapan_privasi_huraian">The data we keep and how to delete it</string>
     <string name="tetapan_aplikasi_lain">Other apps</string>
     <string name="tetapan_kirapoket">Track spending by pay cycle, not calendar month.</string>
     <string name="jejak_amalan">Practice</string>
@@ -591,4 +588,6 @@
     <string-array name="jejak_hari_pendek">
         <item>Sun</item><item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item>
     </string-array>
+    <string name="akaun_mod_cerah">Light mode</string>
+    <string name="akaun_mod_gelap">Dark mode</string>
 </resources>

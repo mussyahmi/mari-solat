@@ -65,6 +65,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -422,9 +425,6 @@ fun TetapanSkrin(t: Tetapan, onKembali: () -> Unit, onZonBaru: (String) -> Unit,
             }
         }
 
-        KadPautan(Icons.Outlined.CardGiftcard, 2, stringResource(R.string.tetapan_apa_baru), stringResource(R.string.tetapan_apa_baru_huraian), onApaBaru)
-        KadPautan(Icons.Outlined.VerifiedUser, 4, stringResource(R.string.tetapan_privasi), stringResource(R.string.tetapan_privasi_huraian), onPrivasi)
-
         // Aplikasi lain: satu-satunya rujukan kepada aplikasi lain, di Tetapan sahaja (seperti web).
         Kad(Modifier.fillMaxWidth()) {
             KepalaKad(Icons.Outlined.GridView, 4, stringResource(R.string.tetapan_aplikasi_lain))
@@ -517,21 +517,6 @@ internal fun Nota(isi: Int, butang: Int, onKlik: () -> Unit) {
     }
 }
 
-/** Kad pautan (Apa yang baru, Dasar privasi): cip ikon, tajuk, huraian dan anak panah. */
-@Composable
-private fun KadPautan(ikon: ImageVector, i: Int, tajuk: String, huraian: String, onKlik: () -> Unit) {
-    Kad(Modifier.fillMaxWidth(), onClick = onKlik) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CipIkon(ikon, i)
-            Column(Modifier.weight(1f)) {
-                Text(tajuk, fontWeight = FontWeight.SemiBold)
-                Text(huraian, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
 /** Bulatan warna tema seperti PemilihAksen web: `oklch(0.6 0.15 rona)`, cincin bila dipilih. */
 @Composable
 private fun Swatch(id: String, rona: Double, terpilih: Boolean, onKlik: () -> Unit) {
@@ -575,4 +560,32 @@ private fun UjiAzanDebug() {
         if (perlu) minta.launch(Manifest.permission.POST_NOTIFICATIONS) else jadual()
     }, shape = CircleShape) { Text(stringResource(R.string.uji_azan)) }
     if (siap) Text(stringResource(R.string.uji_azan_siap))
+}
+
+/** Kaki Tetapan seperti KiraPoket: hak cipta, versi (buka Apa yang baru) dan Dasar privasi. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun KakiTetapan(onApaBaru: () -> Unit, onPrivasi: () -> Unit) {
+    val gaya = MaterialTheme.typography.bodySmall
+    val warna = MaterialTheme.colorScheme.onSurfaceVariant
+    val tahun = java.time.Year.now().value
+    @Composable
+    fun Pautan(teks: String, onKlik: () -> Unit) {
+        Box(
+            Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+                .clickable(role = Role.Button, onClick = onKlik).padding(horizontal = 4.dp),
+            contentAlignment = Alignment.Center,
+        ) { Text(teks, style = gaya.copy(textDecoration = TextDecoration.Underline), color = warna) }
+    }
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.Center,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("MariSolat © $tahun ·", style = gaya, color = warna)
+        Pautan("v${BuildConfig.VERSION_NAME}", onApaBaru)
+        Text("·", style = gaya, color = warna)
+        Pautan(stringResource(R.string.tetapan_privasi), onPrivasi)
+    }
 }

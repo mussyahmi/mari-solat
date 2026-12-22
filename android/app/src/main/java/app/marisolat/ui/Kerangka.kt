@@ -549,6 +549,9 @@ fun Kerangka() {
                         onTutup = { lembaranAkaun = false },
                         onQada = { lembaranAkaun = false; ke(Tab.QADA) },
                         onLogKeluar = { bekas.akaun.keluar() },
+                        gelap = gelap,
+                        onTukarTema = { g -> skop.launch { bekas.tetapan.ubah { it.copy(gelap = g) } } },
+                        onApaBaru = { nav.navigate(LALUAN_APA_BARU) { launchSingleTop = true } },
                     )
                 }
             }

@@ -68,7 +68,7 @@ import app.marisolat.ui.ruangAtas
 import app.marisolat.ui.ruangBawah
 import kotlinx.coroutines.launch
 
-private const val URL_MAKLUM_BALAS = "https://insigh.to/b/marisolat"
+internal const val URL_MAKLUM_BALAS = "https://insigh.to/b/marisolat"
 
 /** Empat halaman ilmu solat yang dibina natif (kandungan dari ilmu.json). */
 enum class HalamanIlmu { RUKUN, SYARAT_WAJIB, SYARAT_SAH, PEMBATAL }
@@ -239,9 +239,9 @@ fun LagiSkrin(
  * menggantikan tanda dan baris tidak boleh diketik (Cari masjid semasa mencari lokasi).
  */
 @Composable
-private fun BarisLagi(
+internal fun BarisLagi(
     ikon: ImageVector, w: Int, label: String, luar: Boolean, petunjuk: String?,
-    sibuk: Boolean = false, onKlik: () -> Unit,
+    sibuk: Boolean = false, tanda: Boolean = true, onKlik: () -> Unit,
 ) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp))
@@ -254,7 +254,7 @@ private fun BarisLagi(
         Text(label, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
         if (sibuk) {
             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else {
+        } else if (tanda) {
             Icon(
                 if (luar) Icons.AutoMirrored.Outlined.OpenInNew else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                 contentDescription = null,
