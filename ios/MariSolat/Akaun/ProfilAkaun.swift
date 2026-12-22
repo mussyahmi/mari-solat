@@ -83,8 +83,7 @@ struct LembaranAkaun: View {
                         Bekas.kongsi.tetapan.ubah { $0.gelap = !gelap }
                     }
                     BarisLagi(ikon: "gift", i: 3, tajuk: T.teks("lagi_apa_baru"), web: false, aksi: onApaBaru)
-                    BarisLagi(ikon: "message", i: 5, tajuk: T.teks("lagi_maklum_balas"), web: true,
-                              petunjuk: T.teks("lagi_buka_pelayar")) {
+                    BarisLagi(ikon: "message", i: 5, tajuk: T.teks("lagi_maklum_balas"), web: false) {
                         maklumBalas = true
                     }
                 }

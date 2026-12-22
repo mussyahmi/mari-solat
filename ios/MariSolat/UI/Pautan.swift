@@ -51,7 +51,8 @@ private struct DialogMaklumBalas: View {
                 if let url = URL(string: "https://insigh.to/b/marisolat") { bukaPautan(url) }
             }
             .accessibilityHint(T.teks("lagi_buka_pelayar"))
-            HStack { Spacer(); ButangPil(label: T.teks("jejak_batal"), utama: false, aksi: onTutup); Spacer() }
+            // Sama lebar dengan butang utama, seperti web dan Android.
+            ButangIkon(ikon: "xmark", label: T.teks("jejak_batal"), gaya: .garis, penuh: true, aksi: onTutup)
         }
         .padding(24)
         .frame(maxHeight: .infinity, alignment: .top)

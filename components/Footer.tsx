@@ -85,7 +85,7 @@ export default function Footer({ baris }: { baris?: boolean } = {}) {
     <>
       {!baris && <MaklumBalas />}
       {baris ? (
-        <BarisLagi Ikon={CoffeeIcon} w={4} label={t.belanjaKopi} onClick={() => setBukaSokongan(true)} />
+        <BarisLagi Ikon={CoffeeIcon} w={4} label={t.belanjaKopi} hujung="anak-panah" onClick={() => setBukaSokongan(true)} />
       ) : (
       <button
         onClick={() => setBukaSokongan(true)}
