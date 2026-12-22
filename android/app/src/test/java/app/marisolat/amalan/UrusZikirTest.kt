@@ -115,4 +115,26 @@ class UrusZikirTest {
         assertEquals("isyak", slotSemasa(m, Instant.parse("2026-12-21T20:00:00Z")))
         assertNull(slotSemasa(null, Instant.now()))
     }
+
+    @Test fun tindihanItemMenjadiAsasSuntinganSeterusnya() {
+        val pelayan = listOf(Amalan(id = "h", nama = "Zikir", jenis = "zikir", mula = "2026-01-01", susunan = 0, item = z))
+        val dulu = listOf(z[1], z[0], z[2])
+        val lokal = mapOf("h" to dulu)
+        // Kedua-dua anjakan daripada tindihan memberi senarai teranjak dua kali.
+        val kedua = gunaItemLokal(pelayan, lokal).first().item!!.let { listOf(it[0], it[2], it[1]) }
+        assertEquals(listOf("2", "3", "1"), kedua.map { it.id })
+        assertEquals(dulu, gunaItemLokal(pelayan, lokal).first().item)
+        assertEquals(dulu, itemEfektif(z, dulu))
+        // Bersih hanya apabila pelayan sudah sama.
+        assertEquals(lokal, bersihItemLokal(pelayan, lokal))
+        assertTrue(bersihItemLokal(listOf(pelayan[0].copy(item = dulu)), lokal).isEmpty())
+    }
+
+    @Test fun potretKekalkanAsalUntukAmalanSama() {
+        val asal = PotretBuang(z, null)
+        val baru = PotretBuang(z.drop(1), null)
+        assertEquals(asal, potretKekal("h" to asal, "h", baru))
+        assertEquals(baru, potretKekal("h" to asal, "lain", baru))
+        assertEquals(baru, potretKekal(null, "h", baru))
+    }
 }

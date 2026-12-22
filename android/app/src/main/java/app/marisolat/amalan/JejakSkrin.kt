@@ -190,14 +190,18 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
     }
     // Buang zikir terus, dengan Buat asal dalam toast 5 saat (web `buang`). Apabila toast tamat atau
     // skrin ditutup, pembuangan kekal.
+    // Pembuangan kedua semasa toast masih ada mengekalkan potret asal, jadi Buat asal memulihkan semuanya.
+    val genToast = remember { IntArray(1) }
     val buangZikir: (Amalan, ItemZikir) -> Unit = { a, z ->
         val tarikh = dipilih
         vm.buangZikir(a, z.id, tarikh)?.let { potret ->
             val mesej = konteks.getString(R.string.jejak_zikir_dibuang, z.nama)
+            val gen = ++genToast[0]
             snack.currentSnackbarData?.dismiss()
             skop.launch {
                 val hasil = tunjukToast(snack, mesej, 5000, labelBuatAsal)
                 if (hasil == SnackbarResult.ActionPerformed) vm.buatAsalBuang(a, potret, tarikh)
+                else if (gen == genToast[0]) vm.lepasPotret()
             }
         }
     }

@@ -94,6 +94,11 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
     /** Tulisan optimis yang belum disahkan: (id, tarikh) -> log. */
     private val lokal = MutableStateFlow<Map<Pair<String, String>, LogHari>>(emptyMap())
 
+    /** Senarai item optimis per amalan, sehingga snapshot pelayan sama dengannya. */
+    private val itemLokal = MutableStateFlow<Map<String, List<ItemZikir>>>(emptyMap())
+    /** Potret sebelum buang pertama sementara toast Buat asal masih dipaparkan. */
+    private var potretTertunda: Pair<String, PotretBuang>? = null
+
     private var repo: RepoAmalan? = null
     @Volatile private var terkini: DataJejak? = null
 
@@ -150,13 +155,17 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
     val data: Flow<DataJejak?> = combine(c.akaun.pengguna.map { it?.uid }.distinctUntilChanged(), cubaan) { uid, _ -> uid }
         .flatMapLatest { uid ->
             lokal.value = emptyMap()
+            itemLokal.value = emptyMap()
+            potretTertunda = null
             if (uid == null) { repo = null; terkini = null; flowOf(null) }
             // Memuat dahulu supaya percubaan semula menunjukkan penunjuk, bukan ralat lama.
             else kuncian(uid).onStart { emit(DataJejak()) }.onEach {
                 terkini = it
+                itemLokal.value = bersihItemLokal(it.amalan, itemLokal.value)
                 if (!it.memuat && !it.gagal) _awal.value = awalNavigasi(it.amalan, _hariIni.value)
             }
         }
+        .combine(itemLokal) { d, il -> d?.copy(amalan = gunaItemLokal(d.amalan, il)) }
 
     val tulisanLokal: StateFlow<Map<Pair<String, String>, LogHari>> get() = lokal.asStateFlow()
 
@@ -240,6 +249,7 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
      */
     fun simpanSenarai(a: Amalan, senarai: List<ItemZikir>, tarikh: String) {
         val r = repo ?: return
+        itemLokal.value = itemLokal.value + (a.id to senarai)
         viewModelScope.launch {
             try {
                 r.kemasItem(a.id, senarai)
@@ -247,6 +257,7 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "senarai zikir gagal", e)
+                if (itemLokal.value[a.id] == senarai) itemLokal.value = itemLokal.value - a.id
                 _gagalUbahSenarai.tryEmit(Unit)
                 return@launch
             }
@@ -256,17 +267,24 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
 
     /** Buang item; pulangkan potret untuk Buat asal. Item terakhir tidak boleh dibuang. */
     fun buangZikir(a: Amalan, id: String, tarikh: String): PotretBuang? {
-        val senarai = a.item.orEmpty()
+        val senarai = itemEfektif(a.item, itemLokal.value[a.id]).orEmpty()
         if (!bolehBuangItem(senarai)) return null
         val hariIni = tarikh == _hariIni.value
         val h = buangDenganPotret(senarai, id, logSemasa(a.id, tarikh), hariIni)
         simpanSenarai(a, h.baru, tarikh)
-        return h.potret
+        val potret = potretKekal(potretTertunda, a.id, h.potret)
+        potretTertunda = a.id to potret
+        return potret
     }
+
+    /** Toast Buat asal sudah tamat, ditutup atau digunakan: lupakan potret. */
+    fun lepasPotret() { potretTertunda = null }
 
     /** Buat asal: pulihkan senarai dan tanda hari ini tepat seperti sebelum dibuang. */
     fun buatAsalBuang(a: Amalan, p: PotretBuang, tarikh: String) {
         val r = repo ?: return
+        potretTertunda = null
+        itemLokal.value = itemLokal.value + (a.id to p.senarai)
         viewModelScope.launch {
             try {
                 r.kemasItem(a.id, p.senarai)
@@ -274,6 +292,7 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "buat asal gagal", e)
+                if (itemLokal.value[a.id] == p.senarai) itemLokal.value = itemLokal.value - a.id
                 _gagalUbahSenarai.tryEmit(Unit)
             }
         }
