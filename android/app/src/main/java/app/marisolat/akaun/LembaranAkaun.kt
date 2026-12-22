@@ -67,7 +67,7 @@ fun LembaranAkaun(
     if (dialogMaklum) DialogMaklumBalas { dialogMaklum = false }
     val baki by st.bakiQada.collectAsState()
     LaunchedEffect(masuk) { if (masuk) st.muatQada() }
-    LembaranKaca(onTutup = onTutup) { tutup ->
+    LembaranKaca(onTutup = onTutup, penuh = true) { tutup ->
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (masuk) {
                 BarisAkaun(

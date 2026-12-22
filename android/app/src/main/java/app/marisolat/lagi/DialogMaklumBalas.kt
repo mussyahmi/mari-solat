@@ -4,7 +4,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.sp
+import app.marisolat.ui.tema.paparan
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -29,7 +32,8 @@ import app.marisolat.ui.bukaPautan
 fun DialogMaklumBalas(onTutup: () -> Unit) {
     val konteks = LocalContext.current
     DialogKaca(onTutup, Modifier.fillMaxWidth()) {
-        ProvideTextStyle(MaterialTheme.typography.headlineSmall) { Text(stringResource(R.string.maklum_tajuk)) }
+        // Fon paparan 24, seperti iOS dan web (dan lembaran Haid / Nifas).
+        Text(stringResource(R.string.maklum_tajuk), style = paparan(24.sp, 30.sp), modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(16.dp))
         Text(
             stringResource(R.string.maklum_isi),
