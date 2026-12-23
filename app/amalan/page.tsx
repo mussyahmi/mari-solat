@@ -628,26 +628,37 @@ export default function AmalanPage() {
               {/* Setiap amalan ialah bahagian bertajuk dalam satu senarai — amalan
                   baharu sentiasa mendapat tajuk dan tempatnya sendiri. */}
               <section>
-                {/* Seperti aplikasi: nama kekal sebaris; butang Haid / Nifas turun ke barisnya
-                    sendiri (di kanan) bila tidak muat, bukan memaksa nama dibalut. */}
-                <div className="flex flex-wrap items-start justify-between gap-x-3">
-                  <div className="min-w-0 max-w-full">
-                    <TajukBahagian Ikon={Clock3} lalai>{amalanSolat ? namaPapar(amalanSolat, bahasa) : t.tajukSolat}</TajukBahagian>
-                  </div>
-                  {user && tunjukButangUzur(sembunyiUzur, !!uzurHari) && <div className="mb-3 ml-auto"><ButangUzur hariIni={hariIni} dipilih={dipilih} /></div>}
-                </div>
-                <div className={cn(uzurHari && 'opacity-55')}>
-                <SenaraiSolat
-                  waktu={waktuDipilih}
-                  kini={dipilih === hariIni ? new Date() : null}
-                  hariLepas={dipilih < hariIni}
-                  solat={amalanSolat}
-                  logSolat={amalanSolat ? log[amalanSolat.id]?.[dipilih] : undefined}
-                  onTulis={(a, isi) => tulis(a, dipilih, isi)}
-                  ciptaSolat={uzurHari || senarai.some(a => a.jenis === 'solat') ? undefined : ciptaSolat}
-                  uzur={uzurHari?.jenis}
-                />
-                </div>
+                <TajukBahagian Ikon={Clock3} lalai>{amalanSolat ? namaPapar(amalanSolat, bahasa) : t.tajukSolat}</TajukBahagian>
+                {(() => {
+                  // Satu kad seperti aplikasi: kepala "n / 5 solat" dengan butang Haid / Nifas di
+                  // kanan (ia menentukan sama ada solat hari ini dikira), lalu lima waktu.
+                  const kad = amalanSolat ?? { id: 'solat', ...solatBaru(bahasa, hariIni, 0) };
+                  const ditunai = (amalanSolat ? log[amalanSolat.id]?.[dipilih]?.solat : undefined) ?? [];
+                  const penuh = ditunai.length === SLOT.length;
+                  return (
+                    <BingkaiAmalan a={kad} siap={penuh}>
+                      <KepalaAmalan
+                        a={kad}
+                        siap={penuh}
+                        tajuk={<span className="tabular-nums">{t.solatSiap(ditunai.length)}</span>}
+                        subtajuk={t.limaWaktu}
+                        kanan={user && tunjukButangUzur(sembunyiUzur, !!uzurHari) ? <div className="shrink-0"><ButangUzur hariIni={hariIni} dipilih={dipilih} /></div> : undefined}
+                      />
+                      <div className={cn('mt-4', uzurHari && 'opacity-55')}>
+                        <SenaraiSolat
+                          waktu={waktuDipilih}
+                          kini={dipilih === hariIni ? new Date() : null}
+                          hariLepas={dipilih < hariIni}
+                          solat={amalanSolat}
+                          logSolat={amalanSolat ? log[amalanSolat.id]?.[dipilih] : undefined}
+                          onTulis={(a, isi) => tulis(a, dipilih, isi)}
+                          ciptaSolat={uzurHari || senarai.some(a => a.jenis === 'solat') ? undefined : ciptaSolat}
+                          uzur={uzurHari?.jenis}
+                        />
+                      </div>
+                    </BingkaiAmalan>
+                  );
+                })()}
                 {hariBersihUzur && (
                   <p className="mt-3 text-sm text-muted-foreground">
                     {t.notaHariTerakhir}{' '}
