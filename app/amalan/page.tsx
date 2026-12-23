@@ -628,11 +628,13 @@ export default function AmalanPage() {
               {/* Setiap amalan ialah bahagian bertajuk dalam satu senarai — amalan
                   baharu sentiasa mendapat tajuk dan tempatnya sendiri. */}
               <section>
+                {/* Seperti aplikasi: nama kekal sebaris; butang Haid / Nifas turun ke barisnya
+                    sendiri (di kanan) bila tidak muat, bukan memaksa nama dibalut. */}
                 <div className="flex flex-wrap items-start justify-between gap-x-3">
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 max-w-full">
                     <TajukBahagian Ikon={Clock3} lalai>{amalanSolat ? namaPapar(amalanSolat, bahasa) : t.tajukSolat}</TajukBahagian>
                   </div>
-                  {user && tunjukButangUzur(sembunyiUzur, !!uzurHari) && <div className="mb-3"><ButangUzur hariIni={hariIni} dipilih={dipilih} /></div>}
+                  {user && tunjukButangUzur(sembunyiUzur, !!uzurHari) && <div className="mb-3 ml-auto"><ButangUzur hariIni={hariIni} dipilih={dipilih} /></div>}
                 </div>
                 <div className={cn(uzurHari && 'opacity-55')}>
                 <SenaraiSolat
