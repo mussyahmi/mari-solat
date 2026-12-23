@@ -29,44 +29,28 @@ struct LencanaLalai: View {
     }
 }
 
-/// Tajuk bahagian di atas kad (TajukBahagian web): cip 36 berwarna amalan, nama, lencana Lalai, dan
-/// tindakan di kanan. Nama di sini; di dalam kad, tajuknya ialah status.
-struct TajukAmalan<Kanan: View>: View {
+/// Tajuk bahagian di atas kad (TajukBahagian web): cip 36 berwarna amalan, nama (membalut, paling banyak
+/// dua baris) dan lencana Lalai. Nama di sini; di dalam kad, tajuknya ialah status.
+struct TajukAmalan: View {
     @Environment(Tema.self) private var tema
     let a: Amalan
-    @ViewBuilder var kanan: () -> Kanan
 
-    private var nama: some View {
+    var body: some View {
         let i = indeksWarna(a)
         let lalai = adalahLalai(a)
-        return HStack(spacing: 12) {
+        HStack(spacing: 12) {
             Image(systemName: ikonAmalan(a)).font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(lalai ? tema.primary : Palet.w[i])
                 .frame(width: 36, height: 36)
                 .background(lalai ? tema.primaryContainer : Palet.lembut[i], in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .accessibilityHidden(true)
-            // Nama membalut (paling banyak dua baris), tidak dipotong; lencana Lalai selepas nama.
             Text(namaPapar(a, bahasa: T.bahasa)).paparan(20).lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(tema.onSurface).accessibilityAddTraits(.isHeader)
             if lalai { LencanaLalai() }
+            Spacer(minLength: 0)
         }
     }
-
-    /// Satu baris jika muat (nama, lencana dan tindakan); jika tidak, tindakan turun ke baris sendiri di kanan.
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { nama; Spacer(minLength: 8); kanan() }
-            VStack(alignment: .leading, spacing: 8) {
-                nama.frame(maxWidth: .infinity, alignment: .leading)
-                kanan().frame(maxWidth: .infinity, alignment: .trailing)
-            }
-        }
-    }
-}
-
-extension TajukAmalan where Kanan == EmptyView {
-    init(a: Amalan) { self.init(a: a, kanan: { EmptyView() }) }
 }
 
 /// Bulatan status 56 di kiri kad (KepalaAmalan web): ikon amalan dalam cincin; bertukar ke tanda semak
@@ -124,7 +108,7 @@ struct PilPengira: View {
 }
 
 /// Bahagian amalan (seksyen web): nama di atas sebagai tajuk, kemudian kad yang tajuknya ialah status
-/// dan sari katanya keterangan. `kananTajuk` di baris tajuk (cth. butang Haid / Nifas), `kanan` dalam kad.
+/// dan sari katanya keterangan. `kanan` di kanan baris kepala kad; sisi tajuk mengecil, kanan tidak dipotong.
 private struct KadDasar<Isi: View>: View {
     @Environment(Tema.self) private var tema
     let a: Amalan
@@ -132,9 +116,8 @@ private struct KadDasar<Isi: View>: View {
     let subtajuk: String?
     var siap = false
     var kanan: AnyView? = nil
-    var kananTajuk: AnyView? = nil
-    /// Hanya kad dipudarkan (heading kekal), seperti hari uzur Solat web.
-    var pudarKad = false
+    /// Bulatan status di kiri hanya bila ia butang tanda selesai (amalan berjadual); selainnya tiada.
+    var onBulatan: (() -> Void)? = nil
     @ViewBuilder var isi: () -> Isi
 
     private var teks: some View {
@@ -151,25 +134,20 @@ private struct KadDasar<Isi: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            TajukAmalan(a: a) { if let kananTajuk { kananTajuk } }
+            TajukAmalan(a: a)
             Kad(latar: siap ? (adalahLalai(a) ? tema.primaryContainer.opacity(0.7) : Palet.lembut[indeksWarna(a)]) : nil,
                 sempadan: !siap, padding: 16, jarak: 16) {
-                // Tajuk dan kanan sebaris; jika tidak muat, kanan turun di bawah tajuk.
-                if let kanan {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 12) { BulatanStatus(a: a, siap: siap); teks; kanan }
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack(spacing: 12) { BulatanStatus(a: a, siap: siap); teks }
-                            kanan
-                        }
+                HStack(spacing: 12) {
+                    if let onBulatan {
+                        Button(action: onBulatan) { BulatanStatus(a: a, siap: siap) }.buttonStyle(.plain)
+                            .accessibilityHidden(true)
                     }
-                } else {
-                    HStack(spacing: 12) { BulatanStatus(a: a, siap: siap); teks }
+                    teks
+                    if let kanan { kanan.layoutPriority(1) }
                 }
                 isi()
             }
             .overlay { if siap { BENTUK_KAD.strokeBorder(warnaAmalan.opacity(0.35), lineWidth: 1) } }
-            .opacity(pudarKad ? 0.55 : 1)
         }
     }
 }
@@ -232,16 +210,18 @@ struct KadSolat: View {
         // Hari uzur: tiada kiraan "n daripada 5", label uzur sudah cukup.
         let jumlah = dibuat.filter { SLOT.contains($0) }.count
         KadDasar(a: a, tajuk: T.teks("jejak_solat_siap", jumlah), subtajuk: T.teks("jejak_lima_waktu"),
-                 siap: jumlah == SLOT.count && uzur == nil, kananTajuk: kanan, pudarKad: uzur != nil) {
+                 siap: jumlah == SLOT.count && uzur == nil, kanan: kanan) {
             if let uzur {
                 Text(T.teks("uzur_label.\(uzur)")).font(Fon.jakarta(12, 600))
                     .foregroundStyle(tema.onSurfaceVariant)
                     .padding(.horizontal, 12).padding(.vertical, 4)
                     .background(tema.surfaceVariant, in: Capsule())
             }
+            // Hari uzur: hanya lima baris solat dipudarkan (opacity-55 web), kepala dan butang kekal.
             VStack(spacing: 8) {
                 ForEach(Waktu.fardu, id: \.self) { w in baris(w, sudah: dibuat.contains(w.rawValue)) }
             }
+            .opacity(uzur != nil ? 0.55 : 1)
             if let nota = notaWaktu {
                 Text(nota).font(Fon.kecil).monospacedDigit().foregroundStyle(tema.onSurfaceVariant)
             }
@@ -645,7 +625,6 @@ struct KadQuran: View {
             TajukAmalan(a: a)
             Kad(latar: siap ? tema.primaryContainer.opacity(0.7) : nil, sempadan: !siap, padding: 16, jarak: 16) {
                 HStack(spacing: 12) {
-                    bulatan(siap: siap)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T.teks(status)).font(Fon.jakarta(18, 700)).lineLimit(1)
                             .foregroundStyle(tema.onSurface)
@@ -683,22 +662,6 @@ struct KadQuran: View {
         return Text(T.teks("jejak_unit_dibaca", u.prefix(1).uppercased() + u.dropFirst()))
     }
 
-    private func bulatan(siap: Bool) -> some View {
-        ZStack {
-            if siap {
-                Circle().fill(LinearGradient(colors: [tema.primary, tema.primary.opacity(0.7)],
-                                             startPoint: .topLeading, endPoint: .bottomTrailing))
-                Image(systemName: "checkmark").font(.system(size: 26, weight: .heavy)).foregroundStyle(tema.onPrimary)
-            } else {
-                Circle().fill(tema.surfaceContainer)
-                Circle().strokeBorder(tema.primary.opacity(0.35), lineWidth: 3)
-                IkonMushaf(warna: tema.primary).frame(width: 36, height: 36)
-            }
-        }
-        .frame(width: 56, height: 56)
-        .accessibilityHidden(true)
-    }
-
     private func ubah(_ d: Int) {
         onUbah(d)
         if let p = a.penanda {
@@ -733,47 +696,6 @@ struct KadQuran: View {
                 .frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-}
-
-/// Mushaf terbuka di atas rehal (IkonMushaf web), lukisan 32 x 32 diskalakan.
-private struct IkonMushaf: View {
-    let warna: Color
-
-    var body: some View {
-        Canvas { ctx, saiz in
-            let k = min(saiz.width, saiz.height) / 32
-            func t(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * k, y: y * k) }
-            // Rehal: dua kaki bersilang.
-            var kaki = Path()
-            kaki.move(to: t(9, 28)); kaki.addLine(to: t(22, 18)); kaki.move(to: t(23, 28)); kaki.addLine(to: t(10, 18))
-            ctx.stroke(kaki, with: .color(warna), style: StrokeStyle(lineWidth: 2.2 * k, lineCap: .round))
-            // Halaman kiri dan kanan.
-            var kiri = Path()
-            kiri.move(to: t(16, 11)); kiri.addCurve(to: t(4.5, 9.6), control1: t(12.5, 8.6), control2: t(8.5, 8.4))
-            kiri.addLine(to: t(4.5, 20.6)); kiri.addCurve(to: t(16, 22), control1: t(8.5, 19.4), control2: t(12.5, 19.6)); kiri.closeSubpath()
-            var kanan = Path()
-            kanan.move(to: t(16, 11)); kanan.addCurve(to: t(27.5, 9.6), control1: t(19.5, 8.6), control2: t(23.5, 8.4))
-            kanan.addLine(to: t(27.5, 20.6)); kanan.addCurve(to: t(16, 22), control1: t(23.5, 19.4), control2: t(19.5, 19.6)); kanan.closeSubpath()
-            ctx.fill(kiri, with: .color(.white))
-            ctx.fill(kanan, with: .color(warna.opacity(0.18)))
-            let gaya = StrokeStyle(lineWidth: 1.6 * k, lineJoin: .round)
-            ctx.stroke(kiri, with: .color(warna), style: gaya)
-            ctx.stroke(kanan, with: .color(warna), style: gaya)
-            // Baris tulisan.
-            var baris = Path()
-            for (x0, y0, x1, y1, cy) in [(7.5, 12.6, 13.5, 13.0, 12.1), (7.5, 15.4, 13.5, 15.8, 14.9),
-                                         (18.5, 13.0, 24.5, 12.6, 12.2), (18.5, 15.8, 24.5, 15.4, 15.0)] as [(CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)] {
-                baris.move(to: t(x0, y0)); baris.addQuadCurve(to: t(x1, y1), control: t((x0 + x1) / 2, cy))
-            }
-            ctx.stroke(baris, with: .color(warna.opacity(0.55)), style: StrokeStyle(lineWidth: k, lineCap: .round))
-            // Bintang kecil.
-            var bintang = Path()
-            bintang.move(to: t(16, 3.2)); bintang.addLine(to: t(16.7, 4.8)); bintang.addLine(to: t(18.3, 5.5))
-            bintang.addLine(to: t(16.7, 6.2)); bintang.addLine(to: t(16, 7.8)); bintang.addLine(to: t(15.3, 6.2))
-            bintang.addLine(to: t(13.7, 5.5)); bintang.addLine(to: t(15.3, 4.8)); bintang.closeSubpath()
-            ctx.fill(bintang, with: .color(Color(red: 1, green: 0.79, blue: 0.29)))
-        }
     }
 }
 
@@ -885,7 +807,8 @@ struct KadJadual: View {
         let siap = log?.selesai == true
         let warna = Palet.w[indeksWarna(a)]
         KadDasar(a: a, tajuk: T.teks(siap ? "jejak_selesai" : "jejak_belum_selesai"),
-                 subtajuk: syawal.map { T.teks("jejak_syawal_ini", $0, SASARAN_SYAWAL) } ?? teksJadualAmalan(a.jadual), siap: siap) {
+                 subtajuk: syawal.map { T.teks("jejak_syawal_ini", $0, SASARAN_SYAWAL) } ?? teksJadualAmalan(a.jadual), siap: siap,
+                 onBulatan: onTogol) {
             CipTogol(label: T.teks(siap ? "jejak_selesai" : "jejak_belum_selesai"), aktif: siap,
                      latarAktif: warna, teksAktif: .white, ikonAktif: .white,
                      sempadan: warna.opacity(0.5), sempadanAktif: .clear, aksi: onTogol)

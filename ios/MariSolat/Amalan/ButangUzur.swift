@@ -47,15 +47,13 @@ struct ButangUzur: View {
     let dipilih: String
     /// Dipanggil selepas butang disembunyikan; Jejak Ibadah memaparkan toast dengan Buat asal.
     var onSembunyi: () -> Void = {}
-    /// Pil dirapatkan ke kanan (di baris tajuk Solat).
-    var kanan = false
     @State private var buka = false
     @State private var gagal = false
 
     var body: some View {
         let ada = uzurPada(stor.senarai, dipilih)
         if tunjukButangUzur(sembunyi: stor.sembunyi, hariDalamRekod: ada != nil) {
-        Alir(jarak: 8, jarakBaris: 8, kanan: kanan) {
+        Alir(jarak: 8, jarakBaris: 8) {
             PilUzur(label: ada.map { teksHingga($0) } ?? T.teks("uzur_butang"), ikon: "drop", lembut: ada != nil) {
                 buka = true
             }

@@ -258,8 +258,6 @@ struct ButangPil: View {
 struct Alir: Layout {
     var jarak: CGFloat = 6
     var jarakBaris: CGFloat = 6
-    /// Setiap baris dirapatkan ke kanan (tindakan di tepi hujung).
-    var kanan = false
 
     private func baris(_ lebar: CGFloat, _ sv: Subviews) -> [(indeks: [Int], lebar: CGFloat, tinggi: CGFloat)] {
         var hasil: [(indeks: [Int], lebar: CGFloat, tinggi: CGFloat)] = []
@@ -288,7 +286,7 @@ struct Alir: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var y = bounds.minY
         for r in baris(bounds.width, subviews) {
-            var x = kanan ? bounds.maxX - r.lebar : bounds.minX
+            var x = bounds.minX
             for i in r.indeks {
                 let s = subviews[i].sizeThatFits(.unspecified)
                 let w = min(s.width, bounds.width)

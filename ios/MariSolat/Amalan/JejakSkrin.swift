@@ -276,7 +276,7 @@ private struct Kandungan: View {
                              sekarang: dipilih == hariIni ? waktuSemasa(model.masaDipilih, kini: Date()) : nil,
                              belumMasuk: { solatBelumMasuk($0, masa: model.masaDipilih, kini: Date(), dipilih: dipilih, hariIni: hariIni) },
                              bolehTanda: !(uzurHari == nil && dipilih < a.mula),
-                             kanan: AnyView(ButangUzur(hariIni: hariIni, dipilih: dipilih, onSembunyi: sembunyiToast, kanan: true)),
+                             kanan: AnyView(ButangUzur(hariIni: hariIni, dipilih: dipilih, onSembunyi: sembunyiToast)),
                              onTogol: { w in
                         if uzurHari == nil, solatBelumMasuk(w, masa: model.masaDipilih, kini: Date(), dipilih: dipilih, hariIni: hariIni) {
                             model.tolakBelumMasuk(T.teks("waktu_\(w.rawValue)"))
