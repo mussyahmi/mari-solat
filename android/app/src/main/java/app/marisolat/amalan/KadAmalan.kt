@@ -760,6 +760,8 @@ fun KadQuran(
         val unitPerlu = unitPapar(a.unit, bahasa, k.perlu)
         buildAnnotatedString {
             append(stringResource(R.string.jejak_q_perlu, k.perlu, unitPerlu))
+            // Titik kekal di hujung baris pertama (ruang tak putus sebelumnya), ruang biasa selepasnya.
+            append("\u00A0· ")
             // Sasaran + baki satu unit: baris putus selepas "·", tidak di dalamnya.
             append("$sasaran\u00A0+\u00A0")
             withStyle(SpanStyle(color = amaran)) { append(stringResource(R.string.jejak_q_baki, baki).replace(' ', '\u00A0')) }
