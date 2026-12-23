@@ -16,7 +16,7 @@ const ms = {
   dibacaSemalam: 'Dibaca',
   belumLepas: 'Tidak dibaca',
   dibacaUnit: (u: string) => `${u[0].toUpperCase()}${u.slice(1)} dibaca`,
-  perlu: (n: number, u: string, sasaran: number) => `Perlu ${n} ${u} · ${sasaran} + `,
+  perlu: (n: number, u: string) => `Perlu ${n} ${u} · `,
   baki: (n: number) => `baki ${n}`,
   dilunas: (n: number) => `Baki ${n} dilunaskan`,
   terakhir: 'Bacaan terakhir',
@@ -38,7 +38,7 @@ const en: typeof ms = {
   dibacaSemalam: 'Recited',
   belumLepas: 'Not read',
   dibacaUnit: u => `${u[0].toUpperCase()}${u.slice(1)} read`,
-  perlu: (n, u, sasaran) => `Need ${n} ${u} · ${sasaran} + `,
+  perlu: (n, u) => `Need ${n} ${u} · `,
   baki: n => `${n} backlog`,
   dilunas: n => `Cleared a backlog of ${n}`,
   terakhir: 'Last read',
@@ -101,12 +101,15 @@ export default function KadQuran({
     >
 
       <div className="flex items-center gap-3">
-        <span
-          className={cn('relative flex size-14 shrink-0 items-center justify-center rounded-full transition-colors', siap ? (seragam ? cn('shadow-sm', p.teks) : 'text-white') : 'border-[3px] bg-card')}
-          style={siap ? { background: seragam ? GRADIEN_UTAMA : p.css } : { borderColor: `oklch(from ${p.css} l c h / 0.35)` }}
-        >
-          {siap ? <Check className="size-7" strokeWidth={3} /> : <IkonMushaf warna={p.css} />}
-        </span>
+        {/* Dalam Jejak Ibadah tajuk bahagian sudah membawa ikon; bulatan hanya di halaman utama. */}
+        {!seragam && (
+          <span
+            className={cn('relative flex size-14 shrink-0 items-center justify-center rounded-full transition-colors', siap ? (seragam ? cn('shadow-sm', p.teks) : 'text-white') : 'border-[3px] bg-card')}
+            style={siap ? { background: seragam ? GRADIEN_UTAMA : p.css } : { borderColor: `oklch(from ${p.css} l c h / 0.35)` }}
+          >
+            {siap ? <Check className="size-7" strokeWidth={3} /> : <IkonMushaf warna={p.css} />}
+          </span>
+        )}
 
         <div className="min-w-0 flex-1">
           {/* Dalam Jejak Ibadah, tajuk ialah nama amalan seperti kad lain dan
@@ -120,7 +123,7 @@ export default function KadQuran({
             {siap && baki > 0 ? (
               <span className="text-amaran">{t.dilunas(baki)}</span>
             ) : baki > 0 ? (
-              <>{t.perlu(perlu, unit, sasaran)}<span className="text-amaran">{t.baki(baki)}</span></>
+              <>{t.perlu(perlu, unit)}<span className="whitespace-nowrap">{sasaran} + <span className="text-amaran">{t.baki(baki)}</span></span></>
             ) : (
               t.dibacaUnit(unitPapar(a.unit, bahasa, 2))
             )}

@@ -1127,10 +1127,10 @@ function KepalaAmalan({
   const gaya = siap ? { background: gradien(p.css) } : { borderColor: `oklch(from ${p.css} l c h / 0.35)` };
   return (
     <div className="flex items-center gap-3">
-      {onBulatan ? (
+      {/* Bulatan hanya sebagai butang tanda (amalan ya/tidak); selainnya tajuk bahagian
+          di atas sudah membawa ikon amalan, jadi bulatan hiasan hanya mengulanginya. */}
+      {onBulatan && (
         <button type="button" onClick={onBulatan} aria-pressed={siap} aria-label={labelBulatan} className={kelas} style={gaya}>{isi}</button>
-      ) : (
-        <span className={kelas} style={gaya}>{isi}</span>
       )}
       <div className="min-w-0 flex-1">
         <p className="truncate text-lg font-bold leading-tight">{tajuk ?? namaPapar(a, bahasa)}</p>
