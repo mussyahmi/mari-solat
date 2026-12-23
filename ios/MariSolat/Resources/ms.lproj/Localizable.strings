@@ -626,3 +626,5 @@
 "jejak_perlu_awal" = "Perlu %1$ld %2$@ · %3$ld + ";
 "jejak_baki_n" = "baki %1$ld";
 "jejak_unit_dibaca" = "%@ dibaca";
+"jejak_tercapai" = "Sasaran tercapai";
+"jejak_lima_waktu" = "Subuh hingga Isyak setiap hari";

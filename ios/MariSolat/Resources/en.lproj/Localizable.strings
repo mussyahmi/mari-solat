@@ -626,3 +626,5 @@
 "jejak_perlu_awal" = "Need %1$ld %2$@ · %3$ld + ";
 "jejak_baki_n" = "%1$ld backlog";
 "jejak_unit_dibaca" = "%@ read";
+"jejak_tercapai" = "Target reached";
+"jejak_lima_waktu" = "Subuh to Isyak, every day";
