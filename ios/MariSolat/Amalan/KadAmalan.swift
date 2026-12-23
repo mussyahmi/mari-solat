@@ -36,20 +36,31 @@ struct TajukAmalan<Kanan: View>: View {
     let a: Amalan
     @ViewBuilder var kanan: () -> Kanan
 
-    var body: some View {
+    private var nama: some View {
         let i = indeksWarna(a)
         let lalai = adalahLalai(a)
-        HStack(spacing: 12) {
+        return HStack(spacing: 12) {
             Image(systemName: ikonAmalan(a)).font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(lalai ? tema.primary : Palet.w[i])
                 .frame(width: 36, height: 36)
                 .background(lalai ? tema.primaryContainer : Palet.lembut[i], in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .accessibilityHidden(true)
-            Text(namaPapar(a, bahasa: T.bahasa)).paparan(20).lineLimit(1).truncationMode(.tail)
+            // Nama membalut (paling banyak dua baris), tidak dipotong; lencana Lalai selepas nama.
+            Text(namaPapar(a, bahasa: T.bahasa)).paparan(20).lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(tema.onSurface).accessibilityAddTraits(.isHeader)
             if lalai { LencanaLalai() }
-            Spacer(minLength: 8)
-            kanan()
+        }
+    }
+
+    /// Satu baris jika muat (nama, lencana dan tindakan); jika tidak, tindakan turun ke baris sendiri di kanan.
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { nama; Spacer(minLength: 8); kanan() }
+            VStack(alignment: .leading, spacing: 8) {
+                nama.frame(maxWidth: .infinity, alignment: .leading)
+                kanan().frame(maxWidth: .infinity, alignment: .trailing)
+            }
         }
     }
 }
@@ -662,8 +673,11 @@ struct KadQuran: View {
             return Text(T.teks("jejak_dilunas", dilunas)).foregroundColor(WarnaAmaran.teks)
         }
         if baki > 0 {
-            return Text(T.teks("jejak_perlu_awal", perlu, unitPapar(a.unit, bahasa: bahasa, n: perlu), sasaran))
-                + Text(T.teks("jejak_baki_n", baki)).foregroundColor(WarnaAmaran.teks)
+            // "S + baki" tidak dipecahkan (ruang tanpa putus): baris boleh patah selepas "·" sahaja.
+            let nbsp = "\u{00A0}"
+            return Text(T.teks("jejak_perlu_awal", perlu, unitPapar(a.unit, bahasa: bahasa, n: perlu)))
+                + Text(verbatim: "\(sasaran)\(nbsp)+\(nbsp)")
+                + Text(T.teks("jejak_baki_n", baki).replacingOccurrences(of: " ", with: nbsp)).foregroundColor(WarnaAmaran.teks)
         }
         let u = unitPapar(a.unit, bahasa: bahasa, n: 2)
         return Text(T.teks("jejak_unit_dibaca", u.prefix(1).uppercased() + u.dropFirst()))
