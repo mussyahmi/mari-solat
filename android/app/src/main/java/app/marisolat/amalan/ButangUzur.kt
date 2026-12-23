@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.WaterDrop
@@ -240,7 +241,10 @@ private fun Box48(label: String, warna: androidx.compose.ui.graphics.Color, enab
     }
 }
 
-/** Medan tarikh: kapsul bersempadan yang membuka pemilih tarikh Material 3; [dari] / [hingga] inklusif. */
+/** Sudut medan input, 16 dp (DESIGN.md §6: input bukan pil). */
+private val BENTUK_MEDAN = RoundedCornerShape(16.dp)
+
+/** Medan tarikh: kotak bersempadan yang membuka pemilih tarikh Material 3; [dari] / [hingga] inklusif. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MedanTarikh(
@@ -254,7 +258,7 @@ internal fun MedanTarikh(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (!tanpaLabel) Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape).border(1.dp, skema.outline, CircleShape)
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(BENTUK_MEDAN).border(1.dp, skema.outline, BENTUK_MEDAN)
                 .clickable(role = Role.Button) { buka = true }.padding(horizontal = 16.dp)
                 .semantics { contentDescription = label },
             verticalAlignment = Alignment.CenterVertically,

@@ -93,6 +93,8 @@ private struct LembaranUzur: View {
     @State private var gagal = false
     @State private var sahPadam = false
 
+    @State private var tinggi: CGFloat = 400
+
     init(hariIni: String, ada: Uzur?, onSembunyi: @escaping () -> Void) {
         self.hariIni = hariIni
         self.ada = ada
@@ -152,9 +154,11 @@ private struct LembaranUzur: View {
             }
         }
         .padding(24)
+        // Lembaran setinggi kandungannya (tiada ruang kosong di bawah); .large untuk teks besar.
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tinggi = $0 }
         .frame(maxHeight: .infinity, alignment: .top)
         .foregroundStyle(tema.onSurface)
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.height(tinggi), .large])
         .latarHelaianKaca()
         // Padam rekod mengubah kiraan Solat, jadi minta pengesahan dahulu (DESIGN §11).
         .alert(T.teks("uzur_padam_tajuk"), isPresented: $sahPadam) {
