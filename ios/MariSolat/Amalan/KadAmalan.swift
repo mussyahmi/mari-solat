@@ -144,7 +144,8 @@ private struct KadDasar<Isi: View>: View {
                             .accessibilityAddTraits(siap ? .isSelected : [])
                     }
                     teks
-                    if let kanan { kanan.layoutPriority(1) }
+                    // fixedSize: Alir (ButangUzur) mengambil seluruh lebar yang ditawarkan dan menghimpit tajuk.
+                    if let kanan { kanan.fixedSize().layoutPriority(1) }
                 }
                 isi()
             }
