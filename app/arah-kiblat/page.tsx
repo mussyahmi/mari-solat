@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { Compass, Globe2, Infinity as Lapan, Landmark, Loader2Icon, Magnet, Smartphone, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import QiblaCard from '@/components/QiblaCard';
@@ -95,25 +95,36 @@ function getQiblaBearing(lat: number, lng: number) {
   return (toDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
+/** iOS Safari: kompas dan kebenaran gerakan tidak ada dalam jenis DOM standard. */
+type OrientasiIOS = DeviceOrientationEvent & { webkitCompassHeading?: number };
+type KelasOrientasiIOS = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> };
+
+const tiadaLanggan = () => () => {};
+/** iOS 13+ perlu kebenaran gerakan dari ketikan pengguna; peranti lain terus dibenarkan. */
+const perluKebenaranGerakan = () =>
+  typeof DeviceOrientationEvent !== 'undefined' &&
+  typeof (DeviceOrientationEvent as KelasOrientasiIOS).requestPermission === 'function';
+
 export default function ArahKiblatPage() {
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [locError, setLocError] = useState<RalatLokasi | null>(null);
-  const [locLoading, setLocLoading] = useState(true);
+  const [ralatLokasi, setLocError] = useState<RalatLokasi | null>(null);
+  const [memuatLokasi, setLocLoading] = useState(true);
 
   const [heading, setHeading] = useState<number | null>(null);
-  const [motionGranted, setMotionGranted] = useState(false);
+  const [diizinkan, setDiizinkan] = useState(false);
+  // Nilai pelayan dahulu (tiada navigator di sana), kemudian nilai klien; HTML pelayan dan klien sepadan.
+  const dipasang = useSyncExternalStore(tiadaLanggan, () => true, () => false);
+  const adaGeolokasi = useSyncExternalStore(tiadaLanggan, () => 'geolocation' in navigator, () => true);
+  const perluMinta = useSyncExternalStore(tiadaLanggan, perluKebenaranGerakan, () => true);
+  const motionGranted = diizinkan || !perluMinta;
   const lastHeadingRef = useRef<number | null>(null);
   const alignedRef = useRef(false);
 
   // Location
   useEffect(() => {
-    if (!navigator.geolocation) {
-      setLocError('tiadaSokongan');
-      setLocLoading(false);
-      return;
-    }
+    if (!adaGeolokasi) return;
     navigator.geolocation.getCurrentPosition(
       ({ coords: c }) => {
         setCoords({ lat: c.latitude, lng: c.longitude });
@@ -125,15 +136,17 @@ export default function ArahKiblatPage() {
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
-  }, []);
+  }, [adaGeolokasi]);
+  const locError: RalatLokasi | null = adaGeolokasi ? ralatLokasi : 'tiadaSokongan';
+  const locLoading = adaGeolokasi && memuatLokasi;
 
   // Compass heading
   useEffect(() => {
     if (!motionGranted) return;
     const handler = (e: DeviceOrientationEvent) => {
-      const ev = e as any;
+      const ev = e as OrientasiIOS;
       let h: number | null = null;
-      if (ev.webkitCompassHeading !== undefined) {
+      if (ev.webkitCompassHeading != null) {
         h = ev.webkitCompassHeading; // iOS: clockwise from north, correct
       } else if (e.alpha !== null) {
         h = (360 - e.alpha) % 360; // Android: alpha is CCW, invert to CW
@@ -157,28 +170,14 @@ export default function ArahKiblatPage() {
     return () => window.removeEventListener(eventName, handler, true);
   }, [motionGranted]);
 
-  // Auto-grant for non-iOS
-  useEffect(() => {
-    if (
-      typeof DeviceOrientationEvent === 'undefined' ||
-      typeof (DeviceOrientationEvent as any).requestPermission !== 'function'
-    ) {
-      setMotionGranted(true);
-    }
-  }, []);
-
-  // Update motionGranted when heading arrives
-  useEffect(() => {
-    if (heading !== null) setMotionGranted(true);
-  }, [heading]);
-
   const requestPermission = () => {
-    if (typeof (DeviceOrientationEvent as any).requestPermission === 'function') {
-      (DeviceOrientationEvent as any).requestPermission()
-        .then((res: string) => { if (res === 'granted') setMotionGranted(true); })
+    const minta = (DeviceOrientationEvent as KelasOrientasiIOS).requestPermission;
+    if (minta) {
+      minta()
+        .then(res => { if (res === 'granted') setDiizinkan(true); })
         .catch(() => {});
     } else {
-      setMotionGranted(true);
+      setDiizinkan(true);
     }
   };
 
@@ -196,16 +195,8 @@ export default function ArahKiblatPage() {
     if (!isAligned) alignedRef.current = false;
   }, [isAligned]);
 
-  // DeviceOrientationEvent tidak wujud di pelayan, jadi membacanya semasa
-  // render pertama menyebabkan HTML pelayan dan klien tidak sepadan.
-  const [dipasang, setDipasang] = useState(false);
-  useEffect(() => setDipasang(true), []);
-
-  const needsPermissionButton =
-    dipasang &&
-    typeof DeviceOrientationEvent !== 'undefined' &&
-    typeof (DeviceOrientationEvent as { requestPermission?: unknown }).requestPermission === 'function' &&
-    !motionGranted;
+  // Hanya selepas dipasang: DeviceOrientationEvent tidak wujud di pelayan.
+  const needsPermissionButton = dipasang && perluMinta && !motionGranted;
 
   return (
     <PageShell
