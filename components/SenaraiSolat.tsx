@@ -237,7 +237,7 @@ export default function SenaraiSolat({
                   <Cincin kadar={n ? ditanda.length / n : 0} warna="#fff" />
                 </span>
                 <div>
-                  <DialogTitle className="text-lg font-bold">{t.tajukZikir(LABEL_SLOT[buka])}</DialogTitle>
+                  <DialogTitle className="paparan text-2xl">{t.tajukZikir(LABEL_SLOT[buka])}</DialogTitle>
                   <DialogDescription>{t.huraianZikir(ditanda.length, n)}</DialogDescription>
                 </div>
               </div>
