@@ -564,7 +564,15 @@ struct KadQuran: View {
         let k = kemajuanSasaran(sasaran: sasaran, baki: baki, dibuat: log?.jumlah ?? 0)
         let sub = k.tunjukPerlu ? T.teks("jejak_perlu", k.perlu, unitPapar(a.unit, bahasa: bahasa, n: k.perlu), sasaran, baki) : T.teks("jejak_sasaran", sasaran, unit)
         KadDasar(a: a, subtajuk: sub) {
-            Pengira(a: a, jumlah: log?.jumlah ?? 0, sasaran: sasaran, unit: unit, onUbah: onUbah)
+            // + dan - turut menggerakkan penanda satu muka surat jika ada (seperti web), lalu disimpan
+            // melalui jalan yang sama dengan Kemas kini.
+            Pengira(a: a, jumlah: log?.jumlah ?? 0, sasaran: sasaran, unit: unit, onUbah: { d in
+                onUbah(d)
+                if let p = a.penanda {
+                    let baru = d > 0 ? tambahMuka(p) : tolakMuka(p)
+                    onSimpanPenanda(baru.surah, baru.ayat)
+                }
+            })
             BarKemajuan(k: k, warna: Palet.w[indeksWarna(a)])
             if dilunas > 0 {
                 Text(T.teks("jejak_dilunas", dilunas)).font(Fon.jakarta(14, 600)).foregroundStyle(WarnaAmaran.teks)
