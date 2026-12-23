@@ -5,7 +5,7 @@ import { Bookmark, Check, Minus, Plus } from 'lucide-react';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { GRADIEN_UTAMA, palet, PALET_UTAMA } from '@/lib/aksen';
-import { bakiSebelum, unitPapar, warnaAmalan, type Amalan, type LogHari, type LogTahun } from '@/lib/amalan';
+import { bakiSebelum, namaPapar, unitPapar, warnaAmalan, type Amalan, type LogHari, type LogTahun } from '@/lib/amalan';
 import { tambahMuka, tolakMuka } from '@/lib/mukaSurat';
 import { namaSurah, pautanAyat, SURAH } from '@/lib/surah';
 import { cn } from '@/lib/utils';
@@ -113,7 +113,7 @@ export default function KadQuran({
               status turun ke baris kedua; di halaman utama tajuk bahagian
               sudah menamakannya, jadi status menjadi tajuk. */}
           <p className="truncate text-lg font-bold leading-tight">
-            {tunjukNama ? a.nama : status}
+            {tunjukNama ? namaPapar(a, bahasa) : status}
           </p>
           <p className="mt-0.5 text-sm text-muted-foreground">
             {tunjukNama && <span className={cn('font-medium', siap ? p.teks : 'text-foreground/70')}>{status} · </span>}

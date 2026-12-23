@@ -19,7 +19,7 @@ import { BULAN, HARI, HARI_PENDEK, bahasaSemasa, teksSemasa, type Bahasa } from 
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { bacaCacheWaktu, parseTime } from '@/lib/solat';
 import {
-  bakiSebelum, dijadualkan, kiraSyawal, LABEL_SLOT, nilai, SASARAN_SYAWAL,
+  namaPapar, bakiSebelum, dijadualkan, kiraSyawal, LABEL_SLOT, nilai, SASARAN_SYAWAL,
   SLOT, slotLengkap, tambahHari, tarikhKe, teksJadual,
   adalahQuran, idBaru, susunAmalan, solatBaru, unitPapar, warnaAmalan, type Amalan, type ItemZikir, type LogHari, type LogTahun, type Petak, type Slot,
 } from '@/lib/amalan';
@@ -418,7 +418,7 @@ export default function AmalanPage() {
       await deleteDoc(doc(db, 'users', user.uid, 'amalan', a.id));
       setBorang(null);
       setSahPadam(null);
-      toast.success(t.dipadam(a.nama));
+      toast.success(t.dipadam(namaPapar(a, bahasa)));
     } catch {
       toast.error(t.gagalPadam);
     }
@@ -657,14 +657,14 @@ export default function AmalanPage() {
                   Yang tidak dijadualkan hari ini tetap kelihatan, dipudarkan. */}
               {senarai.filter(a => a.jenis !== 'solat').map(a => !dijadualkan(a, dipilih, uzur) ? (
                 <section key={`${a.id}-${dipilih}`} className="opacity-55">
-                  <TajukBahagian a={a} Ikon={IKON_JENIS[a.jenis]} lalai={adalahLalai(a)} onBuang={adalahLalai(a) ? undefined : () => setSahPadam(a)} labelBuang={t.padamAmalan(a.nama)}>{a.nama}</TajukBahagian>
+                  <TajukBahagian a={a} Ikon={IKON_JENIS[a.jenis]} lalai={adalahLalai(a)} onBuang={adalahLalai(a) ? undefined : () => setSahPadam(a)} labelBuang={t.padamAmalan(namaPapar(a, bahasa))}>{namaPapar(a, bahasa)}</TajukBahagian>
                   <BingkaiAmalan a={a}>
                     <KepalaAmalan a={a} siap={false} tajuk={t.tiadaJadualHari} subtajuk={a.jenis === 'jadual' ? teksJadual(a.jadual, bahasa) : t.belumBermula} />
                   </BingkaiAmalan>
                 </section>
               ) : (
                 <section key={`${a.id}-${dipilih}`}>
-                  <TajukBahagian a={a} Ikon={IKON_JENIS[a.jenis]} lalai={adalahLalai(a)} onBuang={adalahLalai(a) ? undefined : () => setSahPadam(a)} labelBuang={t.padamAmalan(a.nama)}>{a.nama}</TajukBahagian>
+                  <TajukBahagian a={a} Ikon={IKON_JENIS[a.jenis]} lalai={adalahLalai(a)} onBuang={adalahLalai(a) ? undefined : () => setSahPadam(a)} labelBuang={t.padamAmalan(namaPapar(a, bahasa))}>{namaPapar(a, bahasa)}</TajukBahagian>
                   <BarisAmalan
                     a={a}
                     s={dipilih}
@@ -736,11 +736,11 @@ export default function AmalanPage() {
               const semuaBaris = [
                 { id: 'semua', nama: t.keseluruhan, petak: keseluruhan, amalan: null as Amalan | null, utama: true, warna: undefined as string | undefined, onUbah: undefined, onPadam: undefined, labelPadam: '' },
                 ...nilaian.map(n => ({
-                  id: n.a.id, nama: n.a.nama, petak: n.petak, amalan: n.a, utama: false,
+                  id: n.a.id, nama: namaPapar(n.a, bahasa), petak: n.petak, amalan: n.a, utama: false,
                   warna: palet(warnaAmalan(n.a)).css as string | undefined,
                   onUbah: (() => setBorang({ asal: n.a })) as (() => void) | undefined,
                   onPadam: (adalahLalai(n.a) ? undefined : () => setSahPadam(n.a)) as (() => void) | undefined,
-                  labelPadam: t.padamAmalan(n.a.nama),
+                  labelPadam: t.padamAmalan(namaPapar(n.a, bahasa)),
                 })),
               ];
               // Menekan hari dalam ringkasan membuka tab Hari ini pada tarikh itu.
@@ -807,7 +807,7 @@ export default function AmalanPage() {
                   {/* Nama dibalut, bukan dipotong — mesti terbaca penuh pada skrin sempit. */}
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="break-words">{a.nama}</span>
+                      <span className="break-words">{namaPapar(a, bahasa)}</span>
                       {adalahLalai(a) && <LencanaLalai />}
                     </p>
                     <p className="text-sm text-muted-foreground">
@@ -829,9 +829,9 @@ export default function AmalanPage() {
                         <button aria-label={t.turun} disabled={i === senarai.length - 1} onClick={() => alihAmalan(i, 1)} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowDown className="size-4" /></button>
                       </>
                     )}
-                    <button aria-label={t.ubah(a.nama)} onClick={() => setBorang({ asal: a })} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground"><Pencil className="size-4" /></button>
+                    <button aria-label={t.ubah(namaPapar(a, bahasa))} onClick={() => setBorang({ asal: a })} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground"><Pencil className="size-4" /></button>
                     {!adalahLalai(a) && (
-                      <button aria-label={t.padamAmalan(a.nama)} onClick={() => setSahPadam(a)} className="ml-1 rounded-full px-2.5 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10 pointer-coarse:min-h-11">{t.padam}</button>
+                      <button aria-label={t.padamAmalan(namaPapar(a, bahasa))} onClick={() => setSahPadam(a)} className="ml-1 rounded-full px-2.5 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10 pointer-coarse:min-h-11">{t.padam}</button>
                     )}
                   </div>
                 </li>
@@ -1097,6 +1097,7 @@ function KepalaAmalan({
   onBulatan?: () => void;
   labelBulatan?: string;
 }) {
+  const { bahasa } = useBahasa();
   const p = paletKad(a);
   const Ikon = IKON_JENIS[a.jenis];
   const isi = (
@@ -1119,7 +1120,7 @@ function KepalaAmalan({
         <span className={kelas} style={gaya}>{isi}</span>
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-lg font-bold leading-tight">{tajuk ?? a.nama}</p>
+        <p className="truncate text-lg font-bold leading-tight">{tajuk ?? namaPapar(a, bahasa)}</p>
         <p className={cn('mt-0.5 text-sm', siap ? p.teks : 'text-muted-foreground')}>{subtajuk}</p>
       </div>
       {kanan}
@@ -1201,7 +1202,7 @@ function BarisAmalan({
           a={a}
           siap={selesai}
           onBulatan={() => onTulis({ selesai: !selesai })}
-          labelBulatan={a.nama}
+          labelBulatan={namaPapar(a, bahasa)}
           tajuk={selesai ? t.selesai : t.belumSelesai}
           subtajuk={syawal !== null ? t.syawalIni(syawal, SASARAN_SYAWAL) : teksJadual(a.jadual, bahasa)}
         />

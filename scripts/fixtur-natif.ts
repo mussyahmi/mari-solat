@@ -5,7 +5,7 @@ process.env.TZ = 'Asia/Kuala_Lumpur';
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import {
-  nilai, bakiSebelum, tambahHari, teksJadual, TEKS_JADUAL, SASARAN_SYAWAL,
+  nilai, namaPapar, bakiSebelum, tambahHari, teksJadual, TEKS_JADUAL, SASARAN_SYAWAL,
   type Amalan, type Jadual, type LogTahun, type Nilaian, type Petak, type Slot,
 } from '@/lib/amalan';
 import { HARI } from '@/lib/bahasa';
@@ -639,6 +639,11 @@ for (const folder of ['ios/MariSolat/Resources', 'android/app/src/main/assets'])
   tulis(`${folder}/changelog.json`, isiApaBaru);
   tulis(`${folder}/privasi.json`, isiPrivasi);
 }
+
+// Nama amalan permulaan dalam bahasa semasa (namaPapar, lib/amalan.ts).
+const NAMA_UJI = ['Membaca Al-Quran', 'Reading the Quran', 'Zikir selepas solat', 'Zikir after prayer', 'Solat 5 waktu', 'Five daily prayers', 'Baca Yasin', 'Membaca Al-Quran setiap malam', ' Membaca Al-Quran '];
+const kesNama = NAMA_UJI.flatMap(nama => (['ms', 'en'] as const).map(bahasa => ({ nama, bahasa, papar: namaPapar({ nama }, bahasa) })));
+for (const folder of FOLDER) tulis(`${folder}/nama-papar.json`, JSON.stringify({ kes: kesNama }, null, 2) + '\n');
 
 // Muka surat Al-Quran (lib/mukaSurat.ts): jadual 604 muka sebagai kod untuk kedua-dua
 // aplikasi, dan kes ujian (ayat pertama dan terakhir setiap muka) dengan jawapan web.
