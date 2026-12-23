@@ -37,7 +37,7 @@ private struct KadDasar<Isi: View>: View {
 
     private var tajuk: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(a.nama).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface)
+            Text(namaPapar(a, bahasa: T.bahasa)).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface)
             if let subtajuk {
                 Text(subtajuk).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
             }
@@ -544,7 +544,9 @@ private struct BarKemajuan: View {
 }
 
 /**
- * Pengira muka surat, sasaran hari ini beserta baki (Quran sahaja) dan penanda bacaan terakhir.
+ * Kad bacaan Al-Quran, seperti KadQuran web (varian seragam): satu baris kepala (bulatan status,
+ * status sebagai tajuk, keperluan sebagai sari kata, pengira + / - di kanan), kemudian satu baris
+ * penanda bacaan terakhir. Nama amalan dipaparkan di atas kad, seperti tajuk bahagian web.
  * `baki` ialah baki terkumpul sebelum hari dipilih; `dilunas` > 0 jika hari itu melunaskan baki.
  */
 struct KadQuran: View {
@@ -554,49 +556,42 @@ struct KadQuran: View {
     let bahasa: String
     let baki: Int
     let dilunas: Int
+    /// Hari dipilih ialah hari ini (menentukan perkataan status).
+    let hariIniDipilih: Bool
     let onUbah: (Int) -> Void
     let onSimpanPenanda: (Int, Int) -> Void
     @State private var dialog = false
 
     var body: some View {
         let sasaran = max(a.sasaran ?? 1, 1)
-        let unit = unitPapar(a.unit, bahasa: bahasa, n: sasaran)
-        let k = kemajuanSasaran(sasaran: sasaran, baki: baki, dibuat: log?.jumlah ?? 0)
-        let sub = k.tunjukPerlu ? T.teks("jejak_perlu", k.perlu, unitPapar(a.unit, bahasa: bahasa, n: k.perlu), sasaran, baki) : T.teks("jejak_sasaran", sasaran, unit)
-        KadDasar(a: a, subtajuk: sub) {
-            // + dan - turut menggerakkan penanda satu muka surat jika ada (seperti web), lalu disimpan
-            // melalui jalan yang sama dengan Kemas kini.
-            Pengira(a: a, jumlah: log?.jumlah ?? 0, sasaran: sasaran, unit: unit, onUbah: { d in
-                onUbah(d)
-                if let p = a.penanda {
-                    let baru = d > 0 ? tambahMuka(p) : tolakMuka(p)
-                    onSimpanPenanda(baru.surah, baru.ayat)
-                }
-            })
-            BarKemajuan(k: k, warna: Palet.w[indeksWarna(a)])
-            if dilunas > 0 {
-                Text(T.teks("jejak_dilunas", dilunas)).font(Fon.jakarta(14, 600)).foregroundStyle(WarnaAmaran.teks)
+        let perlu = sasaran + baki
+        let dibuat = log?.jumlah ?? 0
+        let siap = dibuat >= perlu
+        let status = siap ? (hariIniDipilih ? "jejak_q_dibaca_hari_ini" : "jejak_q_dibaca")
+                          : (hariIniDipilih ? "jejak_q_belum" : "jejak_q_tidak_dibaca")
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                CipIkon(ikonAmalan(a), warna: tema.primary, lembut: tema.primaryContainer, saiz: 36)
+                Text(namaPapar(a, bahasa: T.bahasa)).paparan(24).accessibilityAddTraits(.isHeader)
             }
-            HStack(spacing: 4) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T.teks("jejak_terakhir")).font(Fon.jakarta(12)).foregroundStyle(tema.onSurfaceVariant)
-                    if let p = a.penanda {
-                        Text(verbatim: "\(NAMA_SURAH[safe: p.surah - 1] ?? String(p.surah)) \(p.surah):\(p.ayat)")
-                            .font(Fon.jakarta(14, 500))
-                    } else {
-                        Text(T.teks("jejak_tiada_penanda")).font(Fon.jakarta(14, 500))
+            Kad(latar: siap ? tema.primaryContainer.opacity(0.7) : nil, sempadan: !siap, padding: 16, jarak: 16) {
+                HStack(spacing: 12) {
+                    bulatan(siap: siap)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T.teks(status)).font(Fon.jakarta(18, 700)).lineLimit(1)
+                            .foregroundStyle(tema.onSurface)
+                        subtajuk(siap: siap, perlu: perlu, sasaran: sasaran)
+                            .font(Fon.jakarta(14)).foregroundStyle(tema.onSurfaceVariant)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    pengira(dibuat)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if let p = a.penanda {
-                    butangTeks(T.teks("jejak_buka")) {
-                        if let url = URL(string: "https://quran.com/\(p.surah)?startingVerse=\(p.ayat)") { bukaPautan(url) }
-                    }
-                }
-                butangTeks(T.teks("jejak_kemas")) { dialog = true }
+                Rectangle().fill(tema.warnaPembahagi).frame(height: 1)
+                barisPenanda
             }
-            .padding(.leading, 14).padding(.trailing, 6).padding(.vertical, 6)
-            .background(tema.surfaceVariant, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay {
+                if siap { BENTUK_KAD.strokeBorder(tema.primary.opacity(0.35), lineWidth: 1) }
+            }
         }
         .sheet(isPresented: $dialog) {
             DialogPenanda(asal: a.penanda, onSimpan: { s, y in dialog = false; onSimpanPenanda(s, y) },
@@ -604,12 +599,133 @@ struct KadQuran: View {
         }
     }
 
-    private func butangTeks(_ s: String, _ aksi: @escaping () -> Void) -> some View {
-        Button(action: aksi) {
-            Text(s).font(Fon.jakarta(14, 600)).foregroundStyle(tema.primary)
-                .padding(.horizontal, 10).frame(minHeight: 44).contentShape(Rectangle())
+    private func subtajuk(siap: Bool, perlu: Int, sasaran: Int) -> Text {
+        if siap && dilunas > 0 {
+            return Text(T.teks("jejak_dilunas", dilunas)).foregroundColor(WarnaAmaran.teks)
+        }
+        if baki > 0 {
+            return Text(T.teks("jejak_perlu_awal", perlu, unitPapar(a.unit, bahasa: bahasa, n: perlu), sasaran))
+                + Text(T.teks("jejak_baki_n", baki)).foregroundColor(WarnaAmaran.teks)
+        }
+        let u = unitPapar(a.unit, bahasa: bahasa, n: 2)
+        return Text(T.teks("jejak_unit_dibaca", u.prefix(1).uppercased() + u.dropFirst()))
+    }
+
+    private func bulatan(siap: Bool) -> some View {
+        ZStack {
+            if siap {
+                Circle().fill(LinearGradient(colors: [tema.primary, tema.primary.opacity(0.7)],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing))
+                Image(systemName: "checkmark").font(.system(size: 26, weight: .heavy)).foregroundStyle(tema.onPrimary)
+            } else {
+                Circle().fill(tema.surfaceContainer)
+                Circle().strokeBorder(tema.primary.opacity(0.35), lineWidth: 3)
+                IkonMushaf(warna: tema.primary).frame(width: 36, height: 36)
+            }
+        }
+        .frame(width: 56, height: 56)
+        .accessibilityHidden(true)
+    }
+
+    /// Pil pengira: [-] n [+], butang 40, - dimalapkan dan dimatikan pada 0. + / - turut menggerakkan
+    /// penanda satu muka surat jika ada (seperti web), melalui jalan yang sama dengan Kemas kini.
+    private func pengira(_ dibuat: Int) -> some View {
+        HStack(spacing: 0) {
+            Button { ubah(-1) } label: {
+                Image(systemName: "minus").font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(tema.onSurface).frame(width: 40, height: 40).contentShape(Circle())
+            }
+            .disabled(dibuat <= 0).opacity(dibuat > 0 ? 1 : 0.3)
+            .accessibilityLabel(T.teks("jejak_kurang"))
+            Text(verbatim: "\(dibuat)").angkaPaparan(20).monospacedDigit().foregroundStyle(tema.onSurface)
+                .frame(minWidth: 28)
+            Button { ubah(1) } label: {
+                Image(systemName: "plus").font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(tema.primary).frame(width: 40, height: 40).contentShape(Circle())
+            }
+            .accessibilityLabel(T.teks("jejak_tambah"))
         }
         .buttonStyle(.plain)
+        .background(tema.surfaceContainer, in: Capsule())
+        .overlay { Capsule().strokeBorder(tema.warnaSempadan, lineWidth: 1) }
+        .bayangKad()
+    }
+
+    private func ubah(_ d: Int) {
+        onUbah(d)
+        if let p = a.penanda {
+            let baru = d > 0 ? tambahMuka(p) : tolakMuka(p)
+            onSimpanPenanda(baru.surah, baru.ayat)
+        }
+    }
+
+    private var barisPenanda: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "bookmark.fill").font(.system(size: 14)).foregroundStyle(tema.primary)
+                .accessibilityHidden(true)
+            Text(T.teks("jejak_terakhir") + ":").foregroundStyle(tema.onSurfaceVariant).lineLimit(1)
+            Text(a.penanda.map { "\(NAMA_SURAH[safe: $0.surah - 1] ?? String($0.surah)) \($0.surah):\($0.ayat)" }
+                 ?? T.teks("jejak_tiada_penanda"))
+                .fontWeight(.semibold).lineLimit(1).truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            butangTeks(T.teks("jejak_kemas")) { dialog = true }
+            if let p = a.penanda {
+                butangTeks(T.teks("jejak_buka"), garis: true) {
+                    if let url = URL(string: "https://quran.com/\(p.surah)?startingVerse=\(p.ayat)") { bukaPautan(url) }
+                }
+            }
+        }
+        .font(Fon.jakarta(14))
+        .foregroundStyle(tema.onSurface)
+    }
+
+    private func butangTeks(_ s: String, garis: Bool = false, _ aksi: @escaping () -> Void) -> some View {
+        Button(action: aksi) {
+            Text(s).font(Fon.jakarta(14, 600)).underline(garis).foregroundStyle(tema.primary)
+                .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Mushaf terbuka di atas rehal (IkonMushaf web), lukisan 32 x 32 diskalakan.
+private struct IkonMushaf: View {
+    let warna: Color
+
+    var body: some View {
+        Canvas { ctx, saiz in
+            let k = min(saiz.width, saiz.height) / 32
+            func t(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * k, y: y * k) }
+            // Rehal: dua kaki bersilang.
+            var kaki = Path()
+            kaki.move(to: t(9, 28)); kaki.addLine(to: t(22, 18)); kaki.move(to: t(23, 28)); kaki.addLine(to: t(10, 18))
+            ctx.stroke(kaki, with: .color(warna), style: StrokeStyle(lineWidth: 2.2 * k, lineCap: .round))
+            // Halaman kiri dan kanan.
+            var kiri = Path()
+            kiri.move(to: t(16, 11)); kiri.addCurve(to: t(4.5, 9.6), control1: t(12.5, 8.6), control2: t(8.5, 8.4))
+            kiri.addLine(to: t(4.5, 20.6)); kiri.addCurve(to: t(16, 22), control1: t(8.5, 19.4), control2: t(12.5, 19.6)); kiri.closeSubpath()
+            var kanan = Path()
+            kanan.move(to: t(16, 11)); kanan.addCurve(to: t(27.5, 9.6), control1: t(19.5, 8.6), control2: t(23.5, 8.4))
+            kanan.addLine(to: t(27.5, 20.6)); kanan.addCurve(to: t(16, 22), control1: t(23.5, 19.4), control2: t(19.5, 19.6)); kanan.closeSubpath()
+            ctx.fill(kiri, with: .color(.white))
+            ctx.fill(kanan, with: .color(warna.opacity(0.18)))
+            let gaya = StrokeStyle(lineWidth: 1.6 * k, lineJoin: .round)
+            ctx.stroke(kiri, with: .color(warna), style: gaya)
+            ctx.stroke(kanan, with: .color(warna), style: gaya)
+            // Baris tulisan.
+            var baris = Path()
+            for (x0, y0, x1, y1, cy) in [(7.5, 12.6, 13.5, 13.0, 12.1), (7.5, 15.4, 13.5, 15.8, 14.9),
+                                         (18.5, 13.0, 24.5, 12.6, 12.2), (18.5, 15.8, 24.5, 15.4, 15.0)] as [(CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)] {
+                baris.move(to: t(x0, y0)); baris.addQuadCurve(to: t(x1, y1), control: t((x0 + x1) / 2, cy))
+            }
+            ctx.stroke(baris, with: .color(warna.opacity(0.55)), style: StrokeStyle(lineWidth: k, lineCap: .round))
+            // Bintang kecil.
+            var bintang = Path()
+            bintang.move(to: t(16, 3.2)); bintang.addLine(to: t(16.7, 4.8)); bintang.addLine(to: t(18.3, 5.5))
+            bintang.addLine(to: t(16.7, 6.2)); bintang.addLine(to: t(16, 7.8)); bintang.addLine(to: t(15.3, 6.2))
+            bintang.addLine(to: t(13.7, 5.5)); bintang.addLine(to: t(15.3, 4.8)); bintang.closeSubpath()
+            ctx.fill(bintang, with: .color(Color(red: 1, green: 0.79, blue: 0.29)))
+        }
     }
 }
 

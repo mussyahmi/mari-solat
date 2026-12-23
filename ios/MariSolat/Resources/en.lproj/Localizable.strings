@@ -107,7 +107,6 @@
 "jejak_selepas_setiap" = "After each obligatory prayer";
 "jejak_zikir_waktu" = "%1$ld zikir × 5 prayers";
 "jejak_waktu_kira" = "%1$ld / %2$ld";
-"jejak_perlu" = "Need %1$ld %2$@ · target %3$ld + backlog %4$ld";
 "jejak_sasaran" = "Target %1$ld %2$@";
 "jejak_dilunas" = "Cleared a backlog of %1$ld";
 "jejak_kira" = "%1$ld / %2$ld %3$@";
@@ -620,3 +619,10 @@
 "kepala_menu" = "Menu";
 "akaun_masuk_google" = "Sign in with Google";
 "akaun_masuk_huraian" = "Keep your tracker and qada saved";
+"jejak_q_dibaca_hari_ini" = "Recited today";
+"jejak_q_belum" = "Not read yet";
+"jejak_q_dibaca" = "Recited";
+"jejak_q_tidak_dibaca" = "Not read";
+"jejak_perlu_awal" = "Need %1$ld %2$@ · %3$ld + ";
+"jejak_baki_n" = "%1$ld backlog";
+"jejak_unit_dibaca" = "%@ read";

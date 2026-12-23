@@ -145,6 +145,24 @@ private let CADANGAN_MS = TeksCadangan(quran: "Membaca Al-Quran", unit: "muka su
 private let CADANGAN_EN = TeksCadangan(quran: "Reading the Quran", unit: "pages", zikir: "Zikir after prayer", solat: "Five daily prayers")
 private let ITEM_CADANGAN = ["Subhanallah 33x", "Alhamdulillah 33x", "Allahu Akbar 33x", "Ayatul Kursi"]
 
+/**
+ * Nama untuk dipaparkan (namaPapar web): amalan permulaan yang namanya masih salah satu daripada
+ * tiga nama permulaan, dalam mana-mana bahasa, dipaparkan dalam bahasa semasa. Nama lain kekal.
+ * Tidak mengubah yang disimpan.
+ */
+public func namaPapar(_ a: Amalan, bahasa: String) -> String { namaPapar(a.nama, bahasa: bahasa) }
+
+public func namaPapar(_ nama: String, bahasa: String) -> String {
+    let n = nama.trimmingCharacters(in: .whitespacesAndNewlines)
+    let sasaran = bahasa == "en" ? CADANGAN_EN : CADANGAN_MS
+    for (ms, en, sedia) in [(CADANGAN_MS.quran, CADANGAN_EN.quran, sasaran.quran),
+                            (CADANGAN_MS.zikir, CADANGAN_EN.zikir, sasaran.zikir),
+                            (CADANGAN_MS.solat, CADANGAN_EN.solat, sasaran.solat)] where n == ms || n == en {
+        return sedia
+    }
+    return nama
+}
+
 /// Cadangan untuk permulaan; id kosong (Firestore menetapkannya).
 public func cadangan(hariIni: String, bahasa: String) -> [Amalan] {
     let t = bahasa == "en" ? CADANGAN_EN : CADANGAN_MS
