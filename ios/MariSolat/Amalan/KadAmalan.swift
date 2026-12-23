@@ -545,8 +545,8 @@ private struct BarKemajuan: View {
 
 /**
  * Kad bacaan Al-Quran, seperti KadQuran web (varian seragam): satu baris kepala (bulatan status,
- * status sebagai tajuk, keperluan sebagai sari kata, pengira + / - di kanan), kemudian satu baris
- * penanda bacaan terakhir. Nama amalan dipaparkan di atas kad, seperti tajuk bahagian web.
+ * nama sebagai tajuk, status dan keperluan sebagai sari kata, pengira + / - di kanan), kemudian satu baris
+ * penanda bacaan terakhir. Nama amalan ialah tajuk di dalam kad, seperti kad amalan lain.
  * `baki` ialah baki terkumpul sebelum hari dipilih; `dilunas` > 0 jika hari itu melunaskan baki.
  */
 struct KadQuran: View {
@@ -569,18 +569,15 @@ struct KadQuran: View {
         let siap = dibuat >= perlu
         let status = siap ? (hariIniDipilih ? "jejak_q_dibaca_hari_ini" : "jejak_q_dibaca")
                           : (hariIniDipilih ? "jejak_q_belum" : "jejak_q_tidak_dibaca")
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                CipIkon(ikonAmalan(a), warna: tema.primary, lembut: tema.primaryContainer, saiz: 36)
-                Text(namaPapar(a, bahasa: T.bahasa)).paparan(24).accessibilityAddTraits(.isHeader)
-            }
-            Kad(latar: siap ? tema.primaryContainer.opacity(0.7) : nil, sempadan: !siap, padding: 16, jarak: 16) {
+        Kad(latar: siap ? tema.primaryContainer.opacity(0.7) : nil, sempadan: !siap, padding: 16, jarak: 16) {
                 HStack(spacing: 12) {
                     bulatan(siap: siap)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(T.teks(status)).font(Fon.jakarta(18, 700)).lineLimit(1)
+                        Text(namaPapar(a, bahasa: T.bahasa)).font(Fon.jakarta(18, 700)).lineLimit(1)
                             .foregroundStyle(tema.onSurface)
-                        subtajuk(siap: siap, perlu: perlu, sasaran: sasaran)
+                        (Text(T.teks(status)).fontWeight(.medium).foregroundColor(siap ? tema.primary : tema.onSurfaceVariant)
+                            + Text(verbatim: " · ")
+                            + subtajuk(siap: siap, perlu: perlu, sasaran: sasaran))
                             .font(Fon.jakarta(14)).foregroundStyle(tema.onSurfaceVariant)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -592,7 +589,6 @@ struct KadQuran: View {
             .overlay {
                 if siap { BENTUK_KAD.strokeBorder(tema.primary.opacity(0.35), lineWidth: 1) }
             }
-        }
         .sheet(isPresented: $dialog) {
             DialogPenanda(asal: a.penanda, onSimpan: { s, y in dialog = false; onSimpanPenanda(s, y) },
                           onTutup: { dialog = false })
