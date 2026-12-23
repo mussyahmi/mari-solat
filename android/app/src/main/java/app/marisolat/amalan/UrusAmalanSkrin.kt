@@ -196,7 +196,7 @@ internal fun IkonTindakan(ikon: androidx.compose.ui.graphics.vector.ImageVector,
 
 /** Lencana "Lalai" (web `LencanaLalai`). */
 @Composable
-private fun LencanaLalai() {
+internal fun LencanaLalai() {
     val nota = stringResource(R.string.jejak_lalai_nota)
     Box(
         Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
