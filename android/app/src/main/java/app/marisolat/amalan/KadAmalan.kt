@@ -1,6 +1,21 @@
 package app.marisolat.amalan
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextOverflow
+import app.marisolat.ui.bayangKad
+import app.marisolat.ui.warnaSempadan
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,6 +65,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -128,7 +145,7 @@ private fun KadDasar(a: Amalan, subtajuk: String?, kanan: (@Composable () -> Uni
                 }
             }
             Column(Modifier.weight(1f).alpha(pudar), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(a.nama, fontWeight = FontWeight.SemiBold)
+                Text(a.namaTampil(), fontWeight = FontWeight.SemiBold)
                 if (subtajuk != null) {
                     Text(subtajuk, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -664,66 +681,176 @@ private fun BulatPengira(ikon: ImageVector, label: String, latar: Color, warna: 
 }
 
 /**
- * Pengira muka surat, sasaran hari ini beserta baki (Quran sahaja) dan penanda bacaan terakhir.
- * [baki] ialah baki terkumpul sebelum hari ini; [dilunas] > 0 jika hari ini melunaskan baki.
+ * Kad Quran seperti web (`KadQuran` seragam): bulatan status, tajuk dan subtajuk, pengira kapsul di kanan,
+ * dan satu baris penanda bacaan terakhir. Nama amalan ialah tajuk dalam kad (`tunjukNama` web).
+ * [hariIni] ialah hari yang dipilih ialah hari ini; [baki] baki terkumpul sebelum hari ini; [dilunas] > 0
+ * jika hari ini melunaskan baki.
  */
 @Composable
 fun KadQuran(
-    a: Amalan, log: LogHari?, bahasa: String, baki: Int, dilunas: Int,
+    a: Amalan, log: LogHari?, bahasa: String, baki: Int, dilunas: Int, hariIni: Boolean,
     onUbah: (Int) -> Unit, onBuka: (Penanda) -> Unit, onSimpanPenanda: (Int, Int) -> Unit,
 ) {
     val sasaran = maxOf(a.sasaran ?: 1, 1)
-    val unit = unitPapar(a.unit, bahasa, sasaran)
     val nama = stringArrayResource(R.array.surah_nama)
     var dialog by remember { mutableStateOf(false) }
-    val k = kemajuanSasaran(sasaran, baki, log?.jumlah ?: 0)
-    val sub = if (k.tunjukPerlu) stringResource(R.string.jejak_perlu, k.perlu, unitPapar(a.unit, bahasa, k.perlu), sasaran, baki)
-    else stringResource(R.string.jejak_sasaran, sasaran, unit)
-    KadDasar(a, sub) {
-        // + / - juga menggerakkan penanda satu muka surat (jika ada), melalui laluan yang sama dengan Kemas kini.
-        Pengira(a, log?.jumlah ?: 0, sasaran, unit) { dlt ->
-            onUbah(dlt)
-            a.penanda?.let { p ->
-                val baru = if (dlt > 0) tambahMuka(p) else tolakMuka(p)
-                onSimpanPenanda(baru.surah, baru.ayat)
-            }
+    val dibuat = log?.jumlah ?: 0
+    val k = kemajuanSasaran(sasaran, baki, dibuat)
+    val siap = k.siap
+    val skema = MaterialTheme.colorScheme
+    val amaran = warnaAmaran()
+    val status = stringResource(
+        if (siap) (if (hariIni) R.string.jejak_q_dibaca else R.string.jejak_q_dibaca_lepas)
+        else (if (hariIni) R.string.jejak_q_belum else R.string.jejak_q_belum_lepas),
+    )
+    // Status berat sederhana (primary bila siap, malap jika belum), kemudian keperluan; baki berwarna amaran.
+    val warnaStatus = if (siap) skema.primary else skema.onSurfaceVariant
+    val subtajuk = if (siap && baki > 0) {
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = warnaStatus, fontWeight = FontWeight.Medium)) { append("$status · ") }
+            withStyle(SpanStyle(color = amaran)) { append(stringResource(R.string.jejak_dilunas, baki)) }
         }
-        BarKemajuan(k.kadar, if (k.amaran) warnaAmaran() else LocalPalet.current.w[indeksWarna(a)])
-        if (dilunas > 0) {
-            Text(
-                stringResource(R.string.jejak_dilunas, dilunas),
-                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = warnaAmaran(),
-            )
+    } else if (baki > 0) {
+        val unitPerlu = unitPapar(a.unit, bahasa, k.perlu)
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = warnaStatus, fontWeight = FontWeight.Medium)) { append("$status · ") }
+            append(stringResource(R.string.jejak_q_perlu, k.perlu, unitPerlu, sasaran))
+            withStyle(SpanStyle(color = amaran)) { append(stringResource(R.string.jejak_q_baki, baki)) }
         }
-        val p = a.penanda
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.jejak_terakhir), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(
-                    if (p != null) "${nama.getOrElse(p.surah - 1) { p.surah.toString() }} ${p.surah}:${p.ayat}" else stringResource(R.string.jejak_tiada_penanda),
-                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
-                )
+    } else {
+        val u = unitPapar(a.unit, bahasa, 2)
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = warnaStatus, fontWeight = FontWeight.Medium)) { append("$status · ") }
+            append(stringResource(R.string.jejak_q_unit_dibaca, u.replaceFirstChar { it.uppercase() }))
+        }
+    }
+    val p = a.penanda
+    val tajukPenanda = if (p != null) "${nama.getOrElse(p.surah - 1) { p.surah.toString() }} ${p.surah}:${p.ayat}" else stringResource(R.string.jejak_tiada_penanda)
+    val latar = if (siap) skema.primaryContainer.copy(alpha = 0.7f).compositeOver(skema.surfaceContainer) else skema.surfaceContainer
+    val sempadan = if (siap) skema.primary.copy(alpha = 0.35f) else warnaSempadan()
+
+    run {
+        app.marisolat.ui.Kad(Modifier.fillMaxWidth(), latar = latar, sempadan = sempadan, padding = 16.dp) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Bulatan status: cincin 3dp bertinta tema dengan mushaf, atau penuh dengan tanda semak bila siap.
+                Box(
+                    Modifier.size(56.dp).clip(CircleShape)
+                        .then(
+                            if (siap) Modifier.background(Brush.linearGradient(listOf(skema.primary, skema.primary.copy(alpha = 0.8f))))
+                            else Modifier.background(skema.surfaceContainer).border(3.dp, skema.primary.copy(alpha = 0.35f), CircleShape),
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (siap) Icon(Icons.Filled.Check, null, Modifier.size(28.dp), tint = skema.onPrimary)
+                    else IkonMushaf(skema.primary, Modifier.size(36.dp))
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(a.namaTampil(), style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(subtajuk, style = MaterialTheme.typography.bodyMedium, color = skema.onSurfaceVariant)
+                }
+                // + / - juga menggerakkan penanda satu muka surat (jika ada), melalui laluan yang sama dengan Kemas kini.
+                PengiraKapsul(dibuat) { dlt ->
+                    onUbah(dlt)
+                    a.penanda?.let { pn ->
+                        val baru = if (dlt > 0) tambahMuka(pn) else tolakMuka(pn)
+                        onSimpanPenanda(baru.surah, baru.ayat)
+                    }
+                }
             }
-            if (p != null) ButangTeks(stringResource(R.string.jejak_buka)) { onBuka(p) }
-            ButangTeks(stringResource(R.string.jejak_kemas)) { dialog = true }
+            Box(Modifier.fillMaxWidth().padding(top = 16.dp).height(1.dp).background(skema.onSurface.copy(alpha = 0.05f)))
+            Row(
+                Modifier.fillMaxWidth().padding(top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(Icons.Filled.Bookmark, null, Modifier.size(16.dp), tint = skema.primary)
+                Text("${stringResource(R.string.jejak_terakhir)}:", style = MaterialTheme.typography.bodyMedium, color = skema.onSurfaceVariant, maxLines = 1)
+                Text(tajukPenanda, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                ButangTeks(stringResource(R.string.jejak_kemas)) { dialog = true }
+                if (p != null) ButangTeks(stringResource(R.string.jejak_buka), garis = true) { onBuka(p) }
+            }
         }
     }
     if (dialog) DialogPenanda(a.penanda, onSimpan = { s, y -> onSimpanPenanda(s, y) }, onTutup = { dialog = false })
 }
 
-/** Butang teks baris penanda: 14/600 primary, pad mendatar 10, tinggi minimum 40 (kawasan sentuh 48). */
+/** Pengira kapsul web: [-] kiraan [+], butang 44 (sasaran 48 pada skrin sentuh), kiraan 20 berdigit selari. */
 @Composable
-private fun ButangTeks(label: String, onKlik: () -> Unit) {
+private fun PengiraKapsul(jumlah: Int, onUbah: (Int) -> Unit) {
+    val skema = MaterialTheme.colorScheme
+    Row(
+        Modifier.bayangKad(CircleShape).clip(CircleShape).background(skema.surfaceContainer)
+            .border(1.dp, skema.outlineVariant.copy(alpha = 0.6f), CircleShape),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PetakKapsul(Icons.Filled.Remove, stringResource(R.string.jejak_kurang), skema.onSurface, aktif = jumlah > 0) { onUbah(-1) }
+        Text(
+            jumlah.toString(), Modifier.width(28.dp),
+            style = paparan(20.sp, 24.sp).merge(TABULAR),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+        PetakKapsul(Icons.Filled.Add, stringResource(R.string.jejak_tambah), skema.primary, aktif = true) { onUbah(1) }
+    }
+}
+
+@Composable
+private fun PetakKapsul(ikon: ImageVector, label: String, warna: Color, aktif: Boolean, onKlik: () -> Unit) {
     Box(
-        Modifier.ketikLuas(menegak = 4.dp, mendatar = 0.dp, onClick = onKlik).heightIn(min = 40.dp).padding(horizontal = 10.dp),
+        Modifier.size(44.dp).clip(CircleShape).alpha(if (aktif) 1f else 0.3f)
+            .clickable(enabled = aktif, role = Role.Button, onClick = onKlik)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { Icon(ikon, null, Modifier.size(18.dp), tint = warna) }
+}
+
+/** Mushaf terbuka di atas rehal (IkonMushaf web, viewBox 32). */
+@Composable
+private fun IkonMushaf(warna: Color, modifier: Modifier = Modifier) {
+    val halaman = Color.White
+    Canvas(modifier) {
+        val k = size.width / 32f
+        fun o(x: Float, y: Float) = Offset(x * k, y * k)
+        val tebal = 2.2f * k
+        // Rehal.
+        drawLine(warna, o(9f, 28f), o(22f, 18f), tebal, StrokeCap.Round)
+        drawLine(warna, o(23f, 28f), o(10f, 18f), tebal, StrokeCap.Round)
+        val kiri = Path().apply {
+            moveTo(16f * k, 11f * k); cubicTo(12.5f * k, 8.6f * k, 8.5f * k, 8.4f * k, 4.5f * k, 9.6f * k)
+            lineTo(4.5f * k, 20.6f * k); cubicTo(8.5f * k, 19.4f * k, 12.5f * k, 19.6f * k, 16f * k, 22f * k); close()
+        }
+        val kanan = Path().apply {
+            moveTo(16f * k, 11f * k); cubicTo(19.5f * k, 8.6f * k, 23.5f * k, 8.4f * k, 27.5f * k, 9.6f * k)
+            lineTo(27.5f * k, 20.6f * k); cubicTo(23.5f * k, 19.4f * k, 19.5f * k, 19.6f * k, 16f * k, 22f * k); close()
+        }
+        val garis = Stroke(1.6f * k, join = StrokeJoin.Round)
+        drawPath(kiri, halaman); drawPath(kiri, warna, style = garis)
+        drawPath(kanan, warna.copy(alpha = 0.18f)); drawPath(kanan, warna, style = garis)
+        val baris = Stroke(1f * k, cap = StrokeCap.Round)
+        val teks = warna.copy(alpha = 0.55f)
+        for ((x0, y0, x1, y1) in listOf(
+            listOf(7.5f, 12.6f, 13.5f, 13f), listOf(7.5f, 15.4f, 13.5f, 15.8f),
+            listOf(18.5f, 13f, 24.5f, 12.6f), listOf(18.5f, 15.8f, 24.5f, 15.4f),
+        )) drawLine(teks, o(x0, y0), o(x1, y1), baris.width, StrokeCap.Round)
+        // Bintang kecil.
+        val bintang = Path().apply {
+            moveTo(16f * k, 3.2f * k); lineTo(16.7f * k, 4.8f * k); lineTo(18.3f * k, 5.5f * k); lineTo(16.7f * k, 6.2f * k)
+            lineTo(16f * k, 7.8f * k); lineTo(15.3f * k, 6.2f * k); lineTo(13.7f * k, 5.5f * k); lineTo(15.3f * k, 4.8f * k); close()
+        }
+        drawPath(bintang, Color(0xFFFFC94A))
+    }
+}
+
+/** Butang teks baris penanda: 14/600 primary, tinggi minimum 40 (kawasan sentuh 48); [garis] bagi pautan Buka. */
+@Composable
+private fun ButangTeks(label: String, garis: Boolean = false, onKlik: () -> Unit) {
+    Box(
+        Modifier.ketikLuas(menegak = 4.dp, mendatar = 0.dp, onClick = onKlik).heightIn(min = 40.dp).padding(horizontal = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+        Text(
+            label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
+            textDecoration = if (garis) TextDecoration.Underline else null,
+        )
     }
 }
 
@@ -744,9 +871,13 @@ private fun DialogPenanda(asal: Penanda?, onSimpan: (Int, Int) -> Unit, onTutup:
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(R.string.jejak_terakhir), style = paparan(24.sp, 30.sp), modifier = Modifier.semantics { heading() })
             Text(stringResource(R.string.jejak_penanda_huraian), style = MaterialTheme.typography.bodyMedium, color = skema.onSurfaceVariant)
+            var lebarMedan by remember { mutableIntStateOf(0) }
+            val ketumpatan = androidx.compose.ui.platform.LocalDensity.current
+            val tinggiBaris = 48.dp
             Box {
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(bentuk).border(1.dp, skema.outline, bentuk)
+                        .onSizeChanged { lebarMedan = it.width }
                         .clickable(role = Role.DropdownList) { menu = true }.padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -758,16 +889,31 @@ private fun DialogPenanda(asal: Penanda?, onSimpan: (Int, Int) -> Unit, onTutup:
                     )
                     Icon(Icons.Filled.UnfoldMore, null, Modifier.size(18.dp), tint = skema.onSurfaceVariant)
                 }
+                val tatal = androidx.compose.foundation.rememberScrollState()
+                // Buka dengan surah semasa kelihatan (jika boleh di tengah) seperti menu iPhone.
+                LaunchedEffect(menu) {
+                    if (menu) with(ketumpatan) { tatal.scrollTo(((surah - 1) * tinggiBaris.roundToPx() - 3 * tinggiBaris.roundToPx()).coerceAtLeast(0)) }
+                }
                 DropdownMenu(
                     expanded = menu,
                     onDismissRequest = { menu = false },
+                    scrollState = tatal,
+                    // Selebar medan, di bawahnya, setinggi kira-kira tujuh baris dan menatal di dalam.
+                    modifier = Modifier.width(with(ketumpatan) { lebarMedan.toDp() }).heightIn(max = tinggiBaris * 7),
+                    offset = androidx.compose.ui.unit.DpOffset(0.dp, 4.dp),
                     // Menu ialah tetingkap timbul tanpa kabur latar, jadi isian legap.
                     shape = BentukMenuKaca,
                     containerColor = isiKacaPop(kabur = false),
                     border = BorderStroke(0.5.dp, if (LocalGelap.current) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.06f)),
                 ) {
                     nama.forEachIndexed { i, n ->
-                        DropdownMenuItem(text = { Text("${i + 1}. $n") }, onClick = { surah = i + 1; menu = false })
+                        val dipilih = i + 1 == surah
+                        DropdownMenuItem(
+                            text = { Text("${i + 1}. $n", fontWeight = if (dipilih) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            trailingIcon = if (dipilih) ({ Icon(Icons.Filled.Check, null, Modifier.size(18.dp), tint = skema.primary) }) else null,
+                            modifier = Modifier.heightIn(min = tinggiBaris).semantics { selected = dipilih },
+                            onClick = { surah = i + 1; menu = false },
+                        )
                     }
                 }
             }

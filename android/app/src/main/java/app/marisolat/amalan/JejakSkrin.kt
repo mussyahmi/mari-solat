@@ -276,14 +276,14 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
                 onTutup = { borang = null },
                 onSimpan = { draf, unitGanti -> vm.simpanAmalan(b.asal, draf, unitGanti) },
                 onPadam = b.asal?.takeIf { bolehPadam(it) }?.let { a ->
-                    { vm.padamAmalan(a).also { ok -> if (ok) toast(konteks.getString(R.string.jejak_dipadam, a.nama)) } }
+                    { vm.padamAmalan(a).also { ok -> if (ok) toast(konteks.getString(R.string.jejak_dipadam, namaPapar(a.nama, konteks.bahasaSemasa()))) } }
                 },
             )
         }
         sahPadam?.let { a ->
             AlertKaca(
                 onTutup = { sahPadam = null },
-                tajuk = { Text(stringResource(R.string.jejak_pasti_padam_tajuk, a.nama)) },
+                tajuk = { Text(stringResource(R.string.jejak_pasti_padam_tajuk, namaPapar(a.nama, konteks.bahasaSemasa()))) },
                 isi = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.jejak_pasti_padam_teks), color = MaterialTheme.colorScheme.onSurface)
@@ -295,7 +295,7 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
                         onClick = {
                             sahPadam = null
                             skop.launch {
-                                if (vm.padamAmalan(a)) toast(konteks.getString(R.string.jejak_dipadam, a.nama)) else toast(mesejGagalPadam)
+                                if (vm.padamAmalan(a)) toast(konteks.getString(R.string.jejak_dipadam, namaPapar(a.nama, konteks.bahasaSemasa()))) else toast(mesejGagalPadam)
                             }
                         },
                         shape = CircleShape,
@@ -515,7 +515,7 @@ private fun Kandungan(
                         nilai(a, log[a.id] ?: emptyMap(), dipilih, dipilih, hariIni, hijri, uzur).petak[dipilih] as? Petak.Qada
                     )?.dilunas ?: 0
                     KadQuran(
-                        a, l, bahasa, baki, dilunas,
+                        a, l, bahasa, baki, dilunas, hariIni = dipilih == hariIni,
                         onUbah = { dlt -> ubah { ubahJumlah(it, dlt) } },
                         onBuka = { p -> bukaPautan(konteks, "https://quran.com/${p.surah}?startingVerse=${p.ayat}") },
                         onSimpanPenanda = { s, y -> vm.simpanPenanda(a.id, s, y) },
