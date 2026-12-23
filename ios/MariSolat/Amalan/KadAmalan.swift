@@ -140,7 +140,8 @@ private struct KadDasar<Isi: View>: View {
                 HStack(spacing: 12) {
                     if let onBulatan {
                         Button(action: onBulatan) { BulatanStatus(a: a, siap: siap) }.buttonStyle(.plain)
-                            .accessibilityHidden(true)
+                            .accessibilityLabel(namaPapar(a, bahasa: T.bahasa))
+                            .accessibilityAddTraits(siap ? .isSelected : [])
                     }
                     teks
                     if let kanan { kanan.layoutPriority(1) }
@@ -149,41 +150,6 @@ private struct KadDasar<Isi: View>: View {
             }
             .overlay { if siap { BENTUK_KAD.strokeBorder(warnaAmalan.opacity(0.35), lineWidth: 1) } }
         }
-    }
-}
-
-/// Cip penapis berbentuk pil (FilterChip Material): tanda semak apabila aktif.
-private struct CipTogol: View {
-    @Environment(Tema.self) private var tema
-    let label: String
-    let aktif: Bool
-    let latarAktif: Color
-    let teksAktif: Color
-    let ikonAktif: Color
-    let sempadan: Color
-    let sempadanAktif: Color
-    var labelAksesibiliti: String?
-    let aksi: () -> Void
-
-    var body: some View {
-        Button(action: aksi) {
-            HStack(spacing: 6) {
-                if aktif {
-                    Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(ikonAktif)
-                }
-                Text(label).font(Fon.jakarta(14, 500)).foregroundStyle(aktif ? teksAktif : tema.onSurfaceVariant)
-            }
-            .padding(.leading, aktif ? 10 : 14)
-            .padding(.trailing, 14)
-            .frame(minHeight: 34)
-            .background(aktif ? latarAktif : .clear, in: Capsule())
-            .overlay { Capsule().strokeBorder(aktif ? sempadanAktif : sempadan, lineWidth: 1) }
-            // Pil kekal 34 tinggi; kawasan sentuh dibesarkan ke 44.
-            .kawasanSentuh(menegak: 5, mendatar: 0)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(labelAksesibiliti ?? label)
-        .accessibilityAddTraits(aktif ? .isSelected : [])
     }
 }
 
@@ -805,14 +771,9 @@ struct KadJadual: View {
 
     var body: some View {
         let siap = log?.selesai == true
-        let warna = Palet.w[indeksWarna(a)]
         KadDasar(a: a, tajuk: T.teks(siap ? "jejak_selesai" : "jejak_belum_selesai"),
                  subtajuk: syawal.map { T.teks("jejak_syawal_ini", $0, SASARAN_SYAWAL) } ?? teksJadualAmalan(a.jadual), siap: siap,
-                 onBulatan: onTogol) {
-            CipTogol(label: T.teks(siap ? "jejak_selesai" : "jejak_belum_selesai"), aktif: siap,
-                     latarAktif: warna, teksAktif: .white, ikonAktif: .white,
-                     sempadan: warna.opacity(0.5), sempadanAktif: .clear, aksi: onTogol)
-        }
+                 onBulatan: onTogol) { EmptyView() }
     }
 }
 
