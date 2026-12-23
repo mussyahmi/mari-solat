@@ -35,7 +35,7 @@ struct AmalanSaya: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 8) {
-                        Text(a.nama).font(Fon.jakarta(16, 500)).fixedSize(horizontal: false, vertical: true)
+                        Text(namaPapar(a, bahasa: T.bahasa)).font(Fon.jakarta(16, 500)).fixedSize(horizontal: false, vertical: true)
                         if lalai { lencana }
                     }
                     Text(ringkasan(a)).font(Fon.jakarta(14)).foregroundStyle(tema.onSurfaceVariant)
@@ -53,14 +53,14 @@ struct AmalanSaya: View {
                     ikon("arrow.up", T.teks("jejak_naik"), aktif: bolehNaik(i)) { onAlih(i, -1) }
                     ikon("arrow.down", T.teks("jejak_turun"), aktif: bolehTurun(i, jumlah: susun.count)) { onAlih(i, 1) }
                 }
-                ikon("pencil", T.teks("jejak_ubah", a.nama), aktif: true) { onUbah(a) }
+                ikon("pencil", T.teks("jejak_ubah", namaPapar(a, bahasa: T.bahasa)), aktif: true) { onUbah(a) }
                 if bolehPadam(a) {
                     Button { onPadam(a) } label: {
                         Text(T.teks("jejak_padam")).font(Fon.jakarta(14, 600)).foregroundStyle(tema.error)
                             .padding(.horizontal, 10).frame(minHeight: 44).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(T.teks("jejak_padam_amalan", a.nama))
+                    .accessibilityLabel(T.teks("jejak_padam_amalan", namaPapar(a, bahasa: T.bahasa)))
                 }
             }
         }

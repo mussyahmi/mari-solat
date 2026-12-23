@@ -107,7 +107,6 @@
 "jejak_selepas_setiap" = "Selepas setiap solat fardu";
 "jejak_zikir_waktu" = "%1$ld zikir × 5 waktu";
 "jejak_waktu_kira" = "%1$ld / %2$ld";
-"jejak_perlu" = "Perlu %1$ld %2$@ · sasaran %3$ld + baki %4$ld";
 "jejak_sasaran" = "Sasaran %1$ld %2$@";
 "jejak_dilunas" = "Baki %1$ld dilunaskan";
 "jejak_kira" = "%1$ld / %2$ld %3$@";
@@ -620,3 +619,12 @@
 "kepala_menu" = "Menu";
 "akaun_masuk_google" = "Log masuk dengan Google";
 "akaun_masuk_huraian" = "Simpan jejak ibadah dan qada anda";
+"jejak_q_dibaca_hari_ini" = "Dibaca hari ini";
+"jejak_q_belum" = "Belum dibaca";
+"jejak_q_dibaca" = "Dibaca";
+"jejak_q_tidak_dibaca" = "Tidak dibaca";
+"jejak_perlu_awal" = "Perlu %1$ld %2$@ · ";
+"jejak_baki_n" = "baki %1$ld";
+"jejak_unit_dibaca" = "%@ dibaca";
+"jejak_tercapai" = "Sasaran tercapai";
+"jejak_lima_waktu" = "Subuh hingga Isyak setiap hari";

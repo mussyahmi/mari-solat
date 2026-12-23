@@ -5,7 +5,8 @@ import { Bookmark, Check, Minus, Plus } from 'lucide-react';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { GRADIEN_UTAMA, palet, PALET_UTAMA } from '@/lib/aksen';
-import { bakiSebelum, unitPapar, warnaAmalan, type Amalan, type LogHari, type LogTahun } from '@/lib/amalan';
+import { bakiSebelum, namaPapar, unitPapar, warnaAmalan, type Amalan, type LogHari, type LogTahun } from '@/lib/amalan';
+import { tambahMuka, tolakMuka } from '@/lib/mukaSurat';
 import { namaSurah, pautanAyat, SURAH } from '@/lib/surah';
 import { cn } from '@/lib/utils';
 
@@ -15,7 +16,7 @@ const ms = {
   dibacaSemalam: 'Dibaca',
   belumLepas: 'Tidak dibaca',
   dibacaUnit: (u: string) => `${u[0].toUpperCase()}${u.slice(1)} dibaca`,
-  perlu: (n: number, u: string, sasaran: number) => `Perlu ${n} ${u} · ${sasaran} + `,
+  perlu: (n: number, u: string) => `Perlu ${n} ${u} · `,
   baki: (n: number) => `baki ${n}`,
   dilunas: (n: number) => `Baki ${n} dilunaskan`,
   terakhir: 'Bacaan terakhir',
@@ -37,7 +38,7 @@ const en: typeof ms = {
   dibacaSemalam: 'Recited',
   belumLepas: 'Not read',
   dibacaUnit: u => `${u[0].toUpperCase()}${u.slice(1)} read`,
-  perlu: (n, u, sasaran) => `Need ${n} ${u} · ${sasaran} + `,
+  perlu: (n, u) => `Need ${n} ${u} · `,
   baki: n => `${n} backlog`,
   dilunas: n => `Cleared a backlog of ${n}`,
   terakhir: 'Last read',
@@ -100,26 +101,29 @@ export default function KadQuran({
     >
 
       <div className="flex items-center gap-3">
-        <span
-          className={cn('relative flex size-14 shrink-0 items-center justify-center rounded-full transition-colors', siap ? (seragam ? cn('shadow-sm', p.teks) : 'text-white') : 'border-[3px] bg-card')}
-          style={siap ? { background: seragam ? GRADIEN_UTAMA : p.css } : { borderColor: `oklch(from ${p.css} l c h / 0.35)` }}
-        >
-          {siap ? <Check className="size-7" strokeWidth={3} /> : <IkonMushaf warna={p.css} />}
-        </span>
+        {/* Dalam Jejak Ibadah tajuk bahagian sudah membawa ikon; bulatan hanya di halaman utama. */}
+        {!seragam && (
+          <span
+            className={cn('relative flex size-14 shrink-0 items-center justify-center rounded-full transition-colors', siap ? (seragam ? cn('shadow-sm', p.teks) : 'text-white') : 'border-[3px] bg-card')}
+            style={siap ? { background: seragam ? GRADIEN_UTAMA : p.css } : { borderColor: `oklch(from ${p.css} l c h / 0.35)` }}
+          >
+            {siap ? <Check className="size-7" strokeWidth={3} /> : <IkonMushaf warna={p.css} />}
+          </span>
+        )}
 
         <div className="min-w-0 flex-1">
           {/* Dalam Jejak Ibadah, tajuk ialah nama amalan seperti kad lain dan
               status turun ke baris kedua; di halaman utama tajuk bahagian
               sudah menamakannya, jadi status menjadi tajuk. */}
           <p className="truncate text-lg font-bold leading-tight">
-            {tunjukNama ? a.nama : status}
+            {tunjukNama ? namaPapar(a, bahasa) : status}
           </p>
           <p className="mt-0.5 text-sm text-muted-foreground">
             {tunjukNama && <span className={cn('font-medium', siap ? p.teks : 'text-foreground/70')}>{status} · </span>}
             {siap && baki > 0 ? (
               <span className="text-amaran">{t.dilunas(baki)}</span>
             ) : baki > 0 ? (
-              <>{t.perlu(perlu, unit, sasaran)}<span className="text-amaran">{t.baki(baki)}</span></>
+              <>{t.perlu(perlu, unit)}<span className="whitespace-nowrap">{sasaran} + <span className="text-amaran">{t.baki(baki)}</span></span></>
             ) : (
               t.dibacaUnit(unitPapar(a.unit, bahasa, 2))
             )}
@@ -133,11 +137,11 @@ export default function KadQuran({
           </span>
         ) : (
         <div className="flex shrink-0 items-center rounded-full border border-border/60 bg-card shadow-sm">
-          <button type="button" aria-label={t.tolak} disabled={dibuat === 0} onClick={() => set(dibuat - 1)} className="sentuh flex size-10 items-center justify-center rounded-full disabled:opacity-30">
+          <button type="button" aria-label={t.tolak} disabled={dibuat === 0} onClick={() => { set(dibuat - 1); if (a.penanda) onUbah({ penanda: tolakMuka(a.penanda) }); }} className="sentuh flex size-10 items-center justify-center rounded-full disabled:opacity-30">
             <Minus className="size-4" />
           </button>
           <span className="angka-paparan w-7 text-center text-xl">{dibuat}</span>
-          <button type="button" aria-label={t.tambah} onClick={() => set(dibuat + 1)} className={cn('sentuh flex size-10 items-center justify-center rounded-full', p.teks)}>
+          <button type="button" aria-label={t.tambah} onClick={() => { set(dibuat + 1); if (a.penanda) onUbah({ penanda: tambahMuka(a.penanda) }); }} className={cn('sentuh flex size-10 items-center justify-center rounded-full', p.teks)}>
             <Plus className="size-4" strokeWidth={2.5} />
           </button>
         </div>
@@ -249,7 +253,7 @@ function BorangPenanda({
         />
       </label>
       <div className="mt-2 flex justify-end gap-2">
-        <button type="button" onClick={onBatal} className="rounded-full bg-muted px-4 py-2 text-sm font-medium">{t.batal}</button>
+        <button type="button" onClick={onBatal} className="rounded-full border border-ring px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
         <button
           type="button"
           disabled={!sah}

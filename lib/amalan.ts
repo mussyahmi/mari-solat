@@ -306,6 +306,19 @@ const TEKS_CADANGAN = {
   },
 };
 
+/**
+ * Nama untuk dipaparkan. Amalan permulaan disimpan dengan nama dalam bahasa ketika ia
+ * dicipta; selagi namanya belum diubah, ia dipaparkan dalam bahasa antara muka semasa.
+ * Nama yang ditulis sendiri kekal seperti ditulis.
+ */
+export function namaPapar(a: Pick<Amalan, 'nama'>, bahasa: Bahasa): string {
+  const nama = a.nama.trim();
+  for (const kunci of ['quran', 'zikir', 'solat'] as const) {
+    if (nama === TEKS_CADANGAN.ms[kunci] || nama === TEKS_CADANGAN.en[kunci]) return TEKS_CADANGAN[bahasa][kunci];
+  }
+  return a.nama;
+}
+
 /** Cadangan untuk permulaan, diambil daripada amalan yang diminta. */
 export function cadangan(hariIni: string, bahasa: Bahasa): Omit<Amalan, 'id'>[] {
   const t = TEKS_CADANGAN[bahasa];

@@ -125,7 +125,7 @@ fun AmalanSaya(
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                                 itemVerticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(a.nama, fontWeight = FontWeight.Medium)
+                                Text(a.namaTampil(), fontWeight = FontWeight.Medium)
                                 if (adalahLalai(a)) LencanaLalai()
                             }
                             Text(
@@ -156,9 +156,9 @@ fun AmalanSaya(
                             IkonTindakan(Icons.Filled.ArrowUpward, stringResource(R.string.jejak_naik), aktif = bolehNaik(i)) { onAlih(i, -1) }
                             IkonTindakan(Icons.Filled.ArrowDownward, stringResource(R.string.jejak_turun), aktif = bolehTurun(i, senarai.size)) { onAlih(i, 1) }
                         }
-                        IkonTindakan(Icons.Filled.Edit, stringResource(R.string.jejak_ubah, a.nama)) { onUbah(a) }
+                        IkonTindakan(Icons.Filled.Edit, stringResource(R.string.jejak_ubah, a.namaTampil())) { onUbah(a) }
                         if (bolehPadam(a)) {
-                            val label = stringResource(R.string.jejak_padam_amalan, a.nama)
+                            val label = stringResource(R.string.jejak_padam_amalan, a.namaTampil())
                             Box(
                                 Modifier.heightIn(min = 48.dp).clip(CircleShape)
                                     .clickable(role = Role.Button) { onPadam(a) }
@@ -196,7 +196,7 @@ internal fun IkonTindakan(ikon: androidx.compose.ui.graphics.vector.ImageVector,
 
 /** Lencana "Lalai" (web `LencanaLalai`). */
 @Composable
-private fun LencanaLalai() {
+internal fun LencanaLalai() {
     val nota = stringResource(R.string.jejak_lalai_nota)
     Box(
         Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)

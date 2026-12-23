@@ -5,7 +5,7 @@ process.env.TZ = 'Asia/Kuala_Lumpur';
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import {
-  nilai, bakiSebelum, tambahHari, teksJadual, TEKS_JADUAL, SASARAN_SYAWAL,
+  nilai, namaPapar, bakiSebelum, tambahHari, teksJadual, TEKS_JADUAL, SASARAN_SYAWAL,
   type Amalan, type Jadual, type LogTahun, type Nilaian, type Petak, type Slot,
 } from '@/lib/amalan';
 import { HARI } from '@/lib/bahasa';
@@ -16,6 +16,8 @@ import { ILMU } from '@/lib/ilmu';
 import { NAMA_ZON } from '@/lib/namaZon';
 import { PRESETS } from '@/lib/tasbih';
 import { CHANGELOG } from '@/lib/changelog';
+import { AKHIR_MUKA, JUMLAH_MUKA, mukaBagi, tambahMuka, tolakMuka } from '@/lib/mukaSurat';
+import { SURAH } from '@/lib/surah';
 import { DASAR_PRIVASI, EMEL_PRIVASI, PRIVASI_BERKUAT } from '@/lib/privasi';
 import { parseTime, type WaktuSolat } from '@/lib/solat';
 import { julatKategori, kategoriPada, KATEGORI, sepertigaMalam, senaraiJulat } from '@/lib/kategori';
@@ -637,6 +639,46 @@ for (const folder of ['ios/MariSolat/Resources', 'android/app/src/main/assets'])
   tulis(`${folder}/changelog.json`, isiApaBaru);
   tulis(`${folder}/privasi.json`, isiPrivasi);
 }
+
+// Nama amalan permulaan dalam bahasa semasa (namaPapar, lib/amalan.ts).
+const NAMA_UJI = ['Membaca Al-Quran', 'Reading the Quran', 'Zikir selepas solat', 'Zikir after prayer', 'Solat 5 waktu', 'Five daily prayers', 'Baca Yasin', 'Membaca Al-Quran setiap malam', ' Membaca Al-Quran '];
+const kesNama = NAMA_UJI.flatMap(nama => (['ms', 'en'] as const).map(bahasa => ({ nama, bahasa, papar: namaPapar({ nama }, bahasa) })));
+for (const folder of FOLDER) tulis(`${folder}/nama-papar.json`, JSON.stringify({ kes: kesNama }, null, 2) + '\n');
+
+// Muka surat Al-Quran (lib/mukaSurat.ts): jadual 604 muka sebagai kod untuk kedua-dua
+// aplikasi, dan kes ujian (ayat pertama dan terakhir setiap muka) dengan jawapan web.
+const ayatSelepas = ([surah, ayat]: readonly [number, number]) =>
+  ayat < SURAH[surah - 1][1] ? { surah, ayat: ayat + 1 } : { surah: surah + 1, ayat: 1 };
+const kesMuka = AKHIR_MUKA.flatMap((hujung, i) => {
+  const mula = i === 0 ? { surah: 1, ayat: 1 } : ayatSelepas(AKHIR_MUKA[i - 1]);
+  return [mula, { surah: hujung[0], ayat: hujung[1] }];
+}).map(penanda => ({ penanda, muka: mukaBagi(penanda), tambah: tambahMuka(penanda), tolak: tolakMuka(penanda) }));
+const isiMuka = JSON.stringify({ jumlah: JUMLAH_MUKA, kes: kesMuka }) + '\n';
+for (const folder of FOLDER) tulis(`${folder}/muka-surat.json`, isiMuka);
+
+const barisMuka = (f: (s: number, a: number) => string) => {
+  const baris: string[] = [];
+  for (let i = 0; i < AKHIR_MUKA.length; i += 10) {
+    baris.push('    ' + AKHIR_MUKA.slice(i, i + 10).map(([s, a]) => f(s, a)).join(', ') + ',');
+  }
+  return baris.join('\n');
+};
+const AMARAN_JANA = 'Dijana oleh scripts/fixtur-natif.ts daripada lib/mukaSurat.ts. Jangan ubah dengan tangan.';
+tulis('ios/Teras/Sources/Teras/Amalan/MukaSuratData.swift', `// ${AMARAN_JANA}
+
+/// Ayat terakhir setiap muka surat mushaf Madinah (604 muka). Indeks 0 = muka 1.
+let AKHIR_MUKA: [(surah: Int, ayat: Int)] = [
+${barisMuka((s, a) => `(${s}, ${a})`)}
+]
+`);
+tulis('android/app/src/main/java/app/marisolat/amalan/MukaSuratData.kt', `// ${AMARAN_JANA}
+package app.marisolat.amalan
+
+/** Ayat terakhir setiap muka surat mushaf Madinah (604 muka), rata: surah, ayat, surah, ayat... Indeks 0 = muka 1. */
+internal val AKHIR_MUKA_RATA: IntArray = intArrayOf(
+${barisMuka((s, a) => `${s}, ${a}`)}
+)
+`);
 
 if (SEMAK) {
   if (lapuk.length) {

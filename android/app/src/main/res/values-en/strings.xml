@@ -594,4 +594,12 @@
     <string name="maklum_buka">Open feedback board</string>
     <string name="akaun_masuk_google">Sign in with Google</string>
     <string name="akaun_masuk_huraian">Keep your tracker and qada saved</string>
+    <string name="jejak_q_dibaca">Recited today</string>
+    <string name="jejak_q_belum">Not read yet</string>
+    <string name="jejak_q_dibaca_lepas">Recited</string>
+    <string name="jejak_q_belum_lepas">Not read</string>
+    <string name="jejak_q_unit_dibaca">%1$s read</string>
+    <string name="jejak_q_perlu">Need %1$d %2$s</string>
+    <string name="jejak_q_baki">%1$d backlog</string>
+    <string name="jejak_tercapai">Target reached</string>
 </resources>

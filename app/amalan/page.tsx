@@ -19,7 +19,7 @@ import { BULAN, HARI, HARI_PENDEK, bahasaSemasa, teksSemasa, type Bahasa } from 
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { bacaCacheWaktu, parseTime } from '@/lib/solat';
 import {
-  bakiSebelum, dijadualkan, kiraSyawal, LABEL_SLOT, nilai, SASARAN_SYAWAL,
+  namaPapar, bakiSebelum, dijadualkan, kiraSyawal, LABEL_SLOT, nilai, SASARAN_SYAWAL,
   SLOT, slotLengkap, tambahHari, tarikhKe, teksJadual,
   adalahQuran, idBaru, susunAmalan, solatBaru, unitPapar, warnaAmalan, type Amalan, type ItemZikir, type LogHari, type LogTahun, type Petak, type Slot,
 } from '@/lib/amalan';
@@ -418,7 +418,7 @@ export default function AmalanPage() {
       await deleteDoc(doc(db, 'users', user.uid, 'amalan', a.id));
       setBorang(null);
       setSahPadam(null);
-      toast.success(t.dipadam(a.nama));
+      toast.success(t.dipadam(namaPapar(a, bahasa)));
     } catch {
       toast.error(t.gagalPadam);
     }
@@ -628,24 +628,37 @@ export default function AmalanPage() {
               {/* Setiap amalan ialah bahagian bertajuk dalam satu senarai — amalan
                   baharu sentiasa mendapat tajuk dan tempatnya sendiri. */}
               <section>
-                <div className="flex flex-wrap items-start justify-between gap-x-3">
-                  <div className="min-w-0 flex-1">
-                    <TajukBahagian Ikon={Clock3} lalai>{amalanSolat?.nama ?? t.tajukSolat}</TajukBahagian>
-                  </div>
-                  {user && tunjukButangUzur(sembunyiUzur, !!uzurHari) && <div className="mb-3"><ButangUzur hariIni={hariIni} dipilih={dipilih} /></div>}
-                </div>
-                <div className={cn(uzurHari && 'opacity-55')}>
-                <SenaraiSolat
-                  waktu={waktuDipilih}
-                  kini={dipilih === hariIni ? new Date() : null}
-                  hariLepas={dipilih < hariIni}
-                  solat={amalanSolat}
-                  logSolat={amalanSolat ? log[amalanSolat.id]?.[dipilih] : undefined}
-                  onTulis={(a, isi) => tulis(a, dipilih, isi)}
-                  ciptaSolat={uzurHari || senarai.some(a => a.jenis === 'solat') ? undefined : ciptaSolat}
-                  uzur={uzurHari?.jenis}
-                />
-                </div>
+                <TajukBahagian Ikon={Clock3} lalai>{amalanSolat ? namaPapar(amalanSolat, bahasa) : t.tajukSolat}</TajukBahagian>
+                {(() => {
+                  // Satu kad seperti aplikasi: kepala "n / 5 solat" dengan butang Haid / Nifas di
+                  // kanan (ia menentukan sama ada solat hari ini dikira), lalu lima waktu.
+                  const kad = amalanSolat ?? { id: 'solat', ...solatBaru(bahasa, hariIni, 0) };
+                  const ditunai = (amalanSolat ? log[amalanSolat.id]?.[dipilih]?.solat : undefined) ?? [];
+                  const penuh = ditunai.length === SLOT.length;
+                  return (
+                    <BingkaiAmalan a={kad} siap={penuh}>
+                      <KepalaAmalan
+                        a={kad}
+                        siap={penuh}
+                        tajuk={<span className="tabular-nums">{t.solatSiap(ditunai.length)}</span>}
+                        subtajuk={t.limaWaktu}
+                        kanan={user && tunjukButangUzur(sembunyiUzur, !!uzurHari) ? <div className="shrink-0"><ButangUzur hariIni={hariIni} dipilih={dipilih} /></div> : undefined}
+                      />
+                      <div className={cn('mt-4', uzurHari && 'opacity-55')}>
+                        <SenaraiSolat
+                          waktu={waktuDipilih}
+                          kini={dipilih === hariIni ? new Date() : null}
+                          hariLepas={dipilih < hariIni}
+                          solat={amalanSolat}
+                          logSolat={amalanSolat ? log[amalanSolat.id]?.[dipilih] : undefined}
+                          onTulis={(a, isi) => tulis(a, dipilih, isi)}
+                          ciptaSolat={uzurHari || senarai.some(a => a.jenis === 'solat') ? undefined : ciptaSolat}
+                          uzur={uzurHari?.jenis}
+                        />
+                      </div>
+                    </BingkaiAmalan>
+                  );
+                })()}
                 {hariBersihUzur && (
                   <p className="mt-3 text-sm text-muted-foreground">
                     {t.notaHariTerakhir}{' '}
@@ -657,14 +670,14 @@ export default function AmalanPage() {
                   Yang tidak dijadualkan hari ini tetap kelihatan, dipudarkan. */}
               {senarai.filter(a => a.jenis !== 'solat').map(a => !dijadualkan(a, dipilih, uzur) ? (
                 <section key={`${a.id}-${dipilih}`} className="opacity-55">
-                  <TajukBahagian a={a} Ikon={IKON_JENIS[a.jenis]} lalai={adalahLalai(a)} onBuang={adalahLalai(a) ? undefined : () => setSahPadam(a)} labelBuang={t.padamAmalan(a.nama)}>{a.nama}</TajukBahagian>
+                  <TajukBahagian a={a} Ikon={IKON_JENIS[a.jenis]} lalai={adalahLalai(a)} onBuang={adalahLalai(a) ? undefined : () => setSahPadam(a)} labelBuang={t.padamAmalan(namaPapar(a, bahasa))}>{namaPapar(a, bahasa)}</TajukBahagian>
                   <BingkaiAmalan a={a}>
                     <KepalaAmalan a={a} siap={false} tajuk={t.tiadaJadualHari} subtajuk={a.jenis === 'jadual' ? teksJadual(a.jadual, bahasa) : t.belumBermula} />
                   </BingkaiAmalan>
                 </section>
               ) : (
                 <section key={`${a.id}-${dipilih}`}>
-                  <TajukBahagian a={a} Ikon={IKON_JENIS[a.jenis]} lalai={adalahLalai(a)} onBuang={adalahLalai(a) ? undefined : () => setSahPadam(a)} labelBuang={t.padamAmalan(a.nama)}>{a.nama}</TajukBahagian>
+                  <TajukBahagian a={a} Ikon={IKON_JENIS[a.jenis]} lalai={adalahLalai(a)} onBuang={adalahLalai(a) ? undefined : () => setSahPadam(a)} labelBuang={t.padamAmalan(namaPapar(a, bahasa))}>{namaPapar(a, bahasa)}</TajukBahagian>
                   <BarisAmalan
                     a={a}
                     s={dipilih}
@@ -736,11 +749,11 @@ export default function AmalanPage() {
               const semuaBaris = [
                 { id: 'semua', nama: t.keseluruhan, petak: keseluruhan, amalan: null as Amalan | null, utama: true, warna: undefined as string | undefined, onUbah: undefined, onPadam: undefined, labelPadam: '' },
                 ...nilaian.map(n => ({
-                  id: n.a.id, nama: n.a.nama, petak: n.petak, amalan: n.a, utama: false,
+                  id: n.a.id, nama: namaPapar(n.a, bahasa), petak: n.petak, amalan: n.a, utama: false,
                   warna: palet(warnaAmalan(n.a)).css as string | undefined,
                   onUbah: (() => setBorang({ asal: n.a })) as (() => void) | undefined,
                   onPadam: (adalahLalai(n.a) ? undefined : () => setSahPadam(n.a)) as (() => void) | undefined,
-                  labelPadam: t.padamAmalan(n.a.nama),
+                  labelPadam: t.padamAmalan(namaPapar(n.a, bahasa)),
                 })),
               ];
               // Menekan hari dalam ringkasan membuka tab Hari ini pada tarikh itu.
@@ -807,7 +820,7 @@ export default function AmalanPage() {
                   {/* Nama dibalut, bukan dipotong — mesti terbaca penuh pada skrin sempit. */}
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="break-words">{a.nama}</span>
+                      <span className="break-words">{namaPapar(a, bahasa)}</span>
                       {adalahLalai(a) && <LencanaLalai />}
                     </p>
                     <p className="text-sm text-muted-foreground">
@@ -829,9 +842,9 @@ export default function AmalanPage() {
                         <button aria-label={t.turun} disabled={i === senarai.length - 1} onClick={() => alihAmalan(i, 1)} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowDown className="size-4" /></button>
                       </>
                     )}
-                    <button aria-label={t.ubah(a.nama)} onClick={() => setBorang({ asal: a })} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground"><Pencil className="size-4" /></button>
+                    <button aria-label={t.ubah(namaPapar(a, bahasa))} onClick={() => setBorang({ asal: a })} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground"><Pencil className="size-4" /></button>
                     {!adalahLalai(a) && (
-                      <button aria-label={t.padamAmalan(a.nama)} onClick={() => setSahPadam(a)} className="ml-1 rounded-full px-2.5 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10 pointer-coarse:min-h-11">{t.padam}</button>
+                      <button aria-label={t.padamAmalan(namaPapar(a, bahasa))} onClick={() => setSahPadam(a)} className="ml-1 rounded-full px-2.5 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10 pointer-coarse:min-h-11">{t.padam}</button>
                     )}
                   </div>
                 </li>
@@ -848,7 +861,7 @@ export default function AmalanPage() {
           <DialogDescription>{t.pastiPadamTeks}</DialogDescription>
           <p className="text-xs text-muted-foreground">{t.pastiPadamKekal}</p>
           <div className="mt-2 flex justify-end gap-2">
-            <button type="button" onClick={() => setSahPadam(null)} className="rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
+            <button type="button" onClick={() => setSahPadam(null)} className="rounded-full border border-ring px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
             <button type="button" onClick={() => sahPadam && padamAmalan(sahPadam)} className="rounded-full bg-destructive px-4 py-2 text-sm font-semibold text-white pointer-coarse:min-h-11">{t.padam}</button>
           </div>
         </DialogContent>
@@ -1051,7 +1064,7 @@ function TajukBahagian({ Ikon, children, onBuang, labelBuang, lalai, a }: { Ikon
       <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-2xl', paletKad(a).lembut, paletKad(a).teks)}>
         <Ikon className="size-[18px]" />
       </span>
-      <h3 className="paparan min-w-0 truncate text-xl">{children}</h3>
+      <h3 className="paparan min-w-0 break-words text-xl">{children}</h3>
       {lalai && <LencanaLalai />}
       <span className="flex-1" />
       {/* Buang amalan terus dari senarai; dialog pengesahan menyusul. */}
@@ -1097,6 +1110,7 @@ function KepalaAmalan({
   onBulatan?: () => void;
   labelBulatan?: string;
 }) {
+  const { bahasa } = useBahasa();
   const p = paletKad(a);
   const Ikon = IKON_JENIS[a.jenis];
   const isi = (
@@ -1113,13 +1127,13 @@ function KepalaAmalan({
   const gaya = siap ? { background: gradien(p.css) } : { borderColor: `oklch(from ${p.css} l c h / 0.35)` };
   return (
     <div className="flex items-center gap-3">
-      {onBulatan ? (
+      {/* Bulatan hanya sebagai butang tanda (amalan ya/tidak); selainnya tajuk bahagian
+          di atas sudah membawa ikon amalan, jadi bulatan hiasan hanya mengulanginya. */}
+      {onBulatan && (
         <button type="button" onClick={onBulatan} aria-pressed={siap} aria-label={labelBulatan} className={kelas} style={gaya}>{isi}</button>
-      ) : (
-        <span className={kelas} style={gaya}>{isi}</span>
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-lg font-bold leading-tight">{tajuk ?? a.nama}</p>
+        <p className="truncate text-lg font-bold leading-tight">{tajuk ?? namaPapar(a, bahasa)}</p>
         <p className={cn('mt-0.5 text-sm', siap ? p.teks : 'text-muted-foreground')}>{subtajuk}</p>
       </div>
       {kanan}
@@ -1201,7 +1215,7 @@ function BarisAmalan({
           a={a}
           siap={selesai}
           onBulatan={() => onTulis({ selesai: !selesai })}
-          labelBulatan={a.nama}
+          labelBulatan={namaPapar(a, bahasa)}
           tajuk={selesai ? t.selesai : t.belumSelesai}
           subtajuk={syawal !== null ? t.syawalIni(syawal, SASARAN_SYAWAL) : teksJadual(a.jadual, bahasa)}
         />

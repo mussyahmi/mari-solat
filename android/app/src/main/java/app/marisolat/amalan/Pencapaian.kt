@@ -78,6 +78,7 @@ internal fun Pencapaian(
     val skema = MaterialTheme.colorScheme
     val p = LocalPalet.current
     val res = LocalContext.current.resources
+    val ctxBahasa = LocalContext.current.bahasaSemasa()
     val paparanKini = Paparan.entries[kod]
     val (dari, hingga) = julat(paparanKini, anjakan, hariIni)
 
@@ -156,9 +157,9 @@ internal fun Pencapaian(
             nilaian.forEachIndexed { i, (a, pt) ->
                 add(
                     BarisMatriks(
-                        a.id, a.nama, pt, ringkasan(kiraan[i], streak[a.id] ?: 0), p.w[indeksWarna(a)], false,
+                        a.id, namaPapar(a.nama, ctxBahasa), pt, ringkasan(kiraan[i], streak[a.id] ?: 0), p.w[indeksWarna(a)], false,
                         { onUbah(a) }, if (bolehPadam(a)) ({ onPadam(a) }) else null,
-                        res.getString(R.string.jejak_padam_amalan, a.nama),
+                        res.getString(R.string.jejak_padam_amalan, namaPapar(a.nama, ctxBahasa)),
                     ),
                 )
             }

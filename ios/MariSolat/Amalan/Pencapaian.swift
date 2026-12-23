@@ -115,11 +115,11 @@ struct Pencapaian: View {
         let utama = BarisMatriks(id: "semua", nama: T.teks("jejak_keseluruhan"), petak: semua,
                                  ringkasan: ringkasanBaris(semua, nil), warna: nil, utama: true)
         let lain = nilaian.map { n in
-            BarisMatriks(id: n.a.id, nama: n.a.nama, petak: n.petak, ringkasan: ringkasanBaris(n.petak, n.a),
+            BarisMatriks(id: n.a.id, nama: namaPapar(n.a, bahasa: T.bahasa), petak: n.petak, ringkasan: ringkasanBaris(n.petak, n.a),
                          warna: indeksWarna(n.a), utama: false,
                          onUbah: { onUbah(n.a) },
                          onPadam: bolehPadam(n.a) ? { onPadam(n.a) } : nil,
-                         labelPadam: T.teks("jejak_padam_amalan", n.a.nama))
+                         labelPadam: T.teks("jejak_padam_amalan", namaPapar(n.a, bahasa: T.bahasa)))
         }
         return [utama] + lain
     }

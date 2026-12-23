@@ -103,7 +103,7 @@ struct JejakSkrin: View {
             )
         }
         // Padam amalan dengan rekodnya tidak boleh dibuat asal, jadi minta pengesahan (DESIGN section 11).
-        .alert(sahPadam.map { T.teks("jejak_pasti_padam_tajuk", $0.nama) } ?? "",
+        .alert(sahPadam.map { T.teks("jejak_pasti_padam_tajuk", namaPapar($0, bahasa: T.bahasa)) } ?? "",
                isPresented: Binding(get: { sahPadam != nil }, set: { if !$0 { sahPadam = nil } }),
                presenting: sahPadam) { a in
             Button(T.teks("borang_batal"), role: .cancel) {}
@@ -295,7 +295,7 @@ private struct Kandungan: View {
                 } else if adalahQuran(a) {
                     let baki = dipilih <= hariIni ? bakiSebelum(a, log[a.id] ?? [:], dipilih, hariIni: hariIni, hijri: hijri) : 0
                     let dilunas: Int = { if case .qada(let n) = nilaian[a.id]?.petak[dipilih] { return n }; return 0 }()
-                    KadQuran(a: a, log: l, bahasa: bahasa, baki: baki, dilunas: dilunas,
+                    KadQuran(a: a, log: l, bahasa: bahasa, baki: baki, dilunas: dilunas, hariIniDipilih: dipilih == hariIni,
                              onUbah: { dlt in ubah { ubahJumlah($0, dlt) } },
                              onSimpanPenanda: { s, y in model.simpanPenanda(a.id, surah: s, ayat: y) })
                 } else if a.jenis == "jadual" {

@@ -136,8 +136,8 @@ export default function ButangUzur({ hariIni, dipilih }: { hariIni: string; dipi
 
       <Dialog open={buka} onOpenChange={setBuka}>
         <DialogContent lembaran className="sm:max-w-sm">
-          <DialogTitle className="text-lg font-bold">{t.tajuk}</DialogTitle>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t.tajuk}>
+          <DialogTitle className="paparan text-2xl">{t.tajuk}</DialogTitle>
+          <div className="flex w-full rounded-full bg-muted p-1" role="radiogroup" aria-label={t.tajuk}>
             {jenisPil.map(({ j, label }) => (
               <button
                 key={j}
@@ -145,7 +145,10 @@ export default function ButangUzur({ hariIni, dipilih }: { hariIni: string; dipi
                 role="radio"
                 aria-checked={jenis === j}
                 onClick={() => pilihJenis(j)}
-                className={cn(PIL, jenis === j ? 'border-primary bg-primary text-primary-foreground' : 'bg-card/80')}
+                className={cn(
+                  'flex flex-1 items-center justify-center rounded-full px-4 py-2 text-sm transition-colors pointer-coarse:min-h-11',
+                  jenis === j ? 'bg-card font-semibold text-foreground shadow-sm dark:bg-accent dark:text-accent-foreground' : 'text-muted-foreground hover:text-foreground',
+                )}
               >
                 {label}
               </button>
@@ -159,7 +162,7 @@ export default function ButangUzur({ hariIni, dipilih }: { hariIni: string; dipi
                 value={mula}
                 max={todayStr()}
                 onChange={e => ubahMula(e.target.value)}
-                className="rounded-xl border bg-card px-3 py-2 text-base"
+                className="rounded-lg border bg-card px-3 py-2 text-base"
               />
             </label>
             <label className="grid gap-1 text-sm font-medium">
@@ -169,7 +172,7 @@ export default function ButangUzur({ hariIni, dipilih }: { hariIni: string; dipi
                 value={tamat}
                 min={mula || undefined}
                 onChange={e => { setTamat(e.target.value); setTamatDiubah(true); }}
-                className="rounded-xl border bg-card px-3 py-2 text-base"
+                className="rounded-lg border bg-card px-3 py-2 text-base"
               />
             </label>
           </div>
@@ -180,7 +183,7 @@ export default function ButangUzur({ hariIni, dipilih }: { hariIni: string; dipi
               </button>
             ) : <span />}
             <div className="flex gap-2">
-              <button type="button" onClick={() => setBuka(false)} className="rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">
+              <button type="button" onClick={() => setBuka(false)} className="rounded-full border border-ring px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">
                 {t.batal}
               </button>
               <button
@@ -205,7 +208,7 @@ export default function ButangUzur({ hariIni, dipilih }: { hariIni: string; dipi
           <DialogTitle className="paparan text-xl font-normal">{t.padamTajuk}</DialogTitle>
           <DialogDescription>{t.padamTeks}</DialogDescription>
           <div className="mt-2 flex justify-end gap-2">
-            <button type="button" onClick={() => setSahPadam(false)} className="rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
+            <button type="button" onClick={() => setSahPadam(false)} className="rounded-full border border-ring px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
             <button
               type="button"
               disabled={sibuk}

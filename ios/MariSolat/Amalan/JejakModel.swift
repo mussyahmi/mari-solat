@@ -262,7 +262,7 @@ final class JejakModel {
         guard let uid else { return false }
         do {
             try await repo.padam(uid: uid, id: a.id)
-            beritahu("jejak_dipadam", arg: a.nama)
+            beritahu("jejak_dipadam", arg: namaPapar(a, bahasa: T.bahasa))
             return true
         } catch {
             print("JejakModel: padam amalan gagal: \(error)")

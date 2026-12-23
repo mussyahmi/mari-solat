@@ -272,14 +272,7 @@ struct BorangAmalan: View {
     private var bahagianMula: some View {
         VStack(alignment: .leading, spacing: 8) {
             label("borang_mula")
-            DatePicker(T.teks("borang_mula"),
-                       selection: Binding(get: { keDate(d.mula) }, set: { d.mula = keTarikh($0) }),
-                       in: ...keDate(hariIni), displayedComponents: .date)
-                .labelsHidden()
-                .environment(\.calendar, kalendarMYT)
-                .environment(\.timeZone, MYT)
-                .tint(tema.primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            MedanTarikh(label: T.teks("borang_mula"), nilai: d.mula, hingga: hariIni) { d.mula = $0 }
             Text(T.teks("borang_mula_huraian")).font(Fon.jakarta(14)).foregroundStyle(tema.onSurfaceVariant)
         }
     }

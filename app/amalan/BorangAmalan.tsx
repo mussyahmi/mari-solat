@@ -381,7 +381,7 @@ function Isi({
           <p className="text-sm font-semibold">{t.padamSedia}</p>
           <p className="mt-1 text-xs text-muted-foreground">{t.padamKekal}</p>
           <div className="mt-4 flex justify-end gap-2">
-            <button type="button" onClick={() => setPadamSedia(false)} className="rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
+            <button type="button" onClick={() => setPadamSedia(false)} className="rounded-full border border-ring px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
             <button
               type="button"
               onClick={() => onPadam()}
@@ -404,7 +404,7 @@ function Isi({
           </button>
         ) : <span />}
         <div className="flex gap-2">
-          <button type="button" onClick={onTutup} className="rounded-full px-4 py-2 text-sm text-muted-foreground hover:text-foreground pointer-coarse:min-h-11">{t.batal}</button>
+          <button type="button" onClick={onTutup} className="rounded-full border border-ring px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
           <button
             type="button"
             onClick={simpan}

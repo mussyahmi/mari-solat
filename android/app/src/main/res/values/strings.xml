@@ -600,4 +600,12 @@
     <string name="maklum_buka">Buka papan maklum balas</string>
     <string name="akaun_masuk_google">Log masuk dengan Google</string>
     <string name="akaun_masuk_huraian">Simpan jejak ibadah dan qada anda</string>
+    <string name="jejak_q_dibaca">Dibaca hari ini</string>
+    <string name="jejak_q_belum">Belum dibaca</string>
+    <string name="jejak_q_dibaca_lepas">Dibaca</string>
+    <string name="jejak_q_belum_lepas">Tidak dibaca</string>
+    <string name="jejak_q_unit_dibaca">%1$s dibaca</string>
+    <string name="jejak_q_perlu">Perlu %1$d %2$s</string>
+    <string name="jejak_q_baki">baki %1$d</string>
+    <string name="jejak_tercapai">Sasaran tercapai</string>
 </resources>
