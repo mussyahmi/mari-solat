@@ -133,25 +133,30 @@ internal fun ikonAmalan(a: Amalan): ImageVector = when {
  * Tajuk bahagian di atas kad (`TajukBahagian` web): cip 36 ikon amalan, nama paparan 20, lencana Lalai
  * bagi amalan permulaan, dan [kanan] di hujung (butang Haid / Nifas pada Solat).
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun TajukAmalan(a: Amalan, kanan: (@Composable () -> Unit)? = null) {
     val p = LocalPalet.current
     val skema = MaterialTheme.colorScheme
     val lalai = adalahLalai(a)
     val i = indeksWarna(a)
-    Row(
-        Modifier.fillMaxWidth().semantics(mergeDescendants = false) { heading() },
-        verticalAlignment = Alignment.CenterVertically,
+    // Seperti flex-wrap web: bila nama, lencana dan butang tidak muat, butang jatuh ke baris sendiri di kanan.
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth().semantics { heading() },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.size(36.dp).clip(RoundedCornerShape(16.dp)).background(if (lalai) skema.primaryContainer else p.lembut[i]),
-            contentAlignment = Alignment.Center,
-        ) { Icon(ikonAmalan(a), null, Modifier.size(18.dp), tint = if (lalai) skema.primary else p.w[i]) }
-        Text(a.namaTampil(), Modifier.weight(1f, fill = false), style = paparan(20.sp, 26.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (lalai) LencanaLalai()
-        Spacer(Modifier.weight(1f))
-        kanan?.invoke()
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(
+                Modifier.size(36.dp).clip(RoundedCornerShape(16.dp)).background(if (lalai) skema.primaryContainer else p.lembut[i]),
+                contentAlignment = Alignment.Center,
+            ) { Icon(ikonAmalan(a), null, Modifier.size(18.dp), tint = if (lalai) skema.primary else p.w[i]) }
+            // Nama dibalut (sehingga dua baris), tidak dipotong.
+            Text(a.namaTampil(), Modifier.weight(1f, fill = false), style = paparan(20.sp, 26.sp), maxLines = 2)
+            if (lalai) LencanaLalai()
+        }
+        if (kanan != null) Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { kanan() }
     }
 }
 
@@ -162,21 +167,35 @@ internal fun TajukAmalan(a: Amalan, kanan: (@Composable () -> Unit)? = null) {
 @Composable
 private fun KadDasar(
     a: Amalan, tajuk: String, subtajuk: String?, kanan: (@Composable () -> Unit)? = null, pudar: Float = 1f,
-    kepalaAtas: (@Composable () -> Unit)? = null, content: @Composable () -> Unit,
+    kepalaAtas: (@Composable () -> Unit)? = null, siap: Boolean = false,
+    onBulatan: (() -> Unit)? = null, labelBulatan: String? = null, content: @Composable () -> Unit,
 ) {
     val p = LocalPalet.current
     val i = indeksWarna(a)
+    val skema = MaterialTheme.colorScheme
+    val warna = if (adalahLalai(a)) skema.primary else p.w[i]
+    val latar = if (siap) (if (adalahLalai(a)) skema.primaryContainer.copy(alpha = 0.7f) else p.lembut[i]).compositeOver(skema.surfaceContainer) else skema.surfaceContainer
+    val sempadan = if (siap) warna.copy(alpha = 0.35f) else app.marisolat.ui.warnaSempadan()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TajukAmalan(a, kepalaAtas)
-        app.marisolat.ui.Kad(Modifier.fillMaxWidth(), jarak = 16.dp) {
+        app.marisolat.ui.Kad(Modifier.fillMaxWidth(), latar = latar, sempadan = sempadan, jarak = 16.dp) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                // Amalan lalai memakai warna tema (PALET_UTAMA web); yang lain warna paletnya sendiri.
-                Box(Modifier.alpha(pudar)) {
-                    if (adalahLalai(a)) {
-                        app.marisolat.ui.CipIkon(ikonAmalan(a), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer, saiz = 44.dp)
-                    } else {
-                        app.marisolat.ui.CipIkon(ikonAmalan(a), p.w[i], p.lembut[i], saiz = 44.dp)
-                    }
+                // Bulatan status 56 (web KepalaAmalan): ikon dalam cincin 3dp bertinta; penuh bergradien dengan tanda semak bila siap.
+                Box(
+                    Modifier.alpha(pudar).size(56.dp).clip(CircleShape)
+                        .then(
+                            if (siap) Modifier.background(Brush.linearGradient(listOf(warna, warna.copy(alpha = 0.8f))))
+                            else Modifier.background(skema.surfaceContainer).border(3.dp, warna.copy(alpha = 0.35f), CircleShape),
+                        )
+                        .then(
+                            if (onBulatan != null) Modifier.clickable(role = Role.Checkbox, onClick = onBulatan)
+                                .semantics { selected = siap; if (labelBulatan != null) contentDescription = labelBulatan }
+                            else Modifier,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (siap) Icon(Icons.Filled.Check, null, Modifier.size(28.dp), tint = inkAtas(warna))
+                    else Icon(ikonAmalan(a), null, Modifier.size(24.dp), tint = warna)
                 }
                 Column(Modifier.weight(1f).alpha(pudar), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(tajuk, fontWeight = FontWeight.SemiBold)
@@ -268,6 +287,7 @@ fun KadSolat(
             else stringResource(R.string.jejak_solat_siap, dibuat.count { it in SLOT }),
             if (uzur != null) null else stringResource(R.string.jejak_lima_waktu),
             pudar = if (uzur != null) 0.55f else 1f, kepalaAtas = kepala,
+            siap = uzur == null && dibuat.count { it in SLOT } == SLOT.size,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 WAKTU_FARDU.forEach { w ->
@@ -399,7 +419,7 @@ fun KadZikir(
     val siap = bilWaktuSiap(log, n, hariIni)
     val labelUbah = stringResource(R.string.jejak_zikir_ubah_senarai)
     KadDasar(
-        a, stringResource(R.string.jejak_zikir_bil_waktu, siap), stringResource(R.string.jejak_selepas_setiap),
+        a, stringResource(R.string.jejak_zikir_bil_waktu, siap), stringResource(R.string.jejak_selepas_setiap), siap = siap == SLOT.size,
         kanan = {
             Row(
                 Modifier.heightIn(min = 48.dp).clip(CircleShape)
@@ -739,8 +759,10 @@ fun KadQuran(
     } else if (baki > 0) {
         val unitPerlu = unitPapar(a.unit, bahasa, k.perlu)
         buildAnnotatedString {
-            append(stringResource(R.string.jejak_q_perlu, k.perlu, unitPerlu, sasaran))
-            withStyle(SpanStyle(color = amaran)) { append(stringResource(R.string.jejak_q_baki, baki)) }
+            append(stringResource(R.string.jejak_q_perlu, k.perlu, unitPerlu))
+            // Sasaran + baki satu unit: baris putus selepas "·", tidak di dalamnya.
+            append("$sasaran\u00A0+\u00A0")
+            withStyle(SpanStyle(color = amaran)) { append(stringResource(R.string.jejak_q_baki, baki).replace(' ', '\u00A0')) }
         }
     } else {
         val u = unitPapar(a.unit, bahasa, 2)
@@ -986,7 +1008,7 @@ fun KadSasaran(a: Amalan, log: LogHari?, bahasa: String, onUbah: (Int) -> Unit) 
     val k = kemajuanSasaran(sasaran, 0, log?.jumlah ?: 0)
     KadDasar(
         a, stringResource(if (k.siap) R.string.jejak_tercapai else R.string.jejak_belum_selesai),
-        stringResource(R.string.jejak_sasaran, sasaran, unit),
+        stringResource(R.string.jejak_sasaran, sasaran, unit), siap = k.siap,
     ) {
         Pengira(a, log?.jumlah ?: 0, sasaran, unit, onUbah)
         BarKemajuan(k.kadar, LocalPalet.current.w[indeksWarna(a)])
@@ -1000,11 +1022,8 @@ fun KadJadual(a: Amalan, log: LogHari?, syawal: Int? = null, onTogol: () -> Unit
     val warna = LocalPalet.current.w[indeksWarna(a)]
     // Web: baris "n / 6 hari Syawal ini" bagi Syawal, selainnya teks jadual.
     val sub = if (syawal != null) stringResource(R.string.jejak_syawal_ini, syawal, SASARAN_SYAWAL) else teksJadual(a.jadual)
-    KadDasar(a, stringResource(if (siap) R.string.jejak_selesai else R.string.jejak_belum_selesai), sub) {
-        CipTogol(
-            stringResource(if (siap) R.string.jejak_selesai else R.string.jejak_belum_selesai), aktif = siap,
-            latarAktif = warna, teksAktif = inkAtas(warna), ikonAktif = inkAtas(warna),
-            sempadan = warna.copy(alpha = 0.5f), sempadanAktif = Color.Transparent, aksi = onTogol,
-        )
-    }
+    KadDasar(
+        a, stringResource(if (siap) R.string.jejak_selesai else R.string.jejak_belum_selesai), sub,
+        siap = siap, onBulatan = onTogol, labelBulatan = a.namaTampil(),
+    ) {}
 }

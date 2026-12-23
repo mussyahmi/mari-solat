@@ -85,7 +85,7 @@ private fun PilUzur(label: String, ikon: Boolean = false, lembut: Boolean = fals
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (ikon) Icon(Icons.Outlined.WaterDrop, null, Modifier.size(14.dp), tint = warna)
-        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = warna)
+        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = warna, maxLines = 1, softWrap = false)
     }
 }
 
@@ -236,7 +236,7 @@ private fun LembaranUzur(stor: StorUzur, hariIni: String, ada: Uzur?, onSembunyi
 @Composable
 private fun Box48(label: String, warna: androidx.compose.ui.graphics.Color, enabled: Boolean, onClick: () -> Unit) {
     TextButton(onClick, enabled = enabled, modifier = Modifier.heightIn(min = 48.dp)) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = warna)
+        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = warna, maxLines = 1, softWrap = false)
     }
 }
 
