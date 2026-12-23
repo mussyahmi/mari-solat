@@ -630,7 +630,7 @@ export default function AmalanPage() {
               <section>
                 <div className="flex flex-wrap items-start justify-between gap-x-3">
                   <div className="min-w-0 flex-1">
-                    <TajukBahagian Ikon={Clock3} lalai>{amalanSolat?.nama ?? t.tajukSolat}</TajukBahagian>
+                    <TajukBahagian Ikon={Clock3} lalai>{amalanSolat ? namaPapar(amalanSolat, bahasa) : t.tajukSolat}</TajukBahagian>
                   </div>
                   {user && tunjukButangUzur(sembunyiUzur, !!uzurHari) && <div className="mb-3"><ButangUzur hariIni={hariIni} dipilih={dipilih} /></div>}
                 </div>
@@ -1051,7 +1051,7 @@ function TajukBahagian({ Ikon, children, onBuang, labelBuang, lalai, a }: { Ikon
       <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-2xl', paletKad(a).lembut, paletKad(a).teks)}>
         <Ikon className="size-[18px]" />
       </span>
-      <h3 className="paparan min-w-0 truncate text-xl">{children}</h3>
+      <h3 className="paparan min-w-0 break-words text-xl">{children}</h3>
       {lalai && <LencanaLalai />}
       <span className="flex-1" />
       {/* Buang amalan terus dari senarai; dialog pengesahan menyusul. */}
