@@ -176,23 +176,61 @@ private struct LembaranUzur: View {
         Task { if await kerja() { tutup() } else { gagal = true } }
     }
 
-    /// DatePicker mampat; mula dihadkan hingga hari ini, tamat tidak boleh sebelum mula.
+    /// Mula dihadkan hingga hari ini, tamat tidak boleh sebelum mula.
     private func medan(_ label: String, mula dari: String?, nilai: Binding<String>, hingga: String?,
                        onUbah: @escaping (String) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(Fon.jakarta(14, 500))
+            MedanTarikh(label: label, nilai: nilai.wrappedValue, dari: dari, hingga: hingga, onUbah: onUbah)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Medan tarikh selebar ruangnya (seperti MedanTarikh Android dan input tarikh web): kotak bergaris 16pt
+/// yang membuka kalendar iOS dalam popover. [dari] / [hingga] inklusif, "yyyy-MM-dd".
+struct MedanTarikh: View {
+    @Environment(Tema.self) private var tema
+    let label: String
+    let nilai: String
+    var dari: String? = nil
+    var hingga: String? = nil
+    let onUbah: (String) -> Void
+    @State private var buka = false
+
+    private var teks: String {
+        let p = nilai.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return nilai }
+        return "\(p[2]) \(T.teks("nama_bulan_pendek.\(p[1] - 1)")) \(p[0])"
+    }
+
+    var body: some View {
         let julat: ClosedRange<Date> = {
             let a = dari.map(keDate) ?? Date.distantPast
             let b = hingga.map(keDate) ?? Date.distantFuture
             return a...max(a, b)
         }()
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(Fon.jakarta(14, 500))
-            DatePicker(label, selection: Binding(get: { keDate(nilai.wrappedValue) }, set: { onUbah(keTarikh($0)) }),
+        Button { buka = true } label: {
+            Text(teks).font(Fon.jakarta(16, 500)).monospacedDigit().foregroundStyle(tema.onSurface)
+                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(tema.outline, lineWidth: 1) }
+                .contentShape(RoundedRectangle(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityValue(teks)
+        .popover(isPresented: $buka) {
+            DatePicker(label, selection: Binding(get: { keDate(nilai) }, set: { onUbah(keTarikh($0)) }),
                        in: julat, displayedComponents: .date)
+                .datePickerStyle(.graphical)
                 .labelsHidden()
                 .environment(\.calendar, kalendarMYT)
                 .environment(\.timeZone, MYT)
                 .tint(tema.primary)
+                .frame(width: 320)
+                .padding(12)
+                .presentationCompactAdaptation(.popover)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -125,7 +125,7 @@ export default function KadAkaun({ atas }: { atas?: React.ReactNode } = {}) {
           <DialogDescription>{t.padamIsi}</DialogDescription>
           <p className="text-xs text-muted-foreground">{t.padamKekal}</p>
           <div className="mt-2 flex justify-end gap-2">
-            <button type="button" onClick={() => setSah(false)} className="rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
+            <button type="button" onClick={() => setSah(false)} className="rounded-full border border-ring px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
             <button type="button" onClick={padam} className="rounded-full bg-destructive px-4 py-2 text-sm font-semibold text-white pointer-coarse:min-h-11">{t.padamSahkan}</button>
           </div>
         </DialogContent>

@@ -253,7 +253,7 @@ function BorangPenanda({
         />
       </label>
       <div className="mt-2 flex justify-end gap-2">
-        <button type="button" onClick={onBatal} className="rounded-full bg-muted px-4 py-2 text-sm font-medium">{t.batal}</button>
+        <button type="button" onClick={onBatal} className="rounded-full border border-ring px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
         <button
           type="button"
           disabled={!sah}

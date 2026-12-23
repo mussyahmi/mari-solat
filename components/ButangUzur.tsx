@@ -208,7 +208,7 @@ export default function ButangUzur({ hariIni, dipilih }: { hariIni: string; dipi
           <DialogTitle className="paparan text-xl font-normal">{t.padamTajuk}</DialogTitle>
           <DialogDescription>{t.padamTeks}</DialogDescription>
           <div className="mt-2 flex justify-end gap-2">
-            <button type="button" onClick={() => setSahPadam(false)} className="rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
+            <button type="button" onClick={() => setSahPadam(false)} className="rounded-full border border-ring px-4 py-2 text-sm font-medium hover:bg-muted pointer-coarse:min-h-11">{t.batal}</button>
             <button
               type="button"
               disabled={sibuk}

@@ -68,7 +68,7 @@ export default function MaklumBalas({ baris }: { baris?: boolean }) {
                 <ExternalLinkIcon />
               </a>
             </Button>
-            <Button variant="outline" className="w-full rounded-full" onClick={() => setBuka(false)}>
+            <Button variant="outline" className="w-full rounded-full border-ring dark:border-ring" onClick={() => setBuka(false)}>
               {t.batal}
             </Button>
           </DialogFooter>
