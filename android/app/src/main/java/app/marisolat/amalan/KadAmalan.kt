@@ -680,7 +680,14 @@ fun KadQuran(
     val sub = if (k.tunjukPerlu) stringResource(R.string.jejak_perlu, k.perlu, unitPapar(a.unit, bahasa, k.perlu), sasaran, baki)
     else stringResource(R.string.jejak_sasaran, sasaran, unit)
     KadDasar(a, sub) {
-        Pengira(a, log?.jumlah ?: 0, sasaran, unit, onUbah)
+        // + / - juga menggerakkan penanda satu muka surat (jika ada), melalui laluan yang sama dengan Kemas kini.
+        Pengira(a, log?.jumlah ?: 0, sasaran, unit) { dlt ->
+            onUbah(dlt)
+            a.penanda?.let { p ->
+                val baru = if (dlt > 0) tambahMuka(p) else tolakMuka(p)
+                onSimpanPenanda(baru.surah, baru.ayat)
+            }
+        }
         BarKemajuan(k.kadar, if (k.amaran) warnaAmaran() else LocalPalet.current.w[indeksWarna(a)])
         if (dilunas > 0) {
             Text(
