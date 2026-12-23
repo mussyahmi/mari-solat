@@ -133,30 +133,24 @@ internal fun ikonAmalan(a: Amalan): ImageVector = when {
  * Tajuk bahagian di atas kad (`TajukBahagian` web): cip 36 ikon amalan, nama paparan 20, lencana Lalai
  * bagi amalan permulaan, dan [kanan] di hujung (butang Haid / Nifas pada Solat).
  */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-internal fun TajukAmalan(a: Amalan, kanan: (@Composable () -> Unit)? = null) {
+internal fun TajukAmalan(a: Amalan) {
     val p = LocalPalet.current
     val skema = MaterialTheme.colorScheme
     val lalai = adalahLalai(a)
     val i = indeksWarna(a)
-    // Seperti flex-wrap web: bila nama, lencana dan butang tidak muat, butang jatuh ke baris sendiri di kanan.
-    androidx.compose.foundation.layout.FlowRow(
+    Row(
         Modifier.fillMaxWidth().semantics { heading() },
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(
-                Modifier.size(36.dp).clip(RoundedCornerShape(16.dp)).background(if (lalai) skema.primaryContainer else p.lembut[i]),
-                contentAlignment = Alignment.Center,
-            ) { Icon(ikonAmalan(a), null, Modifier.size(18.dp), tint = if (lalai) skema.primary else p.w[i]) }
-            // Nama dibalut (sehingga dua baris), tidak dipotong.
-            Text(a.namaTampil(), Modifier.weight(1f, fill = false), style = paparan(20.sp, 26.sp), maxLines = 2)
-            if (lalai) LencanaLalai()
-        }
-        if (kanan != null) Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { kanan() }
+        Box(
+            Modifier.size(36.dp).clip(RoundedCornerShape(16.dp)).background(if (lalai) skema.primaryContainer else p.lembut[i]),
+            contentAlignment = Alignment.Center,
+        ) { Icon(ikonAmalan(a), null, Modifier.size(18.dp), tint = if (lalai) skema.primary else p.w[i]) }
+        // Nama dibalut (sehingga dua baris), tidak dipotong.
+        Text(a.namaTampil(), Modifier.weight(1f, fill = false), style = paparan(20.sp, 26.sp), maxLines = 2)
+        if (lalai) LencanaLalai()
     }
 }
 
@@ -167,7 +161,7 @@ internal fun TajukAmalan(a: Amalan, kanan: (@Composable () -> Unit)? = null) {
 @Composable
 private fun KadDasar(
     a: Amalan, tajuk: String, subtajuk: String?, kanan: (@Composable () -> Unit)? = null, pudar: Float = 1f,
-    kepalaAtas: (@Composable () -> Unit)? = null, siap: Boolean = false,
+    siap: Boolean = false,
     onBulatan: (() -> Unit)? = null, labelBulatan: String? = null, content: @Composable () -> Unit,
 ) {
     val p = LocalPalet.current
@@ -177,11 +171,11 @@ private fun KadDasar(
     val latar = if (siap) (if (adalahLalai(a)) skema.primaryContainer.copy(alpha = 0.7f) else p.lembut[i]).compositeOver(skema.surfaceContainer) else skema.surfaceContainer
     val sempadan = if (siap) warna.copy(alpha = 0.35f) else app.marisolat.ui.warnaSempadan()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TajukAmalan(a, kepalaAtas)
+        TajukAmalan(a)
         app.marisolat.ui.Kad(Modifier.fillMaxWidth(), latar = latar, sempadan = sempadan, jarak = 16.dp) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                // Bulatan status 56 (web KepalaAmalan): ikon dalam cincin 3dp bertinta; penuh bergradien dengan tanda semak bila siap.
-                Box(
+                // Bulatan status 56 hanya bagi amalan berjadual: ia butang yang menanda selesai (web KepalaAmalan): ikon dalam cincin 3dp bertinta; penuh bergradien dengan tanda semak bila siap.
+                if (onBulatan != null) Box(
                     Modifier.alpha(pudar).size(56.dp).clip(CircleShape)
                         .then(
                             if (siap) Modifier.background(Brush.linearGradient(listOf(warna, warna.copy(alpha = 0.8f))))
@@ -203,56 +197,11 @@ private fun KadDasar(
                         Text(subtajuk, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                // Tanpa weight: butang mengambil lebar sebenarnya sahaja (had 180dp), dan tajuk mendapat selebihnya.
-                if (kanan != null) Box(Modifier.widthIn(max = 180.dp)) { kanan() }
+                // Tanpa weight: butang tidak dipotong, tajuk dan subtajuk mengecil.
+                if (kanan != null) kanan()
             }
             Column(Modifier.alpha(pudar), verticalArrangement = Arrangement.spacedBy(16.dp)) { content() }
         }
-    }
-}
-
-/**
- * Cip togol berbentuk pil (CipTogol iOS, FilterChip web): tanda semak apabila aktif. Tinggi
- * minimum 34 (kawasan sentuh 48, DESIGN.md §5), teks 14/500, tanda 12 tebal, pad 10 di kiri bila
- * aktif (14 bila tidak).
- */
-@Composable
-private fun CipTogol(
-    label: String,
-    aktif: Boolean,
-    latarAktif: Color,
-    teksAktif: Color,
-    ikonAktif: Color,
-    sempadan: Color,
-    sempadanAktif: Color,
-    labelAksesibiliti: String? = null,
-    enabled: Boolean = true,
-    aksi: () -> Unit,
-) {
-    val bentuk = CircleShape
-    Row(
-        Modifier
-            .minimumInteractiveComponentSize()
-            .heightIn(min = 34.dp)
-            .clip(bentuk)
-            .background(if (aktif) latarAktif else Color.Transparent)
-            .border(1.dp, if (aktif) sempadanAktif else sempadan, bentuk)
-            .clickable(enabled = enabled, role = Role.Checkbox, onClick = aksi)
-            .semantics(mergeDescendants = true) {
-                selected = aktif
-                if (labelAksesibiliti != null) contentDescription = labelAksesibiliti
-            }
-            .padding(start = if (aktif) 10.dp else 14.dp, end = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        if (aktif) Icon(Icons.Filled.Check, null, Modifier.size(12.dp), tint = ikonAktif)
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            color = if (aktif) teksAktif else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -286,10 +235,11 @@ fun KadSolat(
             if (uzur != null) stringResource(if (uzur == "haid") R.string.uzur_label_haid else R.string.uzur_label_nifas)
             else stringResource(R.string.jejak_solat_siap, dibuat.count { it in SLOT }),
             if (uzur != null) null else stringResource(R.string.jejak_lima_waktu),
-            pudar = if (uzur != null) 0.55f else 1f, kepalaAtas = kepala,
+            kanan = kepala,
             siap = uzur == null && dibuat.count { it in SLOT } == SLOT.size,
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Hari uzur: hanya lima baris waktu dipudarkan, bukan tajuk kad atau butang Haid / Nifas.
+            Column(Modifier.alpha(if (uzur != null) 0.55f else 1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 WAKTU_FARDU.forEach { w ->
                     val nama = stringResource(labelWaktuFardu(w))
                     val ada = w.name.lowercase() in dibuat
@@ -781,18 +731,6 @@ fun KadQuran(
         TajukAmalan(a)
         app.marisolat.ui.Kad(Modifier.fillMaxWidth(), latar = latar, sempadan = sempadan, padding = 16.dp) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                // Bulatan status: cincin 3dp bertinta tema dengan mushaf, atau penuh dengan tanda semak bila siap.
-                Box(
-                    Modifier.size(56.dp).clip(CircleShape)
-                        .then(
-                            if (siap) Modifier.background(Brush.linearGradient(listOf(skema.primary, skema.primary.copy(alpha = 0.8f))))
-                            else Modifier.background(skema.surfaceContainer).border(3.dp, skema.primary.copy(alpha = 0.35f), CircleShape),
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (siap) Icon(Icons.Filled.Check, null, Modifier.size(28.dp), tint = skema.onPrimary)
-                    else IkonMushaf(skema.primary, Modifier.size(36.dp))
-                }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(status, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(subtajuk, style = MaterialTheme.typography.bodyMedium, color = skema.onSurfaceVariant)
@@ -850,43 +788,6 @@ private fun PetakKapsul(ikon: ImageVector, label: String, warna: Color, aktif: B
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) { Icon(ikon, null, Modifier.size(18.dp), tint = warna) }
-}
-
-/** Mushaf terbuka di atas rehal (IkonMushaf web, viewBox 32). */
-@Composable
-private fun IkonMushaf(warna: Color, modifier: Modifier = Modifier) {
-    val halaman = Color.White
-    Canvas(modifier) {
-        val k = size.width / 32f
-        fun o(x: Float, y: Float) = Offset(x * k, y * k)
-        val tebal = 2.2f * k
-        // Rehal.
-        drawLine(warna, o(9f, 28f), o(22f, 18f), tebal, StrokeCap.Round)
-        drawLine(warna, o(23f, 28f), o(10f, 18f), tebal, StrokeCap.Round)
-        val kiri = Path().apply {
-            moveTo(16f * k, 11f * k); cubicTo(12.5f * k, 8.6f * k, 8.5f * k, 8.4f * k, 4.5f * k, 9.6f * k)
-            lineTo(4.5f * k, 20.6f * k); cubicTo(8.5f * k, 19.4f * k, 12.5f * k, 19.6f * k, 16f * k, 22f * k); close()
-        }
-        val kanan = Path().apply {
-            moveTo(16f * k, 11f * k); cubicTo(19.5f * k, 8.6f * k, 23.5f * k, 8.4f * k, 27.5f * k, 9.6f * k)
-            lineTo(27.5f * k, 20.6f * k); cubicTo(23.5f * k, 19.4f * k, 19.5f * k, 19.6f * k, 16f * k, 22f * k); close()
-        }
-        val garis = Stroke(1.6f * k, join = StrokeJoin.Round)
-        drawPath(kiri, halaman); drawPath(kiri, warna, style = garis)
-        drawPath(kanan, warna.copy(alpha = 0.18f)); drawPath(kanan, warna, style = garis)
-        val baris = Stroke(1f * k, cap = StrokeCap.Round)
-        val teks = warna.copy(alpha = 0.55f)
-        for ((x0, y0, x1, y1) in listOf(
-            listOf(7.5f, 12.6f, 13.5f, 13f), listOf(7.5f, 15.4f, 13.5f, 15.8f),
-            listOf(18.5f, 13f, 24.5f, 12.6f), listOf(18.5f, 15.8f, 24.5f, 15.4f),
-        )) drawLine(teks, o(x0, y0), o(x1, y1), baris.width, StrokeCap.Round)
-        // Bintang kecil.
-        val bintang = Path().apply {
-            moveTo(16f * k, 3.2f * k); lineTo(16.7f * k, 4.8f * k); lineTo(18.3f * k, 5.5f * k); lineTo(16.7f * k, 6.2f * k)
-            lineTo(16f * k, 7.8f * k); lineTo(15.3f * k, 6.2f * k); lineTo(13.7f * k, 5.5f * k); lineTo(15.3f * k, 4.8f * k); close()
-        }
-        drawPath(bintang, Color(0xFFFFC94A))
-    }
 }
 
 /** Butang teks baris penanda: 14/600 primary, tinggi minimum 40 (kawasan sentuh 48); [garis] bagi pautan Buka. */
