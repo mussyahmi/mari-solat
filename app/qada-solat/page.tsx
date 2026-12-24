@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, User } from 'firebase/auth';
-import { doc, setDoc, onSnapshot, runTransaction } from 'firebase/firestore';
+import { doc, setDoc, updateDoc, onSnapshot, runTransaction } from 'firebase/firestore';
 import { auth, db } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
@@ -351,15 +351,8 @@ export default function QadaSolatPage() {
           void menulis(async () => {
             rekodTertundaRef.current = null;
             try {
-              await setDoc(refRekod, {
-                ...{ ...DEFAULT, ...(data as QadaCounts) },
-                dailyRate: data.dailyRate ?? 1,
-                initialTotal: data.initialTotal ?? 0,
-                streak: 0,
-                lastLogDate: r.lastLogDate,
-                lastUpdatedPrayer: data.lastUpdatedPrayer ?? null,
-                lastUpdatedAt: data.lastUpdatedAt ?? '',
-              });
+              // Hanya medan yang diubah, supaya kiraan tidak menimpa selaras serentak.
+              await updateDoc(refRekod, { streak: 0, lastLogDate: r.lastLogDate });
             } catch (err) {
               toast.error(teksSemasa(TEKS).gagalSimpan);
               console.error(err);
@@ -609,7 +602,10 @@ export default function QadaSolatPage() {
     if (!user || memuatRef.current) return;
     await menulis(async () => {
       const newStreak = Math.max(0, streak - 1);
-      const restored = preLogCounts ?? counts;
+      // Buat asal mengikut log hari ini sendiri, supaya qada automatik yang masuk kemudian tidak terpadam.
+      const restored = preLogCounts
+        ? PRAYERS.reduce((acc, p) => ({ ...acc, [p]: Math.max(0, counts[p] + todayLog[p]) }), {} as QadaCounts)
+        : counts;
       setCounts(restored);
       setStreak(newStreak);
       setLastLogDate('');

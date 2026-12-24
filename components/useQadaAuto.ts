@@ -47,7 +47,8 @@ export async function selaraskanQada(uid: string): Promise<Rancangan | null> {
     getDocs(collection(db, 'users', uid, 'amalan')),
     getDocs(collection(db, 'users', uid, 'uzur')),
   ]);
-  const solat = snapAmalan.docs.map(d => ({ id: d.id, ...d.data() }) as Amalan).find(a => a.jenis === 'solat');
+  const solat = snapAmalan.docs.map(d => ({ id: d.id, ...d.data() }) as Amalan).filter(a => a.jenis === 'solat')
+    .sort((a, b) => a.susunan - b.susunan)[0];
   if (!solat) return null;
   const uzur: Uzur[] = snapUzur.docs.map(d => {
     const x = d.data();
@@ -97,7 +98,16 @@ export async function selaraskanQada(uid: string): Promise<Rancangan | null> {
         lastUpdatedPrayer: null, lastUpdatedAt: '', todayLog: DEFAULT, preLogCounts: null,
       });
     }
-    return rancangan;
+    // Hanya waktu yang benar-benar menurunkan kiraan (belum 0) dilaporkan sebagai dikeluarkan.
+    const baki = { ...baharu.counts };
+    for (const s of PRAYERS) baki[s] = asal[s] + Object.values(rancangan.tambah).filter(sl => sl.includes(s)).length;
+    const buang: Record<string, Slot[]> = {};
+    for (const [tarikh, slot] of Object.entries(rancangan.buang)) {
+      for (const s of slot) {
+        if (baki[s] > 0) { baki[s]--; (buang[tarikh] ??= []).push(s); }
+      }
+    }
+    return { ...rancangan, buang };
   });
 }
 
@@ -109,7 +119,7 @@ export function useQadaAuto({ autoMuat = false }: { autoMuat?: boolean } = {}) {
 
   // Keadaan disimpan bersama uid pemiliknya supaya data akaun lama tidak bocor.
   const [tetapanData, setTetapanData] = useState<{ uid: string; v: TetapanQadaAuto | null } | null>(null);
-  const [baruData, setBaruData] = useState<{ uid: string; v: Record<string, Slot[]> } | null>(null);
+  const [baruData, setBaruData] = useState<{ uid: string; v: Record<string, Slot[]>; ditambah: Record<string, Slot[]> } | null>(null);
 
   useEffect(() => {
     if (!uid) return;
@@ -124,14 +134,15 @@ export function useQadaAuto({ autoMuat = false }: { autoMuat?: boolean } = {}) {
     if (!uid) return;
     return onSnapshot(
       doc(db, 'users', uid, 'qada', 'auto'),
-      s => setBaruData({ uid, v: bacaLejar(s.data()).baru }),
-      () => setBaruData({ uid, v: {} }),
+      s => { const l = bacaLejar(s.data()); setBaruData({ uid, v: l.baru, ditambah: l.ditambah }); },
+      () => setBaruData({ uid, v: {}, ditambah: {} }),
     );
   }, [uid]);
 
   const dimuat = !!uid && tetapanData?.uid === uid;
   const tetapan = dimuat ? tetapanData.v : null;
   const baru = uid && baruData?.uid === uid ? baruData.v : EMPTY;
+  const ditambah = uid && baruData?.uid === uid ? baruData.ditambah : EMPTY;
   const hidup = !!tetapan?.hidup;
 
   const selaraskan = useCallback(async (): Promise<Rancangan | null> => {
@@ -163,19 +174,34 @@ export function useQadaAuto({ autoMuat = false }: { autoMuat?: boolean } = {}) {
     }
   }, [uid]);
 
-  const lihat = useCallback(async () => {
+  /** Buang daripada `baru` hanya waktu yang sudah dipaparkan; yang tiba kemudian kekal. */
+  const lihat = useCallback(async (dilihat: Record<string, Slot[]>) => {
     if (!uid) return;
     const ref = doc(db, 'users', uid, 'qada', 'auto');
     await runTransaction(db, async tx => {
       const s = await tx.get(ref);
-      if (s.exists()) tx.update(ref, { baru: {} });
+      if (!s.exists()) return;
+      const semasa = bacaLejar(s.data()).baru;
+      const sisa: Record<string, Slot[]> = {};
+      for (const [tarikh, slot] of Object.entries(semasa)) {
+        const kekal = slot.filter(x => !(dilihat[tarikh] ?? []).includes(x));
+        if (kekal.length) sisa[tarikh] = kekal;
+      }
+      tx.update(ref, { baru: sisa });
     });
   }, [uid]);
 
   /** Selepas tulis log Solat: selaraskan, dan beritahu (dengan Buat asal) jika ada yang dikeluarkan. */
   const selepasTulisSolat = useCallback(async (habitId: string) => {
-    const r = await selaraskan();
-    if (!r || !uid) return;
+    if (!uid) return;
+    // Terus ke transaksi (ia menyemak suis semula) supaya ketikan sebelum tetapan dimuat tidak terlepas.
+    let r: Rancangan | null = null;
+    try {
+      r = await selaraskanQada(uid);
+    } catch (e) {
+      console.error(e);
+    }
+    if (!r) return;
     for (const [tarikh, slot] of Object.entries(r.buang)) {
       for (const s of slot) {
         toast(teksBuang(tarikh, s, bahasa), {
@@ -195,7 +221,7 @@ export function useQadaAuto({ autoMuat = false }: { autoMuat?: boolean } = {}) {
     }
   }, [selaraskan, uid, bahasa, t.buatAsal]);
 
-  return { tetapan, dimuat, tukar, selaraskan, selepasTulisSolat, baru, lihat };
+  return { tetapan, dimuat, tukar, selaraskan, selepasTulisSolat, baru, ditambah, lihat };
 }
 
 const EMPTY: Record<string, Slot[]> = {};
