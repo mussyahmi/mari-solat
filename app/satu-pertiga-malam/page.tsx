@@ -437,7 +437,7 @@ function Butiran({ nilai, tengahMalam }: { nilai?: Nilai; tengahMalam?: Date }) 
     ['Maghrib', nilai?.maghrib, WARNA_WAKTU.maghrib],
     ['Subuh', nilai?.subuh, WARNA_WAKTU.subuh],
     [t.tempohMalam, nilai && t.tempoh(nilai.malamJ, nilai.malamM), 5],
-    [t.satuPertiga, nilai && t.tempoh(nilai.pertigaJ, nilai.pertigaM), 1],
+    [t.satuPertiga, nilai && t.tempoh(nilai.pertigaJ, nilai.pertigaM), 5],
   ] as const;
   const barisLangkah = t.rangka.langkah;
   const langkah = t.langkah(
