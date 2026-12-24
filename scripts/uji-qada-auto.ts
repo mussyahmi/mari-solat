@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { KES_QADA_AUTO as K } from './kes-qada-auto';
-import { gabungDipaparkan, pilihSolat, rancangQadaAuto, selesaiHingga, tahunMulaLog, tapisDitambah, teksBuang, teksNotis, terapkanKiraan } from '../lib/qadaAuto';
+import { gabungDipaparkan, ialahSolatUtama, pilihSolat, rancangQadaAuto, selesaiHingga, tahunMulaLog, tapisDitambah, teksBuang, teksNotis, terapkanKiraan } from '../lib/qadaAuto';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 for (const k of K.rancang) {
@@ -29,4 +29,11 @@ assert.deepStrictEqual(gabungDipaparkan({ '2026-12-22': ['asar'] }, { '2026-12-2
   { '2026-12-22': ['subuh', 'asar'], '2026-12-21': ['isyak'] });
 assert.deepStrictEqual(tapisDitambah({ '2026-12-22': ['subuh', 'asar'] }, { '2026-12-22': ['asar'] }), { '2026-12-22': ['asar'] });
 assert.deepStrictEqual(tapisDitambah({ '2026-12-22': ['asar'] }, {}), {});
+const lama = { id: 'l', jenis: 'solat', susunan: 0 };
+const baruS = { id: 'n', jenis: 'solat', susunan: -1 };
+assert.equal(ialahSolatUtama([], baruS), true);
+assert.equal(ialahSolatUtama([lama], baruS), true);
+assert.equal(ialahSolatUtama([lama, baruS], lama), false);
+assert.equal(ialahSolatUtama([lama, baruS], baruS), true);
+assert.equal(ialahSolatUtama([{ id: 'z', jenis: 'zikir', susunan: -9 }], { id: 'z', jenis: 'zikir', susunan: -9 }), false);
 console.log('semua lulus');

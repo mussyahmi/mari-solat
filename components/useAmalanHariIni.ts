@@ -50,7 +50,7 @@ export function useAmalanHariIni() {
   const tulis = (a: Amalan, isi: LogHari) => {
     if (!user) return Promise.resolve();
     return setDoc(doc(db, 'users', user.uid, 'amalan', a.id, 'tahun', tahun), { [hariIni]: isi }, { merge: true })
-      .then(() => { if (a.jenis === 'solat') void selepasTulisSolat(a.id); });
+      .then(() => { if (ialahSolatUtama(amalan, a)) void selepasTulisSolat(a.id); });
   };
 
   const ciptaSolat = async (): Promise<Amalan | undefined> => {

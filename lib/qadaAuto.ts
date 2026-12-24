@@ -156,6 +156,11 @@ export function pilihSolat<T extends { jenis: string; susunan: number }>(senarai
   return senarai.filter(a => a.jenis === 'solat').sort((a, b) => a.susunan - b.susunan)[0];
 }
 
+/** Benar jika [a] ialah amalan Solat yang dipakai qada automatik; [a] yang baru dicipta (belum dalam [senarai]) turut dikira. */
+export function ialahSolatUtama<T extends { id: string; jenis: string; susunan: number }>(senarai: T[], a: T): boolean {
+  return pilihSolat(senarai.some(x => x.id === a.id) ? senarai : [...senarai, a])?.id === a.id;
+}
+
 /** Tahun mula gelung log: tahun `mula` amalan; jika tidak boleh dibaca, tahun `hingga` (tidak pernah 0). */
 export function tahunMulaLog(mula: string, hingga: string): number {
   const y = Number(mula.slice(0, 4));
