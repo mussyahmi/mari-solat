@@ -167,10 +167,10 @@ export default function IstighfarPage() {
             aria-hidden
           />
           <div
-            className="absolute inset-0 rounded-full shadow-[0_0_60px_-10px_var(--w2)]"
+            className="absolute inset-0 rounded-full shadow-[0_0_60px_-10px_var(--w6)]"
             style={{
               transform: `scale(${skala})`,
-              background: 'radial-gradient(circle at 35% 30%, oklch(from var(--w2) calc(l + 0.12) c h), var(--w2) 70%)',
+              background: 'radial-gradient(circle at 35% 30%, oklch(from var(--w6) calc(l + 0.12) c h), var(--w6) 70%)',
             }}
             aria-hidden
           />
