@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, User } from 'firebase/auth';
-import { doc, setDoc, updateDoc, onSnapshot, runTransaction } from 'firebase/firestore';
+import { doc, updateDoc, onSnapshot, runTransaction } from 'firebase/firestore';
 import { auth, db } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
