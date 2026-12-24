@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, User } from 'firebase/auth';
-import { doc, setDoc, onSnapshot } from 'firebase/firestore';
+import { doc, setDoc, onSnapshot, runTransaction } from 'firebase/firestore';
 import { auth, db } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
@@ -111,8 +111,8 @@ const en: typeof ms = {
   ubahBaki: 'Edit balance',
   ubahBakiNota: 'To set or correct how many prayers you need to make up. To record qada you have done, use "Today\'s qada" above.',
   siapUbah: 'Done',
-  autoTajuk: 'Automatically add unticked prayers to qada',
-  autoHuraian: "Starts today. Haid / nifas days don't count. Tick it in the Ibadah Tracker to take it out again.",
+  autoTajuk: 'Add unticked prayers to qada automatically',
+  autoHuraian: "Starts today. Haid / nifas days are not counted. Tick it in the Ibadah Tracker to take it out again.",
   autoGagal: "The setting wasn't saved. Check your connection and try again.",
   mulaBaki: 'Start by entering how many prayers you need to make up.',
   ketikNombor: 'Tap a number to type it in directly.',
@@ -465,16 +465,29 @@ export default function QadaSolatPage() {
       // Tulisan penuh ini menggantikan snapshot rekod yang dipegang sebelum ini.
       rekodTertundaRef.current = null;
       try {
-        await setDoc(doc(db, 'users', uid, 'qada', 'counts'), {
-          ...nextCounts,
-          dailyRate: nextRate,
-          initialTotal: nextInitial,
-          streak: nextStreak,
-          lastLogDate: nextLastLog,
-          lastUpdatedPrayer: updatedPrayer ?? lastUpdatedPrayer,
-          lastUpdatedAt: updatedAt ?? lastUpdatedAt,
-          todayLog: nextTodayLog ?? todayLog,
-          preLogCounts: nextPreLogCounts !== undefined ? nextPreLogCounts : preLogCounts,
+        // Kiraan ditulis sebagai beza daripada yang dilihat halaman ini, di atas dokumen
+        // semasa, supaya tambahan qada automatik (peranti ini atau lain) tidak ditimpa.
+        const ref = doc(db, 'users', uid, 'qada', 'counts');
+        const dilihat = counts;
+        const initialDilihat = initialTotal;
+        await runTransaction(db, async tx => {
+          const semasa = (await tx.get(ref)).data();
+          const asal = { ...DEFAULT, ...(semasa ?? {}) } as QadaCounts;
+          const hasil = Object.fromEntries(
+            PRAYERS.map(p => [p, Math.max(0, asal[p] + (nextCounts[p] - dilihat[p]))]),
+          ) as QadaCounts;
+          const initialSemasa = typeof semasa?.initialTotal === 'number' ? semasa.initialTotal : 0;
+          tx.set(ref, {
+            ...hasil,
+            dailyRate: nextRate,
+            initialTotal: Math.max(0, initialSemasa + (nextInitial - initialDilihat)),
+            streak: nextStreak,
+            lastLogDate: nextLastLog,
+            lastUpdatedPrayer: updatedPrayer ?? lastUpdatedPrayer,
+            lastUpdatedAt: updatedAt ?? lastUpdatedAt,
+            todayLog: nextTodayLog ?? todayLog,
+            preLogCounts: nextPreLogCounts !== undefined ? nextPreLogCounts : preLogCounts,
+          });
         });
       } catch {
         toast.error(t.gagalSimpan);
