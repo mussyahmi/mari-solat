@@ -229,8 +229,15 @@ struct NotisQadaAutoBaris: View {
 
     var body: some View {
         // Sembunyikan waktu yang sudah tiada dalam lejar (cth. ditanda kemudian).
+        // Entri baharu dari lejar terus dipaparkan juga: tanpanya baris kosong, `.task` di bawah tidak
+        // pernah berjalan pada Group kosong, dan `tunjuk` tidak pernah diisi.
+        var semua = tunjuk
+        for (tarikh, slot) in stor.baru where !slot.isEmpty {
+            let gabung = Set(semua[tarikh] ?? []).union(slot)
+            semua[tarikh] = SLOT.filter { gabung.contains($0) }
+        }
         var kekal: [String: [String]] = [:]
-        for (tarikh, slot) in tunjuk {
+        for (tarikh, slot) in semua {
             let s = slot.filter { (stor.ditambah[tarikh] ?? []).contains($0) }
             if !s.isEmpty { kekal[tarikh] = s }
         }
