@@ -34,6 +34,7 @@ import SenaraiSolat from '@/components/SenaraiSolat';
 import ButangUzur from '@/components/ButangUzur';
 import { useUzur } from '@/components/useUzur';
 import { useQadaAuto } from '@/components/useQadaAuto';
+import { pilihSolat } from '@/lib/qadaAuto';
 import NotisQadaAuto from '@/components/NotisQadaAuto';
 import { useSembunyiUzur } from '@/components/useSembunyiUzur';
 import { hariSelepasUzur, tunjukButangUzur, uzurPada } from '@/lib/uzur';
@@ -367,7 +368,7 @@ export default function AmalanPage() {
       toast.error(t.gagalRekod);
       return;
     }
-    if (a.jenis === 'solat') void selepasTulisSolat(a.id);
+    if (a.id === pilihSolat(amalan ?? [])?.id) void selepasTulisSolat(a.id);
   };
 
   /** Dicipta automatik kali pertama solat ditanda, atau dari kad ajakan. */

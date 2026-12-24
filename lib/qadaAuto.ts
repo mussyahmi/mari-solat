@@ -150,3 +150,32 @@ export function teksNotis(baru: Record<string, Slot[]>, hariIni: string, bahasa:
 export function teksBuang(tarikh: string, slot: Slot, bahasa: Bahasa): string {
   return TEKS[bahasa].buang(LABEL_SLOT[slot], tarikhPendek(tarikh, bahasa));
 }
+
+/** Amalan Solat yang dipakai qada automatik: `susunan` terkecil (seri ikut urutan senarai). Satu-satunya pemilih. */
+export function pilihSolat<T extends { jenis: string; susunan: number }>(senarai: T[]): T | undefined {
+  return senarai.filter(a => a.jenis === 'solat').sort((a, b) => a.susunan - b.susunan)[0];
+}
+
+/** Tahun mula gelung log: tahun `mula` amalan; jika tidak boleh dibaca, tahun `hingga` (tidak pernah 0). */
+export function tahunMulaLog(mula: string, hingga: string): number {
+  const y = Number(mula.slice(0, 4));
+  return Number.isFinite(y) && /^\d{4}/.test(mula) ? y : Number(hingga.slice(0, 4));
+}
+
+/** Gabung entri baharu dari lejar ke apa yang sudah dipaparkan (susunan waktu), tanpa menggantikan teks sedia ada. */
+export function gabungDipaparkan(tunjuk: Record<string, Slot[]>, baru: Record<string, Slot[]>): Record<string, Slot[]> {
+  const hasil: Record<string, Slot[]> = { ...tunjuk };
+  for (const [tarikh, slot] of Object.entries(baru)) hasil[tarikh] = ikutSlot([...(hasil[tarikh] ?? []), ...slot]);
+  return hasil;
+}
+
+/** Sembunyikan waktu yang sudah tiada dalam `ditambah` (cth. ditanda kemudian). */
+export function tapisDitambah(tunjuk: Record<string, Slot[]>, ditambah: Record<string, Slot[]>): Record<string, Slot[]> {
+  const kekal: Record<string, Slot[]> = {};
+  for (const [tarikh, slot] of Object.entries(tunjuk)) {
+    const s = slot.filter(x => (ditambah[tarikh] ?? []).includes(x));
+    if (s.length) kekal[tarikh] = s;
+  }
+  return kekal;
+}
+
