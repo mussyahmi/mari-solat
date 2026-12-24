@@ -10,6 +10,7 @@ import { useAkaun } from '@/components/AkaunProvider';
 import type { Amalan, LogHari, LogTahun } from '@/lib/amalan';
 import { todayStr } from '@/lib/qada';
 import { useQadaAuto } from '@/components/useQadaAuto';
+import { ialahSolatUtama } from '@/lib/qadaAuto';
 
 /**
  * Amalan pengguna dan rekod HARI INI sahaja — untuk ringkasan di halaman
