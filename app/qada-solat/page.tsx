@@ -453,6 +453,7 @@ export default function QadaSolatPage() {
   // ─── Save helpers ─────────────────────────────────────────────────────────
 
   const saveQada = async (
+    seen: { counts: QadaCounts; initialTotal: number },
     nextCounts: QadaCounts, nextRate: number, nextInitial: number,
     nextStreak: number, nextLastLog: string,
     updatedPrayer?: string, updatedAt?: string,
@@ -468,8 +469,8 @@ export default function QadaSolatPage() {
         // Kiraan ditulis sebagai beza daripada yang dilihat halaman ini, di atas dokumen
         // semasa, supaya tambahan qada automatik (peranti ini atau lain) tidak ditimpa.
         const ref = doc(db, 'users', uid, 'qada', 'counts');
-        const dilihat = counts;
-        const initialDilihat = initialTotal;
+        const dilihat = seen.counts;
+        const initialDilihat = seen.initialTotal;
         await runTransaction(db, async tx => {
           const semasa = (await tx.get(ref)).data();
           const asal = { ...DEFAULT, ...(semasa ?? {}) } as QadaCounts;
@@ -520,7 +521,7 @@ export default function QadaSolatPage() {
     setCounts(next);
     setLastUpdatedPrayer(prayer);
     setLastUpdatedAt(now);
-    await saveQada(next, a.dailyRate, a.initialTotal, a.streak, a.lastLogDate, prayer, now, a.todayLog, a.preLogCounts);
+    await saveQada({ counts: a.counts, initialTotal: a.initialTotal }, next, a.dailyRate, a.initialTotal, a.streak, a.lastLogDate, prayer, now, a.todayLog, a.preLogCounts);
   };
 
   const commitPrayerEdit = async (prayer: Prayer) => {
@@ -534,14 +535,14 @@ export default function QadaSolatPage() {
     setEditingPrayer(null);
     setLastUpdatedPrayer(prayer);
     setLastUpdatedAt(now);
-    await saveQada(next, a.dailyRate, a.initialTotal, a.streak, a.lastLogDate, prayer, now, a.todayLog, a.preLogCounts);
+    await saveQada({ counts: a.counts, initialTotal: a.initialTotal }, next, a.dailyRate, a.initialTotal, a.streak, a.lastLogDate, prayer, now, a.todayLog, a.preLogCounts);
   };
 
   const updateRate = async (delta: number) => {
     if (memuatRef.current) return;
     const next = Math.max(1, dailyRate + delta);
     setDailyRate(next);
-    await saveQada(counts, next, initialTotal, streak, lastLogDate);
+    await saveQada({ counts, initialTotal }, counts, next, initialTotal, streak, lastLogDate);
   };
 
   const today = todayStr();
@@ -583,7 +584,7 @@ export default function QadaSolatPage() {
         setLastUpdatedPrayer(loggedPrayer);
         setLastUpdatedAt(now);
       }
-      await saveQada(nextCounts, dailyRate, initialTotal, newStreak, nextLastLog, loggedPrayer ?? undefined, loggedPrayer ? now : undefined, newTodayLog, !alreadyLoggedToday ? counts : undefined);
+      await saveQada({ counts, initialTotal }, nextCounts, dailyRate, initialTotal, newStreak, nextLastLog, loggedPrayer ?? undefined, loggedPrayer ? now : undefined, newTodayLog, !alreadyLoggedToday ? counts : undefined);
       if (shouldLog || alreadyLoggedToday) {
         if (totalSubtracted > 0) toast.success(t.qadaDikurang(totalSubtracted));
       }
@@ -613,7 +614,7 @@ export default function QadaSolatPage() {
       setStreak(newStreak);
       setLastLogDate('');
       setPreLogCounts(null);
-      await saveQada(restored, dailyRate, initialTotal, newStreak, '', undefined, undefined, undefined, null);
+      await saveQada({ counts, initialTotal }, restored, dailyRate, initialTotal, newStreak, '', undefined, undefined, undefined, null);
     });
   };
 
