@@ -155,7 +155,7 @@ export default function SenaraiSolat({
             className={cn(
               // Sama dengan iOS (rujukan): latar lembut tanpa sempadan; hanya waktu semasa bergaris warna.
               'relative flex flex-col rounded-2xl border border-transparent py-1 pl-3.5 pr-1 transition-colors',
-              kini_ || (seragam && sudah) ? w.lembut : 'bg-muted/50'
+              kini_ || (seragam && sudah) ? w.lembut : 'bg-muted'
             )}
             style={{ borderColor: kini_ ? `oklch(from ${w.css} l c h / 0.45)` : undefined }}
           >
@@ -190,7 +190,7 @@ export default function SenaraiSolat({
                     sudah ? (seragam ? cn('shadow-sm', w.teks) : 'text-white shadow-sm') : 'border-[2.5px]',
                     !sudahMasuk(sl) && !sudah && 'opacity-50'
                   )}
-                  style={sudah ? { background: seragam ? GRADIEN_UTAMA : w.css } : { borderColor: `oklch(from ${w.css} l c h / 0.55)` }}
+                  style={sudah ? { background: seragam ? GRADIEN_UTAMA : w.css } : { borderColor: `oklch(from ${w.css} l c h / 0.8)` }}
                 >
                   <IsiTanda siap={sudah} warna={w.css} />
                 </button>

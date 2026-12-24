@@ -251,7 +251,7 @@ struct KadSolat: View {
                         Circle().fill(warna)
                         Image(systemName: "checkmark").font(.system(size: 14, weight: .heavy)).foregroundStyle(.white)
                     } else {
-                        Circle().strokeBorder(warna.opacity(0.55), lineWidth: 2.5)
+                        Circle().strokeBorder(warna.opacity(0.8), lineWidth: 2.5)
                     }
                 }
                 .frame(width: 36, height: 36)
@@ -265,7 +265,7 @@ struct KadSolat: View {
             }
         }
         .padding(.leading, 14).padding(.trailing, 4).padding(.vertical, 4)
-        .background(kini ? warnaWaktuLembut(w) : tema.surfaceVariant.opacity(0.5),
+        .background(kini ? warnaWaktuLembut(w) : tema.surfaceVariant,
                     in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay {
             if kini { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(warna.opacity(0.45), lineWidth: 1) }

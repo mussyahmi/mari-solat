@@ -265,7 +265,7 @@ fun KadSolat(
                     val label = stringResource(R.string.jejak_tanda_solat, nama)
                     Row(
                         Modifier.fillMaxWidth().clip(bentuk)
-                            .background(if (sekarang) warnaWaktuLembut(w) else skema.surfaceVariant.copy(alpha = 0.5f))
+                            .background(if (sekarang) warnaWaktuLembut(w) else skema.surfaceVariant)
                             .border(1.dp, if (sekarang) warna.copy(alpha = 0.45f) else Color.Transparent, bentuk)
                             .padding(start = 14.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -299,7 +299,7 @@ fun KadSolat(
                             ) {
                                 Box(
                                     Modifier.size(36.dp).clip(CircleShape)
-                                        .then(if (ada) Modifier.background(warna) else Modifier.border(2.5.dp, warna.copy(alpha = 0.55f), CircleShape)),
+                                        .then(if (ada) Modifier.background(warna) else Modifier.border(2.5.dp, warna.copy(alpha = 0.8f), CircleShape)),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     if (ada) Icon(Icons.Filled.Check, null, Modifier.size(20.dp), tint = inkAtas(warna))
