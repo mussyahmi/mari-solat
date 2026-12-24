@@ -3,7 +3,7 @@
 import PageShell from '@/components/PageShell';
 import { SenaraiSkrol, ItemSkrol } from '@/components/SenaraiSkrol';
 import { useTeks } from '@/components/BahasaProvider';
-import { palet } from '@/lib/aksen';
+import { paletSeksyen } from '@/lib/aksen';
 import { ILMU } from '@/lib/ilmu';
 
 
@@ -21,7 +21,7 @@ export default function SyaratSahSolatPage() {
       <SenaraiSkrol className="max-w-3xl">
       <ul className="space-y-4">
         {senarai.map((item, i) => {
-          const p = palet(i);
+          const p = paletSeksyen('/syarat-sah-solat');
           return (
             <ItemSkrol key={item.name} className="kad flex items-start gap-4 p-4 sm:p-5">
               <span className={`angka-paparan flex size-10 shrink-0 items-center justify-center rounded-2xl text-lg ${p.lembut} ${p.teks}`}>

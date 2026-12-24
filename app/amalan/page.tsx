@@ -406,7 +406,8 @@ export default function AmalanPage() {
         ...(asal?.quran ? { quran: true } : {}),
         ...(asal?.penanda ? { penanda: asal.penanda } : {}),
       };
-      await setDoc(doc(db, 'users', user.uid, 'amalan', id), { ...d, ...kekal, susunan });
+      const warna = d.warna ?? (asal ? warnaAmalan(asal) : susunan);
+      await setDoc(doc(db, 'users', user.uid, 'amalan', id), { ...d, ...kekal, susunan, warna });
       setBorang(null);
     } catch {
       toast.error(t.gagalSimpan);
@@ -434,8 +435,11 @@ export default function AmalanPage() {
     const a = tersusun[i];
     const b = tersusun[i + arah];
     const batch = writeBatch(db);
-    batch.update(doc(db, 'users', user.uid, 'amalan', a.id), { susunan: b.susunan });
-    batch.update(doc(db, 'users', user.uid, 'amalan', b.id), { susunan: a.susunan });
+    // Amalan lama tanpa `warna` mengambil warna daripada susunan: simpan warna itu
+    // sekarang supaya menyusun tidak menukar warnanya (DESIGN.md, warna bahagian).
+    const kekalWarna = (x: Amalan) => (x.warna === undefined ? { warna: warnaAmalan(x) } : {});
+    batch.update(doc(db, 'users', user.uid, 'amalan', a.id), { susunan: b.susunan, ...kekalWarna(a) });
+    batch.update(doc(db, 'users', user.uid, 'amalan', b.id), { susunan: a.susunan, ...kekalWarna(b) });
     // Dua amalan lama mungkin berkongsi nombor susunan yang sama.
     if (a.susunan === b.susunan) batch.update(doc(db, 'users', user.uid, 'amalan', b.id), { susunan: a.susunan - arah });
     await batch.commit().catch(() => toast.error(t.gagalSusun));
@@ -732,17 +736,17 @@ export default function AmalanPage() {
               const kadar = kadarSimpan(nilaian.map(n => kira(n.petak, hariIni)));
               const sasaran = senarai.find(adalahQuran);
               const baki = sasaran ? bakiSebelum(sasaran, log[sasaran.id] ?? {}, tambahHari(hariIni, 1), hariIni) : null;
-              const stat: [React.ReactNode, string, number][] = [
-                [<>{semua.siap}<span className="opacity-50"> / {semua.perlu}</span></>, t.statHariLengkap, 0],
-                [`${kadar}%`, t.statKadar, 1],
+              const stat: [React.ReactNode, string][] = [
+                [<>{semua.siap}<span className="opacity-50"> / {semua.perlu}</span></>, t.statHariLengkap],
+                [`${kadar}%`, t.statKadar],
               ];
-              if (sasaran && baki !== null) stat.push([baki, t.statBaki(unitPapar(sasaran.unit, bahasa, baki)), 4]);
+              if (sasaran && baki !== null) stat.push([baki, t.statBaki(unitPapar(sasaran.unit, bahasa, baki))]);
               return (
                 <dl className={cn('mt-5 grid gap-2.5 sm:gap-3', stat.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
-                  {stat.map(([nilai, label, w]) => (
-                    <div key={label} className={cn('rounded-3xl p-4 sm:p-5', palet(w).lembut)}>
-                      <dd className={cn('angka-paparan text-3xl leading-none sm:text-4xl', palet(w).teks)}>{nilai}</dd>
-                      <dt className={cn('mt-2 text-xs leading-snug sm:text-sm', palet(w).teks)}>{label}</dt>
+                  {stat.map(([nilai, label]) => (
+                    <div key={label} className={cn('rounded-3xl p-4 sm:p-5', PALET_UTAMA.lembut)}>
+                      <dd className={cn('angka-paparan text-3xl leading-none sm:text-4xl', PALET_UTAMA.teks)}>{nilai}</dd>
+                      <dt className={cn('mt-2 text-xs leading-snug sm:text-sm', PALET_UTAMA.teks)}>{label}</dt>
                     </div>
                   ))}
                 </dl>

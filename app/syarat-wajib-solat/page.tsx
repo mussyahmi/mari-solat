@@ -3,7 +3,7 @@
 import PageShell from '@/components/PageShell';
 import { SenaraiSkrol, ItemSkrol } from '@/components/SenaraiSkrol';
 import { useTeks } from '@/components/BahasaProvider';
-import { palet } from '@/lib/aksen';
+import { paletSeksyen } from '@/lib/aksen';
 import { ILMU } from '@/lib/ilmu';
 
 
@@ -21,7 +21,7 @@ export default function SyaratWajibSolatPage() {
       <SenaraiSkrol className="max-w-3xl">
       <ul className="kad divide-y divide-border/50 px-4 sm:px-5">
         {senarai.map((syarat, i) => {
-          const p = palet(i);
+          const p = paletSeksyen('/syarat-wajib-solat');
           return (
             <ItemSkrol key={syarat.name} className="flex items-start gap-4 py-4 sm:py-5">
               <span className={`angka-paparan flex size-10 shrink-0 items-center justify-center rounded-2xl text-lg ${p.lembut} ${p.teks}`}>

@@ -162,7 +162,7 @@ export default function IstighfarPage() {
           className="relative my-6 flex size-[clamp(12.5rem,calc(100svh-38rem),18rem)] cursor-pointer select-none items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:size-[clamp(12.5rem,calc(100svh-38rem),20rem)]"
         >
           <div
-            className="absolute inset-0 rounded-full bg-w2-lembut"
+            className="absolute inset-0 rounded-full bg-w6-lembut"
             style={{ transform: `scale(${Math.min(skala + 0.12, 1)})`, opacity: 0.6 }}
             aria-hidden
           />
@@ -196,7 +196,7 @@ export default function IstighfarPage() {
           {Array.from({ length: jumlah }, (_, i) => (
             <span
               key={i}
-              className={cn('size-2.5 rounded-full transition-colors', i < selesai || keadaan === 'siap' ? 'bg-w2' : 'bg-muted')}
+              className={cn('size-2.5 rounded-full transition-colors', i < selesai || keadaan === 'siap' ? 'bg-w6' : 'bg-muted')}
             />
           ))}
         </div>

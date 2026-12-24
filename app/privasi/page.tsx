@@ -27,7 +27,7 @@ export default function PrivasiPage() {
         <p className="leading-relaxed">{t.pengenalan}</p>
 
         {t.bahagian.map((b, i) => {
-          const p = palet(i);
+          const p = palet(0);
           const Ikon = IKON[i];
           return (
             <section key={b.tajuk} className="kad space-y-3 p-5">

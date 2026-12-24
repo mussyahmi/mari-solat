@@ -33,7 +33,7 @@ export default function NotisQadaAuto() {
   const teks = teksNotis(kekal, todayStr(), bahasa);
   if (!teks) return null;
   return (
-    <p role="status" className="mb-6 flex items-start gap-2.5 rounded-2xl bg-w6-lembut px-4 py-3 text-sm text-w6">
+    <p role="status" className="mb-6 flex items-start gap-2.5 rounded-2xl bg-w4-lembut px-4 py-3 text-sm text-w4">
       <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
       <span>{teks}</span>
     </p>
