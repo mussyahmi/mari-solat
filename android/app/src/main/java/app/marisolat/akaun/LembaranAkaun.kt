@@ -52,31 +52,18 @@ import app.marisolat.ui.LembaranKaca
  */
 @Composable
 fun LembaranAkaun(
-    st: StorBakiQada,
     masuk: Boolean,
     onMasuk: () -> Unit,
     onTutup: () -> Unit,
-    onQada: () -> Unit,
     onLogKeluar: () -> Unit,
-    gelap: Boolean,
-    onTukarTema: (Boolean) -> Unit,
     onTetapan: () -> Unit,
     onApaBaru: () -> Unit,
 ) {
     var dialogMaklum by remember { mutableStateOf(false) }
     if (dialogMaklum) DialogMaklumBalas { dialogMaklum = false }
-    val baki by st.bakiQada.collectAsState()
-    LaunchedEffect(masuk) { if (masuk) st.muatQada() }
     LembaranKaca(onTutup = onTutup, penuh = true) { tutup ->
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (masuk) {
-                BarisAkaun(
-                    ikon = Icons.Outlined.History, warna = 2,
-                    label = stringResource(R.string.laman_qada),
-                    nilai = baki?.let { stringResource(R.string.akaun_baki, it) } ?: stringResource(R.string.akaun_belum_bermula),
-                    onKetik = { tutup { onQada() } },
-                )
-            } else {
+            if (!masuk) {
                 BarisAkaun(
                     ikon = Icons.Outlined.Person, warna = 2, utama = true,
                     label = stringResource(R.string.akaun_masuk_google),
@@ -88,15 +75,6 @@ fun LembaranAkaun(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)).padding(4.dp),
             ) {
-                BarisLagi(
-                    if (gelap) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, 2,
-                    stringResource(if (gelap) R.string.akaun_mod_cerah else R.string.akaun_mod_gelap),
-                    luar = false, petunjuk = null, tanda = false,
-                ) { onTukarTema(!gelap) }
-                BarisLagi(
-                    Icons.Outlined.Settings, 5, stringResource(R.string.lagi_tetapan),
-                    luar = false, petunjuk = null,
-                ) { tutup { onTetapan() } }
                 BarisLagi(
                     Icons.Outlined.CardGiftcard, 3, stringResource(R.string.lagi_apa_baru),
                     luar = false, petunjuk = null,

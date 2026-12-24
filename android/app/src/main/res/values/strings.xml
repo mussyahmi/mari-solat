@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">MariSolat</string>
-    <string name="tab_hari_ini">Hari ini</string>
+    <string name="tab_hari_ini">Utama</string>
     <string name="tab_jejak">Ibadah</string>
     <string name="tab_kiblat">Kiblat</string>
     <string name="tab_tetapan">Tetapan</string>
@@ -56,12 +56,7 @@
     <string name="data_gagal_tajuk">Waktu solat tidak dapat dimuatkan</string>
     <string name="data_gagal_isi">Sambungan ke pangkalan data waktu solat gagal. Semak sambungan internet anda, kemudian cuba sekali lagi.</string>
     <string name="data_cuba_lagi">Cuba lagi</string>
-    <string name="status_tajuk">Status hari ini</string>
     <string name="status_solat">Solat</string>
-    <string name="status_zikir">Zikir selepas solat</string>
-    <string name="status_quran">Al-Quran</string>
-    <string name="status_belum_dibaca">Belum dibaca</string>
-    <string name="status_kemas_kini">Kemas kini di Jejak Ibadah</string>
     <string name="laman_qada">Qada solat</string>
     <string-array name="nama_bulan">
         <item>Januari</item><item>Februari</item><item>Mac</item><item>April</item>
@@ -158,10 +153,6 @@
     <string name="langit_bertukar">bertukar dalam %1$s</string>
     <string name="langit_sepertiga">⅓ malam</string>
     <string name="langit_sepertiga_label">Satu pertiga malam: %1$s hingga %2$s</string>
-    <string name="status_terakhir">Terakhir</string>
-    <string name="status_buka">Buka</string>
-    <string name="status_log_masuk">Log masuk untuk menjejak solat, zikir dan bacaan Al-Quran anda.</string>
-    <string name="status_mula">Buka Jejak Ibadah</string>
     <string name="dhuha_tajuk">Waktu dhuha</string>
     <string name="dhuha_kenapa">Kenapa ia dikira</string>
     <string name="dhuha_kenapa_isi">JAKIM tidak menerbitkan waktu dhuha, jadi ia dikira daripada syuruk dan subuh menggunakan formula falak yang biasa digunakan.</string>
@@ -193,7 +184,6 @@
     <string name="jejak_jadual_syawal">%1$d hari dalam Syawal</string>
     <string name="jejak_lalai">Lalai</string>
     <string name="jejak_lalai_nota">Amalan lalai, tidak boleh dipadam</string>
-    <string name="jejak_disemat_nota">Sentiasa di atas: Solat dahulu, Zikir selepas solat di bawahnya</string>
     <string name="jejak_naik">Naik</string>
     <string name="jejak_turun">Turun</string>
     <string name="jejak_ubah">Ubah %1$s</string>

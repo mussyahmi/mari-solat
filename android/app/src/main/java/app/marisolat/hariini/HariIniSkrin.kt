@@ -280,7 +280,7 @@ fun HariIniSkrin(
             ) { offset = it }
             if (m?.hari == null) {
                 if (m != null) GagalMuat(onCubaLagi = { vm.disambung(konteks) })
-                else RangkaMuat(status = if (offset != 0) null else if (uid != null) true else if (!privasi) false else null)
+                else RangkaMuat()
             } else {
                 val hari = m.hari
                 val sterus = if (offset == 0) seterusnya(hari, m.esok, kini) else null
@@ -303,13 +303,6 @@ fun HariIniSkrin(
                 val subuhEsok = offset == 1 && m.semalam?.let { seterusnya(it, hari, kini).esok } == true
                 val sorot = if (offset == 0) sterus?.takeIf { !it.esok }?.waktu else if (subuhEsok) Waktu.SUBUH else null
                 RelWaktu(hari, sorot, if (offset == 0) kini else null)
-                if (offset == 0) {
-                    val s = status
-                    when {
-                        uid == null -> if (!privasi) StatusMasuk(onBukaJejak)
-                        s != null -> StatusHariIni(s, hari, kini, bahasa, uzurHariIni, onBukaJejak)
-                    }
-                }
             }
             // Nafas Istighfar dan peringatan hari ini (web: hari ini sahaja): tidak bergantung
             // pada waktu solat, jadi ia dipapar semasa memuat juga, tetapi tidak di atas ralat.
@@ -366,12 +359,9 @@ private fun NotisPrivasi(onBaca: () -> Unit, onTutup: () -> Unit) {
     }
 }
 
-/**
- * Rangka semasa memuat: mencerminkan susun atur sebenar (RangkaMuat web). [status]: rangka
- * Status hari ini (true = kad tiga baris bila log masuk, false = kad log masuk, null = tiada).
- */
+/** Rangka semasa memuat: mencerminkan susun atur sebenar (RangkaMuat web). */
 @Composable
-private fun RangkaMuat(status: Boolean?) {
+private fun RangkaMuat() {
     val rangka = MaterialTheme.colorScheme.surfaceVariant
     // Kad langit (tinggi sebenar ~265-297dp bergantung pada cip), kemudian cip tarikh.
     val labelMemuat = stringResource(R.string.hari_memuat)
@@ -404,47 +394,6 @@ private fun RangkaMuat(status: Boolean?) {
                         Box(Modifier.size(64.dp, 16.dp).clip(CircleShape).background(rangka))
                     }
                 }
-            }
-        }
-    }
-    if (status != null) RangkaStatus(status, rangka)
-}
-
-/** Rangka Status hari ini (web: app/page.tsx, bahagian "Status hari ini" dalam rangka). */
-@Composable
-private fun RangkaStatus(logMasuk: Boolean, rangka: Color) {
-    val garis = @Composable { lebar: androidx.compose.ui.unit.Dp, tinggi: androidx.compose.ui.unit.Dp ->
-        Box(Modifier.size(lebar, tinggi).clip(CircleShape).background(rangka))
-    }
-    Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(rangka))
-            Box(Modifier.size(128.dp, 20.dp).clip(CircleShape).background(rangka))
-        }
-        if (logMasuk) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Kad(Modifier.fillMaxWidth()) {
-                    // Solat: label, x/5 dan lima lencana.
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(48.dp, 16.dp); garis(28.dp, 14.dp) }
-                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        repeat(5) { Box(Modifier.weight(1f).height(22.dp).clip(CircleShape).background(rangka)) }
-                    }
-                    Box(Modifier.fillMaxWidth().padding(vertical = 14.dp).height(1.dp).background(app.marisolat.ui.warnaPembahagi()))
-                    // Zikir: label, x/5 dan lima bar.
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(128.dp, 16.dp); garis(28.dp, 14.dp) }
-                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        repeat(5) { Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(rangka)) }
-                    }
-                    Box(Modifier.fillMaxWidth().padding(vertical = 14.dp).height(1.dp).background(app.marisolat.ui.warnaPembahagi()))
-                    // Al-Quran: label dan bacaan.
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { garis(64.dp, 16.dp); garis(80.dp, 14.dp) }
-                }
-                garis(176.dp, 14.dp)
-            }
-        } else {
-            Kad(Modifier.fillMaxWidth()) {
-                Box(Modifier.widthIn(max = 288.dp).fillMaxWidth().height(14.dp).clip(CircleShape).background(rangka))
-                Box(Modifier.padding(top = 12.dp).size(96.dp, 14.dp).clip(CircleShape).background(rangka))
             }
         }
     }
@@ -917,183 +866,6 @@ private fun KiraanDhuha(hari: WaktuHari, onTutup: () -> Unit) {
             }
             Text(stringResource(R.string.dhuha_kaedah_lain), style = MaterialTheme.typography.bodyMedium, color = redup)
         }
-    }
-}
-
-/** Belum log masuk: kad pendek dengan pautan ke Jejak Ibadah (StatusHariIni web). */
-@Composable
-private fun StatusMasuk(onBuka: () -> Unit) {
-    Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        TajukBahagian(Icons.Outlined.Checklist, stringResource(R.string.status_tajuk))
-        Kad(Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.status_log_masuk), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            PautanAnak(stringResource(R.string.status_mula), Modifier.padding(top = 12.dp), onBuka)
-        }
-    }
-}
-
-@Composable
-private fun PautanAnak(teks: String, modifier: Modifier = Modifier, onKlik: () -> Unit) {
-    Row(
-        modifier.ketikLuas(onClick = onKlik),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text(teks, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
-        Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-    }
-}
-
-/** Waktu fardu yang sedang berjalan, untuk ditonjolkan. */
-private fun slotSemasa(h: WaktuHari, kini: Instant): String? = when {
-    kini >= h.pada(Waktu.ISYAK) -> "isyak"
-    kini >= h.pada(Waktu.MAGHRIB) -> "maghrib"
-    kini >= h.pada(Waktu.ASAR) -> "asar"
-    kini >= h.pada(Waktu.ZOHOR) -> "zohor"
-    kini >= h.pada(Waktu.SUBUH) && kini < h.pada(Waktu.SYURUK) -> "subuh"
-    else -> null
-}
-
-/** Ringkasan baca sahaja (StatusHariIni web): lencana solat, segmen zikir dan bacaan Al-Quran. */
-@Composable
-private fun StatusHariIni(s: StatusIbadah, hari: WaktuHari, kini: Instant, bahasa: String, uzur: Uzur?, onBuka: () -> Unit) {
-    val konteks = LocalContext.current
-    // Uzur hari ini: lencana solat kelabu, tiada tanda semak atau sorotan waktu semasa.
-    val semasa = if (uzur == null) slotSemasa(hari, kini) else null
-    val sempadan = MaterialTheme.colorScheme.outlineVariant
-    Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        TajukBahagian(Icons.Outlined.Checklist, stringResource(R.string.status_tajuk))
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Kad(Modifier.fillMaxWidth()) {
-            val kananSolat = if (uzur == null) "${s.solat.size}/${SLOT.size}"
-            else stringResource(if (uzur.jenis == "haid") R.string.uzur_label_haid else R.string.uzur_label_nifas)
-            BarisStatus(stringResource(R.string.status_solat), null, kananSolat, pertama = true) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SLOT.forEach { sl ->
-                        val w = waktuSlot(sl)
-                        val sudah = uzur == null && sl in s.solat
-                        val warna = warnaWaktu(w)
-                        val kini_ = semasa == sl && !sudah
-                        Box(
-                            Modifier.weight(1f).alpha(if (uzur != null) 0.55f else 1f).clip(CircleShape)
-                                .background(if (sudah) warnaWaktuLembut(w) else Color.Transparent)
-                                .drawBehind {
-                                    if (!sudah) {
-                                        val r = size.height / 2
-                                        drawRoundRect(
-                                            if (kini_) warna else sempadan,
-                                            topLeft = Offset(0.5.dp.toPx(), 0.5.dp.toPx()),
-                                            size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()),
-                                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r),
-                                            style = Stroke(
-                                                1.dp.toPx(),
-                                                pathEffect = if (kini_) null else PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())),
-                                            ),
-                                        )
-                                    }
-                                }
-                                .padding(horizontal = 4.dp, vertical = 4.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            // Tanda semak bersama warna supaya status tidak bergantung pada warna sahaja.
-                            val nama = stringResource(labelWaktu(w))
-                            val selesai = stringResource(R.string.jejak_selesai)
-                            Row(
-                                Modifier.semantics(mergeDescendants = true) {
-                                    contentDescription = if (sudah) "$nama, $selesai" else nama
-                                },
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                if (sudah) Icon(Icons.Filled.Check, null, Modifier.size(10.dp), tint = warna)
-                                Text(
-                                    nama,
-                                    fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                    color = if (sudah) warna else MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            if (s.zikirAda) {
-                BarisStatus(stringResource(R.string.status_zikir), Icons.Outlined.AutoAwesome, "${s.zikirSiap.size}/${SLOT.size}") {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        SLOT.forEach { sl ->
-                            Box(
-                                Modifier.weight(1f).height(8.dp).clip(CircleShape).background(
-                                    if (sl in s.zikirSiap) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                                ),
-                            )
-                        }
-                    }
-                }
-            }
-            if (s.quranAda) {
-                val unit = unitPapar(s.quranUnit, bahasa, s.quranHalaman)
-                val siap = s.quranHalaman >= s.quranSasaran
-                BarisStatus(
-                    stringResource(R.string.status_quran), Icons.AutoMirrored.Outlined.MenuBook,
-                    if (s.quranHalaman > 0) "${s.quranHalaman} $unit" else stringResource(R.string.status_belum_dibaca),
-                    kananSiap = siap,
-                ) {
-                    s.quranPenanda?.let { p ->
-                        val nama = stringArrayResource(R.array.surah_nama)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                stringResource(R.string.status_terakhir) + ": ",
-                                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                "${nama.getOrElse(p.surah - 1) { p.surah.toString() }} ${p.surah}:${p.ayat}",
-                                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
-                            )
-                            Text(" · ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(
-                                stringResource(R.string.status_buka),
-                                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline,
-                                modifier = Modifier.ketikLuas {
-                                    bukaPautan(konteks, "https://quran.com/${p.surah}?startingVerse=${p.ayat}")
-                                },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        PautanAnak(stringResource(R.string.status_kemas_kini), onKlik = onBuka)
-        }
-    }
-}
-
-@Composable
-private fun BarisStatus(
-    label: String, ikon: ImageVector?, kanan: String, pertama: Boolean = false, kananSiap: Boolean = false,
-    isi: @Composable () -> Unit,
-) {
-    if (!pertama) {
-        Box(Modifier.fillMaxWidth().padding(vertical = 16.dp).height(1.dp).background(app.marisolat.ui.warnaPembahagi()))
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            if (ikon != null) {
-                Icon(ikon, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.width(8.dp))
-            }
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-            if (kananSiap) {
-                Icon(Icons.Filled.Check, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(4.dp))
-            }
-            Text(
-                kanan,
-                style = MaterialTheme.typography.bodyMedium.merge(TABULAR),
-                fontWeight = if (kananSiap) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (kananSiap) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        isi()
     }
 }
 
