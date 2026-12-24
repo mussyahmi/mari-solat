@@ -226,7 +226,10 @@ public func bolehBatal(_ r: RekodQada, hariIni: String) -> Bool {
 
 public func batalLog(_ r: RekodQada) -> RekodQada {
     var h = r
-    h.kira = r.sebelumLog ?? r.kira
+    // Mengikut log hari ini sendiri (bukan gambar sebelum log), supaya qada automatik yang masuk kemudian tidak terpadam.
+    if r.sebelumLog != nil {
+        for s in SolatQada.allCases { h.kira[s] = max(0, r.kira[s] + r.logHariIni[s]) }
+    }
     h.streak = max(0, r.streak - 1)
     h.logTerakhir = ""
     h.sebelumLog = nil

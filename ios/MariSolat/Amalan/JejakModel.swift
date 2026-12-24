@@ -216,11 +216,13 @@ final class JejakModel {
         guard let baru = try? reducer(logEfektif(d.log[id]?[tarikh], lokal[kunci])) else { return }
         lokal[kunci] = baru
         let repo = repo
+        let adalahSolat = d.amalan.first { $0.id == id }?.jenis == "solat"
         Task { [weak self] in
             do {
                 try await repo.tulis(uid: uid, id: id, tarikh: tarikh, log: baru)
                 guard let self, self.uid == uid else { return }
                 self.lokal = bersihkanTertunda(self.lokal, kunci, baru)
+                if adalahSolat { await self.selepasTulisSolat(uid: uid, habitId: id) }
             } catch {
                 print("JejakModel: tulis gagal: \(error)")
                 guard let self, self.uid == uid else { return }
@@ -228,6 +230,34 @@ final class JejakModel {
                 self.beritahu("jejak_gagal_simpan")
             }
         }
+    }
+
+    /// Sekali apabila Jejak dibuka (qada automatik): selaraskan tanpa toast.
+    func selaraskanQada() async {
+        guard let uid else { return }
+        do { _ = try await QadaAutoIO.selaraskan(uid: uid) } catch { print("JejakModel: qada automatik gagal: \(error)") }
+    }
+
+    /// Selepas tulis log Solat: selaraskan qada automatik, dan beritahu (dengan Buat asal) jika ada yang dikeluarkan.
+    /// Terus ke peringkat uid (ia menyemak suis semula), tidak bergantung pada keadaan skrin.
+    private func selepasTulisSolat(uid: String, habitId: String) async {
+        let r: Rancangan?
+        do { r = try await QadaAutoIO.selaraskan(uid: uid) } catch {
+            print("JejakModel: qada automatik gagal: \(error)")
+            return
+        }
+        guard self.uid == uid, let r, let tarikh = r.buang.keys.sorted().first,
+              let slot = r.buang[tarikh]?.first else { return }
+        petikanTertunda = nil
+        tostBuatAsal = Tost(teksBuang(tarikh: tarikh, slot: slot, bahasa: T.bahasa),
+                            tindakan: (T.teks("jejak_buat_asal"), { [weak self] in
+            // Nyahtanda waktu itu pada tarikh itu; menulisnya menyelaraskan semula dan menambahnya kembali.
+            self?.ubah(habitId, tarikh) { l in
+                var b = l ?? LogHari()
+                b.solat = (b.solat ?? []).filter { $0 != slot }
+                return b
+            }
+        }))
     }
 
     func simpanPenanda(_ id: String, surah: Int, ayat: Int) {

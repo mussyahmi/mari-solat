@@ -314,6 +314,9 @@
 "qada_tambah" = "Tambah %@";
 "qada_taip" = "Taip baki %@";
 "qada_batal_log" = "Batal log";
+"qada_auto_tajuk" = "Tambah solat yang tidak ditanda ke qada secara automatik";
+"qada_auto_huraian" = "Bermula hari ini. Hari haid / nifas tidak dikira. Tandakan dalam Jejak Ibadah untuk mengeluarkannya semula.";
+"qada_auto_gagal" = "Tetapan tidak disimpan. Semak sambungan dan cuba lagi.";
 "qada_dikemas_kini_pada" = "Dikemas kini pada";
 "nama_bulan_pendek.0" = "Jan";
 "nama_bulan_pendek.1" = "Feb";

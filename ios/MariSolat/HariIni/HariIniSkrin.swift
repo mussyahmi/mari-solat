@@ -98,6 +98,11 @@ struct HariIniSkrin: View {
         .task(id: akaun.pengguna?.uid) {
             await model.muatPrivasi(uid: akaun.pengguna?.uid, dicipta: akaun.pengguna?.metadata.creationDate)
         }
+        // Qada automatik: sekali setiap kali Hari ini dibuka (log masuk, suis hidup; jika tidak ia tidak berbuat apa-apa).
+        .task(id: akaun.pengguna?.uid) {
+            guard let uid = akaun.pengguna?.uid else { return }
+            do { _ = try await QadaAutoIO.selaraskan(uid: uid) } catch { print("HariIniSkrin: qada automatik gagal: \(error)") }
+        }
         .onChange(of: t.zon) { _, z in if z == nil, halaman == .peringatan { tutupPeringatan() } }
         // Ketik semula tab Hari ini: tutup Peringatan dan mula semula dari atas (bukan kedudukan lama).
         .onChange(of: semula) {

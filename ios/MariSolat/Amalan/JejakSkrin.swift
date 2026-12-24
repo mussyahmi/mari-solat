@@ -93,6 +93,8 @@ struct JejakSkrin: View {
         .task(id: KunciPantau(uid: akaun.pengguna?.uid, tahun: model.hariIni.prefix(4), cubaan: model.cubaan)) {
             await model.pantau(uid: akaun.pengguna?.uid, bahasa: t.bahasa)
         }
+        // Qada automatik: sekali setiap kali Jejak dibuka (log masuk).
+        .task(id: akaun.pengguna?.uid) { await model.selaraskanQada() }
         .task(id: "\(t.zon ?? "")|\(model.hariIni)") { await model.muatHijri(zon: t.zon) }
         .task(id: "\(t.zon ?? "")|\(model.dipilih)") { await model.muatMasa(zon: t.zon) }
         .sheet(item: $borang) { b in
@@ -206,6 +208,7 @@ private struct Kandungan: View {
         } else {
             PilSegmen(pilihan: [("hariIni", T.teks("tab_hari_ini")), ("ringkasan", T.teks("jejak_tab_ringkasan"))],
                       terpilih: tab) { tab = $0 }
+            if tab == "hariIni" { NotisQadaAutoBaris() }
             if tab == "ringkasan" {
                 Pencapaian(susun: susun, log: log, uzur: uzur, hijri: hijri, hariIni: hariIni, dipilih: dipilih,
                            bahasa: bahasa, paparan: $paparan, anjakan: $anjakan,
