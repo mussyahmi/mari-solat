@@ -26,6 +26,9 @@ import {
 } from '@/lib/qada';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { teksSemasa } from '@/lib/bahasa';
+import { Switch } from '@/components/ui/switch';
+import { useQadaAuto } from '@/components/useQadaAuto';
+import NotisQadaAuto from '@/components/NotisQadaAuto';
 
 const ms = {
   gagalMuat: 'Data qada anda tidak dapat dimuatkan. Rekod anda tidak diubah. Semak sambungan dan cuba lagi sebentar.',
@@ -59,6 +62,9 @@ const ms = {
   ubahBaki: 'Ubah baki',
   ubahBakiNota: 'Untuk menetapkan atau membetulkan jumlah solat yang perlu diqada. Untuk merekod qada yang sudah dibuat, guna "Qada hari ini" di atas.',
   siapUbah: 'Siap',
+  autoTajuk: 'Tambah solat yang tidak ditanda ke qada secara automatik',
+  autoHuraian: 'Bermula hari ini. Hari haid / nifas tidak dikira. Tandakan dalam Jejak Ibadah untuk mengeluarkannya semula.',
+  autoGagal: 'Tetapan tidak disimpan. Semak sambungan dan cuba lagi.',
   mulaBaki: 'Mula dengan memasukkan berapa solat yang perlu diqada.',
   ketikNombor: 'Ketik nombor untuk menaip terus.',
   kurang: (p: string) => `Kurangkan ${p}`,
@@ -105,6 +111,9 @@ const en: typeof ms = {
   ubahBaki: 'Edit balance',
   ubahBakiNota: 'To set or correct how many prayers you need to make up. To record qada you have done, use "Today\'s qada" above.',
   siapUbah: 'Done',
+  autoTajuk: 'Automatically add unticked prayers to qada',
+  autoHuraian: "Starts today. Haid / nifas days don't count. Tick it in the Ibadah Tracker to take it out again.",
+  autoGagal: "The setting wasn't saved. Check your connection and try again.",
   mulaBaki: 'Start by entering how many prayers you need to make up.',
   ketikNombor: 'Tap a number to type it in directly.',
   kurang: p => `Decrease ${p}`,
@@ -182,6 +191,7 @@ export default function QadaSolatPage() {
   const [inAppBrowser, setInAppBrowser] = useState(false);
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
+  const qadaAuto = useQadaAuto({ autoMuat: true });
 
   useEffect(() => {
     setInAppBrowser(isInAppBrowser());
@@ -654,6 +664,8 @@ export default function QadaSolatPage() {
             <h1 className="paparan text-4xl lg:text-5xl">{t.tajuk}</h1>
           </motion.header>
 
+          <div className="max-w-xl"><NotisQadaAuto /></div>
+
           {/* Baki qada ialah satu-satunya fakta halaman ini. Ia mendapat
               jubin terbesar; jubin lain di sebelahnya hanyalah cara untuk
               menurunkan nombor ini. */}
@@ -849,6 +861,20 @@ export default function QadaSolatPage() {
                     </p>
                   )}
                 </section>
+
+                {/* ── Qada automatik: suis, mati secara lalai ── */}
+                <section className="kad flex items-center gap-4 p-4 sm:p-5">
+                  <span className="min-w-0 flex-1">
+                    <span id="butang-qada-auto" className="block font-semibold">{t.autoTajuk}</span>
+                    <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{t.autoHuraian}</span>
+                  </span>
+                  <Switch
+                    aria-labelledby="butang-qada-auto"
+                    disabled={!qadaAuto.dimuat}
+                    checked={!!qadaAuto.tetapan?.hidup}
+                    onCheckedChange={v => { qadaAuto.tukar(v).catch(() => toast.error(t.autoGagal)); }}
+                  />
+                </section>
               </div>
           </motion.div>
         </>
@@ -937,6 +963,14 @@ function RangkaMuat() {
                 </div>
               ))}
             </div>
+          </section>
+
+          <section className="kad flex items-center gap-4 p-4 sm:p-5">
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{t.autoTajuk}</span>
+              <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{t.autoHuraian}</span>
+            </span>
+            <Skeleton className="h-[1.15rem] w-8 rounded-full" />
           </section>
         </div>
       </div>

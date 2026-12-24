@@ -7,6 +7,7 @@ import { db } from '@/firebase';
 import { useAkaun } from '@/components/AkaunProvider';
 import { bertindih, tamatAwal, type JenisUzur, type Uzur } from '@/lib/uzur';
 import { todayStr } from '@/lib/qada';
+import { selaraskanQada } from '@/components/useQadaAuto';
 
 /**
  * Rekod uzur (haid / nifas) pengguna: users/{uid}/uzur/{id}. Senarai kosong
@@ -54,19 +55,26 @@ export function useUzur() {
     });
     for (const id of bertindih(senarai, rekod)) b.delete(doc(lajur, id));
     await b.commit();
+    // Haid / nifas mengubah hari yang dikira: selaraskan qada automatik.
+    void selaraskanQada(user.uid).catch(() => {});
   };
 
   /** "Tamat awal": tamat jadi hari ini; rekod yang belum bermula dipadam. */
   const tamatkan = async (u: Uzur) => {
     if (!user) return;
     const baru = tamatAwal(u, todayStr());
-    if (!baru) { await deleteDoc(doc(db, 'users', user.uid, 'uzur', u.id)); return; }
+    if (!baru) {
+      await deleteDoc(doc(db, 'users', user.uid, 'uzur', u.id));
+      void selaraskanQada(user.uid).catch(() => {});
+      return;
+    }
     if (baru.tamat !== u.tamat) await simpan(baru);
   };
 
   const padam = async (id: string) => {
     if (!user) return;
     await deleteDoc(doc(db, 'users', user.uid, 'uzur', id));
+    void selaraskanQada(user.uid).catch(() => {});
   };
 
   return { senarai, simpan, tamatkan, padam };

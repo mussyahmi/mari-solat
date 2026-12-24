@@ -33,6 +33,8 @@ import KadQuran from '@/components/KadQuran';
 import SenaraiSolat from '@/components/SenaraiSolat';
 import ButangUzur from '@/components/ButangUzur';
 import { useUzur } from '@/components/useUzur';
+import { useQadaAuto } from '@/components/useQadaAuto';
+import NotisQadaAuto from '@/components/NotisQadaAuto';
 import { useSembunyiUzur } from '@/components/useSembunyiUzur';
 import { hariSelepasUzur, tunjukButangUzur, uzurPada } from '@/lib/uzur';
 import Link from 'next/link';
@@ -277,6 +279,7 @@ function teksTarikh(s: string, hariIni: string, bahasa: Bahasa, t: Teks) {
 export default function AmalanPage() {
   const { user, memuat, masuk } = useAkaun();
   const { senarai: uzur } = useUzur();
+  const { selepasTulisSolat } = useQadaAuto({ autoMuat: true });
   const { sembunyi: sembunyiUzur } = useSembunyiUzur();
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
@@ -362,7 +365,9 @@ export default function AmalanPage() {
       await setDoc(doc(db, 'users', user.uid, 'amalan', a.id, 'tahun', s.slice(0, 4)), { [s]: isi }, { merge: true });
     } catch {
       toast.error(t.gagalRekod);
+      return;
     }
+    if (a.jenis === 'solat') void selepasTulisSolat(a.id);
   };
 
   /** Dicipta automatik kali pertama solat ditanda, atau dari kad ajakan. */
@@ -559,6 +564,7 @@ export default function AmalanPage() {
               if (dx < 0 && dipilih < hariIni) setDipilih(tambahHari(dipilih, 1));
             }}
           >
+            <NotisQadaAuto />
             <div className="flex items-end justify-between gap-4">
               <div>
                 <p className={labelBahagian}>{teksTarikh(dipilih, hariIni, bahasa, t).label}</p>
