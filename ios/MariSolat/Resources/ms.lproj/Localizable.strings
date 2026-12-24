@@ -55,12 +55,6 @@
 "data_gagal_tajuk" = "Waktu solat tidak dapat dimuatkan";
 "data_gagal_isi" = "Sambungan ke pangkalan data waktu solat gagal. Semak sambungan internet anda, kemudian cuba sekali lagi.";
 "data_cuba_lagi" = "Cuba lagi";
-"status_tajuk" = "Status hari ini";
-"status_solat" = "Solat";
-"status_zikir" = "Zikir selepas solat";
-"status_quran" = "Al-Quran";
-"status_belum_dibaca" = "Belum dibaca";
-"status_kemas_kini" = "Kemas kini di Jejak Ibadah";
 "nama_bulan.0" = "Januari";
 "nama_bulan.1" = "Februari";
 "nama_bulan.2" = "Mac";
@@ -174,10 +168,6 @@
 "langit_sepertiga" = "⅓ malam";
 "langit_sepertiga_label" = "Satu pertiga malam: %1$@ hingga %2$@";
 "langit_cincin" = "%1$ld daripada %2$ld solat ditunaikan hari ini";
-"status_terakhir" = "Terakhir";
-"status_buka" = "Buka";
-"status_log_masuk" = "Log masuk untuk menjejak solat, zikir dan bacaan Al-Quran anda.";
-"status_mula" = "Buka Jejak Ibadah";
 "dhuha_tajuk" = "Waktu dhuha";
 "dhuha_kenapa" = "Kenapa ia dikira";
 "dhuha_kenapa_isi" = "JAKIM tidak menerbitkan waktu dhuha, jadi ia dikira daripada syuruk dan subuh menggunakan formula falak yang biasa digunakan.";
@@ -519,7 +509,6 @@
 "jejak_jadual_syawal" = "%1$ld hari dalam Syawal";
 "jejak_lalai" = "Lalai";
 "jejak_lalai_nota" = "Amalan lalai, tidak boleh dipadam";
-"jejak_disemat_nota" = "Sentiasa di atas: Solat dahulu, Zikir selepas solat di bawahnya";
 "jejak_naik" = "Naik";
 "jejak_turun" = "Turun";
 "jejak_ubah" = "Ubah %1$@";
@@ -628,3 +617,5 @@
 "jejak_unit_dibaca" = "%@ dibaca";
 "jejak_tercapai" = "Sasaran tercapai";
 "jejak_lima_waktu" = "Subuh hingga Isyak setiap hari";
+"tab_utama" = "Utama";
+"status_solat" = "Solat";

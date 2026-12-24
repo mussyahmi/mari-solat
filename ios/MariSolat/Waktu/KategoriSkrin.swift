@@ -40,7 +40,7 @@ private func bakiTeks(_ saat: TimeInterval) -> String {
 /// kategori dan senarai lima kategori. Dibuka dari Hari ini atau Lagi, di dalam tab yang sama.
 struct KategoriSkrin: View {
     let onTutup: () -> Void
-    var kembali = "tab_hari_ini"
+    var kembali = "tab_utama"
     let onTetapan: () -> Void
 
     var body: some View {

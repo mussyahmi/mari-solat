@@ -8,7 +8,7 @@ struct PeringatanSkrin: View {
     @Environment(\.accessibilityReduceMotion) private var kurangGerak
     let onTutup: () -> Void
     /// Kunci label butang kembali: skrin yang membukanya (Hari ini atau Lagi).
-    var kembali = "tab_hari_ini"
+    var kembali = "tab_utama"
     @State private var tapis: TapisPeringatan = .semua
     @State private var halaman = 1
     private let model = ModelPeringatan.kongsi

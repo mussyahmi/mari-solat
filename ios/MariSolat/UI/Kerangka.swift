@@ -13,7 +13,7 @@ enum TabUtama: Int, CaseIterable {
 
     var kunciLabel: String {
         switch self {
-        case .hariIni: return "tab_hari_ini"
+        case .hariIni: return "tab_utama"
         case .jejak: return "tab_jejak"
         case .qada: return "tab_qada"
         case .kiblat: return "tab_kiblat"
@@ -23,7 +23,7 @@ enum TabUtama: Int, CaseIterable {
 
     var ikon: String {
         switch self {
-        case .hariIni: return "clock"
+        case .hariIni: return "house"
         case .jejak: return "leaf"
         case .qada: return "calendar.badge.checkmark"
         case .kiblat: return "safari"
@@ -102,7 +102,6 @@ struct Kerangka: View {
             }
             .sheet(isPresented: $lembaranAkaun) {
                 LembaranAkaun(
-                    onQada: { lembaranAkaun = false; tab = .qada },
                     onTetapan: { lembaranAkaun = false; halamanLagi = .tetapan; tab = .lagi },
                     onApaBaru: { lembaranAkaun = false; halamanLagi = .apaBaru; tab = .lagi },
                     onMasuk: { lembaranAkaun = false; masukGoogle() },
@@ -168,7 +167,6 @@ struct Kerangka: View {
 
     /// Ikon profil: sentiasa membuka lembaran (log masuk ada di dalamnya bila belum log masuk).
     private func ketikAkaun() {
-        if akaun.pengguna != nil { profil.muatBaki() }
         lembaranAkaun = true
     }
 
@@ -227,6 +225,7 @@ struct Kerangka: View {
 private struct Kepala: View {
     @Environment(Tema.self) private var tema
     @Environment(Akaun.self) private var akaun
+    @Environment(\.colorScheme) private var skema
     let onAkaun: () -> Void
     let onLogo: () -> Void
 
@@ -243,6 +242,14 @@ private struct Kepala: View {
             }
             .buttonStyle(.plain)
             Spacer(minLength: 8)
+            // Togol terang / gelap di kiri butang akaun: bulan bila terang, matahari bila gelap.
+            Button { Bekas.kongsi.tetapan.ubah { $0.gelap = skema != .dark } } label: {
+                Image(systemName: skema == .dark ? "sun.max" : "moon").font(.system(size: 19))
+                    .foregroundStyle(tema.onSurfaceVariant)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T.teks(skema == .dark ? "akaun_mod_cerah" : "akaun_mod_gelap"))
             Button(action: onAkaun) { avatar.frame(width: 44, height: 44).contentShape(Rectangle()) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T.teks(akaun.pengguna == nil ? "kepala_menu" : "akaun_anda"))

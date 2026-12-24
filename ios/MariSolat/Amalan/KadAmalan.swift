@@ -33,6 +33,7 @@ struct LencanaLalai: View {
 /// dua baris) dan lencana Lalai. Nama di sini; di dalam kad, tajuknya ialah status.
 struct TajukAmalan: View {
     @Environment(Tema.self) private var tema
+    @Environment(\.ubahAmalan) private var ubahAmalan
     let a: Amalan
 
     var body: some View {
@@ -49,7 +50,27 @@ struct TajukAmalan: View {
                 .foregroundStyle(tema.onSurface).accessibilityAddTraits(.isHeader)
             if lalai { LencanaLalai() }
             Spacer(minLength: 0)
+            // Ubah amalan: borang yang sama dengan pensil "Amalan saya". Tiada untuk kad sementara.
+            if let ubahAmalan, a.id != "solat-uzur", !a.id.isEmpty {
+                Button { ubahAmalan(a) } label: {
+                    Image(systemName: "pencil").font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(tema.onSurfaceVariant)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T.teks("jejak_ubah", namaPapar(a, bahasa: T.bahasa)))
+            }
         }
+        .padding(.trailing, -8)
+    }
+}
+
+private struct KunciUbahAmalan: EnvironmentKey { static let defaultValue: ((Amalan) -> Void)? = nil }
+extension EnvironmentValues {
+    /// Dibuka borang ubah amalan dari tajuk bahagian (Jejak Ibadah, tab Hari ini).
+    var ubahAmalan: ((Amalan) -> Void)? {
+        get { self[KunciUbahAmalan.self] }
+        set { self[KunciUbahAmalan.self] = newValue }
     }
 }
 
@@ -265,9 +286,8 @@ struct KadZikir: View {
     let onBuang: (ItemZikir) -> Void
     @State private var ubah = false
     @State private var baru = ""
-    /// Satu waktu terbuka pada satu masa; hari ini bermula pada waktu semasa, hari lepas tertutup (sama seperti web).
+    /// Satu waktu terbuka pada satu masa; semua waktu bermula tertutup.
     @State private var buka: String?
-    @State private var sudahBuka = false
     @FocusState private var fokusBaru: Bool
 
     private var warna: Color { adalahLalai(a) ? tema.primary : Palet.w[indeksWarna(a)] }
@@ -302,11 +322,6 @@ struct KadZikir: View {
                 }
             }
         }
-        .onAppear {
-            if !sudahBuka { sudahBuka = true; buka = sekarang }
-        }
-        // Hari bertukar (sekarang hanya ada pada hari ini): buka waktu semasa, atau tutup semua.
-        .onChange(of: sekarang == nil) { _, _ in buka = sekarang }
     }
 
     /// Satu baris waktu: bulatan menanda semua, selebihnya baris membuka senarai zikirnya.

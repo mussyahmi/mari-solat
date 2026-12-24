@@ -55,12 +55,6 @@
 "data_gagal_tajuk" = "Prayer times couldn't be loaded";
 "data_gagal_isi" = "We couldn't reach the prayer times database. Check your internet connection, then try again.";
 "data_cuba_lagi" = "Try again";
-"status_tajuk" = "Today's status";
-"status_solat" = "Solat";
-"status_zikir" = "Zikir after solat";
-"status_quran" = "Quran";
-"status_belum_dibaca" = "Not read yet";
-"status_kemas_kini" = "Update in Ibadah Tracker";
 "nama_bulan.0" = "January";
 "nama_bulan.1" = "February";
 "nama_bulan.2" = "March";
@@ -174,10 +168,6 @@
 "langit_sepertiga" = "last ⅓";
 "langit_sepertiga_label" = "Last third of the night: %1$@ to %2$@";
 "langit_cincin" = "%1$ld of %2$ld prayers done today";
-"status_terakhir" = "Last read";
-"status_buka" = "Open";
-"status_log_masuk" = "Sign in to track your solat, zikir and Quran reading.";
-"status_mula" = "Open Ibadah Tracker";
 "dhuha_tajuk" = "Dhuha time";
 "dhuha_kenapa" = "Why it is calculated";
 "dhuha_kenapa_isi" = "JAKIM doesn't publish a dhuha time, so it is calculated from syuruk and subuh using a commonly used astronomical formula.";
@@ -519,7 +509,6 @@
 "jejak_jadual_syawal" = "%1$ld days in Syawal";
 "jejak_lalai" = "Default";
 "jejak_lalai_nota" = "Default practice, cannot be deleted";
-"jejak_disemat_nota" = "Always on top: Solat first, Zikir after solat right below";
 "jejak_naik" = "Move up";
 "jejak_turun" = "Move down";
 "jejak_ubah" = "Edit %1$@";
@@ -628,3 +617,5 @@
 "jejak_unit_dibaca" = "%@ read";
 "jejak_tercapai" = "Target reached";
 "jejak_lima_waktu" = "Subuh to Isyak, every day";
+"tab_utama" = "Home";
+"status_solat" = "Solat";

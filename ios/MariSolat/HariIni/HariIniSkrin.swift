@@ -88,10 +88,10 @@ struct HariIniSkrin: View {
                 .transformPreference(KepalaDitatal.self) { if halaman != nil { $0 = false } }
             switch halaman {
             case .peringatan: PeringatanSkrin(onTutup: tutupPeringatan)
-            case .kategori: KategoriSkrin(onTutup: tutupPeringatan, kembali: "tab_hari_ini", onTetapan: bukaTetapanDariHalaman)
-            case .sepertiga: SepertigaSkrin(onTutup: tutupPeringatan, kembali: "tab_hari_ini", onTetapan: bukaTetapanDariHalaman)
-            case .istighfar(let tempoh): IstighfarSkrin(onTutup: tutupPeringatan, kembali: "tab_hari_ini", tempoh: tempoh)
-            case .privasi: PrivasiSkrin(onTutup: tutupPeringatan, kembali: "tab_hari_ini")
+            case .kategori: KategoriSkrin(onTutup: tutupPeringatan, kembali: "tab_utama", onTetapan: bukaTetapanDariHalaman)
+            case .sepertiga: SepertigaSkrin(onTutup: tutupPeringatan, kembali: "tab_utama", onTetapan: bukaTetapanDariHalaman)
+            case .istighfar(let tempoh): IstighfarSkrin(onTutup: tutupPeringatan, kembali: "tab_utama", tempoh: tempoh)
+            case .privasi: PrivasiSkrin(onTutup: tutupPeringatan, kembali: "tab_utama")
             case nil: EmptyView()
             }
         }
@@ -140,7 +140,7 @@ struct HariIniSkrin: View {
                     onTutup: { model.tandaPrivasiDilihat() })
             }
             if let zon = t.zon {
-                isiZon(zon: zon, t: t, bolehMinta: !privasi)
+                isiZon(zon: zon, t: t)
             } else {
                 PromptZon(mengesan: model.mengesan, ralat: model.ralatLokasi,
                           onKesan: { model.kesanLokasi() }, onPilih: { dialogZon = true })
@@ -162,7 +162,7 @@ struct HariIniSkrin: View {
         }
     }
 
-    @ViewBuilder private func isiZon(zon: String, t: Tetapan, bolehMinta: Bool) -> some View {
+    @ViewBuilder private func isiZon(zon: String, t: Tetapan) -> some View {
         let hariIni = tarikhMyt(kini)
         let tarikh = tambahHari(hariIni, offset)
         let kunci = "\(zon)|\(tarikh)"
@@ -195,20 +195,10 @@ struct HariIniSkrin: View {
             let subuhEsok = offset == 1 && (m.semalam.map { seterusnyaKad(hariIni: $0, esok: hari, kini: kini).esok } ?? false)
             RelWaktu(hari: hari, seterusnya: offset == 0 && sterus?.esok == false ? sterus?.waktu : (subuhEsok ? .subuh : nil),
                      kini: offset == 0 ? kini : nil)
-            if offset == 0 {
-                if uid == nil {
-                    if bolehMinta { StatusMasuk(onBuka: onBukaJejak) }
-                } else if let s = model.status {
-                    StatusHariIni(s: s, hari: hari, kini: kini, bahasa: t.bahasa,
-                                  uzur: uzurPada(uzurStor.senarai, hariIni), onBuka: onBukaJejak)
-                }
-            }
         } else if m != nil {
             GagalMuat { model.disambung() }
         } else {
-            // Status hari ini dalam rangka juga (seperti web): kad tiga baris bila log masuk,
-            // kad log masuk bila tidak (hanya jika kad itu memang akan dipaparkan).
-            RangkaMuat(status: offset != 0 ? nil : (uid != nil ? .masuk : (bolehMinta ? .logMasuk : nil)))
+            RangkaMuat()
         }
         // Seperti web: hanya untuk hari ini, semasa memuat atau selepas data tiba (bukan bila gagal).
         if offset == 0 && !(m != nil && m?.hari == nil) {
@@ -289,9 +279,6 @@ private struct PromptZon: View {
 /// Rangka semasa memuat: mencerminkan susun atur sebenar (RangkaMuat web).
 private struct RangkaMuat: View {
     @Environment(Tema.self) private var tema
-    /// Bentuk blok Status hari ini; nil = tiada (bukan hari ini, atau kad log masuk disorok).
-    var status: RangkaStatus.Jenis?
-
     var body: some View {
         VStack(spacing: 16) {
             // Kad langit (tinggi sebenar ~265-297pt bergantung pada cip), kemudian cip tarikh.
@@ -323,75 +310,9 @@ private struct RangkaMuat: View {
                     }
                 }
             }
-            if let status { RangkaStatus(jenis: status) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T.teks("hari_memuat"))
-    }
-}
-
-/// Rangka Status hari ini: tajuk bahagian, kemudian kad tiga baris (solat, zikir, Al-Quran) dan
-/// pautan, atau kad log masuk. Ukuran sama dengan StatusHariIni / StatusMasuk.
-private struct RangkaStatus: View {
-    enum Jenis { case masuk, logMasuk }
-    @Environment(Tema.self) private var tema
-    let jenis: Jenis
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 12) {
-                Circle().fill(tema.surfaceVariant).frame(width: 40, height: 40)
-                bar(128, 20)
-            }
-            switch jenis {
-            case .masuk:
-                VStack(alignment: .leading, spacing: 12) {
-                    Kad {
-                        baris(48, 28) {
-                            HStack(spacing: 4) {
-                                ForEach(0..<5, id: \.self) { _ in
-                                    Capsule().fill(tema.surfaceVariant).frame(maxWidth: .infinity).frame(height: 22)
-                                }
-                            }
-                        }
-                        pembahagi
-                        baris(128, 28) {
-                            HStack(spacing: 6) {
-                                ForEach(0..<5, id: \.self) { _ in Capsule().fill(tema.surfaceVariant).frame(height: 8) }
-                            }
-                        }
-                        pembahagi
-                        baris(64, 80) { EmptyView() }
-                    }
-                    bar(176, 14).padding(.vertical, 2)
-                }
-            case .logMasuk:
-                Kad(jarak: 12) {
-                    Capsule().fill(tema.surfaceVariant).frame(maxWidth: 288).frame(height: 14)
-                    bar(96, 14)
-                }
-            }
-        }
-        .padding(.top, 24)
-    }
-
-    private var pembahagi: some View {
-        Rectangle().fill(tema.warnaPembahagi).frame(height: 1).padding(.vertical, 16)
-    }
-
-    private func bar(_ lebar: CGFloat, _ tinggi: CGFloat) -> some View {
-        Capsule().fill(tema.surfaceVariant).frame(width: lebar, height: tinggi)
-    }
-
-    private func baris<Isi: View>(_ kiri: CGFloat, _ kanan: CGFloat, @ViewBuilder isi: () -> Isi) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                bar(kiri, 16)
-                Spacer(minLength: 8)
-                bar(kanan, 14)
-            }
-            isi()
-        }
     }
 }
 
@@ -915,179 +836,5 @@ private struct KiraanDhuha: View {
         .foregroundStyle(tema.onSurface)
         .presentationDetents([.medium, .large])
         .latarHelaianKaca()
-    }
-}
-
-// MARK: - Status hari ini
-
-/// Belum log masuk: kad pendek dengan pautan ke Jejak Ibadah (StatusHariIni web).
-private struct StatusMasuk: View {
-    @Environment(Tema.self) private var tema
-    let onBuka: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            TajukBahagian(ikon: "checklist", tajuk: T.teks("status_tajuk"))
-            Kad(jarak: 12) {
-                Text(T.teks("status_log_masuk")).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
-                PautanAnak(teks: T.teks("status_mula"), onKlik: onBuka)
-            }
-        }
-        .padding(.top, 24)
-    }
-}
-
-private struct PautanAnak: View {
-    @Environment(Tema.self) private var tema
-    let teks: String
-    let onKlik: () -> Void
-
-    var body: some View {
-        Button(action: onKlik) {
-            HStack(spacing: 6) {
-                Text(teks).font(Fon.jakarta(14, 600))
-                Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold))
-            }
-            .foregroundStyle(tema.primary)
-            .kawasanSentuh()
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-/// Waktu fardu yang sedang berjalan, untuk ditonjolkan.
-private func slotSemasa(_ h: WaktuHari, _ kini: Date) -> String? {
-    if kini >= h.pada(.isyak) { return "isyak" }
-    if kini >= h.pada(.maghrib) { return "maghrib" }
-    if kini >= h.pada(.asar) { return "asar" }
-    if kini >= h.pada(.zohor) { return "zohor" }
-    if kini >= h.pada(.subuh) && kini < h.pada(.syuruk) { return "subuh" }
-    return nil
-}
-
-/// Ringkasan baca sahaja (StatusHariIni web): lencana solat, segmen zikir dan bacaan Al-Quran.
-private struct StatusHariIni: View {
-    @Environment(Tema.self) private var tema
-    let s: StatusIbadah
-    let hari: WaktuHari
-    let kini: Date
-    let bahasa: String
-    /// Uzur hari ini: lencana solat kelabu, tiada tanda semak atau sorotan waktu semasa.
-    let uzur: Uzur?
-    let onBuka: () -> Void
-
-    var body: some View {
-        let semasa = uzur == nil ? slotSemasa(hari, kini) : nil
-        VStack(alignment: .leading, spacing: 16) {
-            TajukBahagian(ikon: "checklist", tajuk: T.teks("status_tajuk"))
-            VStack(alignment: .leading, spacing: 12) {
-                Kad {
-                    BarisStatus(label: T.teks("status_solat"), ikon: nil, kanan: uzur.map { T.teks("uzur_label.\($0.jenis)") } ?? "\(s.solat.count)/\(SLOT.count)", pertama: true) {
-                        HStack(spacing: 4) {
-                            ForEach(SLOT, id: \.self) { sl in lencana(sl, semasa: semasa) }
-                        }
-                    }
-                    if s.zikirAda {
-                        BarisStatus(label: T.teks("status_zikir"), ikon: "sparkles", kanan: "\(s.zikirSiap.count)/\(SLOT.count)") {
-                            HStack(spacing: 6) {
-                                ForEach(SLOT, id: \.self) { sl in
-                                    Capsule().fill(s.zikirSiap.contains(sl) ? tema.primary : tema.onSurface.opacity(0.1)).frame(height: 8)
-                                }
-                            }
-                        }
-                    }
-                    if s.quranAda { quran }
-                }
-                PautanAnak(teks: T.teks("status_kemas_kini"), onKlik: onBuka)
-            }
-        }
-        .padding(.top, 24)
-    }
-
-    private func lencana(_ sl: String, semasa: String?) -> some View {
-        let w = waktuSlot(sl)
-        let sudah = uzur == nil && s.solat.contains(sl)
-        let warna = warnaWaktu(w)
-        let kini = semasa == sl && !sudah
-        // Tanda semak bersama warna supaya status tidak bergantung pada warna sahaja.
-        return HStack(spacing: 2) {
-            if sudah {
-                Image(systemName: "checkmark").font(.system(size: 8, weight: .bold))
-                    .accessibilityHidden(true)
-            }
-            Text(labelWaktu(w)).lineLimit(1).truncationMode(.tail)
-        }
-            .font(Fon.jakarta(11, 500))
-            .foregroundStyle(sudah ? warna : tema.onSurfaceVariant)
-            .padding(4)
-            .frame(maxWidth: .infinity)
-            .background(sudah ? warnaWaktuLembut(w) : .clear, in: Capsule())
-            .overlay {
-                if !sudah {
-                    Capsule().strokeBorder(kini ? warna : tema.outlineVariant,
-                                           style: StrokeStyle(lineWidth: 1, dash: kini ? [] : [4, 3]))
-                }
-            }
-            .opacity(uzur != nil ? 0.55 : 1)
-            .accessibilityElement(children: .combine)
-            .accessibilityValue(sudah ? T.teks("jejak_selesai") : "")
-    }
-
-    @ViewBuilder private var quran: some View {
-        let unit = unitPapar(s.quranUnit, bahasa: bahasa, n: s.quranHalaman)
-        let siap = s.quranHalaman >= s.quranSasaran
-        BarisStatus(label: T.teks("status_quran"), ikon: "book",
-                    kanan: s.quranHalaman > 0 ? "\(s.quranHalaman) \(unit)" : T.teks("status_belum_dibaca"),
-                    kananSiap: siap) {
-            if let p = s.quranPenanda {
-                let nama = (1...NAMA_SURAH.count).contains(p.surah) ? NAMA_SURAH[p.surah - 1] : String(p.surah)
-                HStack(spacing: 0) {
-                    Text(T.teks("status_terakhir") + ": ").foregroundStyle(tema.onSurfaceVariant)
-                    Text(verbatim: "\(nama) \(p.surah):\(p.ayat)").fontWeight(.medium).lineLimit(1)
-                    Text(verbatim: " · ").foregroundStyle(tema.onSurfaceVariant)
-                    Button {
-                        if let url = URL(string: "https://quran.com/\(p.surah)?startingVerse=\(p.ayat)") { bukaPautan(url) }
-                    } label: {
-                        Text(T.teks("status_buka")).fontWeight(.medium).underline().foregroundStyle(tema.primary)
-                            .kawasanSentuh()
-                    }
-                    .buttonStyle(.plain)
-                }
-                .font(Fon.kecil)
-            }
-        }
-    }
-}
-
-private struct BarisStatus<Isi: View>: View {
-    @Environment(Tema.self) private var tema
-    let label: String
-    let ikon: String?
-    let kanan: String
-    var pertama = false
-    var kananSiap = false
-    @ViewBuilder var isi: () -> Isi
-
-    var body: some View {
-        if !pertama {
-            Rectangle().fill(tema.warnaPembahagi).frame(height: 1).padding(.vertical, 16)
-        }
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 0) {
-                if let ikon {
-                    Image(systemName: ikon).font(.system(size: 14)).foregroundStyle(tema.onSurfaceVariant)
-                        .frame(width: 16).padding(.trailing, 8)
-                }
-                Text(label).font(Fon.jakarta(16, 600))
-                Spacer(minLength: 8)
-                if kananSiap {
-                    Image(systemName: "checkmark").font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(tema.primary).padding(.trailing, 4)
-                }
-                Text(kanan).font(Fon.jakarta(14, kananSiap ? 600 : 400)).monospacedDigit()
-                    .foregroundStyle(kananSiap ? tema.primary : tema.onSurfaceVariant)
-            }
-            isi()
-        }
     }
 }
