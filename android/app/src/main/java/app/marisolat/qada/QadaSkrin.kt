@@ -76,6 +76,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.marisolat.MariSolatApp
 import app.marisolat.R
+import app.marisolat.amalan.tunjukToast
 import app.marisolat.solat.Waktu
 import app.marisolat.ui.ButangPil
 import app.marisolat.ui.CipIkon
@@ -260,6 +261,8 @@ fun QadaSkrin(bahasa: String) {
         if (uid != null) {
             vm.muat(uid)
             dimuatUntuk = uid
+            // Qada automatik: sekali setiap kali tab muncul (suis hidup; jika tidak ia tidak berbuat apa-apa).
+            bekas.qadaAuto.selaraskan()
         }
     }
     // Apl kembali aktif dengan tab ini terbuka: pasang semula pendengar (seperti scenePhase iOS).
@@ -293,6 +296,8 @@ fun QadaSkrin(bahasa: String) {
             withTimeoutOrNull(ms) { snack.showSnackbar(p.teks(konteks), duration = SnackbarDuration.Indefinite) }
         }
     }
+
+    val mesejGagalAuto = stringResource(R.string.qada_auto_gagal)
 
     fun masuk() {
         val a = aktiviti ?: return
@@ -332,6 +337,7 @@ fun QadaSkrin(bahasa: String) {
             k.rekodDimuat -> {
                 val sibuk = k.memuat || k.menyimpan
                 KepalaQada()
+                NotisQadaAuto(bahasa)
                 KadBakiQada(k.rekod, sibuk, bahasa, vm::ubahKadar)
                 RekodQadaTab(
                     rekod = k.rekod,
@@ -346,6 +352,7 @@ fun QadaSkrin(bahasa: String) {
                     onMenaip = vm::aturMenaip,
                     ketikMedan = ketikMedan,
                 )
+                KadSuisQadaAuto { skop.launch { tunjukToast(snack, mesejGagalAuto, 6000) } }
             }
             dimuatUntuk != uid || k.memuat -> RangkaQada()
             // Muat gagal: tiada tulisan sehingga muat berjaya, jadi tiada kawalan (bukan baki sifar).
@@ -582,6 +589,17 @@ private fun RangkaQada() {
                         }
                     }
                 }
+            }
+        }
+        // Kad suis qada automatik (dimasukkan dalam rangka, seperti web).
+        Kad(Modifier.fillMaxWidth(), padding = 16.dp) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.size(200.dp, 16.dp).clip(CircleShape).background(batang))
+                    Box(Modifier.fillMaxWidth().height(14.dp).clip(CircleShape).background(batang))
+                    Box(Modifier.size(120.dp, 14.dp).clip(CircleShape).background(batang))
+                }
+                Box(Modifier.size(52.dp, 32.dp).clip(CircleShape).background(batang))
             }
         }
     }

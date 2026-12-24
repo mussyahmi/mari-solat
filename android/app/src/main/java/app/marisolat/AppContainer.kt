@@ -10,6 +10,8 @@ import app.marisolat.akaun.StorBakiQada
 import app.marisolat.amalan.StorUzur
 import app.marisolat.azan.PenjadualAzan
 import app.marisolat.peringatan.StorPeringatan
+import app.marisolat.qada.RepoQadaAuto
+import app.marisolat.qada.StorQadaAuto
 import app.marisolat.peringatan.SumberTeks
 import app.marisolat.peringatan.ambilDenganOkHttp
 import app.marisolat.solat.ApiSolat
@@ -44,8 +46,12 @@ class AppContainer(context: Context) {
     /** Baki qada untuk lembaran akaun. */
     val bakiQada = StorBakiQada(akaun, skop)
 
-    /** Rekod uzur (haid / nifas) pengguna semasa, dikongsi Jejak dan Hari ini. */
-    val uzur = StorUzur(akaun, skop)
+    /** Qada automatik: suis, lejar langsung dan penyelarasan, dikongsi Qada, Jejak, Hari ini dan Uzur. */
+    val qadaAuto = StorQadaAuto(akaun, skop, RepoQadaAuto(storWaktu, tetapan))
+
+    /** Rekod uzur (haid / nifas) pengguna semasa, dikongsi Jejak dan Hari ini; selepas setiap perubahan, qada automatik diselaraskan. */
+    val uzur = StorUzur(akaun, skop, selaras = { qadaAuto.selaraskan() })
+
 
     /** Peringatan: topik dan simpanan di DataStore, teks di cakera selepas dibaca sekali. */
     val peringatan = StorPeringatan(ds)

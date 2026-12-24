@@ -44,6 +44,9 @@ data class DataJejak(
     val gagal: Boolean = false,
 )
 
+/** Satu waktu yang dikeluarkan dari qada kerana ditanda dalam Jejak: untuk toast dengan Buat asal. */
+data class BuangQada(val habitId: String, val tarikh: String, val slot: String)
+
 /**
  * Jalur 30 hari seperti `JaluranHari` web: nisbah amalan dijadualkan yang lengkap penuh
  * (penuh atau qada); null jika tiada yang dijadualkan.
@@ -81,6 +84,10 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
     /** Gagal menyimpan: `true` bagi penanda bacaan (tiada ubah optimis), `false` bagi tanda yang dibatalkan. */
     private val _gagalSimpan = MutableSharedFlow<Boolean>(extraBufferCapacity = 4)
     val gagalSimpan: SharedFlow<Boolean> = _gagalSimpan.asSharedFlow()
+
+    /** Waktu yang baru dikeluarkan dari qada automatik selepas tanda Solat (toast Buat asal). */
+    private val _buangQada = MutableSharedFlow<BuangQada>(extraBufferCapacity = 4)
+    val buangQada: SharedFlow<BuangQada> = _buangQada.asSharedFlow()
 
     /** Senarai zikir tidak disimpan (web `gagalUbah`). */
     private val _gagalUbahSenarai = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
@@ -175,11 +182,14 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
         val d = terkini ?: return
         val baru = reducer(logEfektif(d.log[id]?.get(tarikh), lokal.value[id to tarikh]))
         val kunci = id to tarikh
+        val adalahSolat = d.amalan.firstOrNull { it.id == id }?.jenis == "solat"
+        val uid = c.akaun.pengguna.value?.uid
         lokal.value = lokal.value + (kunci to baru)
         viewModelScope.launch {
             try {
                 r.tulis(id, tarikh, baru)
                 lokal.value = bersihkanTertunda(lokal.value, kunci, baru)
+                if (adalahSolat && uid != null) selepasTulisSolat(uid, id)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -188,6 +198,25 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
                 _gagalSimpan.tryEmit(false)
             }
         }
+    }
+
+    /**
+     * Selepas tulis log Solat: selaraskan qada automatik, dan beritahu (dengan Buat asal) jika ada yang
+     * dikeluarkan. Terus ke peringkat uid (ia menyemak suis semula), tidak bergantung pada keadaan skrin.
+     * Ralat dilog di dalam; tidak menggagalkan tanda yang sudah disimpan.
+     */
+    private suspend fun selepasTulisSolat(uid: String, habitId: String) {
+        val r = c.qadaAuto.selaraskanUntuk(uid) ?: return
+        if (c.akaun.pengguna.value?.uid != uid) return
+        val tarikh = r.buang.keys.sorted().firstOrNull() ?: return
+        val slot = r.buang[tarikh]?.firstOrNull() ?: return
+        potretTertunda = null
+        _buangQada.tryEmit(BuangQada(habitId, tarikh, slot))
+    }
+
+    /** Buat asal toast qada: nyahtanda waktu itu pada tarikh itu; menulisnya menyelaraskan semula dan menambahnya kembali. */
+    fun buatAsalQada(b: BuangQada) {
+        ubah(b.habitId, b.tarikh) { l -> (l ?: LogHari()).copy(solat = l?.solat.orEmpty().filter { it != b.slot }) }
     }
 
     /**
