@@ -34,6 +34,10 @@ import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.material.icons.outlined.EventAvailable
@@ -143,7 +147,7 @@ import kotlinx.coroutines.withContext
  * untuk Qada, kompas, grid 2x2 untuk Lagi seperti web): ikon garis bila tidak dipilih, ikon penuh bila dipilih.
  */
 private enum class Tab(val laluan: String, val label: Int, val ikon: ImageVector, val ikonPilih: ImageVector) {
-    HARI_INI("hari-ini", R.string.tab_hari_ini, Icons.Outlined.Schedule, Icons.Filled.Schedule),
+    HARI_INI("hari-ini", R.string.tab_hari_ini, Icons.Outlined.Home, Icons.Filled.Home),
     JEJAK("jejak", R.string.tab_jejak, Icons.Outlined.Eco, Icons.Filled.Eco),
     QADA("qada", R.string.tab_qada, Icons.Outlined.EventAvailable, Icons.Filled.EventAvailable),
     KIBLAT("kiblat", R.string.tab_kiblat, Icons.Outlined.Explore, Icons.Filled.Explore),
@@ -493,6 +497,8 @@ fun Kerangka() {
                 latar = latarKaca,
                 onAkaun = { lembaranAkaun = true },
                 onLogo = { if (halamanHariIni(laluanSemasa)) nav.popBackStack() else ke(Tab.HARI_INI) },
+                gelap = gelap,
+                onTukarTema = { g -> skop.launch { bekas.tetapan.ubah { it.copy(gelap = g) } } },
                 modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { ruangKepala = with(ketumpatan) { it.height.toDp() } },
             )
 
@@ -543,14 +549,10 @@ fun Kerangka() {
             CompositionLocalProvider(LocalSnackKaca provides snack) {
                 if (lembaranAkaun) {
                     LembaranAkaun(
-                        st = bekas.bakiQada,
                         masuk = pengguna != null,
                         onMasuk = masukGoogle,
                         onTutup = { lembaranAkaun = false },
-                        onQada = { lembaranAkaun = false; ke(Tab.QADA) },
                         onLogKeluar = { bekas.akaun.keluar() },
-                        gelap = gelap,
-                        onTukarTema = { g -> skop.launch { bekas.tetapan.ubah { it.copy(gelap = g) } } },
                         onTetapan = { nav.navigate(LALUAN_TETAPAN) { launchSingleTop = true } },
                         onApaBaru = { nav.navigate(LALUAN_APA_BARU) { launchSingleTop = true } },
                     )
@@ -576,6 +578,8 @@ private fun Kepala(
     latar: LatarKaca,
     onAkaun: () -> Unit,
     onLogo: () -> Unit,
+    gelap: Boolean,
+    onTukarTema: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val bekas = (LocalContext.current.applicationContext as MariSolatApp).container
@@ -606,7 +610,7 @@ private fun Kepala(
             )
         }
         Box(Modifier.fillMaxWidth().statusBarsPadding()) {
-            KandunganKepala(pengguna, onAkaun, onLogo)
+            KandunganKepala(pengguna, onAkaun, onLogo, gelap, onTukarTema)
         }
     }
 }
@@ -616,6 +620,8 @@ private fun KandunganKepala(
     pengguna: com.google.firebase.auth.FirebaseUser?,
     onAkaun: () -> Unit,
     onLogo: () -> Unit,
+    gelap: Boolean,
+    onTukarTema: (Boolean) -> Unit,
 ) {
     Row(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
@@ -641,6 +647,15 @@ private fun KandunganKepala(
             )
         }
         Spacer(Modifier.weight(1f))
+        // Togol terang / gelap di kiri butang akaun: bulan bila terang, matahari bila gelap; menetapkan mod secara jelas.
+        val labelTema = stringResource(if (gelap) R.string.akaun_mod_cerah else R.string.akaun_mod_gelap)
+        IconButton(onClick = { onTukarTema(!gelap) }) {
+            Icon(
+                if (gelap) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                contentDescription = labelTema,
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
         val u = pengguna
         IconButton(onClick = onAkaun) {
             val huruf = (u?.displayName ?: u?.email)?.trim()?.firstOrNull()?.uppercaseChar()

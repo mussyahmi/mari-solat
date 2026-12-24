@@ -8,11 +8,9 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { doc, onSnapshot } from 'firebase/firestore';
 import { toast } from 'sonner';
-import { auth, db } from '@/firebase';
+import { auth } from '@/firebase';
 import { isInAppBrowser } from '@/lib/utils';
-import { PRAYERS, type QadaCounts } from '@/lib/qada';
 import { trackVisitSenyap } from '@/lib/track';
 import { teksSemasa } from '@/lib/bahasa';
 
@@ -28,8 +26,6 @@ const TEKS = { ms, en };
 
 type Akaun = {
   user: User | null;
-  /** Baki qada, atau null jika belum dimuatkan / tiada rekod. */
-  bakiQada: number | null;
   memuat: boolean;
   masuk: () => Promise<void>;
   keluar: () => Promise<void>;
@@ -53,7 +49,6 @@ export function useAkaun() {
  */
 export default function AkaunProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [bakiQada, setBakiQada] = useState<number | null>(null);
   const [memuat, setMemuat] = useState(true);
 
   useEffect(() => {
@@ -63,27 +58,8 @@ export default function AkaunProvider({ children }: { children: React.ReactNode 
       // Dijejak di sini dan bukan pada lekapan rangka: pada ketika itu auth
       // belum selesai, jadi setiap lawatan akan direkod sebagai tanpa nama.
       trackVisitSenyap();
-      if (!u) {
-        setBakiQada(null);
-        return;
-      }
     });
   }, []);
-
-  // Baki qada ditonton dan bukan dibaca sekali, supaya melog qada pada
-  // /qada-solat mengemas kini modul papan pemuka tanpa muat semula.
-  useEffect(() => {
-    if (!user) return;
-    return onSnapshot(
-      doc(db, 'users', user.uid, 'qada', 'counts'),
-      snap => {
-        if (!snap.exists()) { setBakiQada(null); return; }
-        const data = snap.data() as Partial<QadaCounts>;
-        setBakiQada(PRAYERS.reduce((jumlah, p) => jumlah + (data[p] ?? 0), 0));
-      },
-      () => setBakiQada(null)
-    );
-  }, [user]);
 
   const masuk = async () => {
     // Log masuk Google disekat dalam pelayar dalaman Instagram/Facebook, dan
@@ -104,7 +80,7 @@ export default function AkaunProvider({ children }: { children: React.ReactNode 
   };
 
   return (
-    <KonteksAkaun.Provider value={{ user, bakiQada, memuat, masuk, keluar }}>
+    <KonteksAkaun.Provider value={{ user, memuat, masuk, keluar }}>
       {children}
     </KonteksAkaun.Provider>
   );

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, User } from 'firebase/auth';
-import { doc, setDoc, onSnapshot } from 'firebase/firestore';
+import { doc, updateDoc, onSnapshot, runTransaction } from 'firebase/firestore';
 import { auth, db } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
@@ -26,6 +26,9 @@ import {
 } from '@/lib/qada';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { teksSemasa } from '@/lib/bahasa';
+import { Switch } from '@/components/ui/switch';
+import { useQadaAuto } from '@/components/useQadaAuto';
+import NotisQadaAuto from '@/components/NotisQadaAuto';
 
 const ms = {
   gagalMuat: 'Data qada anda tidak dapat dimuatkan. Rekod anda tidak diubah. Semak sambungan dan cuba lagi sebentar.',
@@ -59,6 +62,9 @@ const ms = {
   ubahBaki: 'Ubah baki',
   ubahBakiNota: 'Untuk menetapkan atau membetulkan jumlah solat yang perlu diqada. Untuk merekod qada yang sudah dibuat, guna "Qada hari ini" di atas.',
   siapUbah: 'Siap',
+  autoTajuk: 'Tambah solat yang tidak ditanda ke qada secara automatik',
+  autoHuraian: 'Bermula hari ini. Hari haid / nifas tidak dikira. Tandakan dalam Jejak Ibadah untuk mengeluarkannya semula.',
+  autoGagal: 'Tetapan tidak disimpan. Semak sambungan dan cuba lagi.',
   mulaBaki: 'Mula dengan memasukkan berapa solat yang perlu diqada.',
   ketikNombor: 'Ketik nombor untuk menaip terus.',
   kurang: (p: string) => `Kurangkan ${p}`,
@@ -105,6 +111,9 @@ const en: typeof ms = {
   ubahBaki: 'Edit balance',
   ubahBakiNota: 'To set or correct how many prayers you need to make up. To record qada you have done, use "Today\'s qada" above.',
   siapUbah: 'Done',
+  autoTajuk: 'Add unticked prayers to qada automatically',
+  autoHuraian: "Starts today. Haid / nifas days are not counted. Tick it in the Ibadah Tracker to take it out again.",
+  autoGagal: "The setting wasn't saved. Check your connection and try again.",
   mulaBaki: 'Start by entering how many prayers you need to make up.',
   ketikNombor: 'Tap a number to type it in directly.',
   kurang: p => `Decrease ${p}`,
@@ -182,6 +191,7 @@ export default function QadaSolatPage() {
   const [inAppBrowser, setInAppBrowser] = useState(false);
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
+  const qadaAuto = useQadaAuto({ autoMuat: true });
 
   useEffect(() => {
     setInAppBrowser(isInAppBrowser());
@@ -341,15 +351,8 @@ export default function QadaSolatPage() {
           void menulis(async () => {
             rekodTertundaRef.current = null;
             try {
-              await setDoc(refRekod, {
-                ...{ ...DEFAULT, ...(data as QadaCounts) },
-                dailyRate: data.dailyRate ?? 1,
-                initialTotal: data.initialTotal ?? 0,
-                streak: 0,
-                lastLogDate: r.lastLogDate,
-                lastUpdatedPrayer: data.lastUpdatedPrayer ?? null,
-                lastUpdatedAt: data.lastUpdatedAt ?? '',
-              });
+              // Hanya medan yang diubah, supaya kiraan tidak menimpa selaras serentak.
+              await updateDoc(refRekod, { streak: 0, lastLogDate: r.lastLogDate });
             } catch (err) {
               toast.error(teksSemasa(TEKS).gagalSimpan);
               console.error(err);
@@ -443,6 +446,7 @@ export default function QadaSolatPage() {
   // ─── Save helpers ─────────────────────────────────────────────────────────
 
   const saveQada = async (
+    seen: { counts: QadaCounts; initialTotal: number },
     nextCounts: QadaCounts, nextRate: number, nextInitial: number,
     nextStreak: number, nextLastLog: string,
     updatedPrayer?: string, updatedAt?: string,
@@ -455,16 +459,29 @@ export default function QadaSolatPage() {
       // Tulisan penuh ini menggantikan snapshot rekod yang dipegang sebelum ini.
       rekodTertundaRef.current = null;
       try {
-        await setDoc(doc(db, 'users', uid, 'qada', 'counts'), {
-          ...nextCounts,
-          dailyRate: nextRate,
-          initialTotal: nextInitial,
-          streak: nextStreak,
-          lastLogDate: nextLastLog,
-          lastUpdatedPrayer: updatedPrayer ?? lastUpdatedPrayer,
-          lastUpdatedAt: updatedAt ?? lastUpdatedAt,
-          todayLog: nextTodayLog ?? todayLog,
-          preLogCounts: nextPreLogCounts !== undefined ? nextPreLogCounts : preLogCounts,
+        // Kiraan ditulis sebagai beza daripada yang dilihat halaman ini, di atas dokumen
+        // semasa, supaya tambahan qada automatik (peranti ini atau lain) tidak ditimpa.
+        const ref = doc(db, 'users', uid, 'qada', 'counts');
+        const dilihat = seen.counts;
+        const initialDilihat = seen.initialTotal;
+        await runTransaction(db, async tx => {
+          const semasa = (await tx.get(ref)).data();
+          const asal = { ...DEFAULT, ...(semasa ?? {}) } as QadaCounts;
+          const hasil = Object.fromEntries(
+            PRAYERS.map(p => [p, Math.max(0, asal[p] + (nextCounts[p] - dilihat[p]))]),
+          ) as QadaCounts;
+          const initialSemasa = typeof semasa?.initialTotal === 'number' ? semasa.initialTotal : 0;
+          tx.set(ref, {
+            ...hasil,
+            dailyRate: nextRate,
+            initialTotal: Math.max(0, initialSemasa + (nextInitial - initialDilihat)),
+            streak: nextStreak,
+            lastLogDate: nextLastLog,
+            lastUpdatedPrayer: updatedPrayer ?? lastUpdatedPrayer,
+            lastUpdatedAt: updatedAt ?? lastUpdatedAt,
+            todayLog: nextTodayLog ?? todayLog,
+            preLogCounts: nextPreLogCounts !== undefined ? nextPreLogCounts : preLogCounts,
+          });
         });
       } catch {
         toast.error(t.gagalSimpan);
@@ -497,7 +514,7 @@ export default function QadaSolatPage() {
     setCounts(next);
     setLastUpdatedPrayer(prayer);
     setLastUpdatedAt(now);
-    await saveQada(next, a.dailyRate, a.initialTotal, a.streak, a.lastLogDate, prayer, now, a.todayLog, a.preLogCounts);
+    await saveQada({ counts: a.counts, initialTotal: a.initialTotal }, next, a.dailyRate, a.initialTotal, a.streak, a.lastLogDate, prayer, now, a.todayLog, a.preLogCounts);
   };
 
   const commitPrayerEdit = async (prayer: Prayer) => {
@@ -511,14 +528,14 @@ export default function QadaSolatPage() {
     setEditingPrayer(null);
     setLastUpdatedPrayer(prayer);
     setLastUpdatedAt(now);
-    await saveQada(next, a.dailyRate, a.initialTotal, a.streak, a.lastLogDate, prayer, now, a.todayLog, a.preLogCounts);
+    await saveQada({ counts: a.counts, initialTotal: a.initialTotal }, next, a.dailyRate, a.initialTotal, a.streak, a.lastLogDate, prayer, now, a.todayLog, a.preLogCounts);
   };
 
   const updateRate = async (delta: number) => {
     if (memuatRef.current) return;
     const next = Math.max(1, dailyRate + delta);
     setDailyRate(next);
-    await saveQada(counts, next, initialTotal, streak, lastLogDate);
+    await saveQada({ counts, initialTotal }, counts, next, initialTotal, streak, lastLogDate);
   };
 
   const today = todayStr();
@@ -560,7 +577,7 @@ export default function QadaSolatPage() {
         setLastUpdatedPrayer(loggedPrayer);
         setLastUpdatedAt(now);
       }
-      await saveQada(nextCounts, dailyRate, initialTotal, newStreak, nextLastLog, loggedPrayer ?? undefined, loggedPrayer ? now : undefined, newTodayLog, !alreadyLoggedToday ? counts : undefined);
+      await saveQada({ counts, initialTotal }, nextCounts, dailyRate, initialTotal, newStreak, nextLastLog, loggedPrayer ?? undefined, loggedPrayer ? now : undefined, newTodayLog, !alreadyLoggedToday ? counts : undefined);
       if (shouldLog || alreadyLoggedToday) {
         if (totalSubtracted > 0) toast.success(t.qadaDikurang(totalSubtracted));
       }
@@ -585,12 +602,15 @@ export default function QadaSolatPage() {
     if (!user || memuatRef.current) return;
     await menulis(async () => {
       const newStreak = Math.max(0, streak - 1);
-      const restored = preLogCounts ?? counts;
+      // Buat asal mengikut log hari ini sendiri, supaya qada automatik yang masuk kemudian tidak terpadam.
+      const restored = preLogCounts
+        ? PRAYERS.reduce((acc, p) => ({ ...acc, [p]: Math.max(0, counts[p] + todayLog[p]) }), {} as QadaCounts)
+        : counts;
       setCounts(restored);
       setStreak(newStreak);
       setLastLogDate('');
       setPreLogCounts(null);
-      await saveQada(restored, dailyRate, initialTotal, newStreak, '', undefined, undefined, undefined, null);
+      await saveQada({ counts, initialTotal }, restored, dailyRate, initialTotal, newStreak, '', undefined, undefined, undefined, null);
     });
   };
 
@@ -653,6 +673,8 @@ export default function QadaSolatPage() {
           <motion.header className="mb-8">
             <h1 className="paparan text-4xl lg:text-5xl">{t.tajuk}</h1>
           </motion.header>
+
+          <div className="max-w-xl"><NotisQadaAuto /></div>
 
           {/* Baki qada ialah satu-satunya fakta halaman ini. Ia mendapat
               jubin terbesar; jubin lain di sebelahnya hanyalah cara untuk
@@ -849,6 +871,20 @@ export default function QadaSolatPage() {
                     </p>
                   )}
                 </section>
+
+                {/* ── Qada automatik: suis, mati secara lalai ── */}
+                <section className="kad flex items-center gap-4 p-4 sm:p-5">
+                  <span className="min-w-0 flex-1">
+                    <span id="butang-qada-auto" className="block font-semibold">{t.autoTajuk}</span>
+                    <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{t.autoHuraian}</span>
+                  </span>
+                  <Switch
+                    aria-labelledby="butang-qada-auto"
+                    disabled={!qadaAuto.dimuat}
+                    checked={!!qadaAuto.tetapan?.hidup}
+                    onCheckedChange={v => { qadaAuto.tukar(v).catch(() => toast.error(t.autoGagal)); }}
+                  />
+                </section>
               </div>
           </motion.div>
         </>
@@ -937,6 +973,14 @@ function RangkaMuat() {
                 </div>
               ))}
             </div>
+          </section>
+
+          <section className="kad flex items-center gap-4 p-4 sm:p-5">
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{t.autoTajuk}</span>
+              <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{t.autoHuraian}</span>
+            </span>
+            <Skeleton className="h-[1.15rem] w-8 rounded-full" />
           </section>
         </div>
       </div>

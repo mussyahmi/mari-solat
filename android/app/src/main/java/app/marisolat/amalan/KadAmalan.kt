@@ -151,8 +151,21 @@ internal fun TajukAmalan(a: Amalan) {
         // Nama dibalut (sehingga dua baris), tidak dipotong.
         Text(a.namaTampil(), Modifier.weight(1f, fill = false), style = paparan(20.sp, 26.sp), maxLines = 2)
         if (lalai) LencanaLalai()
+        Spacer(Modifier.weight(1f))
+        // Pensel ubah di hujung tajuk: membuka borang yang sama dengan pensel "Amalan saya".
+        val ubah = LocalUbahAmalan.current
+        if (ubah != null && a.id != "solat-uzur") {
+            val label = stringResource(R.string.jejak_ubah, a.namaTampil())
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button) { ubah(a) }.semantics { contentDescription = label },
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Filled.Edit, null, Modifier.size(18.dp), tint = skema.onSurfaceVariant) }
+        }
     }
 }
+
+/** Pembuka borang ubah amalan, disediakan oleh Jejak Ibadah untuk tajuk setiap amalan di tab Hari ini. */
+internal val LocalUbahAmalan = androidx.compose.runtime.staticCompositionLocalOf<((Amalan) -> Unit)?> { null }
 
 /**
  * Bahagian amalan: tajuk (nama) di atas, kemudian kad putih yang tajuknya ialah status ([tajuk]) dengan
@@ -359,7 +372,7 @@ fun KadZikir(
     var ubah by remember { mutableStateOf(false) }
     // Satu waktu terbuka pada satu masa; hari ini bermula dengan waktu semasa terbuka (web `buka`).
     // Kunci pada `sekarang != null`: waktu solat dimuat selepas kad muncul, jadi buka sekali lagi apabila ia tiba.
-    var buka by remember(hariIni, sekarang != null) { mutableStateOf(if (hariIni) sekarang else null) }
+    var buka by remember { mutableStateOf<String?>(null) }
     val bukaLabel = stringResource(R.string.jejak_zikir_terbuka)
     val tutupLabel = stringResource(R.string.jejak_zikir_tertutup)
     // Nama yang sedang ditaip (belum dikemas), supaya Siap menyimpannya walau medan masih berfokus.

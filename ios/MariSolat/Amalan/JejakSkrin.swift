@@ -305,6 +305,7 @@ private struct Kandungan: View {
                 }
             }
         }
+        .environment(\.ubahAmalan, onUbah)
         .contentShape(Rectangle())
         // Seret ke kanan = hari sebelum; ke kiri = hari selepas.
         .simultaneousGesture(

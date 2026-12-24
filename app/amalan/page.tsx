@@ -6,7 +6,7 @@ import {
   collection, deleteDoc, doc, getDocs, onSnapshot, orderBy, query, setDoc, updateDoc, writeBatch,
 } from 'firebase/firestore';
 import { toast } from 'sonner';
-import { ArrowDown, ArrowUp, BookOpen, Clock3, Check, ChevronDown, ChevronLeft, ChevronRight, Minus, MoonStar, Pencil, Pin, Plus, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowUp, BookOpen, Clock3, Check, ChevronDown, ChevronLeft, ChevronRight, Minus, MoonStar, Pencil, Plus, Sparkles } from 'lucide-react';
 import { GRADIEN_PELANGI, GRADIEN_PELANGI_PEKAT, gradienPastel, palet, PALET_UTAMA } from '@/lib/aksen';
 import { db } from '@/firebase';
 import { useAkaun } from '@/components/AkaunProvider';
@@ -33,6 +33,8 @@ import KadQuran from '@/components/KadQuran';
 import SenaraiSolat from '@/components/SenaraiSolat';
 import ButangUzur from '@/components/ButangUzur';
 import { useUzur } from '@/components/useUzur';
+import { useQadaAuto } from '@/components/useQadaAuto';
+import NotisQadaAuto from '@/components/NotisQadaAuto';
 import { useSembunyiUzur } from '@/components/useSembunyiUzur';
 import { hariSelepasUzur, tunjukButangUzur, uzurPada } from '@/lib/uzur';
 import Link from 'next/link';
@@ -146,7 +148,6 @@ const ms = {
   zikirBaru: 'Tambah zikir, cth. Selawat 10x',
   tambahZikir: 'Tambah zikir',
   lalai: 'Lalai',
-  disematNota: 'Sentiasa di atas: Solat dahulu, Zikir selepas solat di bawahnya',
   lalaiNota: 'Amalan lalai, tidak boleh dipadam',
   buangZikir: (n: string) => `Buang ${n}`,
   tandaWaktu: (w: string) => `Tandakan semua zikir ${w}`,
@@ -243,7 +244,6 @@ const en: typeof ms = {
   zikirBaru: 'Add a zikir, e.g. Selawat 10x',
   tambahZikir: 'Add zikir',
   lalai: 'Default',
-  disematNota: 'Always on top: Solat first, Zikir after solat right below',
   lalaiNota: 'Default practice, cannot be deleted',
   buangZikir: n => `Remove ${n}`,
   tandaWaktu: w => `Mark all zikir for ${w}`,
@@ -279,6 +279,7 @@ function teksTarikh(s: string, hariIni: string, bahasa: Bahasa, t: Teks) {
 export default function AmalanPage() {
   const { user, memuat, masuk } = useAkaun();
   const { senarai: uzur } = useUzur();
+  const { selepasTulisSolat } = useQadaAuto({ autoMuat: true });
   const { sembunyi: sembunyiUzur } = useSembunyiUzur();
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
@@ -364,7 +365,9 @@ export default function AmalanPage() {
       await setDoc(doc(db, 'users', user.uid, 'amalan', a.id, 'tahun', s.slice(0, 4)), { [s]: isi }, { merge: true });
     } catch {
       toast.error(t.gagalRekod);
+      return;
     }
+    if (a.jenis === 'solat') void selepasTulisSolat(a.id);
   };
 
   /** Dicipta automatik kali pertama solat ditanda, atau dari kad ajakan. */
@@ -561,6 +564,7 @@ export default function AmalanPage() {
               if (dx < 0 && dipilih < hariIni) setDipilih(tambahHari(dipilih, 1));
             }}
           >
+            <NotisQadaAuto />
             <div className="flex items-end justify-between gap-4">
               <div>
                 <p className={labelBahagian}>{teksTarikh(dipilih, hariIni, bahasa, t).label}</p>
@@ -628,7 +632,7 @@ export default function AmalanPage() {
               {/* Setiap amalan ialah bahagian bertajuk dalam satu senarai — amalan
                   baharu sentiasa mendapat tajuk dan tempatnya sendiri. */}
               <section>
-                <TajukBahagian Ikon={Clock3} lalai>{amalanSolat ? namaPapar(amalanSolat, bahasa) : t.tajukSolat}</TajukBahagian>
+                <TajukBahagian Ikon={Clock3} lalai onUbah={amalanSolat ? () => setBorang({ asal: amalanSolat }) : undefined} labelUbah={amalanSolat ? t.ubah(namaPapar(amalanSolat, bahasa)) : undefined}>{amalanSolat ? namaPapar(amalanSolat, bahasa) : t.tajukSolat}</TajukBahagian>
                 {(() => {
                   // Satu kad seperti aplikasi: kepala "n / 5 solat" dengan butang Haid / Nifas di
                   // kanan (ia menentukan sama ada solat hari ini dikira), lalu lima waktu.
@@ -670,14 +674,14 @@ export default function AmalanPage() {
                   Yang tidak dijadualkan hari ini tetap kelihatan, dipudarkan. */}
               {senarai.filter(a => a.jenis !== 'solat').map(a => !dijadualkan(a, dipilih, uzur) ? (
                 <section key={`${a.id}-${dipilih}`} className="opacity-55">
-                  <TajukBahagian a={a} Ikon={IKON_JENIS[a.jenis]} lalai={adalahLalai(a)} onBuang={adalahLalai(a) ? undefined : () => setSahPadam(a)} labelBuang={t.padamAmalan(namaPapar(a, bahasa))}>{namaPapar(a, bahasa)}</TajukBahagian>
+                  <TajukBahagian a={a} Ikon={IKON_JENIS[a.jenis]} lalai={adalahLalai(a)} onBuang={adalahLalai(a) ? undefined : () => setSahPadam(a)} labelBuang={t.padamAmalan(namaPapar(a, bahasa))} onUbah={() => setBorang({ asal: a })} labelUbah={t.ubah(namaPapar(a, bahasa))}>{namaPapar(a, bahasa)}</TajukBahagian>
                   <BingkaiAmalan a={a}>
                     <KepalaAmalan a={a} siap={false} tajuk={t.tiadaJadualHari} subtajuk={a.jenis === 'jadual' ? teksJadual(a.jadual, bahasa) : t.belumBermula} />
                   </BingkaiAmalan>
                 </section>
               ) : (
                 <section key={`${a.id}-${dipilih}`}>
-                  <TajukBahagian a={a} Ikon={IKON_JENIS[a.jenis]} lalai={adalahLalai(a)} onBuang={adalahLalai(a) ? undefined : () => setSahPadam(a)} labelBuang={t.padamAmalan(namaPapar(a, bahasa))}>{namaPapar(a, bahasa)}</TajukBahagian>
+                  <TajukBahagian a={a} Ikon={IKON_JENIS[a.jenis]} lalai={adalahLalai(a)} onBuang={adalahLalai(a) ? undefined : () => setSahPadam(a)} labelBuang={t.padamAmalan(namaPapar(a, bahasa))} onUbah={() => setBorang({ asal: a })} labelUbah={t.ubah(namaPapar(a, bahasa))}>{namaPapar(a, bahasa)}</TajukBahagian>
                   <BarisAmalan
                     a={a}
                     s={dipilih}
@@ -832,11 +836,7 @@ export default function AmalanPage() {
                   </div>
                   <div className="flex shrink-0 items-center">
                     {/* Solat dan Zikir sentiasa di atas, jadi tiada anak panah untuknya. */}
-                    {a.jenis === 'solat' || a.jenis === 'zikir' ? (
-                      <span title={t.disematNota} aria-label={t.disematNota} className="p-1.5 text-muted-foreground/60">
-                        <Pin className="size-4" />
-                      </span>
-                    ) : (
+                    {a.jenis !== 'solat' && a.jenis !== 'zikir' && (
                       <>
                         <button aria-label={t.naik} disabled={i <= 2} onClick={() => alihAmalan(i, -1)} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowUp className="size-4" /></button>
                         <button aria-label={t.turun} disabled={i === senarai.length - 1} onClick={() => alihAmalan(i, 1)} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowDown className="size-4" /></button>
@@ -1057,7 +1057,7 @@ function LencanaLalai() {
   );
 }
 
-function TajukBahagian({ Ikon, children, onBuang, labelBuang, lalai, a }: { Ikon: React.ComponentType<{ className?: string }>; children: React.ReactNode; onBuang?: () => void; labelBuang?: string; lalai?: boolean; a?: Amalan }) {
+function TajukBahagian({ Ikon, children, onBuang, labelBuang, onUbah, labelUbah, lalai, a }: { Ikon: React.ComponentType<{ className?: string }>; children: React.ReactNode; onBuang?: () => void; labelBuang?: string; onUbah?: () => void; labelUbah?: string; lalai?: boolean; a?: Amalan }) {
   const t = useTeks(TEKS);
   return (
     <div className="mb-3 flex items-center gap-3">
@@ -1071,6 +1071,12 @@ function TajukBahagian({ Ikon, children, onBuang, labelBuang, lalai, a }: { Ikon
       {onBuang && (
         <button type="button" onClick={onBuang} aria-label={labelBuang} className="rounded-full px-3 py-1.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 pointer-coarse:min-h-11">
           {t.padam}
+        </button>
+      )}
+      {/* Buka borang ubah yang sama dengan pensel di Amalan saya. */}
+      {onUbah && (
+        <button type="button" onClick={onUbah} aria-label={labelUbah} className="sentuh -mr-1.5 rounded-full p-1.5 text-muted-foreground transition-colors hover:text-foreground">
+          <Pencil className="size-4" />
         </button>
       )}
     </div>
@@ -1278,7 +1284,7 @@ function BarisZikir({
   // ditanda, waktu itu sepatutnya kembali belum lengkap. Hari lepas kekal
   // dengan bilangan yang direkod ketika itu.
   const hari = s === hariIni && hariLog ? { ...hariLog, n } : hariLog;
-  const [buka, setBuka] = useState<Slot | null>(() => (s === hariIni ? slotSekarang() : null));
+  const [buka, setBuka] = useState<Slot | null>(null);
   const [ubah, setUbah] = useState(false);
   const [baru, setBaru] = useState('');
   const sekarang = s === hariIni ? slotSekarang() : null;

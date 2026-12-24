@@ -9,6 +9,7 @@ import { db } from '@/firebase';
 import { useAkaun } from '@/components/AkaunProvider';
 import type { Amalan, LogHari, LogTahun } from '@/lib/amalan';
 import { todayStr } from '@/lib/qada';
+import { useQadaAuto } from '@/components/useQadaAuto';
 
 /**
  * Amalan pengguna dan rekod HARI INI sahaja — untuk ringkasan di halaman
@@ -17,6 +18,7 @@ import { todayStr } from '@/lib/qada';
  */
 export function useAmalanHariIni() {
   const { user } = useAkaun();
+  const { selepasTulisSolat } = useQadaAuto({ autoMuat: true });
   const [amalan, setAmalan] = useState<Amalan[]>([]);
   const [log, setLog] = useState<Record<string, LogHari | undefined>>({});
   const hariIni = todayStr();
@@ -47,7 +49,8 @@ export function useAmalanHariIni() {
 
   const tulis = (a: Amalan, isi: LogHari) => {
     if (!user) return Promise.resolve();
-    return setDoc(doc(db, 'users', user.uid, 'amalan', a.id, 'tahun', tahun), { [hariIni]: isi }, { merge: true });
+    return setDoc(doc(db, 'users', user.uid, 'amalan', a.id, 'tahun', tahun), { [hariIni]: isi }, { merge: true })
+      .then(() => { if (a.jenis === 'solat') void selepasTulisSolat(a.id); });
   };
 
   const ciptaSolat = async (): Promise<Amalan | undefined> => {

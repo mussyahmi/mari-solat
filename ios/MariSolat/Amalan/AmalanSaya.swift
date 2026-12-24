@@ -44,12 +44,7 @@ struct AmalanSaya: View {
             }
             HStack(spacing: 0) {
                 Spacer()
-                if amalanDisemat(a) {
-                    Image(systemName: "pin").font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(tema.onSurfaceVariant.opacity(0.6))
-                        .frame(width: 44, height: 44)
-                        .accessibilityElement().accessibilityLabel(T.teks("jejak_disemat_nota"))
-                } else {
+                if !amalanDisemat(a) {
                     ikon("arrow.up", T.teks("jejak_naik"), aktif: bolehNaik(i)) { onAlih(i, -1) }
                     ikon("arrow.down", T.teks("jejak_turun"), aktif: bolehTurun(i, jumlah: susun.count)) { onAlih(i, 1) }
                 }

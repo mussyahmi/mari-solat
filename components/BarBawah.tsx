@@ -12,7 +12,7 @@ import { bolehKanta, KANTA_PX, petaKanta } from '@/lib/kaca';
 export const ID_KANDUNGAN = 'kandungan-utama';
 
 const ms = {
-  waktu: 'Hari ini',
+  waktu: 'Utama',
   amalan: 'Ibadah',
   qada: 'Qada',
   kiblat: 'Kiblat',
@@ -20,7 +20,7 @@ const ms = {
   navigasi: 'Navigasi utama',
 };
 const en: typeof ms = {
-  waktu: 'Today',
+  waktu: 'Home',
   amalan: 'Tracker',
   qada: 'Qada',
   kiblat: 'Qibla',
@@ -32,12 +32,12 @@ const TEKS = { ms, en };
 type Ikon = (p: { className?: string }) => ReactElement;
 
 /*
- * Ikon penuh seperti SF Symbols di bar tab iOS (dan ikon Material penuh di Android): jam,
+ * Ikon penuh seperti SF Symbols di bar tab iOS (dan ikon Material penuh di Android): rumah,
  * daun, kalendar bertanda, kompas dan grid. lucide tiada set penuh, jadi dilukis di sini.
  */
 const IkonWaktu: Ikon = ({ className }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
-    <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm3.3 14.71L11 12.41V7h2v4.59l3.71 3.71-1.42 1.41z" />
+    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
   </svg>
 );
 const IkonAmalan: Ikon = ({ className }) => (

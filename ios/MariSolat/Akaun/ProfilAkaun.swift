@@ -43,44 +43,27 @@ final class ProfilAkaun {
     }
 }
 
-/// Lembaran akaun (ikon profil, sudah log masuk): qada, pintasan (tema, Apa yang baru, maklum balas),
-/// log keluar dan versi. Seperti ButangAkaun web.
+/// Lembaran akaun (ikon profil): baris log masuk bila belum log masuk, pintasan (Tetapan, Apa yang baru,
+/// maklum balas), log keluar dan versi. Togol terang / gelap ada di bar atas; Qada di bar tab.
 struct LembaranAkaun: View {
     @Environment(Tema.self) private var tema
-    @Environment(ProfilAkaun.self) private var profil
     @Environment(Akaun.self) private var akaun
-    @Environment(\.colorScheme) private var skema
     @State private var maklumBalas = false
-    let onQada: () -> Void
     let onTetapan: () -> Void
     let onApaBaru: () -> Void
     let onMasuk: () -> Void
     let onKeluar: () -> Void
 
     var body: some View {
-        let gelap = skema == .dark
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                // Tiada tajuk atau sari kata (keputusan pemilik): kad Qada, pintasan, Log keluar, versi.
-                VStack(spacing: 8) {
-                    if akaun.pengguna == nil {
-                        baris(ikon: "person.crop.circle", i: nil, judul: T.teks("akaun_masuk_google"), aksi: onMasuk) {
-                            Text(T.teks("akaun_masuk_huraian")).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
-                        }
-                    } else {
-                        baris(ikon: "arrow.counterclockwise", i: 2, judul: T.teks("akaun_qada"), aksi: onQada) {
-                            Text(profil.bakiQada.map { T.teks("akaun_qada_baki", $0) } ?? T.teks("akaun_qada_belum"))
-                                .font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
-                        }
+                // Tiada tajuk atau sari kata (keputusan pemilik): log masuk (jika perlu), pintasan, Log keluar, versi.
+                if akaun.pengguna == nil {
+                    baris(ikon: "person.crop.circle", i: nil, judul: T.teks("akaun_masuk_google"), aksi: onMasuk) {
+                        Text(T.teks("akaun_masuk_huraian")).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
                     }
                 }
                 VStack(spacing: 0) {
-                    // Lembaran kekal terbuka supaya perubahan tema kelihatan.
-                    BarisLagi(ikon: gelap ? "sun.max" : "moon", i: 2,
-                              tajuk: T.teks(gelap ? "akaun_mod_cerah" : "akaun_mod_gelap"),
-                              web: false, tiadaPenanda: true) {
-                        Bekas.kongsi.tetapan.ubah { $0.gelap = !gelap }
-                    }
                     BarisLagi(ikon: "gearshape", i: 5, tajuk: T.teks("lagi_tetapan"), web: false, aksi: onTetapan)
                     BarisLagi(ikon: "gift", i: 3, tajuk: T.teks("lagi_apa_baru"), web: false, aksi: onApaBaru)
                     BarisLagi(ikon: "message", i: 5, tajuk: T.teks("lagi_maklum_balas"), web: false) {
@@ -101,7 +84,7 @@ struct LembaranAkaun: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(tema.surface)
         .dialogMaklumBalas($maklumBalas)
-        .presentationDetents([.height(akaun.pengguna == nil ? 440 : 500), .large])
+        .presentationDetents([.height(akaun.pengguna == nil ? 380 : 360), .large])
         .presentationDragIndicator(.visible)
     }
 

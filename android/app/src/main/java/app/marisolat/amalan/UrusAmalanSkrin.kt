@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -143,16 +142,8 @@ fun AmalanSaya(
                     }
                     // Tindakan di baris sendiri: tiga sasaran 48dp tidak muat di sebelah nama pada skrin sempit.
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                        // Solat dan Zikir sentiasa di atas, jadi tiada anak panah untuknya.
-                        if (a.jenis == "solat" || a.jenis == "zikir") {
-                            val nota = stringResource(R.string.jejak_disemat_nota)
-                            Box(
-                                Modifier.size(48.dp).semantics { contentDescription = nota },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(Icons.Filled.PushPin, null, Modifier.size(16.dp), tint = skema.onSurfaceVariant.copy(alpha = 0.6f))
-                            }
-                        } else {
+                        // Solat dan Zikir sentiasa di atas, jadi tiada anak panah (dan tiada ikon pin) untuknya.
+                        if (a.jenis != "solat" && a.jenis != "zikir") {
                             IkonTindakan(Icons.Filled.ArrowUpward, stringResource(R.string.jejak_naik), aktif = bolehNaik(i)) { onAlih(i, -1) }
                             IkonTindakan(Icons.Filled.ArrowDownward, stringResource(R.string.jejak_turun), aktif = bolehTurun(i, senarai.size)) { onAlih(i, 1) }
                         }

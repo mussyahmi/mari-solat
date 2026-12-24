@@ -17,7 +17,6 @@ import NotisPrivasi from "@/components/NotisPrivasi";
 import PeringatanHariIni from "@/components/PeringatanHariIni";
 import KadIstighfar from "@/components/KadIstighfar";
 import HeroLangit from "@/components/HeroLangit";
-import StatusHariIni from "@/components/StatusHariIni";
 import { useAkaun } from "@/components/AkaunProvider";
 import { useBahasa, useTeks } from "@/components/BahasaProvider";
 import { KATEGORI, kategoriPada, julatKategori, julatSemasa } from "@/lib/kategori";
@@ -112,7 +111,6 @@ export default function HalamanUtama() {
   const [hari, setHari] = useState<Hari>("hariIni");
   // Paling banyak satu kad yang meminta sesuatu: notis privasi didahulukan,
   // kad log masuk dalam Status hari ini menunggu sehingga ia ditutup.
-  const [notisPrivasiBuka, setNotisPrivasiBuka] = useState(false);
   const [seterusnya, setSeterusnya] = useState<Seterusnya>({ label: null, masa: null });
   const [tiadaZon, setTiadaZon] = useState(false);
   const [ralat, setRalat] = useState(false);
@@ -315,7 +313,7 @@ export default function HalamanUtama() {
     <main
       className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-4 px-5 pb-8 lg:gap-5 lg:px-10"
     >
-      <NotisPrivasi onBuka={setNotisPrivasiBuka} />
+      <NotisPrivasi />
       {(
         <div className="flex shrink-0 items-center justify-between gap-4">
           <div className="flex items-center rounded-full bg-muted p-1">
@@ -361,7 +359,7 @@ export default function HalamanUtama() {
           }}
         />
       ) : !waktuDipapar ? (
-        <RangkaMuat hariIni={hariIni} sembunyiLogMasuk={notisPrivasiBuka} />
+        <RangkaMuat hariIni={hariIni} />
       ) : (
         <>
           {/* Pada skrin lebar hero duduk di dalam mangkuk lengkung, jadi
@@ -420,7 +418,6 @@ export default function HalamanUtama() {
           {/* Grid lapan waktu untuk setiap hari; hari ini juga mendapat kad lima
               waktu yang boleh ditanda di bawahnya. */}
           <RelWaktu waktu={waktuDipapar} minit={minit} seterusnya={(hariIni && !seterusnya.esok) || hari === "esok" ? seterusnya.label : null} hariIni={hariIni} />
-          {hariIni && <StatusHariIni waktu={waktuDipapar} kini={kini} sembunyiLogMasuk={notisPrivasiBuka} />}
 
           {/* Kategori waktu dan satu pertiga malam kini dalam kad langit; kiblat
               dan qada dibuang dari halaman utama — kedua-duanya di bar bawah. */}
@@ -670,12 +667,12 @@ function GagalMuat({ onCubaLagi }: { onCubaLagi: () => void }) {
 
 /**
  * Mesti mencerminkan susun atur sebenar, blok demi blok: kad langit, cip
- * tarikh, grid lapan waktu dan Status hari ini. Setiap baris teks memakai
+ * tarikh, grid lapan waktu. Setiap baris teks memakai
  * saiz huruf dan tinggi baris yang sama dengan kandungan sebenar, jadi
  * halaman tidak melompat apabila data tiba.
  */
-function RangkaMuat({ hariIni, sembunyiLogMasuk }: { hariIni: boolean; sembunyiLogMasuk: boolean }) {
-  const { user, memuat } = useAkaun();
+function RangkaMuat({ hariIni }: { hariIni: boolean }) {
+  const { user } = useAkaun();
   const adaAkaun = !!user;
   const baris = "inline-block align-middle";
   return (
@@ -736,63 +733,6 @@ function RangkaMuat({ hariIni, sembunyiLogMasuk }: { hariIni: boolean; sembunyiL
           ))}
         </div>
       </div>
-
-      {/* Status hari ini: kad tiga baris bila log masuk, kad log masuk bila tidak. */}
-      {hariIni && (adaAkaun || memuat || !sembunyiLogMasuk) && (
-        <section className="mt-6">
-          <div className="mb-4 flex items-center gap-3">
-            <Skeleton className="size-10 rounded-2xl" />
-            <span className="paparan text-2xl">
-              <Skeleton className={`${baris} h-[0.8em] w-32`} />
-            </span>
-          </div>
-          {adaAkaun || memuat ? (
-            <>
-              <div className="kad divide-y divide-border/50 p-5">
-                <div className="pb-4">
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-base"><Skeleton className={`${baris} h-4 w-12`} /></span>
-                    <span><Skeleton className={`${baris} h-3.5 w-7`} /></span>
-                  </div>
-                  <div className="mt-3 grid grid-cols-5 gap-1 sm:gap-1.5">
-                    {Array.from({ length: 5 }, (_, i) => (
-                      <Skeleton key={i} className="rounded-full border border-transparent py-1 text-[11px] sm:py-1.5 sm:text-sm">{"\u00a0"}</Skeleton>
-                    ))}
-                  </div>
-                </div>
-                <div className="py-4">
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-base"><Skeleton className={`${baris} h-4 w-32`} /></span>
-                    <span><Skeleton className={`${baris} h-3.5 w-7`} /></span>
-                  </div>
-                  <div className="mt-3 flex gap-1.5">
-                    {Array.from({ length: 5 }, (_, i) => (
-                      <Skeleton key={i} className="h-2 flex-1 rounded-full" />
-                    ))}
-                  </div>
-                </div>
-                <div className="pt-4">
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-base"><Skeleton className={`${baris} h-4 w-16`} /></span>
-                    <span><Skeleton className={`${baris} h-3.5 w-20`} /></span>
-                  </div>
-                  <div className="mt-3" />
-                </div>
-              </div>
-              <span className="mt-3 inline-flex items-center text-sm">
-                <span><Skeleton className={`${baris} h-3.5 w-44`} /></span>
-              </span>
-            </>
-          ) : (
-            <div className="kad p-5 text-sm">
-              <Skeleton className={`${baris} h-3.5 w-full max-w-72`} />
-              <div className="mt-3">
-                <Skeleton className={`${baris} h-3.5 w-24`} />
-              </div>
-            </div>
-          )}
-        </section>
-      )}
     </>
   );
 }

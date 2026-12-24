@@ -257,6 +257,7 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
                     ButangPil(stringResource(R.string.data_cuba_lagi), onClick = vm::cubaLagi)
                 }
             } else {
+                androidx.compose.runtime.CompositionLocalProvider(LocalUbahAmalan provides { a -> borang = BorangBuka(a) }) {
                 Kandungan(
                     vm, d, lokal, hariIni, dipilih, hijri, bahasa, konteks, uzur, bekas.uzur, onBukaQada,
                     tab, { tab = it }, bukaHari, paparanKod, { paparanKod = it }, anjakan, { anjakan = it },
@@ -267,6 +268,7 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
                     onToast = toast,
                     onSembunyi = sembunyiUzur,
                 )
+                }
             }
         }
         borang?.let { b ->
@@ -409,7 +411,7 @@ private fun Kandungan(
 
     PilSegmen(
         listOf(
-            TabJejak.HariIni to stringResource(R.string.tab_hari_ini),
+            TabJejak.HariIni to stringResource(R.string.hari_ini),
             TabJejak.Ringkasan to stringResource(R.string.jejak_tab_ringkasan),
         ),
         terpilih = tab, teksAksenGelap = true, onPilih = onTab,

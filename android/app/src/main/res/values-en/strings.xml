@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">MariSolat</string>
-    <string name="tab_hari_ini">Today</string>
+    <string name="tab_hari_ini">Home</string>
     <string name="tab_jejak">Tracker</string>
     <string name="tab_kiblat">Qibla</string>
     <string name="tab_tetapan">Settings</string>
@@ -56,12 +56,7 @@
     <string name="data_gagal_tajuk">Prayer times couldn\'t be loaded</string>
     <string name="data_gagal_isi">We couldn\'t reach the prayer times database. Check your internet connection, then try again.</string>
     <string name="data_cuba_lagi">Try again</string>
-    <string name="status_tajuk">Today\'s status</string>
     <string name="status_solat">Solat</string>
-    <string name="status_zikir">Zikir after solat</string>
-    <string name="status_quran">Quran</string>
-    <string name="status_belum_dibaca">Not read yet</string>
-    <string name="status_kemas_kini">Update in Ibadah Tracker</string>
     <string name="laman_qada">Qada prayers</string>
     <string-array name="nama_bulan">
         <item>January</item><item>February</item><item>March</item><item>April</item>
@@ -153,10 +148,6 @@
     <string name="langit_bertukar">changes in %1$s</string>
     <string name="langit_sepertiga">last ⅓</string>
     <string name="langit_sepertiga_label">Last third of the night: %1$s to %2$s</string>
-    <string name="status_terakhir">Last read</string>
-    <string name="status_buka">Open</string>
-    <string name="status_log_masuk">Sign in to track your solat, zikir and Quran reading.</string>
-    <string name="status_mula">Open Ibadah Tracker</string>
     <string name="dhuha_tajuk">Dhuha time</string>
     <string name="dhuha_kenapa">Why it is calculated</string>
     <string name="dhuha_kenapa_isi">JAKIM doesn\'t publish a dhuha time, so it is calculated from syuruk and subuh using a commonly used astronomical formula.</string>
@@ -188,7 +179,6 @@
     <string name="jejak_jadual_syawal">%1$d days in Syawal</string>
     <string name="jejak_lalai">Default</string>
     <string name="jejak_lalai_nota">Default practice, cannot be deleted</string>
-    <string name="jejak_disemat_nota">Always on top: Solat first, Zikir after solat right below</string>
     <string name="jejak_naik">Move up</string>
     <string name="jejak_turun">Move down</string>
     <string name="jejak_ubah">Edit %1$s</string>

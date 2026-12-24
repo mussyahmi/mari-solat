@@ -10,7 +10,7 @@ private enum Keadaan { case sebelum, berlangsung, tamat }
 /// ringkasan dan penerangan kiraan. Dibuka dari Hari ini atau Lagi, di dalam tab yang sama.
 struct SepertigaSkrin: View {
     let onTutup: () -> Void
-    var kembali = "tab_hari_ini"
+    var kembali = "tab_utama"
     let onTetapan: () -> Void
 
     // Malam dikira dengan saat skrin dibuka dan dibekukan; keadaan dan kiraan guna jam hidup.
