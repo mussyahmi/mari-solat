@@ -153,8 +153,9 @@ export default function SenaraiSolat({
           <div
             key={sl}
             className={cn(
-              'relative flex flex-col rounded-2xl border p-3 shadow-[var(--bayang-kad)] transition-colors',
-              kini_ || (seragam && sudah) ? w.lembut : 'bg-card'
+              // Sama dengan iOS (rujukan): latar lembut tanpa sempadan; hanya waktu semasa bergaris warna.
+              'relative flex flex-col rounded-2xl border border-transparent py-1 pl-3.5 pr-1 transition-colors',
+              kini_ || (seragam && sudah) ? w.lembut : 'bg-muted/50'
             )}
             style={{ borderColor: kini_ ? `oklch(from ${w.css} l c h / 0.45)` : undefined }}
           >
@@ -185,7 +186,7 @@ export default function SenaraiSolat({
                   aria-label={t.tanda(LABEL_SLOT[sl])}
                   aria-pressed={sudah}
                   className={cn(
-                    'sentuh flex size-9 shrink-0 items-center justify-center rounded-full transition-all active:scale-90',
+                    'sentuh m-1 flex size-9 shrink-0 items-center justify-center rounded-full transition-all active:scale-90',
                     sudah ? (seragam ? cn('shadow-sm', w.teks) : 'text-white shadow-sm') : 'border-[2.5px]',
                     !sudahMasuk(sl) && !sudah && 'opacity-50'
                   )}
@@ -197,7 +198,7 @@ export default function SenaraiSolat({
             </div>
 
             {!ringkas && zikir && n > 0 && (
-              <div className="mt-auto pt-2">
+              <div className="mt-auto pb-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setBuka(terbuka ? null : sl)}
