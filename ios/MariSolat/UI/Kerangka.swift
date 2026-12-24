@@ -63,6 +63,8 @@ struct Kerangka: View {
     @State private var qada: StorQada
     /// Rekod uzur akaun semasa, dikongsi Jejak Ibadah dan Hari ini; dikosongkan bila log keluar.
     @State private var uzur = StorUzur()
+    /// Tetapan dan lejar qada automatik akaun semasa, dikongsi Qada dan Jejak Ibadah.
+    @State private var qadaAuto = StorQadaAuto()
     @State private var lembaranAkaun = false
     private let bekas = Bekas.kongsi
 
@@ -93,9 +95,11 @@ struct Kerangka: View {
             .environment(profil)
             .environment(qada)
             .environment(uzur)
+            .environment(qadaAuto)
             .onChange(of: akaun.pengguna?.uid, initial: true) { _, uid in
                 profil.penggunaBerubah(uid)
                 uzur.penggunaBerubah(uid)
+                qadaAuto.penggunaBerubah(uid)
                 // Log keluar: buang keadaan Qada akaun lama di mana-mana tab pun pengguna berada.
                 // (uid baharu dimuat oleh tab Qada; StorQada.muat mengosongkan uid lain dahulu.)
                 if uid == nil { qada.kosongkan() }

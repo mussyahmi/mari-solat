@@ -93,7 +93,8 @@ fun binaAmalan(d: DrafAmalan, id: String, susunan: Int, unitGanti: String, asal:
         jadual = if (d.jenis == "jadual") d.jadual else null,
         penanda = asal?.penanda,
         quran = asal?.quran?.takeIf { it },
-        warna = d.warna,
+        // Warna disimpan sentiasa: pilihan draf, atau warna semasa amalan asal (`warna ?? susunan`), atau susunan.
+        warna = d.warna ?: (asal?.let { indeksWarna(it) } ?: susunan),
         mula = d.mula,
         susunan = susunan,
     )

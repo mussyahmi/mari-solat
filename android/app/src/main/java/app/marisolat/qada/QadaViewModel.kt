@@ -109,6 +109,11 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
     private var rekodTertunda: SnapRekod? = null
     /** Dokumen mentah yang streaknya sudah ditulis semula sebagai 0 (sekali sahaja setiap perubahan). */
     private var tulisSemulaUntuk: RekodQada? = null
+    /**
+     * Rekod yang diketahui sama dengan pelayan (snapshot atau tulisan terakhir). Baki ditulis sebagai beza
+     * daripadanya di atas dokumen semasa, supaya tambahan qada automatik (peranti ini atau lain) tidak ditimpa.
+     */
+    private var asasTulis: RekodQada = RekodQada.BAHARU
     /** Tarikh tempatan ketika pendengar dipasang; hari baharu memasangnya semula. */
     private var hariPasang = ""
     /** Baki sedang ditaip (medan berfokus atau belum disimpan): snapshot rekod dipegang. */
@@ -289,13 +294,15 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
         val m = s.mentah
         val (baru, tulisSemula) = if (m != null) muatRekod(m, hariIni) else RekodQada.BAHARU to false
         _keadaan.update { it.copy(rekod = baru, rekodDimuat = true) }
+        asasTulis = baru
         val u = uid
         if (bolehTulisSemula && m != null && u != null && !k.menyimpan &&
             patutTulisSemula(tulisSemula, s.dariCache, m, tulisSemulaUntuk)
         ) {
             tulisSemulaUntuk = m
             _keadaan.update { it.copy(menyimpan = true) }
-            menulis(u) { simpan(k.rekod, u) }
+            val streakMati = baru.logTerakhir
+            menulis(u) { tulisStreakSifar(u, streakMati) }
         }
     }
 
@@ -334,6 +341,7 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
         generasi += 1
         bakiTertunda = false
         tulisSemulaUntuk = null
+        asasTulis = RekodQada.BAHARU
         menaip = false
         muatTertunda = false
         _keadaan.value = KeadaanQada()
@@ -448,12 +456,43 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
         }
     }
 
-    /** `saveQada` web: tulis penuh tanpa gabung. Gagal → tost; keadaan tempatan dikekalkan (seperti web). */
+    /**
+     * Streak yang mati ditulis semula sebagai 0 dengan `update` (bukan tulis penuh), supaya baki yang
+     * ditambah peranti lain tidak ditimpa (seperti `updateDoc` web).
+     */
+    private suspend fun tulisStreakSifar(u: String, logTerakhir: String) {
+        try {
+            rujukRekod(u).update("streak", 0, "lastLogDate", logTerakhir).await()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "tulis semula streak gagal", e)
+            if (uid == u) _pesan.tryEmit(PesanQada.GagalSimpan)
+        }
+    }
+
+    /**
+     * `saveQada` web: baki (dan jumlah awal) ditulis sebagai beza daripada [asasTulis] di atas dokumen
+     * semasa dalam satu transaksi; medan lain daripada [r]. Gagal -> tost; keadaan tempatan dikekalkan.
+     */
     private suspend fun simpan(r: RekodQada, u: String): Boolean = try {
-        // Tulisan penuh ini menggantikan snapshot rekod yang dipegang sebelum ini.
+        // Tulisan ini menggantikan snapshot rekod yang dipegang sebelum ini.
         if (uid == u) rekodTertunda = null
-        rujukRekod(u).set(r.peta()).await()
-        if (uid == u) c.bakiQada.muatQada()
+        val asas = asasTulis
+        val ref = rujukRekod(u)
+        val ditulis = db.runTransaction { tx ->
+            val snap = tx.get(ref)
+            val semasa = snap.data?.let { RekodQada.dariPeta(it) } ?: RekodQada.BAHARU
+            val tulis = tulisSebagaiBeza(r, asas, semasa)
+            tx.set(ref, tulis.peta())
+            tulis
+        }.await()
+        if (uid == u) {
+            // Tambahan peranti lain (di atas apa yang ditulis dari sini) masuk ke rekod tempatan.
+            _keadaan.update { it.copy(rekod = gabungSelepasTulis(it.rekod, r, ditulis)) }
+            asasTulis = r.copy(kira = ditulis.kira, jumlahAwal = ditulis.jumlahAwal)
+            c.bakiQada.muatQada()
+        }
         true
     } catch (e: CancellationException) {
         throw e

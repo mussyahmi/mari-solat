@@ -201,9 +201,43 @@ fun qadaSatu(r: RekodQada, solat: SolatQada, delta: Int, hariIni: String): KiraQ
  */
 fun bolehBatal(r: RekodQada, hariIni: String): Boolean = r.logTerakhir.isNotEmpty() && r.logTerakhir == hariIni
 
-/** `undoToday` web: pulihkan baki sebelum log, streak -1, kosongkan tarikh log. */
-fun batalLog(r: RekodQada): RekodQada =
-    r.copy(kira = r.sebelumLog ?: r.kira, streak = max(0, r.streak - 1), logTerakhir = "", sebelumLog = null)
+/**
+ * `undoToday` web: baki + log hari ini (bukan gambar sebelum log, supaya qada automatik yang masuk kemudian
+ * tidak terpadam), streak -1, kosongkan tarikh log.
+ */
+fun batalLog(r: RekodQada): RekodQada {
+    val kira = if (r.sebelumLog != null) {
+        KiraQada(
+            max(0, r.kira.subuh + r.logHariIni.subuh), max(0, r.kira.zohor + r.logHariIni.zohor),
+            max(0, r.kira.asar + r.logHariIni.asar), max(0, r.kira.maghrib + r.logHariIni.maghrib),
+            max(0, r.kira.isyak + r.logHariIni.isyak),
+        )
+    } else {
+        r.kira
+    }
+    return r.copy(kira = kira, streak = max(0, r.streak - 1), logTerakhir = "", sebelumLog = null)
+}
+
+/**
+ * Tulisan baki sebagai beza: baki (dan jumlah awal) ialah [semasa] di pelayan ditambah perubahan tempatan
+ * [r] terhadap [asas] (rekod yang diketahui sama dengan pelayan). Tambahan qada automatik dari peranti
+ * lain tidak ditimpa; tidak jatuh bawah 0. Medan lain daripada [r].
+ */
+fun tulisSebagaiBeza(r: RekodQada, asas: RekodQada, semasa: RekodQada): RekodQada {
+    var k = r.kira
+    for (s in SolatQada.entries) k = k.dengan(s, max(0, semasa.kira[s] + (r.kira[s] - asas.kira[s])))
+    return r.copy(kira = k, jumlahAwal = max(0, semasa.jumlahAwal + (r.jumlahAwal - asas.jumlahAwal)))
+}
+
+/**
+ * Selepas tulisan beza: tambahan peranti lain (yang ditulis [t] melebihi [r]) masuk ke rekod [tempatan],
+ * yang mungkin sudah menyimpan suntingan baharu.
+ */
+fun gabungSelepasTulis(tempatan: RekodQada, r: RekodQada, t: RekodQada): RekodQada {
+    var k = tempatan.kira
+    for (s in SolatQada.entries) k = k.dengan(s, max(0, tempatan.kira[s] + (t.kira[s] - r.kira[s])))
+    return tempatan.copy(kira = k, jumlahAwal = max(0, tempatan.jumlahAwal + (t.jumlahAwal - r.jumlahAwal)))
+}
 
 /** Suntingan terus baki satu waktu (`commitPrayerEdit` web). */
 fun ubahKira(r: RekodQada, solat: SolatQada, nilai: Int, kini: String): RekodQada =

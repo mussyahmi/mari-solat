@@ -9,8 +9,9 @@ enum HalamanLagi { case tetapan, peringatan, kategori, sepertiga, tasbih, istigh
 private struct ItemLagi {
     let kunci: String
     let ikon: String
-    /// Indeks palet (0 = w1 ... 5 = w6), sama dengan IKON dalam components/NavLinks.tsx.
-    let i: Int
+    /// Laluan bahagian; warna cip dari WARNA_SEKSYEN, sama dengan IKON dalam components/NavLinks.tsx.
+    let laluan: String
+    var i: Int { indeksSeksyen(laluan) }
     let tujuan: HalamanLagi
 }
 
@@ -21,19 +22,19 @@ private struct ItemLagi {
  */
 private let KUMPULAN_LAGI: [(kunci: String, item: [ItemLagi])] = [
     ("lagi_kump_waktu", [
-        ItemLagi(kunci: "lagi_kategori", ikon: "square.3.layers.3d", i: 0, tujuan: .kategori),
-        ItemLagi(kunci: "lagi_sepertiga", ikon: "moon.stars", i: 5, tujuan: .sepertiga),
+        ItemLagi(kunci: "lagi_kategori", ikon: "square.3.layers.3d", laluan: "/kategori-solat", tujuan: .kategori),
+        ItemLagi(kunci: "lagi_sepertiga", ikon: "moon.stars", laluan: "/satu-pertiga-malam", tujuan: .sepertiga),
     ]),
     ("lagi_kump_amalan", [
-        ItemLagi(kunci: "lagi_peringatan", ikon: "heart", i: 2, tujuan: .peringatan),
-        ItemLagi(kunci: "lagi_tasbih", ikon: "sparkles", i: 4, tujuan: .tasbih),
-        ItemLagi(kunci: "lagi_istighfar", ikon: "wind", i: 5, tujuan: .istighfar),
+        ItemLagi(kunci: "lagi_peringatan", ikon: "heart", laluan: "/peringatan", tujuan: .peringatan),
+        ItemLagi(kunci: "lagi_tasbih", ikon: "sparkles", laluan: "/tasbih", tujuan: .tasbih),
+        ItemLagi(kunci: "lagi_istighfar", ikon: "wind", laluan: "/istighfar", tujuan: .istighfar),
     ]),
     ("lagi_kump_ilmu", [
-        ItemLagi(kunci: "lagi_rukun", ikon: "book", i: 0, tujuan: .rukun),
-        ItemLagi(kunci: "lagi_syarat_wajib", ikon: "scroll", i: 1, tujuan: .syaratWajib),
-        ItemLagi(kunci: "lagi_syarat_sah", ikon: "checkmark.shield", i: 2, tujuan: .syaratSah),
-        ItemLagi(kunci: "lagi_pembatal", ikon: "nosign", i: 3, tujuan: .pembatal),
+        ItemLagi(kunci: "lagi_rukun", ikon: "book", laluan: "/rukun-solat", tujuan: .rukun),
+        ItemLagi(kunci: "lagi_syarat_wajib", ikon: "scroll", laluan: "/syarat-wajib-solat", tujuan: .syaratWajib),
+        ItemLagi(kunci: "lagi_syarat_sah", ikon: "checkmark.shield", laluan: "/syarat-sah-solat", tujuan: .syaratSah),
+        ItemLagi(kunci: "lagi_pembatal", ikon: "nosign", laluan: "/pembatal-solat", tujuan: .pembatal),
     ]),
 ]
 

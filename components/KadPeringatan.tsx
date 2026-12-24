@@ -62,10 +62,7 @@ const ANGKA_ARAB = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 const angkaArab = (n: number) => String(n).split('').map(d => ANGKA_ARAB[Number(d)]).join('');
 
 /** Satu ayat atau hadis, dengan teks diambil dari sumber asalnya. */
-/** Urutan warna pastel untuk kad berturutan — kad bersebelahan sentiasa berbeza warna. */
-const PUTARAN = [3, 0, 1, 4, 5, 2];
-
-export default function KadPeringatan({ p, kedudukan }: { p: Peringatan; kedudukan?: number }) {
+export default function KadPeringatan({ p }: { p: Peringatan }) {
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
   const [teks, setTeks] = useState<Teks | null>(null);
@@ -74,10 +71,9 @@ export default function KadPeringatan({ p, kedudukan }: { p: Peringatan; keduduk
   const [mod, setMod] = useState<Mod>('dua');
   const [penuh, setPenuh] = useState(false);
   const [disimpan, setDisimpan] = useState(false);
-  // Warna berputar mengikut kedudukan kad dalam senarai, supaya halaman
-  // berwarna-warni semasa ditatal walaupun semua kad satu topik; tanpa
-  // kedudukan, warna topik digunakan. Ikon masih membezakan Al-Quran dan hadis.
-  const w = palet(kedudukan !== undefined ? PUTARAN[kedudukan % PUTARAN.length] : TOPIK.find(x => x.id === p.topik[0])?.warna ?? 0);
+  // Warna kad ialah warna topiknya (sama seperti cip topik), bukan kedudukan
+  // dalam senarai. Ikon masih membezakan Al-Quran dan hadis.
+  const w = palet(TOPIK.find(x => x.id === p.topik[0])?.warna ?? 0);
   const g = { ...GAYA[p.jenis], jalur: w.css, teks: w.teks, isi: w.pekat, lembut: w.lembut, tint: w.css.replace(')', '-lembut)') }; // var(--wN) → var(--wN-lembut)
 
   useEffect(() => {

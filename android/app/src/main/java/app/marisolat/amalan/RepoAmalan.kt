@@ -91,11 +91,18 @@ class RepoAmalan(private val db: FirebaseFirestore, private val uid: String) {
         doc.delete().await()
     }
 
-    /** Tulis `susunan` baharu dalam satu batch. */
-    suspend fun tukarSusunan(baru: Map<String, Int>) {
+    /**
+     * Tulis `susunan` baharu dalam satu batch. [kekalWarna] ialah id ke warna untuk amalan lama
+     * tanpa `warna`: ditulis sekali supaya menyusun tidak menukar warnanya (DESIGN.md, warna bahagian).
+     */
+    suspend fun tukarSusunan(baru: Map<String, Int>, kekalWarna: Map<String, Int> = emptyMap()) {
         if (baru.isEmpty()) return
         val b = db.batch()
-        baru.forEach { (id, n) -> b.update(amalanKoleksi.document(id), "susunan", n) }
+        baru.forEach { (id, n) ->
+            val w = kekalWarna[id]
+            if (w != null) b.update(amalanKoleksi.document(id), "susunan", n, "warna", w)
+            else b.update(amalanKoleksi.document(id), "susunan", n)
+        }
         b.commit().await()
     }
 

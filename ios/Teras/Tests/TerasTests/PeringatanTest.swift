@@ -51,8 +51,7 @@ final class PeringatanTest: XCTestCase {
 
     func testWarnaKad() {
         let p = SEMUA_PERINGATAN[0]
-        XCTAssertEqual((0..<7).map { warnaKadPeringatan(p, kedudukan: $0) }, [3, 0, 1, 4, 5, 2, 3])
-        XCTAssertEqual(warnaKadPeringatan(p, kedudukan: nil), 3)
+        XCTAssertEqual(warnaKadPeringatan(p), 3)
     }
 
     func testSenaraiTapis() {

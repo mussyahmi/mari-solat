@@ -80,18 +80,18 @@ internal const val LAFAZ_ISTIGHFAR = "أَسْتَغْفِرُ ٱللَّٰهَ"
 
 private enum class Keadaan { SEDIA, JALAN, JEDA, SIAP }
 
-/** Teks di atas w2 pekat: putih dalam mod cerah, gelap dalam mod gelap (w2 gelap terlalu cerah untuk putih), sama seperti iOS dan web. */
+/** Teks di atas w6 pekat: putih dalam mod cerah, gelap dalam mod gelap (w6 gelap terlalu cerah untuk putih), sama seperti iOS dan web. */
 @Composable
 internal fun teksBola(): Color = if (LocalGelap.current) oklch(0.22, 0.03, 195.0) else Color.White
 
-/** Bola nafas w2 dilukis dalam [Canvas]: halo lembut, cahaya dan bola bergradien. */
+/** Bola nafas w6 dilukis dalam [Canvas]: halo lembut, cahaya dan bola bergradien. */
 @Composable
 internal fun BolaNafas(skala: Float, halo: Float, modifier: Modifier = Modifier) {
     val p = LocalPalet.current
     Canvas(modifier) {
         val r = size.minDimension / 2
         val c = center
-        drawCircle(p.w2Lembut.copy(alpha = 0.6f), r * halo, c)
+        drawCircle(p.w6Lembut.copy(alpha = 0.6f), r * halo, c)
         val rb = r * skala
         // Cahaya di sekeliling bola (shadow-[0_0_60px_-10px] web).
         drawCircle(

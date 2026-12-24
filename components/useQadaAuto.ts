@@ -13,7 +13,7 @@ import { DEFAULT, PRAYERS, todayStr, type QadaCounts } from '@/lib/qada';
 import { bacaCacheWaktu, parseTime } from '@/lib/solat';
 import type { JenisUzur, Uzur } from '@/lib/uzur';
 import {
-  LEJAR_KOSONG, rancangQadaAuto, selesaiHingga, teksBuang, terapkanKiraan,
+  LEJAR_KOSONG, pilihSolat, rancangQadaAuto, selesaiHingga, tahunMulaLog, teksBuang, terapkanKiraan,
   type LejarQadaAuto, type Rancangan, type TetapanQadaAuto,
 } from '@/lib/qadaAuto';
 
@@ -47,8 +47,7 @@ export async function selaraskanQada(uid: string): Promise<Rancangan | null> {
     getDocs(collection(db, 'users', uid, 'amalan')),
     getDocs(collection(db, 'users', uid, 'uzur')),
   ]);
-  const solat = snapAmalan.docs.map(d => ({ id: d.id, ...d.data() }) as Amalan).filter(a => a.jenis === 'solat')
-    .sort((a, b) => a.susunan - b.susunan)[0];
+  const solat = pilihSolat(snapAmalan.docs.map(d => ({ id: d.id, ...d.data() }) as Amalan));
   if (!solat) return null;
   const uzur: Uzur[] = snapUzur.docs.map(d => {
     const x = d.data();
@@ -61,7 +60,7 @@ export async function selaraskanQada(uid: string): Promise<Rancangan | null> {
   const hingga = selesaiHingga(hariIni, waktu ? parseTime(waktu.subuh, kini) : null, kini);
 
   const tahun: string[] = [];
-  for (let y = Number(solat.mula.slice(0, 4)); y <= Number(hingga.slice(0, 4)); y++) tahun.push(String(y));
+  for (let y = tahunMulaLog(solat.mula, hingga); y <= Number(hingga.slice(0, 4)); y++) tahun.push(String(y));
 
   const refLejar = doc(db, 'users', uid, 'qada', 'auto');
   const refKiraan = doc(db, 'users', uid, 'qada', 'counts');
@@ -213,13 +212,13 @@ export function useQadaAuto({ autoMuat = false }: { autoMuat?: boolean } = {}) {
                 doc(db, 'users', uid, 'amalan', habitId, 'tahun', tarikh.slice(0, 4)),
                 { [tarikh]: { solat: arrayRemove(s) } },
                 { merge: true },
-              ).then(() => selaraskan());
+              ).then(() => selaraskanQada(uid)).catch(console.error);
             },
           },
         });
       }
     }
-  }, [selaraskan, uid, bahasa, t.buatAsal]);
+  }, [uid, bahasa, t.buatAsal]);
 
   return { tetapan, dimuat, tukar, selaraskan, selepasTulisSolat, baru, ditambah, lihat };
 }

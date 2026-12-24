@@ -51,6 +51,7 @@ import app.marisolat.R
 import app.marisolat.ui.Kad
 import app.marisolat.ui.PautanKembali
 import app.marisolat.ui.TajukBahagian
+import app.marisolat.ui.tema.indeksSeksyen
 import app.marisolat.ui.TajukHalaman
 import app.marisolat.ui.bayangKad
 import app.marisolat.ui.ketikLuas
@@ -193,10 +194,10 @@ fun PeringatanSkrin(
                     )
                 }
             }
-            potongHalaman(senarai, semasa).forEachIndexed { i, p ->
+            potongHalaman(senarai, semasa).forEach { p ->
                 androidx.compose.runtime.key(p.id) {
                     KadPeringatan(
-                        p, kedudukan = i, bahasa = bahasa,
+                        p, bahasa = bahasa,
                         disimpan = p.id in simpanan,
                         onTogolSimpan = { skop.launch { stor.togolSimpan(p.id) } },
                     )
@@ -282,7 +283,7 @@ fun PeringatanHariIni(tarikh: LocalDate, bahasa: String, onLihatSemua: () -> Uni
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { TajukBahagian(Icons.Outlined.AutoAwesome, stringResource(R.string.peringatan_hari_ini), i = 0) }
+            Box(Modifier.weight(1f)) { TajukBahagian(Icons.Outlined.AutoAwesome, stringResource(R.string.peringatan_hari_ini), i = indeksSeksyen("/peringatan")) }
             Text(
                 stringResource(R.string.peringatan_lain), style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold, color = utama,
@@ -315,10 +316,10 @@ fun PeringatanHariIni(tarikh: LocalDate, bahasa: String, onLihatSemua: () -> Uni
             }
         }
         Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            pasanganHari(semasa, hariKe(tarikh), anjakan).forEachIndexed { i, p ->
+            pasanganHari(semasa, hariKe(tarikh), anjakan).forEach { p ->
                 androidx.compose.runtime.key(p.id) {
                     KadPeringatan(
-                        p, kedudukan = i + anjakan * 2, bahasa = bahasa,
+                        p, bahasa = bahasa,
                         disimpan = p.id in simpanan,
                         onTogolSimpan = { skop.launch { stor.togolSimpan(p.id) } },
                     )

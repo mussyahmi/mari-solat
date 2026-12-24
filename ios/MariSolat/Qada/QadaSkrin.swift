@@ -20,6 +20,9 @@ func ikonQada(_ s: SolatQada) -> String {
     }
 }
 
+/// Warna bahagian Qada (WARNA_SEKSYEN): tiga jubin statistik semuanya merah jambu.
+let wQada = indeksSeksyen("/qada-solat")
+
 /// Indeks palet waktu (WARNA_WAKTU), sama dengan grid waktu Hari ini.
 func indeksQada(_ s: SolatQada) -> Int { indeksWaktu(Waktu(rawValue: s.rawValue) ?? .subuh) }
 
@@ -140,6 +143,8 @@ struct QadaSkrin: View {
             guard let uid else { return }
             await qada.muat(uid: uid)
             if akaun.pengguna?.uid == uid { dimuatUntuk = uid }
+            // Qada automatik: sekali setiap kali tab muncul (suis hidup; jika tidak ia tidak berbuat apa-apa).
+            do { _ = try await QadaAutoIO.selaraskan(uid: uid) } catch { print("QadaSkrin: qada automatik gagal: \(error)") }
         }
         // Tab lain dipilih: berhenti mendengar (dipasang semula bila tab ini muncul).
         .onDisappear { qada.henti() }
@@ -170,6 +175,7 @@ struct QadaSkrin: View {
     @ViewBuilder private var kandungan: some View {
         let sibuk = qada.memuat || qada.menyimpan
         KepalaQada()
+        NotisQadaAutoBaris()
         KadBakiQada(rekod: qada.rekod, sibuk: sibuk,
                     bahasa: tema.tetapan.bahasa) { d in Task { await qada.ubahKadar(d) } }
         // Dikira semula setiap minit: selepas tengah malam kad "hari ini" dan Batal tidak lagi
@@ -184,6 +190,7 @@ struct QadaSkrin: View {
                 onMenaip: { qada.aturMenaip($0) }
             )
         }
+        KadSuisQadaAuto { tunjukTost(T.teks("qada_auto_gagal"), saat: 6) }
     }
 
     private func masuk() {
@@ -304,14 +311,14 @@ struct KadBakiQada: View {
             }
             if jumlah > 0 || anggaran != nil {
                 HStack(spacing: 0) {
-                    lajur(ikon: "calendar.badge.checkmark", i: 5, label: T.teks("qada_kadar_harian")) {
+                    lajur(ikon: "calendar.badge.checkmark", i: wQada, label: T.teks("qada_kadar_harian")) {
                         HStack(spacing: 2) {
-                            ButangBulatQada(simbol: "minus", label: T.teks("qada_kurang_kadar"), warna: Palet.w[5],
+                            ButangBulatQada(simbol: "minus", label: T.teks("qada_kurang_kadar"), warna: Palet.w[wQada],
                                             latar: tema.surfaceVariant, saiz: 26) { onKadar(-1) }
                                 .disabled(sibuk || rekod.kadarHarian <= 1)
-                            Text(verbatim: "\(rekod.kadarHarian)").angkaPaparan(20).foregroundStyle(Palet.w[5])
+                            Text(verbatim: "\(rekod.kadarHarian)").angkaPaparan(20).foregroundStyle(Palet.w[wQada])
                                 .frame(minWidth: 20)
-                            ButangBulatQada(simbol: "plus", label: T.teks("qada_tambah_kadar"), warna: Palet.w[5],
+                            ButangBulatQada(simbol: "plus", label: T.teks("qada_tambah_kadar"), warna: Palet.w[wQada],
                                             latar: tema.surfaceVariant, saiz: 26) { onKadar(1) }
                                 .disabled(sibuk)
                         }
@@ -319,9 +326,9 @@ struct KadBakiQada: View {
                     }
                     pemisah
                     let streak = rekod.streak
-                    lajur(ikon: "flame", i: 4, label: T.teks("qada_streak")) {
+                    lajur(ikon: "flame", i: wQada, label: T.teks("qada_streak")) {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(verbatim: "\(streak)").angkaPaparan(20).foregroundStyle(Palet.w[4])
+                            Text(verbatim: "\(streak)").angkaPaparan(20).foregroundStyle(Palet.w[wQada])
                             Text(T.teks(streak == 1 ? "qada_hari.one" : "qada_hari.other"))
                                 .font(Fon.jakarta(12)).foregroundStyle(lembut)
                         }
@@ -329,7 +336,7 @@ struct KadBakiQada: View {
                     }
                     .accessibilityElement(children: .combine)
                     pemisah
-                    lajur(ikon: "calendar", i: 0, label: T.teks("qada_anggaran_selesai")) {
+                    lajur(ikon: "calendar", i: wQada, label: T.teks("qada_anggaran_selesai")) {
                         if let a = anggaran {
                             VStack(spacing: 4) {
                                 HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -431,6 +438,17 @@ struct RangkaQada: View {
             }
             // Jarak 16 + 16 = 32pt di bawah kad baki, sama seperti RekodQadaTab.
             .padding(.top, 16)
+            // Kad suis qada automatik (dimasukkan dalam rangka, seperti web).
+            Kad(padding: 16) {
+                HStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Capsule().fill(batang).frame(width: 200, height: 16)
+                        Capsule().fill(batang).frame(maxWidth: .infinity).frame(height: 14)
+                        Capsule().fill(batang).frame(width: 120, height: 14)
+                    }
+                    Capsule().fill(batang).frame(width: 51, height: 31)
+                }
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T.teks("qada_memuat"))

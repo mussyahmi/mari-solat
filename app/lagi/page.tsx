@@ -15,7 +15,7 @@ const en: typeof ms = {
 const TEKS = { ms, en };
 
 /** Halaman yang sudah menjadi tab di bar bawah: tidak diulang di sini (seperti aplikasi). */
-const TAB = new Set(['/', '/amalan', '/qada-solat', '/arah-kiblat']);
+const TAB = new Set(['/', '/jejak-ibadah', '/qada-solat', '/arah-kiblat']);
 
 /**
  * Tab Lagi pada telefon: kumpulan lib/nav.ts tanpa halaman yang sudah ada di bar tab, kemudian

@@ -15,7 +15,13 @@ import kotlinx.coroutines.launch
  * Rekod uzur pengguna semasa, dikongsi Jejak Ibadah dan Hari ini. Dikosongkan serta-merta apabila
  * log keluar atau bertukar akaun, supaya tiada keadaan kelabu untuk pelawat yang belum log masuk.
  */
-class StorUzur(private val akaun: Akaun, skop: CoroutineScope, private val repo: RepoUzur = RepoUzur()) {
+class StorUzur(
+    private val akaun: Akaun,
+    skop: CoroutineScope,
+    private val repo: RepoUzur = RepoUzur(),
+    /** Selepas simpan, tamat awal dan padam yang berjaya (qada automatik: hari haid / nifas tidak dikira). Kegagalannya tidak menggagalkan tulisan. */
+    private val selaras: suspend () -> Unit = {},
+) {
     private val _senarai = MutableStateFlow<List<Uzur>>(emptyList())
     val senarai: StateFlow<List<Uzur>> = _senarai.asStateFlow()
 
@@ -56,12 +62,13 @@ class StorUzur(private val akaun: Akaun, skop: CoroutineScope, private val repo:
         }
     }
 
-    /** Jalankan tulisan; true jika berjaya. Panggilan semasa [sibuk] diabaikan. */
-    private suspend fun jalan(kerja: suspend (String) -> Unit): Boolean {
+    /** Jalankan tulisan; true jika berjaya. Panggilan semasa [sibuk] diabaikan. [selaraskan]: lepas berjaya, selaraskan qada automatik. */
+    private suspend fun jalan(selaraskan: Boolean = false, kerja: suspend (String) -> Unit): Boolean {
         val uid = akaun.pengguna.value?.uid ?: return false
         if (!_sibuk.compareAndSet(false, true)) return false
         return try {
             kerja(uid)
+            if (selaraskan) selaras()
             true
         } catch (e: CancellationException) {
             throw e
@@ -75,12 +82,12 @@ class StorUzur(private val akaun: Akaun, skop: CoroutineScope, private val repo:
 
     suspend fun simpan(id: String?, jenis: String, mula: String, tamat: String): Boolean {
         val s = _senarai.value
-        return jalan { repo.simpan(it, id, jenis, mula, tamat, s) }
+        return jalan(true) { repo.simpan(it, id, jenis, mula, tamat, s) }
     }
 
     suspend fun tamatkan(u: Uzur, hariIni: String): Boolean {
         val s = _senarai.value
-        return jalan { repo.tamatkan(it, u, hariIni, s) }
+        return jalan(true) { repo.tamatkan(it, u, hariIni, s) }
     }
 
     /** Sembunyi / papar butang Haid / Nifas; true jika berjaya. Nilai tempatan dikemas kini serta-merta. */
@@ -100,7 +107,7 @@ class StorUzur(private val akaun: Akaun, skop: CoroutineScope, private val repo:
         }
     }
 
-    suspend fun padam(id: String): Boolean = jalan { repo.padam(it, id) }
+    suspend fun padam(id: String): Boolean = jalan(true) { repo.padam(it, id) }
 
     private companion object { const val TAG = "StorUzur" }
 }

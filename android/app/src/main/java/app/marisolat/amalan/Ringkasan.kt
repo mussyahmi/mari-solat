@@ -16,7 +16,7 @@ private val BULAN = mapOf(
     "en" to listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"),
 )
 
-private val BULAN_PENDEK = mapOf(
+internal val BULAN_PENDEK = mapOf(
     "ms" to listOf("Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogs", "Sep", "Okt", "Nov", "Dis"),
     "en" to listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
 )

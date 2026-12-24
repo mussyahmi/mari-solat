@@ -7,7 +7,7 @@ import QiblaCard from '@/components/QiblaCard';
 import PageShell from '@/components/PageShell';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { namaArah } from '@/lib/kiblat';
-import { palet } from '@/lib/aksen';
+import { paletSeksyen } from '@/lib/aksen';
 import { cn } from '@/lib/utils';
 import CariMasjid from '@/components/CariMasjid';
 
@@ -77,11 +77,11 @@ const en: typeof ms = {
 };
 const TEKS = { ms, en };
 
-// Ikon dan warna bagi setiap petua, mengikut susunan dalam `petua`.
-const CIP_PETUA: { ikon: LucideIcon; w: number }[] = [
-  { ikon: Magnet, w: 3 },
-  { ikon: Lapan, w: 0 },
-  { ikon: Smartphone, w: 1 },
+// Ikon bagi setiap petua, mengikut susunan dalam `petua`. Warnanya warna bahagian Kiblat.
+const CIP_PETUA: { ikon: LucideIcon }[] = [
+  { ikon: Magnet },
+  { ikon: Lapan },
+  { ikon: Smartphone },
 ];
 
 function getQiblaBearing(lat: number, lng: number) {
@@ -267,17 +267,17 @@ export default function ArahKiblatPage() {
           <dl className="grid grid-cols-3 gap-2.5 sm:gap-3">
             {(
               [
-                [t.arahAnda, normalizedHeading !== null ? `${Math.round(normalizedHeading)}°` : '-', 5, true],
-                [t.bezaSudut, alignmentError !== null ? `${Math.round(alignmentError)}°` : '-', 4, true],
-                [t.kompas, heading !== null ? t.aktif : motionGranted ? t.tiadaSensor : t.belumAktif, 1, false],
+                [t.arahAnda, normalizedHeading !== null ? `${Math.round(normalizedHeading)}°` : '-', true],
+                [t.bezaSudut, alignmentError !== null ? `${Math.round(alignmentError)}°` : '-', true],
+                [t.kompas, heading !== null ? t.aktif : motionGranted ? t.tiadaSensor : t.belumAktif, false],
               ] as const
-            ).map(([label, nilai, w, angka]) => (
-              <div key={label} className={cn('rounded-3xl p-4 sm:p-5', palet(w).lembut)}>
+            ).map(([label, nilai, angka]) => (
+              <div key={label} className={cn('rounded-3xl p-4 sm:p-5', paletSeksyen('/arah-kiblat').lembut)}>
                 <dd
                   className={cn(
                     angka ? 'angka-paparan text-2xl sm:text-3xl' : 'text-base font-semibold sm:text-lg',
                     'leading-tight',
-                    isAligned && angka ? 'text-primary' : palet(w).teks
+                    isAligned && angka ? 'text-primary' : paletSeksyen('/arah-kiblat').teks
                   )}
                 >
                   {nilai}
@@ -295,7 +295,7 @@ export default function ArahKiblatPage() {
           </div>
 
           <section className="kad max-w-3xl p-5 sm:p-6">
-            <span className="flex size-10 items-center justify-center rounded-2xl bg-w6-lembut text-w6">
+            <span className="flex size-10 items-center justify-center rounded-2xl bg-w3-lembut text-w3">
               <Globe2 className="size-5" strokeWidth={2} />
             </span>
             <h2 className="paparan mt-4 text-2xl">{t.caraDikira}</h2>
@@ -313,10 +313,10 @@ export default function ArahKiblatPage() {
             {/* Setiap petua mendapat cip ikon dan warnanya sendiri. */}
             <ul className="mt-3 divide-y divide-border/50">
               {t.petua.map((p, i) => {
-                const { ikon: Ikon, w } = CIP_PETUA[i % CIP_PETUA.length];
+                const { ikon: Ikon } = CIP_PETUA[i % CIP_PETUA.length];
                 return (
                   <li key={p} className="flex gap-4 py-4 last:pb-0">
-                    <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-2xl', palet(w).lembut, palet(w).teks)}>
+                    <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-2xl', paletSeksyen('/arah-kiblat').lembut, paletSeksyen('/arah-kiblat').teks)}>
                       <Ikon className="size-5" strokeWidth={2} />
                     </span>
                     <span className="min-w-0 self-center leading-relaxed text-muted-foreground">{p}</span>

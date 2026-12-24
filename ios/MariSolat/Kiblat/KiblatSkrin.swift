@@ -192,7 +192,7 @@ private struct KandunganKiblat: View {
         // Kad utama: bearing sebagai fakta halaman, kompas sebagai alat (seperti web).
         Kad(latar: hadap ? tema.primaryContainer : nil, jarak: 12) {
             HStack(spacing: 12) {
-                CipIkon("safari", i: 2, saiz: 44)
+                CipIkon("safari", i: wKiblat, saiz: 44)
                 Text(T.teks("kiblat_kiblat")).paparan(24)
                 if hadap {
                     Text(T.teks("kiblat_menghadap"))
@@ -204,7 +204,7 @@ private struct KandunganKiblat: View {
             }
             Text(T.teks("kiblat_darjah", darjah))
                 .angkaPaparan(88)
-                .foregroundStyle(hadap ? tema.primary : Palet.w[2])
+                .foregroundStyle(hadap ? tema.primary : Palet.w[wKiblat])
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             // Di atas primaryContainer (menghadap), teks memakai onPrimaryContainer, bukan kelabu.
@@ -227,9 +227,9 @@ private struct KandunganKiblat: View {
             let arahAnda = heading.map { "\(Int($0.rounded()) % 360)°" } ?? "-"
             let bezaSudut = ada ? "\(Int(abs(beza).rounded()))°" : "-"
             let status = !kompas.tersedia ? "kiblat_tiada_sensor" : (ada ? "kiblat_aktif" : "kiblat_belum_aktif")
-            Jubin(nilai: arahAnda, label: T.teks("kiblat_arah_anda"), i: 5, angka: true, hadap: hadap)
-            Jubin(nilai: bezaSudut, label: T.teks("kiblat_beza_sudut"), i: 4, angka: true, hadap: hadap)
-            Jubin(nilai: T.teks(status), label: T.teks("kiblat_kompas"), i: 1, angka: false, hadap: false)
+            Jubin(nilai: arahAnda, label: T.teks("kiblat_arah_anda"), i: wKiblat, angka: true, hadap: hadap)
+            Jubin(nilai: bezaSudut, label: T.teks("kiblat_beza_sudut"), i: wKiblat, angka: true, hadap: hadap)
+            Jubin(nilai: T.teks(status), label: T.teks("kiblat_kompas"), i: wKiblat, angka: false, hadap: false)
         }
         .fixedSize(horizontal: false, vertical: true) // tiga jubin sama tinggi
 
@@ -243,7 +243,7 @@ private struct KandunganKiblat: View {
         }
 
         Kad {
-            CipIkon("globe", i: 5)
+            CipIkon("globe", i: wKiblat)
             Text(T.teks("kiblat_cara_dikira")).paparan(24).padding(.top, 16)
             Text(T.teks("kiblat_penerangan")).font(Fon.badan).lineSpacing(6)
                 .foregroundStyle(tema.onSurfaceVariant).padding(.top, 8)
@@ -253,7 +253,7 @@ private struct KandunganKiblat: View {
             Text(T.teks("kiblat_nombor_tajuk")).paparan(18)
             Text(T.teks("kiblat_nombor_teks", darjah)).font(Fon.badan).lineSpacing(6)
                 .foregroundStyle(tema.onSurfaceVariant).padding(.top, 8)
-            let cip: [(String, Int)] = [("powerplug", 3), ("infinity", 0), ("iphone", 1)]
+            let cip: [(String, Int)] = [("powerplug", wKiblat), ("infinity", wKiblat), ("iphone", wKiblat)]
             VStack(spacing: 0) {
                 ForEach(0..<3, id: \.self) { i in
                     if i > 0 { Rectangle().fill(tema.warnaPembahagi).frame(height: 1) }
@@ -287,6 +287,9 @@ private struct KandunganKiblat: View {
             .multilineTextAlignment(.center).frame(maxWidth: .infinity)
     }
 }
+
+/// Warna bahagian Arah Kiblat (WARNA_SEKSYEN): hijau.
+private let wKiblat = indeksSeksyen("/arah-kiblat")
 
 private struct Jubin: View {
     @Environment(Tema.self) private var tema

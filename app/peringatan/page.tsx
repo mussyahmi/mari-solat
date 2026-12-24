@@ -93,7 +93,7 @@ export default function PeringatanPage() {
         {tapis === 'disimpan' && senarai.length === 0 && (
           <p className="kad p-5 text-sm text-muted-foreground">{t.tiadaSimpan}</p>
         )}
-        {senarai.slice((semasa - 1) * SEHALAMAN, semasa * SEHALAMAN).map((p, i) => <KadPeringatan key={p.id} p={p} kedudukan={i} />)}
+        {senarai.slice((semasa - 1) * SEHALAMAN, semasa * SEHALAMAN).map(p => <KadPeringatan key={p.id} p={p} />)}
       </div>
 
       {jumlahHalaman > 1 && (

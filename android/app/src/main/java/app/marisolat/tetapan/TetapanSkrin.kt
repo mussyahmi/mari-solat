@@ -263,7 +263,7 @@ fun TetapanSkrin(t: Tetapan, onKembali: () -> Unit, onZonBaru: (String) -> Unit,
 
         // Azan: khusus aplikasi (azan web dimatikan), gaya kad yang sama.
         Kad(Modifier.fillMaxWidth(), jarak = 12.dp) {
-            KepalaKad(Icons.Outlined.NotificationsActive, 1, stringResource(R.string.tetapan_azan))
+            KepalaKad(Icons.Outlined.NotificationsActive, 0, stringResource(R.string.tetapan_azan))
             Spacer(Modifier.height(4.dp))
             BarisSuis(stringResource(R.string.tetapan_azan_utama), t.azanAktif, warna = null) { hidup ->
                 vm.setAzan(hidup)

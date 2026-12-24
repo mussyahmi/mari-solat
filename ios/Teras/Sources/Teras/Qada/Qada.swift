@@ -217,16 +217,20 @@ public func qadaSatu(_ r: RekodQada, solat: SolatQada, delta: Int, hariIni: Stri
     return input
 }
 
-/// `undoToday` web: pulihkan baki sebelum log, streak -1, kosongkan tarikh log.
+/// `undoToday` web: batal log hari ini.
 /// Batal hanya untuk log hari ini ([hariIni] diambil ketika ketikan). Selepas tengah malam log
 /// semalam tidak boleh dibatalkan.
 public func bolehBatal(_ r: RekodQada, hariIni: String) -> Bool {
     !r.logTerakhir.isEmpty && r.logTerakhir == hariIni
 }
 
+/// Pulihkan kiraan (ikut log hari ini sendiri) beserta log hari ini, streak -1, kosongkan tarikh log.
 public func batalLog(_ r: RekodQada) -> RekodQada {
     var h = r
-    h.kira = r.sebelumLog ?? r.kira
+    // Mengikut log hari ini sendiri (bukan gambar sebelum log), supaya qada automatik yang masuk kemudian tidak terpadam.
+    if r.sebelumLog != nil {
+        for s in SolatQada.allCases { h.kira[s] = max(0, r.kira[s] + r.logHariIni[s]) }
+    }
     h.streak = max(0, r.streak - 1)
     h.logTerakhir = ""
     h.sebelumLog = nil

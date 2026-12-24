@@ -358,6 +358,9 @@
     <string name="qada_tambah">Increase %1$s</string>
     <string name="qada_taip">Type %1$s balance</string>
     <string name="qada_batal_log">Undo log</string>
+    <string name="qada_auto_tajuk">Add unticked prayers to qada automatically</string>
+    <string name="qada_auto_huraian">Starts today. Haid / nifas days are not counted. Tick it in the Ibadah Tracker to take it out again.</string>
+    <string name="qada_auto_gagal">The setting wasn\'t saved. Check your connection and try again.</string>
     <string name="qada_dikemas_kini_pada">Updated</string>
     <string-array name="nama_bulan_pendek">
         <item>Jan</item><item>Feb</item><item>Mar</item><item>Apr</item><item>May</item><item>Jun</item>

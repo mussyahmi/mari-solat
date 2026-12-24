@@ -30,10 +30,10 @@ struct PrivasiSkrin: View {
                     .font(Fon.jakarta(14)).foregroundStyle(tema.onSurfaceVariant)
                 Text(t.pengenalan).font(Fon.badan).lineSpacing(6).foregroundStyle(tema.onSurface)
                 ForEach(Array(t.bahagian.enumerated()), id: \.offset) { i, b in
-                    let w = i % 6
+                    let w = 0
                     Kad(padding: 20, jarak: 12) {
                         HStack(spacing: 12) {
-                            CipIkon(IKON_PRIVASI[w], i: w)
+                            CipIkon(IKON_PRIVASI[i % IKON_PRIVASI.count], i: w)
                             Text(b.tajuk).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface)
                                 .accessibilityAddTraits(.isHeader)
                         }

@@ -21,7 +21,11 @@
           "Pin dibuang daripada Amalan saya",
           "Qada Solat dibuang daripada menu akaun",
           "Kiraan qada tidak lagi hilang jika disimpan serentak dari dua peranti",
-          "Amalan saya: Membaca Al-Quran kini kekal di bawah amalan lalai yang lain, tanpa anak panah susun"
+          "Amalan saya: Membaca Al-Quran kini kekal di bawah amalan lalai yang lain, tanpa anak panah susun",
+          "Setiap bahagian kini dengan warnanya sendiri yang tetap, sama di menu, ikon dan kad",
+          "Butang di bar atas kini dijarakkan sama rata",
+          "Jejak Ibadah: baris lima waktu solat lebih kemas, hanya waktu semasa bergaris warna",
+          "Jejak Ibadah kini di alamat /jejak-ibadah; pautan lama masih berfungsi"
         ],
         "en": [
           "The first tab is now Home, with a house icon",
@@ -30,7 +34,11 @@
           "The pin is removed from My practices",
           "Qada Prayers is removed from the account menu",
           "Qada counts are no longer lost when saved from two devices at once",
-          "My practices: Reading the Quran now stays under the other default practices, with no reorder arrows"
+          "My practices: Reading the Quran now stays under the other default practices, with no reorder arrows",
+          "Each section now has its own fixed colour, the same in the menu, icons and cards",
+          "The top bar buttons are now evenly spaced",
+          "Ibadah Tracker: tidier rows for the five daily prayers, with only the current prayer outlined in colour",
+          "The Ibadah Tracker is now at /jejak-ibadah; old links still work"
         ]
       }
     },

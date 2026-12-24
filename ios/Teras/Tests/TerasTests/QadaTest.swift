@@ -146,6 +146,12 @@ final class QadaTest: XCTestCase {
         u = batalLog(r); XCTAssertEqual(u.logTerakhir, "")
     }
 
+    func testBatalLogMengikutLogHariIni() {
+        // Qada automatik menambah 3 selepas log: batal memulihkan kira + log hari ini, bukan gambar lama.
+        let r = rekod(kira: k(11), streak: 4, logTerakhir: "2026-12-09", logHariIni: k(2), sebelumLog: k(10))
+        XCTAssertEqual(batalLog(r).kira, k(13))
+    }
+
     func testUbahKiraKadar() {
         let r = ubahKira(rekod(kira: k(2)), solat: .subuh, nilai: -3, kini: kini)
         XCTAssertEqual(r.kira.subuh, 0)

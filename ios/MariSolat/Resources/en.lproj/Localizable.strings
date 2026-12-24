@@ -314,6 +314,9 @@
 "qada_tambah" = "Increase %@";
 "qada_taip" = "Type %@ balance";
 "qada_batal_log" = "Undo log";
+"qada_auto_tajuk" = "Add unticked prayers to qada automatically";
+"qada_auto_huraian" = "Starts today. Haid / nifas days are not counted. Tick it in the Ibadah Tracker to take it out again.";
+"qada_auto_gagal" = "The setting wasn't saved. Check your connection and try again.";
 "qada_dikemas_kini_pada" = "Updated";
 "nama_bulan_pendek.0" = "Jan";
 "nama_bulan_pendek.1" = "Feb";

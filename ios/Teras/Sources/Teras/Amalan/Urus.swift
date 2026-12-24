@@ -52,7 +52,9 @@ public func sahDraf(_ d: DrafAmalan) -> Bool {
 public func amalanDariDraf(_ d: DrafAmalan, id: String, susunan: Int, unitGanti: String, asal: Amalan? = nil) -> Amalan {
     var a = Amalan(id: id, nama: d.nama.trimmingCharacters(in: .whitespacesAndNewlines), jenis: d.jenis,
                    mula: d.mula, susunan: susunan)
-    a.warna = d.warna
+    // Warna disimpan sekarang (warna dipilih, atau warna semasa amalan lama, atau susunan) supaya
+    // menyusun semula tidak menukar warnanya (seperti web).
+    a.warna = d.warna ?? (asal.map { (((($0.warna ?? $0.susunan) % 6) + 6) % 6) } ?? susunan)
     switch d.jenis {
     case "sasaran":
         a.sasaran = d.sasaran
@@ -113,6 +115,16 @@ public func bolehNaik(_ i: Int) -> Bool { i > 2 }
 public func bolehTurun(_ i: Int, jumlah: Int) -> Bool { i < jumlah - 1 }
 /// Hanya amalan bukan lalai boleh dipadam.
 public func bolehPadam(_ a: Amalan) -> Bool { !adalahLalai(a) }
+
+/// Amalan lama tanpa `warna` dalam pasangan yang ditukar: id ke warna semasa (`warna ?? susunan`),
+/// ditulis bersama `susunan` baharu supaya menyusun tidak menukar warnanya.
+public func warnaDikekalkan(_ tersusun: [Amalan], _ i: Int, _ arah: Int) -> [String: Int] {
+    let j = i + arah
+    guard tersusun.indices.contains(i), tersusun.indices.contains(j) else { return [:] }
+    var hasil: [String: Int] = [:]
+    for a in [tersusun[i], tersusun[j]] where a.warna == nil { hasil[a.id] = ((a.susunan % 6) + 6) % 6 }
+    return hasil
+}
 
 /// Tukar `susunan` amalan ke-`i` dengan jirannya dalam senarai tersusun (`susunAmalan`).
 /// Hasil: id ke `susunan` baharu. Jika kedua-duanya berkongsi nombor, jiran digerakkan

@@ -1,8 +1,8 @@
 import SwiftUI
 import Teras
 
-/// Warna cip nombor setiap langkah kiraan (WARNA_LANGKAH web), bergilir supaya bersebelahan berbeza.
-private let WARNA_LANGKAH = [5, 0, 1, 3]
+/// Warna bahagian Satu Pertiga Malam (WARNA_SEKSYEN): biru, bukan ungu, bukan warna mengikut langkah.
+private let wSP = indeksSeksyen("/satu-pertiga-malam")
 
 private enum Keadaan { case sebelum, berlangsung, tamat }
 
@@ -51,17 +51,16 @@ private struct KadMalam: View {
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(tema.onPrimary)
                         .frame(width: 44, height: 44)
-                        .background(Palet.w[0], in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(Palet.w[wSP], in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .accessibilityHidden(true)
                     Text(T.teks(tajuk)).paparan(24).accessibilityAddTraits(.isHeader)
                 }
                 Text("\(formatJamRingkas(m.dari)) – \(formatJamRingkas(m.subuh)) AM")
-                    .font(Fon.jakarta(14, 600)).monospacedDigit().foregroundStyle(Palet.w[0])
+                    .font(Fon.jakarta(14, 600)).monospacedDigit().foregroundStyle(Palet.w[wSP])
                     .padding(.horizontal, 12).padding(.vertical, 4)
                     .background(tema.surfaceContainer.opacity(0.8), in: Capsule())
             }
-            KiraTurun(saat: baki, warna: keadaan == .tamat ? Palet.w[5].opacity(0.4)
-                                          : keadaan == .berlangsung ? Palet.w[0] : Palet.w[5])
+            KiraTurun(saat: baki, warna: keadaan == .tamat ? Palet.w[wSP].opacity(0.4) : Palet.w[wSP])
             Text(T.teks(ayat)).font(Fon.badan).lineSpacing(6).foregroundStyle(tema.onSurface.opacity(0.7))
             Jalur(m: m, kini: kini, keadaan: keadaan).padding(.top, 8)
         }
@@ -111,7 +110,7 @@ private struct Jalur: View {
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Capsule().fill(tema.surfaceContainer.opacity(0.8)).frame(height: 12)
-                    Capsule().fill(Palet.w[0]).frame(height: 12)
+                    Capsule().fill(Palet.w[wSP]).frame(height: 12)
                         .padding(.leading, g.size.width * kadarMula)
                     if keadaan != .tamat {
                         Circle().fill(tema.surfaceContainer)
@@ -128,7 +127,7 @@ private struct Jalur: View {
                 Text(T.teks("waktu_maghrib"))
                 Spacer(minLength: 0)
                 Text(T.teks("sp_terakhir_bermula", formatJamRingkas(m.dari))).fontWeight(.semibold)
-                    .foregroundStyle(Palet.w[0]).multilineTextAlignment(.center)
+                    .foregroundStyle(Palet.w[wSP]).multilineTextAlignment(.center)
                 Spacer(minLength: 0)
                 Text(T.teks("waktu_subuh"))
             }
@@ -153,8 +152,8 @@ private struct Butiran: View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
             jubin(T.teks("waktu_maghrib"), maghrib, warnaWaktu(.maghrib), warnaWaktuLembut(.maghrib))
             jubin(T.teks("waktu_subuh"), subuh, warnaWaktu(.subuh), warnaWaktuLembut(.subuh))
-            jubin(T.teks("sp_tempoh_malam"), T.teks("sp_tempoh", mJ, mM), Palet.w[5], Palet.lembut[5])
-            jubin(T.teks("sp_satu_pertiga"), T.teks("sp_tempoh", pJ, pM), Palet.w[1], Palet.lembut[1])
+            jubin(T.teks("sp_tempoh_malam"), T.teks("sp_tempoh", mJ, mM), Palet.w[wSP], Palet.lembut[wSP])
+            jubin(T.teks("sp_satu_pertiga"), T.teks("sp_tempoh", pJ, pM), Palet.w[wSP], Palet.lembut[wSP])
         }
 
         Kad(padding: 20) {
@@ -173,7 +172,7 @@ private struct Butiran: View {
             VStack(spacing: 0) {
                 ForEach(Array(langkah.enumerated()), id: \.offset) { i, l in
                     if i > 0 { Rectangle().fill(tema.warnaPembahagi).frame(height: 1) }
-                    let w = WARNA_LANGKAH[i % WARNA_LANGKAH.count]
+                    let w = wSP
                     HStack(alignment: .top, spacing: 16) {
                         Text(verbatim: "\(i + 1)").angkaPaparan(18).foregroundStyle(Palet.w[w])
                             .frame(width: 40, height: 40)
@@ -195,7 +194,7 @@ private struct Butiran: View {
         kadInfo(ikon: "clock", i: 5, tajuk: T.teks("sp_bukan_tengah_malam")) {
             teksSorot(T.teks("sp_tengah_malam", formatJamRingkas(tengah)), [(formatJamRingkas(tengah), Palet.w[5])], tebal: .semibold, terakhir: true)
         }
-        kadInfo(ikon: "sparkles", i: 0, tajuk: T.teks("sp_kenapa_disebut")) {
+        kadInfo(ikon: "sparkles", i: wSP, tajuk: T.teks("sp_kenapa_disebut")) {
             Text(T.teks("sp_sebab"))
         }
 

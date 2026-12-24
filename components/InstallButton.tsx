@@ -143,7 +143,7 @@ export default function InstallButton({ baris }: { baris?: boolean } = {}) {
             {langkahIos.map((langkah, i) => (
               <li key={i} className="flex items-start gap-3 rounded-2xl bg-muted/60 p-3 text-left">
                 {/* Setiap langkah diberi warna palet sendiri. */}
-                <span className={cn('angka-paparan flex size-8 shrink-0 items-center justify-center rounded-xl text-base', palet(i).lembut, palet(i).teks)}>{i + 1}</span>
+                <span className={cn('angka-paparan flex size-8 shrink-0 items-center justify-center rounded-xl text-base', palet(0).lembut, palet(0).teks)}>{i + 1}</span>
                 <span className="leading-relaxed text-muted-foreground">{langkah}</span>
               </li>
             ))}

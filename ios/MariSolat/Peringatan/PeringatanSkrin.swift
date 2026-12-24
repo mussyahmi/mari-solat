@@ -48,8 +48,8 @@ struct PeringatanSkrin: View {
                                     .foregroundStyle(tema.onSurfaceVariant)
                             }
                         }
-                        ForEach(Array(h.item.enumerated()), id: \.element.id) { i, p in
-                            KadPeringatan(p: p, kedudukan: i)
+                        ForEach(h.item, id: \.id) { p in
+                            KadPeringatan(p: p)
                         }
                     }
                     .padding(.top, 8)
@@ -179,8 +179,8 @@ struct PeringatanHariIni: View {
 
             VStack(spacing: 16) {
                 let pasangan = pasanganHari(topik, anjakan: anjakan, kini: tarikhTengahHari)
-                ForEach(Array(pasangan.enumerated()), id: \.element.id) { i, p in
-                    KadPeringatan(p: p, kedudukan: i + anjakan * 2)
+                ForEach(pasangan, id: \.id) { p in
+                    KadPeringatan(p: p)
                 }
             }
             .padding(.top, 16)

@@ -60,6 +60,7 @@ import app.marisolat.hariini.formatJam
 import app.marisolat.ui.Kad
 import app.marisolat.ui.tema.LocalPalet
 import app.marisolat.ui.tema.angkaPaparan
+import app.marisolat.ui.tema.indeksSeksyen
 import app.marisolat.ui.tema.indeksWaktu
 import app.marisolat.ui.tema.paparan
 import app.marisolat.ui.warnaPembahagi
@@ -210,10 +211,10 @@ private fun Jubin(semasa: JulatSolat, kategori: Kategori, julat: Julat) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Satu(R.string.kat_waktu, namaWaktu(semasa.waktu), indeksWaktu(semasa.waktu), true, Modifier.weight(1f).fillMaxHeight())
-            Satu(R.string.kat_bermula, formatJam(semasa.dari), 4, false, Modifier.weight(1f).fillMaxHeight())
+            Satu(R.string.kat_bermula, formatJam(semasa.dari), indeksSeksyen("/kategori-solat"), false, Modifier.weight(1f).fillMaxHeight())
         }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Satu(R.string.kat_berakhir, formatJam(semasa.ke), 0, false, Modifier.weight(1f).fillMaxHeight())
+            Satu(R.string.kat_berakhir, formatJam(semasa.ke), indeksSeksyen("/kategori-solat"), false, Modifier.weight(1f).fillMaxHeight())
             Satu(R.string.kat_kategori_ini, julatTeks(julat), warnaKategori(kategori), false, Modifier.weight(1f).fillMaxHeight())
         }
     }

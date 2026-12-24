@@ -128,20 +128,21 @@ internal fun Pencapaian(
         // Tinggi sama untuk semua kad, seperti grid web (item diregang).
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             val stat = buildList {
-                add(Triple(0, stringResource(R.string.jejak_stat_hari_lengkap), buildAnnotatedString {
+                add(Pair(stringResource(R.string.jejak_stat_hari_lengkap), buildAnnotatedString {
                     append("${kiraSemua.siap}")
                     // "/ perlu" pada 50% legap, seperti `opacity-50` web.
-                    withStyle(SpanStyle(color = p.w[0].copy(alpha = 0.5f))) { append(" / ${kiraSemua.perlu}") }
+                    withStyle(SpanStyle(color = skema.primary.copy(alpha = 0.5f))) { append(" / ${kiraSemua.perlu}") }
                 }))
-                add(Triple(1, stringResource(R.string.jejak_stat_kadar), AnnotatedString("$kadar%")))
+                add(Pair(stringResource(R.string.jejak_stat_kadar), AnnotatedString("$kadar%")))
                 if (sasaran != null && baki != null) {
-                    add(Triple(4, stringResource(R.string.jejak_stat_baki, unitPapar(sasaran.unit, bahasa, baki)), AnnotatedString("$baki")))
+                    add(Pair(stringResource(R.string.jejak_stat_baki, unitPapar(sasaran.unit, bahasa, baki)), AnnotatedString("$baki")))
                 }
             }
-            stat.forEach { (w, label, nilaiTeks) ->
-                Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(24.dp)).background(p.lembut[w]).padding(16.dp)) {
-                    Text(nilaiTeks, style = angkaPaparan(30.sp), color = p.w[w])
-                    Text(label, Modifier.padding(top = 8.dp), fontSize = 12.sp, lineHeight = 16.sp, color = p.w[w])
+            // Warna tema (PALET_UTAMA web), bukan pelangi.
+            stat.forEach { (label, nilaiTeks) ->
+                Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(24.dp)).background(skema.primaryContainer).padding(16.dp)) {
+                    Text(nilaiTeks, style = angkaPaparan(30.sp), color = skema.primary)
+                    Text(label, Modifier.padding(top = 8.dp), fontSize = 12.sp, lineHeight = 16.sp, color = skema.primary)
                 }
             }
         }

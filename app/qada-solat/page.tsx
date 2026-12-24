@@ -694,33 +694,33 @@ export default function QadaSolatPage() {
               <div className="mt-4 grid grid-cols-3 divide-x divide-accent-foreground/15 rounded-2xl bg-card/60 py-3 text-center">
                 <div className="px-2">
                   <dt className="flex items-center justify-center gap-1 text-[11px] text-accent-foreground/80 sm:text-xs">
-                    <CalendarCheck className="size-3 text-w6" />{t.kadarHarian}
+                    <CalendarCheck className="size-3 text-w4" />{t.kadarHarian}
                   </dt>
                   <dd className="mt-1.5 flex items-center justify-center gap-1.5">
-                    <button onClick={() => updateRate(-1)} disabled={saving || memuat || dailyRate <= 1} aria-label={t.kurangKadar} className={cn(btnBulat, 'size-6 text-sm bg-muted text-w6')}>−</button>
-                    <span className="angka-paparan min-w-5 text-xl leading-none text-w6">{dailyRate}</span>
-                    <button onClick={() => updateRate(1)} disabled={saving || memuat} aria-label={t.tambahKadar} className={cn(btnBulat, 'size-6 text-sm bg-muted text-w6')}>+</button>
+                    <button onClick={() => updateRate(-1)} disabled={saving || memuat || dailyRate <= 1} aria-label={t.kurangKadar} className={cn(btnBulat, 'size-6 text-sm bg-muted text-w4')}>−</button>
+                    <span className="angka-paparan min-w-5 text-xl leading-none text-w4">{dailyRate}</span>
+                    <button onClick={() => updateRate(1)} disabled={saving || memuat} aria-label={t.tambahKadar} className={cn(btnBulat, 'size-6 text-sm bg-muted text-w4')}>+</button>
                   </dd>
                 </div>
                 <div className="px-2">
                   <dt className="flex items-center justify-center gap-1 text-[11px] text-accent-foreground/80 sm:text-xs">
-                    <Flame className="size-3 text-w5" />{t.streak}
+                    <Flame className="size-3 text-w4" />{t.streak}
                   </dt>
                   <dd className="mt-1.5 flex items-baseline justify-center gap-1">
-                    <span className="angka-paparan text-xl leading-none text-w5">{streak}</span>
+                    <span className="angka-paparan text-xl leading-none text-w4">{streak}</span>
                     <span className="text-xs text-accent-foreground/80">{t.hari(streak)}</span>
                   </dd>
                 </div>
                 <div className="px-2">
                   <dt className="flex items-center justify-center gap-1 text-[11px] text-accent-foreground/80 sm:text-xs">
-                    <CalendarDays className="size-3 text-w1" />{t.anggaranSelesai}
+                    <CalendarDays className="size-3 text-w4" />{t.anggaranSelesai}
                   </dt>
                   <dd className="mt-1.5">
                     {estimation ? (
                       <>
                         <span className="sr-only">{estimation.label}, {estimation.date}</span>
                         <span aria-hidden className="flex items-baseline justify-center gap-1">
-                          <span className="angka-paparan text-xl leading-none text-w1">{estimation.nilai}</span>
+                          <span className="angka-paparan text-xl leading-none text-w4">{estimation.nilai}</span>
                           <span className="text-xs text-accent-foreground/80">{estimation.unit}</span>
                         </span>
                         <span aria-hidden className="mt-1 block whitespace-nowrap text-[11px] text-accent-foreground/80">{estimation.date}</span>

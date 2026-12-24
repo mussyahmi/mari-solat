@@ -87,6 +87,7 @@ import app.marisolat.ui.ruangBawah
 import app.marisolat.ui.tema.Amiri
 import app.marisolat.ui.tema.LocalGelap
 import app.marisolat.ui.tema.LocalPalet
+import app.marisolat.ui.tema.indeksSeksyen
 import app.marisolat.ui.tema.angkaPaparan
 import app.marisolat.ui.tema.paparan
 import app.marisolat.ui.tema.warnaAmaran
@@ -136,7 +137,6 @@ fun TasbihSkrin(onKembali: () -> Unit) {
     LaunchedEffect(armed) { if (armed) { delay(2_500); armed = false } }
 
     val preset = presets.firstOrNull { it.id == keadaan.aktif } ?: presets.first()
-    val indeks = presets.indexOf(preset)
     val kiraan = keadaan.kiraan[preset.id] ?: 0
     val pusingan = keadaan.pusingan[preset.id] ?: 0
     val adaSasaran = preset.target > 0
@@ -187,12 +187,12 @@ fun TasbihSkrin(onKembali: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            presets.forEachIndexed { i, p ->
-                CipZikir(nama(p), p.id == preset.id, i) { ubah(keadaan.tukar(p.id)) }
+            presets.forEach { p ->
+                CipZikir(nama(p), p.id == preset.id) { ubah(keadaan.tukar(p.id)) }
             }
         }
 
-        val w = warnaPreset(indeks)
+        val w = warnaTasbih()
         Column(Modifier.fillMaxWidth().padding(top = 36.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             // Lafaz ialah perkara yang dibaca, jadi ia diberi saiz sebenar.
             if (preset.arabic != null) {
@@ -243,16 +243,16 @@ fun TasbihSkrin(onKembali: () -> Unit) {
             val sasaran = if (adaSasaran) preset.target.toString() else "-"
             val baki = if (adaSasaran) (preset.target - kiraan).toString() else "-"
             listOf(
-                R.string.tasbih_sasaran to (sasaran to 0),
-                R.string.tasbih_baki to (baki to 2),
-                R.string.tasbih_pusingan to (pusingan.toString() to 4),
+                R.string.tasbih_sasaran to sasaran,
+                R.string.tasbih_baki to baki,
+                R.string.tasbih_pusingan to pusingan.toString(),
             ).forEach { (label, nilai) ->
-                val (pekat, lembut) = warnaPreset(indeks + nilai.second)
+                val (pekat, lembut) = warnaTasbih()
                 Column(
                     Modifier.weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
                         .background(lembut).padding(16.dp),
                 ) {
-                    Text(nilai.first, style = angkaPaparan(30.sp), color = pekat)
+                    Text(nilai, style = angkaPaparan(30.sp), color = pekat)
                     Text(stringResource(label), Modifier.padding(top = 8.dp), fontSize = 12.sp, lineHeight = 16.sp, color = pekat)
                 }
             }
@@ -268,7 +268,7 @@ fun TasbihSkrin(onKembali: () -> Unit) {
                     tersimpan.forEachIndexed { n, p ->
                         if (n > 0) HorizontalDivider(color = warnaPembahagi())
                         BarisTersimpan(
-                            nama(p), presets.indexOf(p), p.target, keadaan.kiraan[p.id] ?: 0,
+                            nama(p), p.target, keadaan.kiraan[p.id] ?: 0,
                             keadaan.pusingan[p.id] ?: 0, p.id == preset.id,
                         ) { ubah(keadaan.tukar(p.id)) }
                     }
@@ -280,17 +280,17 @@ fun TasbihSkrin(onKembali: () -> Unit) {
     }
 }
 
-/** Warna zikir mengikut kedudukannya dalam palet enam warna: (pekat, lembut). */
+/** Semua zikir memakai warna bahagian Tasbih (WARNA_SEKSYEN), bukan warna mengikut kedudukan: (pekat, lembut). */
 @Composable
-private fun warnaPreset(i: Int): Pair<Color, Color> {
+private fun warnaTasbih(): Pair<Color, Color> {
     val p = LocalPalet.current
-    val n = Math.floorMod(i, 6)
+    val n = indeksSeksyen("/tasbih")
     return p.w[n] to p.lembut[n]
 }
 
 @Composable
-private fun CipZikir(label: String, aktif: Boolean, i: Int, onClick: () -> Unit) {
-    val (pekat, lembut) = warnaPreset(i)
+private fun CipZikir(label: String, aktif: Boolean, onClick: () -> Unit) {
+    val (pekat, lembut) = warnaTasbih()
     val skema = MaterialTheme.colorScheme
     Row(
         Modifier.heightIn(min = 44.dp).then(if (aktif) Modifier else Modifier.bayangKad(CircleShape))
@@ -417,8 +417,8 @@ private fun PilTindakan(
 }
 
 @Composable
-private fun BarisTersimpan(nama: String, i: Int, sasaran: Int, kiraan: Int, pusingan: Int, aktif: Boolean, onClick: () -> Unit) {
-    val (pekat, _) = warnaPreset(i)
+private fun BarisTersimpan(nama: String, sasaran: Int, kiraan: Int, pusingan: Int, aktif: Boolean, onClick: () -> Unit) {
+    val (pekat, _) = warnaTasbih()
     val redup = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick).padding(vertical = 10.dp),

@@ -115,6 +115,37 @@ class QadaTest {
         u = batalLog(r); assertEquals("", u.logTerakhir)
     }
 
+    @Test fun batalLogMengikutLogHariIniTest() {
+        // Qada automatik menambah 3 selepas log: batal memulihkan baki + log hari ini, bukan gambar lama.
+        val r = rekod(kira = k(11), streak = 4, logTerakhir = "2026-12-09", logHariIni = k(2), sebelumLog = k(10))
+        assertEquals(k(13), batalLog(r).kira)
+    }
+
+    @Test fun tulisSebagaiBezaTest() {
+        // Peranti ini +2 subuh (asas 5 -> 7); pelayan sudah 9 (auto +4): hasil 11, bukan 7.
+        val asas = rekod(kira = k(5)).copy(jumlahAwal = 10)
+        val r = asas.copy(kira = k(7), jumlahAwal = 12, streak = 3)
+        val semasa = asas.copy(kira = k(9), jumlahAwal = 14)
+        val t = tulisSebagaiBeza(r, asas, semasa)
+        assertEquals(k(11), t.kira); assertEquals(16, t.jumlahAwal); assertEquals(3, t.streak)
+        // Tidak jatuh bawah 0.
+        val turun = tulisSebagaiBeza(asas.copy(kira = k(0), jumlahAwal = 0), asas, semasa.copy(kira = k(2)))
+        assertEquals(k(0), turun.kira); assertEquals(4, turun.jumlahAwal)
+        assertEquals(0, tulisSebagaiBeza(asas.copy(jumlahAwal = 0), asas, semasa.copy(jumlahAwal = 3)).jumlahAwal)
+        // Dokumen belum wujud: asas baharu, hasil sama dengan rekod tempatan.
+        val baru = rekod(kira = k(4)).copy(jumlahAwal = 4)
+        assertEquals(k(4), tulisSebagaiBeza(baru, RekodQada.BAHARU, RekodQada.BAHARU).kira)
+    }
+
+    @Test fun gabungSelepasTulisTest() {
+        // Ditulis 11 (dari 7: peranti lain +4); tempatan sudah menyunting kepada 8: 8 + 4 = 12.
+        val r = rekod(kira = k(7)).copy(jumlahAwal = 12)
+        val t = rekod(kira = k(11)).copy(jumlahAwal = 16)
+        val tempatan = rekod(kira = k(8)).copy(jumlahAwal = 13)
+        val g = gabungSelepasTulis(tempatan, r, t)
+        assertEquals(k(12), g.kira); assertEquals(17, g.jumlahAwal)
+    }
+
     @Test fun ubahKiraKadarTest() {
         val r = ubahKira(rekod(kira = k(2)), SolatQada.SUBUH, -3, kini)
         assertEquals(0, r.kira.subuh)

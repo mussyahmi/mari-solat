@@ -432,7 +432,7 @@ export default function HalamanUtama() {
       {hariIni && (waktuDipapar || !(tiadaZon || ralat)) && (<>
         <section className="mt-10">
           <h2 className="mb-4 flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-2xl bg-w2-lembut text-w2">
+            <span className="flex size-10 items-center justify-center rounded-2xl bg-w6-lembut text-w6">
               <Wind className="size-5" />
             </span>
             <span className="paparan text-2xl">{t.nafasIstighfar}</span>

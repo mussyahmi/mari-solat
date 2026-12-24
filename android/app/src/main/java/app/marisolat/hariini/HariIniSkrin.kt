@@ -207,6 +207,11 @@ fun HariIniSkrin(
         onPauseOrDispose { }
     }
 
+    // Qada automatik: sekali setiap kali Hari ini dibuka (log masuk; jika suis mati ia tidak berbuat apa-apa).
+    LaunchedEffect(pengguna?.uid) {
+        if (pengguna != null) bekas.qadaAuto.selaraskan()
+    }
+
     var offset by remember { mutableIntStateOf(0) } // -1 semalam, 0 hari ini, 1 esok
     var kini by remember { mutableStateOf(Instant.now()) }
     // Seluruh pengiraan "hari ini" dalam MYT, bukan zon peranti.

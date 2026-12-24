@@ -266,7 +266,7 @@ fun KadSolat(
                     Row(
                         Modifier.fillMaxWidth().clip(bentuk)
                             .background(if (sekarang) warnaWaktuLembut(w) else skema.surfaceVariant.copy(alpha = 0.5f))
-                            .border(1.dp, if (sekarang) warna.copy(alpha = 0.45f) else skema.outlineVariant.copy(alpha = 0.5f), bentuk)
+                            .border(1.dp, if (sekarang) warna.copy(alpha = 0.45f) else Color.Transparent, bentuk)
                             .padding(start = 14.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -276,7 +276,7 @@ fun KadSolat(
                                 if (sekarang) {
                                     Text(
                                         stringResource(R.string.jejak_sekarang), style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.SemiBold, color = skema.onSurface,
+                                        fontWeight = FontWeight.SemiBold, color = warna,
                                         modifier = Modifier.clip(CircleShape).background(skema.surface.copy(alpha = 0.7f))
                                             .padding(horizontal = 6.dp, vertical = 1.dp),
                                     )
@@ -285,7 +285,7 @@ fun KadSolat(
                             if (masaTeks != null) {
                                 Text(
                                     masaTeks, style = MaterialTheme.typography.bodySmall.merge(TABULAR),
-                                    color = if (sekarang) skema.onSurface else skema.onSurfaceVariant,
+                                    color = if (sekarang) warna else skema.onSurfaceVariant,
                                 )
                             }
                         }

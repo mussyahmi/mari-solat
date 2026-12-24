@@ -77,7 +77,21 @@ export function gradienPastel(css: string) {
 export const GRADIEN_PELANGI = 'linear-gradient(120deg, var(--w4-lembut), var(--w1-lembut) 50%, var(--w6-lembut))';
 export const GRADIEN_PELANGI_PEKAT = 'linear-gradient(90deg, var(--w4), var(--w1), var(--w6))';
 
+/**
+ * Warna tetap setiap bahagian (indeks ke dalam PALET). Menu, kepala halaman dan
+ * tajuk di Utama membaca dari sini, di web, iOS dan Android. Bahagian bersebelahan
+ * dalam menu tidak berkongsi warna. Lihat DESIGN.md, "Warna bahagian".
+ */
+export const WARNA_SEKSYEN: Record<string, number> = {
+  '/': 0, '/kategori-solat': 4, '/satu-pertiga-malam': 5, '/arah-kiblat': 2, '/qada-solat': 3,
+  '/jejak-ibadah': 1, '/peringatan': 0, '/tasbih': 4, '/istighfar': 5,
+  '/rukun-solat': 0, '/syarat-wajib-solat': 1, '/syarat-sah-solat': 2, '/pembatal-solat': 3,
+};
+
 export const palet = (i: number) => PALET[((i % PALET.length) + PALET.length) % PALET.length];
+
+/** Warna palet bagi satu bahagian (laluan dalam lib/nav.ts). */
+export const paletSeksyen = (href: keyof typeof WARNA_SEKSYEN) => palet(WARNA_SEKSYEN[href] ?? 0);
 
 /**
  * Warna tetap bagi setiap waktu, dikongsi oleh setiap halaman supaya Subuh

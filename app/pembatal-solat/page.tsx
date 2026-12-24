@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import PageShell from '@/components/PageShell';
 import { SenaraiSkrol, ItemSkrol } from '@/components/SenaraiSkrol';
 import { useTeks } from '@/components/BahasaProvider';
-import { palet } from '@/lib/aksen';
+import { paletSeksyen } from '@/lib/aksen';
 import { ILMU } from '@/lib/ilmu';
 
 
@@ -22,8 +22,8 @@ export default function PembatalSolatPage() {
           warna supaya baris bersebelahan mudah dibezakan. */}
       <SenaraiSkrol className="max-w-3xl">
         <ul className="kad divide-y divide-border/50 px-4 sm:px-5">
-          {senarai.map((item, i) => {
-            const p = palet(i);
+          {senarai.map(item => {
+            const p = paletSeksyen('/pembatal-solat');
             return (
               <ItemSkrol key={item} className="flex items-start gap-4 py-4 sm:py-5">
                 <span className={`flex size-10 shrink-0 items-center justify-center rounded-2xl ${p.lembut} ${p.teks}`}>

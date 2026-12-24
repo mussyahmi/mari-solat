@@ -92,17 +92,16 @@ export default function Header() {
         <Logo />
       </Link>
 
-      <div className="flex items-center gap-1">
+      {/* Tiga butang sama saiz (size-9) dengan jarak sama, supaya seimbang. */}
+      <div className="flex items-center gap-1.5">
       {/* Avatar dahulu, ☰ paling kanan (pilihan pemilik 22 Dis): laci terbuka dari kanan,
           betul-betul di sebelah butangnya. Suis cerah / gelap di kiri avatar; bahasa hanya di Tetapan. */}
       <ButangMod />
-      <span className="mr-1">
-        <ButangAkaun />
-      </span>
+      <ButangAkaun />
       <Sheet open={laciBuka} onOpenChange={setLaciBuka}>
         <SheetTrigger asChild>
           {/* Pada telefon, tab "Lagi" di bawah (halaman /lagi) menggantikan butang ini. */}
-          <Button variant="ghost" size="sm" aria-label={t.bukaMenu} className="max-lg:hidden">
+          <Button variant="ghost" size="icon" aria-label={t.bukaMenu} className="sentuh rounded-full max-lg:hidden">
             <MenuIcon />
           </Button>
         </SheetTrigger>

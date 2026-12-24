@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { Minus, RotateCcw, Check } from 'lucide-react';
 import { useTeks } from '@/components/BahasaProvider';
 import { teksSemasa } from '@/lib/bahasa';
-import { palet } from '@/lib/aksen';
+import { paletSeksyen } from '@/lib/aksen';
 import { cn } from '@/lib/utils';
 import { PRESETS, type Preset } from '@/lib/tasbih';
 
@@ -121,9 +121,8 @@ export default function TasbihPage() {
   const cycles = state.cycles[preset.id] ?? 0;
   const hasTarget = preset.target > 0;
   const progress = hasTarget ? Math.min(count / preset.target, 1) : 0;
-  /** Setiap zikir mendapat warna palet sendiri mengikut kedudukannya. */
-  const warnaPreset = (p: Preset) => palet(PRESETS.indexOf(p));
-  const w = warnaPreset(preset);
+  /** Semua zikir memakai warna bahagian Tasbih (WARNA_SEKSYEN), bukan warna mengikut kedudukan. */
+  const w = paletSeksyen('/tasbih');
 
 
   const increment = useCallback(() => {
@@ -226,7 +225,7 @@ export default function TasbihPage() {
           <div className="flex w-max items-center gap-2">
             {PRESETS.map(p => {
               const aktif = p.id === preset.id;
-              const wp = warnaPreset(p);
+              const wp = w;
               return (
                 <button
                   key={p.id}
@@ -368,11 +367,11 @@ export default function TasbihPage() {
           className="mx-auto mt-12 grid max-w-md grid-cols-3 gap-2.5 sm:gap-3"
         >
           {([
-            [t.sasaran, hasTarget ? preset.target : '-', 0],
-            [t.baki, hasTarget ? preset.target - count : '-', 2],
-            [t.pusingan, cycles, 4],
-          ] as const).map(([label, nilai, anjak]) => {
-            const wt = palet(PRESETS.indexOf(preset) + anjak);
+            [t.sasaran, hasTarget ? preset.target : '-'],
+            [t.baki, hasTarget ? preset.target - count : '-'],
+            [t.pusingan, cycles],
+          ] as const).map(([label, nilai]) => {
+            const wt = w;
             return (
               <div key={label} className={cn('rounded-3xl p-4', wt.lembut)}>
                 <dd className={cn('angka-paparan text-3xl leading-none', wt.teks)}>{nilai}</dd>
@@ -395,8 +394,8 @@ export default function TasbihPage() {
                   className="flex w-full items-center justify-between gap-4 py-3.5 text-left"
                 >
                   <span className="flex min-w-0 items-center gap-3">
-                    <span className={cn('size-2.5 shrink-0 rounded-full', warnaPreset(p).pekat)} aria-hidden />
-                    <span className={p.id === preset.id ? cn('font-semibold', warnaPreset(p).teks) : 'transition-colors hover:text-foreground'}>
+                    <span className={cn('size-2.5 shrink-0 rounded-full', w.pekat)} aria-hidden />
+                    <span className={p.id === preset.id ? cn('font-semibold', w.teks) : 'transition-colors hover:text-foreground'}>
                       {namaPreset(p)}
                     </span>
                   </span>

@@ -113,6 +113,26 @@ w1 purple, w2 teal, w3 green, w4 pink, w5 orange, w6 blue. Each has a light-mode
 
 A prayer is always its own colour, on every screen and every platform.
 
+### Section colours (fixed, always use `WARNA_SEKSYEN`)
+
+Every section has one colour. The menu chip, the page's header chips, its numbered items, stat tiles and tips, and its heading on Utama all use it, on every platform. Sections next to each other in the menu never share a colour. Agreed with the owner on 24 Dec 2026.
+
+| Section | Colour | Section | Colour |
+|---|---|---|---|
+| Waktu Solat | w1 purple | Peringatan | w1 purple |
+| Kategori Waktu | w5 orange | Tasbih | w5 orange |
+| Satu Pertiga Malam | w6 blue (night) | Nafas Istighfar | w6 blue |
+| Arah Kiblat | w3 green | Rukun Solat | w1 purple |
+| Qada Solat | w4 pink | Syarat Wajib Solat | w2 teal |
+| Jejak Ibadah | w2 teal (menu; the page uses `PALET_UTAMA`) | Syarat Sah Solat | w3 green |
+| | | Pembatal Solat | w4 pink |
+
+- Web: `WARNA_SEKSYEN` / `paletSeksyen(href)` in `lib/aksen.ts`. iOS and Android keep the same table under the same name.
+- **No colour by position.** Never pick a colour from an item's index in a list (`palet(i)`, rotations). A list inside a section takes the section colour; a thing with its own meaning keeps its own colour (a prayer, a habit, a Peringatan topic, a Kategori Waktu category, Quran vs hadith).
+- A habit's colour is saved when it is created, so reordering never changes it.
+- A qada notice uses the Qada colour wherever it shows.
+- The Azan header in Tetapan is w1 purple.
+
 ### Where colour goes
 - **Colour only where it carries meaning:** to name a prayer, a habit or a section.
 - Everything else is neutral: white (or dark) cards on a softly tinted background.
@@ -282,7 +302,7 @@ The tokens say which value; these say which arrangement. Two screens can use onl
 
 - [ ] The screen answers its one question first.
 - [ ] It fits warm character: colour only with meaning, and no colour works alone.
-- [ ] It uses the tokens (`--rona`, `--wN`, `WARNA_WAKTU`, `kad`) and the type scale, with no hard-coded colours or one-off sizes.
+- [ ] It uses the tokens (`--rona`, `--wN`, `WARNA_WAKTU`, `WARNA_SEKSYEN`, `kad`), never a colour picked by position, and the type scale, with no hard-coded colours or one-off sizes.
 - [ ] It is the same on web, Android and iOS, with iOS as the reference.
 - [ ] It works with every theme hue, and in light and dark mode. Light mode is designed and screenshotted first (that is what the store shows); dark must pass the same check.
 - [ ] Every string is in BM and EN, short and kind, with no em dash; errors say whether anything changed.

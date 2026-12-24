@@ -25,7 +25,7 @@ export default function ButangMod() {
   return (
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       onClick={() => setTheme(gelap ? 'light' : 'dark')}
       aria-label={gelap ? t.modCerah : t.modGelap}
       className="sentuh rounded-full text-muted-foreground hover:text-foreground"

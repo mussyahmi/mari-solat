@@ -7,7 +7,7 @@ import { RukunLabel } from '@/components/RukunBadge';
 import PageShell from '@/components/PageShell';
 import { SenaraiSkrol, ItemSkrol } from '@/components/SenaraiSkrol';
 import { useTeks } from '@/components/BahasaProvider';
-import { palet } from '@/lib/aksen';
+import { paletSeksyen } from '@/lib/aksen';
 import { ILMU } from '@/lib/ilmu';
 
 const FILTERS = [
@@ -59,13 +59,13 @@ export default function RukunSolatPage() {
       </div>
 
       {/* Tiga belas rukun ialah satu urutan, jadi kaunter melekat menjejak
-          kedudukan pembaca di dalamnya semasa mereka menatal. Warna nombor
-          berputar mengikut kedudukan asal supaya kekal sama walau ditapis. */}
+          kedudukan pembaca di dalamnya semasa mereka menatal. Nombor
+          memakai warna bahagian ini. */}
       <SenaraiSkrol className="mt-6 max-w-3xl">
         <ol className="kad divide-y divide-border/50 px-4 sm:px-5">
           {visible.map(item => {
             const no = rukun.indexOf(item);
-            const p = palet(no);
+            const p = paletSeksyen('/rukun-solat');
             return (
               <ItemSkrol
                 key={item.name}

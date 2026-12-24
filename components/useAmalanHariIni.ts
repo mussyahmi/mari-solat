@@ -10,6 +10,7 @@ import { useAkaun } from '@/components/AkaunProvider';
 import type { Amalan, LogHari, LogTahun } from '@/lib/amalan';
 import { todayStr } from '@/lib/qada';
 import { useQadaAuto } from '@/components/useQadaAuto';
+import { ialahSolatUtama } from '@/lib/qadaAuto';
 
 /**
  * Amalan pengguna dan rekod HARI INI sahaja — untuk ringkasan di halaman
@@ -50,7 +51,7 @@ export function useAmalanHariIni() {
   const tulis = (a: Amalan, isi: LogHari) => {
     if (!user) return Promise.resolve();
     return setDoc(doc(db, 'users', user.uid, 'amalan', a.id, 'tahun', tahun), { [hariIni]: isi }, { merge: true })
-      .then(() => { if (a.jenis === 'solat') void selepasTulisSolat(a.id); });
+      .then(() => { if (ialahSolatUtama(amalan, a)) void selepasTulisSolat(a.id); });
   };
 
   const ciptaSolat = async (): Promise<Amalan | undefined> => {

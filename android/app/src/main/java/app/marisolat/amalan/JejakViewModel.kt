@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import app.marisolat.AppContainer
+import app.marisolat.qada.amalanSolat
+import app.marisolat.qada.pilihBuang
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +45,9 @@ data class DataJejak(
     val memuat: Boolean = true,
     val gagal: Boolean = false,
 )
+
+/** Satu waktu yang dikeluarkan dari qada kerana ditanda dalam Jejak: untuk toast dengan Buat asal. */
+data class BuangQada(val habitId: String, val tarikh: String, val slot: String)
 
 /**
  * Jalur 30 hari seperti `JaluranHari` web: nisbah amalan dijadualkan yang lengkap penuh
@@ -81,6 +86,10 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
     /** Gagal menyimpan: `true` bagi penanda bacaan (tiada ubah optimis), `false` bagi tanda yang dibatalkan. */
     private val _gagalSimpan = MutableSharedFlow<Boolean>(extraBufferCapacity = 4)
     val gagalSimpan: SharedFlow<Boolean> = _gagalSimpan.asSharedFlow()
+
+    /** Waktu yang baru dikeluarkan dari qada automatik selepas tanda Solat (toast Buat asal). */
+    private val _buangQada = MutableSharedFlow<BuangQada>(extraBufferCapacity = 4)
+    val buangQada: SharedFlow<BuangQada> = _buangQada.asSharedFlow()
 
     /** Senarai zikir tidak disimpan (web `gagalUbah`). */
     private val _gagalUbahSenarai = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
@@ -175,11 +184,14 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
         val d = terkini ?: return
         val baru = reducer(logEfektif(d.log[id]?.get(tarikh), lokal.value[id to tarikh]))
         val kunci = id to tarikh
+        val adalahSolat = amalanSolat(d.amalan)?.id == id
+        val uid = c.akaun.pengguna.value?.uid
         lokal.value = lokal.value + (kunci to baru)
         viewModelScope.launch {
             try {
                 r.tulis(id, tarikh, baru)
                 lokal.value = bersihkanTertunda(lokal.value, kunci, baru)
+                if (adalahSolat && uid != null) selepasTulisSolat(uid, id, tarikh)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -188,6 +200,24 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
                 _gagalSimpan.tryEmit(false)
             }
         }
+    }
+
+    /**
+     * Selepas tulis log Solat: selaraskan qada automatik, dan beritahu (dengan Buat asal) jika ada yang
+     * dikeluarkan. Terus ke peringkat uid (ia menyemak suis semula), tidak bergantung pada keadaan skrin.
+     * Ralat dilog di dalam; tidak menggagalkan tanda yang sudah disimpan.
+     */
+    private suspend fun selepasTulisSolat(uid: String, habitId: String, tarikhDitulis: String) {
+        val r = c.qadaAuto.selaraskanUntuk(uid) ?: return
+        if (c.akaun.pengguna.value?.uid != uid) return
+        val (tarikh, slot) = pilihBuang(r.buang, tarikhDitulis) ?: return
+        potretTertunda = null
+        _buangQada.tryEmit(BuangQada(habitId, tarikh, slot))
+    }
+
+    /** Buat asal toast qada: nyahtanda waktu itu pada tarikh itu; menulisnya menyelaraskan semula dan menambahnya kembali. */
+    fun buatAsalQada(b: BuangQada) {
+        ubah(b.habitId, b.tarikh) { l -> (l ?: LogHari()).copy(solat = l?.solat.orEmpty().filter { it != b.slot }) }
     }
 
     /**
@@ -227,7 +257,9 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
         val r = repo ?: return false
         val d = terkini ?: return false
         val baru = tukarSusunan(susunAmalan(d.amalan), i, arah)
-        return cuba("susun amalan") { r.tukarSusunan(baru) }
+        // Amalan lama tanpa `warna` mengambil warna daripada susunan: simpan warna itu sekarang.
+        val kekalWarna = d.amalan.filter { it.id in baru && it.warna == null }.associate { it.id to indeksWarna(it) }
+        return cuba("susun amalan") { r.tukarSusunan(baru, kekalWarna) }
     }
 
     private suspend fun cuba(apa: String, kerja: suspend () -> Unit): Boolean = try {

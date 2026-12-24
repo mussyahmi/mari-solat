@@ -16,7 +16,7 @@ import {
   type Julat,
   type KategoriId,
 } from '@/lib/kategori';
-import { palet, WARNA_WAKTU } from '@/lib/aksen';
+import { palet, WARNA_SEKSYEN, WARNA_WAKTU } from '@/lib/aksen';
 import { cn } from '@/lib/utils';
 
 const ms = {
@@ -302,8 +302,8 @@ export default function KategoriSolatPage() {
               {(
                 [
                   [t.waktu, semasa.nama, warnaWaktu(semasa.nama), 'paparan'],
-                  [t.bermula, fmt12(semasa.mula), 4, 'angka-paparan'],
-                  [t.berakhir, fmt12(semasa.tamat), 0, 'angka-paparan'],
+                  [t.bermula, fmt12(semasa.mula), WARNA_SEKSYEN['/kategori-solat'], 'angka-paparan'],
+                  [t.berakhir, fmt12(semasa.tamat), WARNA_SEKSYEN['/kategori-solat'], 'angka-paparan'],
                   [
                     t.kategoriIni,
                     `${fmt12(julat[kategoriSemasa!].dari)} – ${fmt12(julat[kategoriSemasa!].ke)}`,

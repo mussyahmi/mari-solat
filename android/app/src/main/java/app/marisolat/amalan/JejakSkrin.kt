@@ -188,6 +188,18 @@ fun JejakSkrin(bahasa: String, onBukaQada: () -> Unit = {}) {
             tunjukToast(snack, mesejGagalUbah)
         }
     }
+    // Qada automatik: sekali setiap kali Jejak dibuka (log masuk; jika suis mati ia tidak berbuat apa-apa).
+    LaunchedEffect(pengguna?.uid) {
+        if (pengguna != null) bekas.qadaAuto.selaraskan()
+    }
+    // Ditanda selepas hari itu ditambah ke qada: toast "dikeluarkan dari qada" dengan Buat asal (5 saat).
+    LaunchedEffect(Unit) {
+        vm.buangQada.collect { b ->
+            snack.currentSnackbarData?.dismiss()
+            val hasil = tunjukToast(snack, app.marisolat.qada.teksBuang(b.tarikh, b.slot, bahasa), 5000, labelBuatAsal)
+            if (hasil == SnackbarResult.ActionPerformed) vm.buatAsalQada(b)
+        }
+    }
     // Buang zikir terus, dengan Buat asal dalam toast 5 saat (web `buang`). Apabila toast tamat atau
     // skrin ditutup, pembuangan kekal.
     // Pembuangan kedua semasa toast masih ada mengekalkan potret asal, jadi Buat asal memulihkan semuanya.
@@ -427,6 +439,7 @@ private fun Kandungan(
         return
     }
 
+    app.marisolat.qada.NotisQadaAuto(bahasa)
     TajukHari(dipilih, hariIni, awal, vm::pilih)
     JalurHari(ringkas, dari, hariIni, dipilih, bahasa, vm::pilih)
     if (dipilih != hariIni) {

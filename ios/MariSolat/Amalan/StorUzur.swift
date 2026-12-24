@@ -50,14 +50,20 @@ final class StorUzur {
     }
 
     /// Jalankan tulisan; true jika berjaya. Panggilan semasa `sibuk` diabaikan.
-    private func jalan(_ kerja: @escaping @Sendable (String) async throws -> Void) async -> Bool {
+    /// [selaras]: selepas berjaya, selaraskan qada automatik (hari haid / nifas tidak dikira; rekod yang
+    /// meliputi hari yang sudah ditambah mengeluarkannya). Kegagalan penyelarasan tidak menggagalkan tulisan.
+    private func jalan(selaras: Bool = false, _ kerja: @escaping @Sendable (String) async throws -> Void) async -> Bool {
         guard let uid, !sibuk else { return false }
         sibuk = true
         defer { sibuk = false }
-        do { try await kerja(uid); return true } catch {
+        do { try await kerja(uid) } catch {
             print("StorUzur: tulis gagal: \(error)")
             return false
         }
+        if selaras {
+            do { _ = try await QadaAutoIO.selaraskan(uid: uid) } catch { print("StorUzur: qada automatik gagal: \(error)") }
+        }
+        return true
     }
 
     /// Sembunyi atau papar semula butang Haid / Nifas pada akaun (semua peranti).
@@ -69,16 +75,16 @@ final class StorUzur {
 
     func simpan(id: String?, jenis: String, mula: String, tamat: String) async -> Bool {
         let repo = repo, s = senarai
-        return await jalan { try await repo.simpan(uid: $0, id: id, jenis: jenis, mula: mula, tamat: tamat, senarai: s) }
+        return await jalan(selaras: true) { try await repo.simpan(uid: $0, id: id, jenis: jenis, mula: mula, tamat: tamat, senarai: s) }
     }
 
     func tamatkan(_ u: Uzur, hariIni: String) async -> Bool {
         let repo = repo, s = senarai
-        return await jalan { try await repo.tamatkan(uid: $0, u, hariIni: hariIni, senarai: s) }
+        return await jalan(selaras: true) { try await repo.tamatkan(uid: $0, u, hariIni: hariIni, senarai: s) }
     }
 
     func padam(id: String) async -> Bool {
         let repo = repo
-        return await jalan { try await repo.padam(uid: $0, id: id) }
+        return await jalan(selaras: true) { try await repo.padam(uid: $0, id: id) }
     }
 }

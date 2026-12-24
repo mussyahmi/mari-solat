@@ -36,6 +36,9 @@ final class StorQada {
     /// Naik pada setiap muat, pasang pendengar, `henti()` dan `kosongkan()`: hasil muat, snapshot dan
     /// pemasa yang lebih lama dibuang. Tulisan tidak menaikkannya (tulisan tidak boleh bermula semasa muat).
     @ObservationIgnored private var generasi = 0
+    /// Rekod yang diketahui sama dengan pelayan (daripada snapshot atau tulisan terakhir). Kiraan ditulis sebagai
+    /// beza daripadanya di atas dokumen semasa, supaya tambahan qada automatik (peranti ini atau lain) tidak ditimpa.
+    @ObservationIgnored private var asasTulis: RekodQada = .baharu
     @ObservationIgnored private weak var profil: ProfilAkaun?
     @ObservationIgnored private let db = Firestore.firestore()
 
@@ -203,6 +206,7 @@ final class StorQada {
         let hariIni = tarikhTempatan(Date())
         let h = s.mentah.map { muatRekod($0, hariIni: hariIni) } ?? (rekod: .baharu, tulisSemula: false)
         rekod = h.rekod
+        asasTulis = h.rekod
         rekodDimuat = true
         if bolehTulisSemula, let m = s.mentah, let u = uid, !menyimpan,
            patutTulisSemula(tulisSemula: h.tulisSemula, dariCache: s.dariCache, mentah: m, terakhir: tulisSemulaUntuk) {
@@ -213,7 +217,8 @@ final class StorQada {
             // dilangkau tetapi `menulis` tetap melepaskan `menyimpan` dan suntingan yang beratur.
             menyimpan = true
             let gen = generasi
-            Task { await menulis(uid: u) { if generasi == gen { _ = await simpan(rekod, uid: u) } } }
+            let streakMati = h.rekod.logTerakhir
+            Task { await menulis(uid: u) { if generasi == gen { await tulisStreakSifar(uid: u, logTerakhir: streakMati) } } }
         }
     }
 
@@ -238,6 +243,7 @@ final class StorQada {
         uid = nil
         generasi += 1
         rekod = .baharu
+        asasTulis = .baharu
         rekodDimuat = false
         memuat = false
         menyimpan = false
@@ -352,12 +358,50 @@ final class StorQada {
         }
     }
 
-    /// `saveQada` web: tulis penuh tanpa gabung. Gagal → toast; keadaan tempatan dikekalkan (seperti web).
-    private func simpan(_ r: RekodQada, uid u: String) async -> Bool {
-        // Tulisan penuh ini menggantikan snapshot rekod yang dipegang sebelum ini.
-        if uid == u { rekodTertunda = nil }
+    /// Streak yang mati ditulis semula sebagai 0 dengan `updateData` (bukan tulis penuh), supaya kiraan
+    /// yang ditambah peranti lain tidak ditimpa (seperti `updateDoc` web).
+    private func tulisStreakSifar(uid u: String, logTerakhir: String) async {
         do {
-            try await rujukRekod(u).setData(r.peta())
+            try await rujukRekod(u).updateData(["streak": 0, "lastLogDate": logTerakhir])
+        } catch {
+            print("StorQada: tulis semula streak gagal: \(error)")
+            if uid == u { ralat = "qada_gagal_simpan" }
+        }
+    }
+
+    /// `saveQada` web: kiraan (dan jumlah awal) ditulis sebagai beza daripada `asasTulis` di atas dokumen semasa
+    /// dalam satu transaksi; medan lain ditulis dari [r]. Gagal → toast; keadaan tempatan dikekalkan (seperti web).
+    private func simpan(_ r: RekodQada, uid u: String) async -> Bool {
+        // Tulisan ini menggantikan snapshot rekod yang dipegang sebelum ini.
+        if uid == u { rekodTertunda = nil }
+        let asas = asasTulis
+        let ref = rujukRekod(u)
+        do {
+            let hasil = try await db.runTransaction { @Sendable (tx, errPtr) -> Any? in
+                do {
+                    let snap = try tx.getDocument(ref)
+                    let semasa = RekodQada(peta: snap.data() ?? [:])
+                    var tulis = r
+                    for s in SolatQada.allCases { tulis.kira[s] = max(0, semasa.kira[s] + (r.kira[s] - asas.kira[s])) }
+                    tulis.jumlahAwal = max(0, semasa.jumlahAwal + (r.jumlahAwal - asas.jumlahAwal))
+                    tx.setData(tulis.peta(), forDocument: ref)
+                    return TulisanQada(kira: tulis.kira, jumlahAwal: tulis.jumlahAwal)
+                } catch {
+                    errPtr?.pointee = error as NSError
+                    return nil
+                }
+            }
+            if uid == u, let t = hasil as? TulisanQada {
+                // Tambahan peranti lain (di atas apa yang ditulis dari sini) masuk ke rekod tempatan.
+                var tempatan = rekod
+                for s in SolatQada.allCases { tempatan.kira[s] = max(0, tempatan.kira[s] + (t.kira[s] - r.kira[s])) }
+                tempatan.jumlahAwal = max(0, tempatan.jumlahAwal + (t.jumlahAwal - r.jumlahAwal))
+                rekod = tempatan
+                var diketahui = r
+                diketahui.kira = t.kira
+                diketahui.jumlahAwal = t.jumlahAwal
+                asasTulis = diketahui
+            }
             if uid == u { profil?.muatBaki() }
             return true
         } catch {
@@ -384,6 +428,9 @@ final class StorQada {
         return f.string(from: Date())
     }
 }
+
+/// Hasil transaksi simpan: kiraan dan jumlah awal sebenar di pelayan.
+private struct TulisanQada: Sendable { let kira: KiraQada; let jumlahAwal: Int }
 
 // Nama kaedah StorQada membayangi fungsi Teras yang sama nama (dan `Teras` ialah juga enum,
 // jadi `Teras.qadaSatu` tidak boleh digunakan); pembalut peringkat fail memanggilnya terus.

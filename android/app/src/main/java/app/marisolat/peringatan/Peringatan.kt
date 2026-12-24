@@ -255,15 +255,8 @@ fun togol(simpanan: List<String>, id: String): List<String> =
 
 /* ── Rupa ───────────────────────────────────────────────────────────────── */
 
-/** Urutan warna pastel untuk kad berturutan: kad bersebelahan sentiasa berbeza warna. */
-val PUTARAN = listOf(3, 0, 1, 4, 5, 2)
-
-/**
- * Indeks palet kad: berputar mengikut kedudukan dalam senarai supaya halaman berwarna-warni
- * walaupun semua kad satu topik; tanpa kedudukan, warna topik pertamanya.
- */
-fun warnaKad(p: Peringatan, kedudukan: Int?): Int =
-    if (kedudukan != null) PUTARAN[Math.floorMod(kedudukan, PUTARAN.size)] else p.topik.first().warna
+/** Indeks palet kad: warna topiknya (sama seperti cip topik), bukan kedudukan dalam senarai. */
+fun warnaKad(p: Peringatan): Int = p.topik.first().warna
 
 private const val ANGKA_ARAB = "٠١٢٣٤٥٦٧٨٩"
 

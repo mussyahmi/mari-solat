@@ -8,29 +8,29 @@ import {
   SparklesIcon, WindIcon, type LucideIcon,
 } from 'lucide-react';
 import { NAV_GROUPS, isActivePath } from '@/lib/nav';
-import { palet } from '@/lib/aksen';
+import { palet, WARNA_SEKSYEN } from '@/lib/aksen';
 import { cn } from '@/lib/utils';
 import { useBahasa } from '@/components/BahasaProvider';
 
 /**
  * Ikon dan warna palet bagi setiap pautan. Disimpan di sini, bukan dalam
- * lib/nav.ts, kerana ia hal paparan laci sahaja. Warna digilirkan supaya
- * pautan bersebelahan tidak sama.
+ * lib/nav.ts, kerana ia hal paparan laci sahaja. Warna datang dari
+ * WARNA_SEKSYEN, supaya menu, kepala halaman dan Utama sentiasa sama.
  */
 export const IKON: Record<string, { ikon: LucideIcon; w: number }> = {
-  '/': { ikon: ClockIcon, w: 2 },
-  '/kategori-solat': { ikon: LayersIcon, w: 0 },
-  '/satu-pertiga-malam': { ikon: MoonStarIcon, w: 5 },
-  '/arah-kiblat': { ikon: CompassIcon, w: 4 },
-  '/qada-solat': { ikon: RotateCcwIcon, w: 3 },
-  '/amalan': { ikon: ListChecksIcon, w: 1 },
-  '/peringatan': { ikon: BookHeartIcon, w: 2 },
-  '/tasbih': { ikon: SparklesIcon, w: 4 },
-  '/istighfar': { ikon: WindIcon, w: 5 },
-  '/rukun-solat': { ikon: BookOpenIcon, w: 0 },
-  '/syarat-wajib-solat': { ikon: ScrollTextIcon, w: 1 },
-  '/syarat-sah-solat': { ikon: ShieldCheckIcon, w: 2 },
-  '/pembatal-solat': { ikon: BanIcon, w: 3 },
+  '/': { ikon: ClockIcon, w: WARNA_SEKSYEN['/'] },
+  '/kategori-solat': { ikon: LayersIcon, w: WARNA_SEKSYEN['/kategori-solat'] },
+  '/satu-pertiga-malam': { ikon: MoonStarIcon, w: WARNA_SEKSYEN['/satu-pertiga-malam'] },
+  '/arah-kiblat': { ikon: CompassIcon, w: WARNA_SEKSYEN['/arah-kiblat'] },
+  '/qada-solat': { ikon: RotateCcwIcon, w: WARNA_SEKSYEN['/qada-solat'] },
+  '/jejak-ibadah': { ikon: ListChecksIcon, w: WARNA_SEKSYEN['/jejak-ibadah'] },
+  '/peringatan': { ikon: BookHeartIcon, w: WARNA_SEKSYEN['/peringatan'] },
+  '/tasbih': { ikon: SparklesIcon, w: WARNA_SEKSYEN['/tasbih'] },
+  '/istighfar': { ikon: WindIcon, w: WARNA_SEKSYEN['/istighfar'] },
+  '/rukun-solat': { ikon: BookOpenIcon, w: WARNA_SEKSYEN['/rukun-solat'] },
+  '/syarat-wajib-solat': { ikon: ScrollTextIcon, w: WARNA_SEKSYEN['/syarat-wajib-solat'] },
+  '/syarat-sah-solat': { ikon: ShieldCheckIcon, w: WARNA_SEKSYEN['/syarat-sah-solat'] },
+  '/pembatal-solat': { ikon: BanIcon, w: WARNA_SEKSYEN['/pembatal-solat'] },
 };
 
 /**

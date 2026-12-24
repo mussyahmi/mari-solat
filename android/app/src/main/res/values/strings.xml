@@ -363,6 +363,9 @@
     <string name="qada_tambah">Tambah %1$s</string>
     <string name="qada_taip">Taip baki %1$s</string>
     <string name="qada_batal_log">Batal log</string>
+    <string name="qada_auto_tajuk">Tambah solat yang tidak ditanda ke qada secara automatik</string>
+    <string name="qada_auto_huraian">Bermula hari ini. Hari haid / nifas tidak dikira. Tandakan dalam Jejak Ibadah untuk mengeluarkannya semula.</string>
+    <string name="qada_auto_gagal">Tetapan tidak disimpan. Semak sambungan dan cuba lagi.</string>
     <string name="qada_dikemas_kini_pada">Dikemas kini pada</string>
     <string-array name="nama_bulan_pendek">
         <item>Jan</item><item>Feb</item><item>Mac</item><item>Apr</item><item>Mei</item><item>Jun</item>

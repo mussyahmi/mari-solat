@@ -58,6 +58,7 @@ import app.marisolat.ui.ruangBawah
 import app.marisolat.ui.tema.LocalPalet
 import app.marisolat.ui.tema.angkaPaparan
 import app.marisolat.ui.tema.paparan
+import app.marisolat.ui.tema.indeksSeksyen
 import app.marisolat.ui.tema.warnaAmaran
 import app.marisolat.ui.tema.warnaAmaranLembut
 import app.marisolat.ui.warnaPembahagi
@@ -77,20 +78,19 @@ private fun RangkaIlmu(tajuk: String, lede: String, onKembali: () -> Unit, isi: 
     }
 }
 
-/** Cip nombor berwarna (`angka-paparan size-10`), warna berputar mengikut kedudukan asal. */
+/** Cip nombor berwarna (`angka-paparan size-10`), warna bahagian ([w] = indeks palet, WARNA_SEKSYEN). */
 @Composable
-private fun CipNombor(n: Int, i: Int) {
+private fun CipNombor(n: Int, w: Int) {
     val p = LocalPalet.current
-    val w = i % 6
     Box(Modifier.size(40.dp).clip(RoundedCornerShape(16.dp)).background(p.lembut[w]), contentAlignment = Alignment.Center) {
         Text("$n", style = angkaPaparan(18.sp), color = p.w[w])
     }
 }
 
 @Composable
-private fun CipTanda(i: Int) {
+private fun CipTanda() {
     val p = LocalPalet.current
-    val w = i % 6
+    val w = indeksSeksyen("/pembatal-solat")
     Box(Modifier.size(40.dp).clip(RoundedCornerShape(16.dp)).background(p.lembut[w]), contentAlignment = Alignment.Center) {
         Icon(Icons.Outlined.Close, null, tint = p.w[w], modifier = Modifier.size(20.dp))
     }
@@ -165,9 +165,9 @@ fun RukunSkrin(bahasa: String, onKembali: () -> Unit) {
         Kad(Modifier.padding(top = 24.dp).fillMaxWidth(), padding = 0.dp) {
             Column(Modifier.padding(horizontal = 16.dp)) {
                 kelihatan.forEachIndexed { urutan, item ->
-                    // Warna dan nombor mengikut kedudukan asal supaya kekal sama walau ditapis.
+                    // Nombor mengikut kedudukan asal supaya kekal sama walau ditapis; warna ialah warna bahagian.
                     val no = t.senarai.indexOf(item)
-                    BarisSenarai(urutan > 0, { CipNombor(no + 1, no) }) {
+                    BarisSenarai(urutan > 0, { CipNombor(no + 1, indeksSeksyen("/rukun-solat")) }) {
                         Text(
                             buildAnnotatedString {
                                 append(item.name)
@@ -214,7 +214,7 @@ fun SyaratWajibSkrin(bahasa: String, onKembali: () -> Unit) {
         Kad(Modifier.fillMaxWidth(), padding = 0.dp) {
             Column(Modifier.padding(horizontal = 16.dp)) {
                 t.senarai.forEachIndexed { i, item ->
-                    BarisSenarai(i > 0, { CipNombor(i + 1, i) }) {
+                    BarisSenarai(i > 0, { CipNombor(i + 1, indeksSeksyen("/syarat-wajib-solat")) }) {
                         Text(item.name, style = GAYA_NAMA)
                         if (item.note != null) {
                             Text(
@@ -241,8 +241,8 @@ fun SyaratWajibSkrin(bahasa: String, onKembali: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(16.dp)).background(p.lembut[4]), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.PlayArrow, null, tint = p.w[4], modifier = Modifier.size(20.dp))
+                Box(Modifier.size(40.dp).clip(RoundedCornerShape(16.dp)).background(p.lembut[indeksSeksyen("/syarat-wajib-solat")]), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.PlayArrow, null, tint = p.w[indeksSeksyen("/syarat-wajib-solat")], modifier = Modifier.size(20.dp))
                 }
                 Column(Modifier.weight(1f)) {
                     Text(t.tajukVideo, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
@@ -265,10 +265,10 @@ fun SyaratSahSkrin(bahasa: String, onKembali: () -> Unit) {
     RangkaIlmu(t.tajuk, t.lede, onKembali) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             t.senarai.forEachIndexed { i, item ->
-                val w = i % 6
+                val w = indeksSeksyen("/syarat-sah-solat")
                 Kad(Modifier.fillMaxWidth(), padding = 16.dp) {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        CipNombor(i + 1, i)
+                        CipNombor(i + 1, w)
                         Column(Modifier.weight(1f).padding(top = 6.dp)) {
                             Text(item.name, style = GAYA_NAMA)
                             Text(
@@ -321,7 +321,7 @@ fun PembatalSkrin(bahasa: String, onKembali: () -> Unit) {
         Kad(Modifier.fillMaxWidth(), padding = 0.dp) {
             Column(Modifier.padding(horizontal = 16.dp)) {
                 t.senarai.forEachIndexed { i, item ->
-                    BarisSenarai(i > 0, { CipTanda(i) }) {
+                    BarisSenarai(i > 0, { CipTanda() }) {
                         Text(item, style = GAYA_NAMA.copy(fontWeight = FontWeight.Normal))
                     }
                 }
