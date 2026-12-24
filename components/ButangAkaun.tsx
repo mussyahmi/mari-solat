@@ -88,8 +88,8 @@ export default function ButangAkaun() {
 
   if (memuat) {
     return (
-      <Button variant="ghost" size="sm" aria-hidden>
-        <span className="size-5 rounded-full bg-muted" />
+      <Button variant="ghost" size="icon" aria-hidden className="rounded-full">
+        <span className="size-7 rounded-full bg-muted" />
       </Button>
     );
   }
@@ -142,7 +142,7 @@ export default function ButangAkaun() {
     return (
       <div ref={bekas} className="relative">
         {/* Sentiasa membuka menu, juga tanpa log masuk: Tetapan dan Apa yang baru hanya ada di sini. */}
-        <Button variant="ghost" size="sm" onClick={() => setBuka(b => !b)} aria-expanded={buka} aria-label={user ? t.akaunAnda : t.menu} className="sentuh">
+        <Button variant="ghost" size="icon" onClick={() => setBuka(b => !b)} aria-expanded={buka} aria-label={user ? t.akaunAnda : t.menu} className="sentuh rounded-full">
           {huruf ? (
             // Huruf pertama dalam bulatan warna tema, seperti kepala aplikasi iOS dan Android.
             <span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
@@ -168,7 +168,7 @@ export default function ButangAkaun() {
   return (
     <>
       {/* Sentiasa membuka lembaran, juga tanpa log masuk: Tetapan dan Apa yang baru hanya ada di sini. */}
-      <Button variant="ghost" size="sm" onClick={() => setBuka(true)} aria-label={user ? t.akaunAnda : t.menu} className="sentuh">
+      <Button variant="ghost" size="icon" onClick={() => setBuka(true)} aria-label={user ? t.akaunAnda : t.menu} className="sentuh rounded-full">
         {huruf ? (
           // Huruf pertama dalam bulatan warna tema, seperti kepala aplikasi iOS dan Android.
           <span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
