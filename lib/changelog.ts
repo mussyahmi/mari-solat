@@ -28,8 +28,8 @@ export const CHANGELOG: Entri[] = [
       en: ['Qada Solat: a new switch adds prayers you didn\'t tick in the Ibadah Tracker to qada automatically, and takes them out when you tick them', 'The light / dark button is now in the top bar, next to the account icon'],
     },
     baiki: {
-      ms: ['Tab pertama kini Utama, dengan ikon rumah', 'Kad Status hari ini dibuang dari halaman utama', 'Jejak Ibadah: butang ubah pada setiap tajuk amalan, dan zikir tertutup pada mulanya', 'Pin dibuang daripada Amalan saya', 'Qada Solat dibuang daripada menu akaun', 'Kiraan qada tidak lagi hilang jika disimpan serentak dari dua peranti'],
-      en: ['The first tab is now Home, with a house icon', 'The Today\'s status card is removed from the home page', 'Ibadah Tracker: an edit button on every practice heading, and zikir starts closed', 'The pin is removed from My practices', 'Qada Prayers is removed from the account menu', 'Qada counts are no longer lost when saved from two devices at once'],
+      ms: ['Tab pertama kini Utama, dengan ikon rumah', 'Kad Status hari ini dibuang dari halaman utama', 'Jejak Ibadah: butang ubah pada setiap tajuk amalan, dan zikir tertutup pada mulanya', 'Pin dibuang daripada Amalan saya', 'Qada Solat dibuang daripada menu akaun', 'Kiraan qada tidak lagi hilang jika disimpan serentak dari dua peranti', 'Amalan saya: Membaca Al-Quran kini kekal di bawah amalan lalai yang lain, tanpa anak panah susun'],
+      en: ['The first tab is now Home, with a house icon', 'The Today\'s status card is removed from the home page', 'Ibadah Tracker: an edit button on every practice heading, and zikir starts closed', 'The pin is removed from My practices', 'Qada Prayers is removed from the account menu', 'Qada counts are no longer lost when saved from two devices at once', 'My practices: Reading the Quran now stays under the other default practices, with no reorder arrows'],
     },
   },
   {
