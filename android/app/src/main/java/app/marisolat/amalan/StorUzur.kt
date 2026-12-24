@@ -66,18 +66,28 @@ class StorUzur(
     private suspend fun jalan(selaraskan: Boolean = false, kerja: suspend (String) -> Unit): Boolean {
         val uid = akaun.pengguna.value?.uid ?: return false
         if (!_sibuk.compareAndSet(false, true)) return false
-        return try {
+        try {
             kerja(uid)
-            if (selaraskan) selaras()
-            true
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "tulis gagal", e)
-            false
+            return false
         } finally {
+            // Butang dibuka sebaik tulisan selesai; penyelarasan qada tidak perlu menunggu pengguna.
             _sibuk.value = false
         }
+        if (selaraskan) {
+            try {
+                selaras()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Kegagalan penyelarasan tidak menggagalkan tulisan (sama seperti iOS).
+                Log.w(TAG, "qada automatik gagal", e)
+            }
+        }
+        return true
     }
 
     suspend fun simpan(id: String?, jenis: String, mula: String, tamat: String): Boolean {

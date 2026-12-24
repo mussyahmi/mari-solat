@@ -63,6 +63,31 @@ struct LembaranAkaun: View {
                         Text(T.teks("akaun_masuk_huraian")).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
                     }
                 }
+                if let u = akaun.pengguna {
+                    // Akaun yang sedang log masuk: label sahaja (bukan butang), di tempat baris log masuk.
+                    HStack(spacing: 12) {
+                        let huruf = (u.displayName ?? u.email)?.trimmingCharacters(in: .whitespaces).first.map { String($0).uppercased() }
+                        Group {
+                            if let huruf { Text(huruf).font(Fon.jakarta(16, 600)) } else { Image(systemName: "person").font(.system(size: 18)) }
+                        }
+                        .foregroundStyle(tema.onPrimary)
+                        .frame(width: 40, height: 40)
+                        .background(tema.primary, in: Circle())
+                        .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 0) {
+                            if let n = u.displayName, !n.isEmpty {
+                                Text(n).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface).lineLimit(1)
+                            }
+                            if let e = u.email {
+                                Text(verbatim: e).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant).lineLimit(1).truncationMode(.middle)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(12)
+                    .background(tema.surfaceContainer, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .accessibilityElement(children: .combine)
+                }
                 VStack(spacing: 0) {
                     BarisLagi(ikon: "gearshape", i: 5, tajuk: T.teks("lagi_tetapan"), web: false, aksi: onTetapan)
                     BarisLagi(ikon: "gift", i: 3, tajuk: T.teks("lagi_apa_baru"), web: false, aksi: onApaBaru)
@@ -84,7 +109,7 @@ struct LembaranAkaun: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(tema.surface)
         .dialogMaklumBalas($maklumBalas)
-        .presentationDetents([.height(akaun.pengguna == nil ? 380 : 360), .large])
+        .presentationDetents([.height(akaun.pengguna == nil ? 380 : 440), .large])
         .presentationDragIndicator(.visible)
     }
 

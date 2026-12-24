@@ -550,6 +550,8 @@ fun Kerangka() {
                 if (lembaranAkaun) {
                     LembaranAkaun(
                         masuk = pengguna != null,
+                        nama = pengguna?.displayName,
+                        emel = pengguna?.email,
                         onMasuk = masukGoogle,
                         onTutup = { lembaranAkaun = false },
                         onLogKeluar = { bekas.akaun.keluar() },

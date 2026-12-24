@@ -55,11 +55,13 @@ final class StorUzur {
     private func jalan(selaras: Bool = false, _ kerja: @escaping @Sendable (String) async throws -> Void) async -> Bool {
         guard let uid, !sibuk else { return false }
         sibuk = true
-        defer { sibuk = false }
         do { try await kerja(uid) } catch {
+            sibuk = false
             print("StorUzur: tulis gagal: \(error)")
             return false
         }
+        // Butang dibuka sebaik tulisan selesai; penyelarasan qada tidak perlu menunggu pengguna.
+        sibuk = false
         if selaras {
             do { _ = try await QadaAutoIO.selaraskan(uid: uid) } catch { print("StorUzur: qada automatik gagal: \(error)") }
         }

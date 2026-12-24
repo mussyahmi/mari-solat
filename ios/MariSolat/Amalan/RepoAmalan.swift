@@ -44,6 +44,12 @@ final class RepoAmalan: @unchecked Sendable {
             .setData([tarikh: log.kePeta()], merge: true)
     }
 
+    /// Nyahtanda satu waktu sahaja (arrayRemove), supaya tanda lain dari peranti lain tidak ditimpa.
+    func buangSolat(uid: String, id: String, tarikh: String, slot: String) async throws {
+        try await koleksi(uid).document(id).collection("tahun").document(String(tarikh.prefix(4)))
+            .setData([tarikh: ["solat": FieldValue.arrayRemove([slot])]], merge: true)
+    }
+
     func kemasPenanda(uid: String, id: String, surah: Int, ayat: Int) async throws {
         try await koleksi(uid).document(id).updateData(["penanda": ["surah": surah, "ayat": ayat]])
     }

@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -53,6 +56,8 @@ import app.marisolat.ui.LembaranKaca
 @Composable
 fun LembaranAkaun(
     masuk: Boolean,
+    nama: String?,
+    emel: String?,
     onMasuk: () -> Unit,
     onTutup: () -> Unit,
     onLogKeluar: () -> Unit,
@@ -71,6 +76,7 @@ fun LembaranAkaun(
                     onKetik = { tutup { onMasuk() } },
                 )
             }
+            if (masuk) BarisPengguna(nama, emel)
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)).padding(4.dp),
@@ -105,6 +111,32 @@ fun LembaranAkaun(
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** Akaun yang sedang log masuk: label sahaja (bukan butang), di tempat baris log masuk. */
+@Composable
+private fun BarisPengguna(nama: String?, emel: String?) {
+    val skema = MaterialTheme.colorScheme
+    val huruf = (nama ?: emel)?.trim()?.firstOrNull()?.uppercaseChar()
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+            .background(skema.onSurface.copy(alpha = 0.06f)).padding(12.dp)
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(skema.primary), contentAlignment = Alignment.Center) {
+            if (huruf != null) Text(huruf.toString(), color = skema.onPrimary, fontWeight = FontWeight.SemiBold)
+            else Icon(Icons.Outlined.Person, null, tint = skema.onPrimary)
+        }
+        Column(Modifier.weight(1f)) {
+            if (!nama.isNullOrBlank()) Text(nama, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (emel != null) Text(
+                emel, style = MaterialTheme.typography.bodyMedium, color = skema.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
     }

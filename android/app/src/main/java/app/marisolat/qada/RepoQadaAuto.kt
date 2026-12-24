@@ -196,8 +196,11 @@ class RepoQadaAuto(
     suspend fun tukar(uid: String, hidup: Boolean) {
         val pengguna = rujuk("users/$uid")
         if (hidup) {
-            rujuk("users/$uid/qada/auto").set(lejarPeta(LEJAR_KOSONG)).await()
-            pengguna.set(mapOf("qadaAuto" to mapOf("hidup" to true, "mula" to tarikhMyt())), SetOptions.merge()).await()
+            // Satu kelompok: lejar kosong dan suis hidup berlaku bersama, atau tidak langsung.
+            db().batch()
+                .set(rujuk("users/$uid/qada/auto"), lejarPeta(LEJAR_KOSONG))
+                .set(pengguna, mapOf("qadaAuto" to mapOf("hidup" to true, "mula" to tarikhMyt())), SetOptions.merge())
+                .commit().await()
         } else {
             pengguna.set(mapOf("qadaAuto" to mapOf("hidup" to false)), SetOptions.merge()).await()
         }

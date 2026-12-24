@@ -111,6 +111,18 @@ export default function ButangAkaun() {
           <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
         </button>
       )}
+      {user && (
+        // Akaun yang sedang log masuk: label sahaja (bukan butang), di tempat baris log masuk.
+        <div className="flex items-center gap-3 rounded-2xl bg-muted/60 p-3">
+          <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-base font-semibold text-primary-foreground">
+            {huruf ?? <UserRoundIcon className="size-5" />}
+          </span>
+          <span className="min-w-0 flex-1">
+            {user.displayName && <span className="block truncate font-semibold">{user.displayName}</span>}
+            {user.email && <span className="block truncate text-sm text-muted-foreground">{user.email}</span>}
+          </span>
+        </div>
+      )}
       {/* Pintasan seperti menu akaun KiraPoket. Semuanya juga ada di Lagi, kerana
           tanpa log masuk tiada lembaran ini. */}
       <ul className="rounded-2xl bg-muted/60 p-1">
