@@ -245,6 +245,9 @@ class StorQadaAuto(private val akaun: Akaun, skop: CoroutineScope, val repo: Rep
                     .catch { e ->
                         if (e is CancellationException) throw e
                         Log.w(TAG, "pantau tetapan gagal", e)
+                        // Seperti web: ralat menandakan tetapan dimuat dengan nilai null, supaya suis boleh digunakan.
+                        _tetapan.value = null
+                        _dimuat.value = true
                     }
                     .collect { _tetapan.value = it; _dimuat.value = true }
             }
@@ -257,6 +260,7 @@ class StorQadaAuto(private val akaun: Akaun, skop: CoroutineScope, val repo: Rep
                     .catch { e ->
                         if (e is CancellationException) throw e
                         Log.w(TAG, "pantau lejar gagal", e)
+                        _lejar.value = LEJAR_KOSONG
                     }
                     .collect { _lejar.value = it }
             }
