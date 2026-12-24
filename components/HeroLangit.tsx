@@ -63,7 +63,7 @@ const CINCIN_LILIT = 2 * Math.PI * CINCIN_R;
 function CincinSolat({ n, label }: { n: number; label: string }) {
   const nisbah = Math.min(n / LIMA.length, 1);
   return (
-    <Link href="/amalan" aria-label={label} className="relative flex size-11 shrink-0 items-center justify-center rounded-full">
+    <Link href="/jejak-ibadah" aria-label={label} className="relative flex size-11 shrink-0 items-center justify-center rounded-full">
       <svg viewBox="0 0 44 44" className="absolute inset-0 size-11 -rotate-90" aria-hidden>
         <circle cx="22" cy="22" r={CINCIN_R} fill="none" stroke="#fff" strokeOpacity=".25" strokeWidth="4" />
         {n > 0 && (

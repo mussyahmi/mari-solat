@@ -67,7 +67,7 @@ fun indeksWaktu(w: Waktu) = when (w) {
  */
 val WARNA_SEKSYEN = mapOf(
     "/" to 0, "/kategori-solat" to 4, "/satu-pertiga-malam" to 5, "/arah-kiblat" to 2, "/qada-solat" to 3,
-    "/amalan" to 1, "/peringatan" to 0, "/tasbih" to 4, "/istighfar" to 5,
+    "/jejak-ibadah" to 1, "/peringatan" to 0, "/tasbih" to 4, "/istighfar" to 5,
     "/rukun-solat" to 0, "/syarat-wajib-solat" to 1, "/syarat-sah-solat" to 2, "/pembatal-solat" to 3,
 )
 

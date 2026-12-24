@@ -23,7 +23,7 @@ export const IKON: Record<string, { ikon: LucideIcon; w: number }> = {
   '/satu-pertiga-malam': { ikon: MoonStarIcon, w: WARNA_SEKSYEN['/satu-pertiga-malam'] },
   '/arah-kiblat': { ikon: CompassIcon, w: WARNA_SEKSYEN['/arah-kiblat'] },
   '/qada-solat': { ikon: RotateCcwIcon, w: WARNA_SEKSYEN['/qada-solat'] },
-  '/amalan': { ikon: ListChecksIcon, w: WARNA_SEKSYEN['/amalan'] },
+  '/jejak-ibadah': { ikon: ListChecksIcon, w: WARNA_SEKSYEN['/jejak-ibadah'] },
   '/peringatan': { ikon: BookHeartIcon, w: WARNA_SEKSYEN['/peringatan'] },
   '/tasbih': { ikon: SparklesIcon, w: WARNA_SEKSYEN['/tasbih'] },
   '/istighfar': { ikon: WindIcon, w: WARNA_SEKSYEN['/istighfar'] },

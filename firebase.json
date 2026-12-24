@@ -12,6 +12,18 @@
     ],
     "frameworksBackend": {
       "region": "asia-east1"
-    }
+    },
+    "redirects": [
+      {
+        "source": "/amalan",
+        "destination": "/jejak-ibadah",
+        "type": 301
+      },
+      {
+        "source": "/amalan/**",
+        "destination": "/jejak-ibadah",
+        "type": 301
+      }
+    ]
   }
 }

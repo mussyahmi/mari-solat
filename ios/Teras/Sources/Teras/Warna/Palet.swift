@@ -52,7 +52,7 @@ public func indeksWaktu(_ w: Waktu) -> Int {
 /// Bahagian bersebelahan dalam menu tidak berkongsi warna. Lihat DESIGN.md, "Section colours".
 public let WARNA_SEKSYEN: [String: Int] = [
     "/": 0, "/kategori-solat": 4, "/satu-pertiga-malam": 5, "/arah-kiblat": 2, "/qada-solat": 3,
-    "/amalan": 1, "/peringatan": 0, "/tasbih": 4, "/istighfar": 5,
+    "/jejak-ibadah": 1, "/peringatan": 0, "/tasbih": 4, "/istighfar": 5,
     "/rukun-solat": 0, "/syarat-wajib-solat": 1, "/syarat-sah-solat": 2, "/pembatal-solat": 3,
 ]
 

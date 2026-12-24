@@ -72,7 +72,7 @@ const IkonLagi: Ikon = ({ className }) => (
 
 const TAB = [
   { href: '/', kunci: 'waktu', Ikon: IkonWaktu },
-  { href: '/amalan', kunci: 'amalan', Ikon: IkonAmalan },
+  { href: '/jejak-ibadah', kunci: 'amalan', Ikon: IkonAmalan },
   { href: '/qada-solat', kunci: 'qada', Ikon: IkonQada },
   { href: '/arah-kiblat', kunci: 'kiblat', Ikon: IkonKiblat },
 ] as const;
