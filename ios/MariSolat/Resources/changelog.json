@@ -1,6 +1,22 @@
 {
   "entri": [
     {
+      "versi": "2.8.1",
+      "tarikh": "2026-12-25",
+      "perubahan": {
+        "ms": [],
+        "en": []
+      },
+      "baiki": {
+        "ms": [
+          "Jejak Ibadah: baris lima waktu solat dan warna bulatannya kini lebih jelas, terutamanya dalam mod gelap"
+        ],
+        "en": [
+          "Ibadah Tracker: the five daily prayer rows and their circle colours are now easier to see, especially in dark mode"
+        ]
+      }
+    },
+    {
       "versi": "2.8.0",
       "tarikh": "2026-12-24",
       "perubahan": {
