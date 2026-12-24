@@ -45,7 +45,7 @@ struct AmalanSaya: View {
             HStack(spacing: 0) {
                 Spacer()
                 if !amalanDisemat(a) {
-                    ikon("arrow.up", T.teks("jejak_naik"), aktif: bolehNaik(i)) { onAlih(i, -1) }
+                    ikon("arrow.up", T.teks("jejak_naik"), aktif: bolehNaik(i) && !adalahLalai(susun[i - 1])) { onAlih(i, -1) }
                     ikon("arrow.down", T.teks("jejak_turun"), aktif: bolehTurun(i, jumlah: susun.count)) { onAlih(i, 1) }
                 }
                 ikon("pencil", T.teks("jejak_ubah", namaPapar(a, bahasa: T.bahasa)), aktif: true) { onUbah(a) }

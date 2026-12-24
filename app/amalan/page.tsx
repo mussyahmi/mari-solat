@@ -835,10 +835,10 @@ export default function AmalanPage() {
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center">
-                    {/* Solat dan Zikir sentiasa di atas, jadi tiada anak panah untuknya. */}
-                    {a.jenis !== 'solat' && a.jenis !== 'zikir' && (
+                    {/* Amalan lalai (Solat, Zikir, Al-Quran) sentiasa di atas, jadi tiada anak panah untuknya. */}
+                    {!adalahLalai(a) && (
                       <>
-                        <button aria-label={t.naik} disabled={i <= 2} onClick={() => alihAmalan(i, -1)} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowUp className="size-4" /></button>
+                        <button aria-label={t.naik} disabled={i <= 2 || adalahLalai(senarai[i - 1])} onClick={() => alihAmalan(i, -1)} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowUp className="size-4" /></button>
                         <button aria-label={t.turun} disabled={i === senarai.length - 1} onClick={() => alihAmalan(i, 1)} className="sentuh rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowDown className="size-4" /></button>
                       </>
                     )}
