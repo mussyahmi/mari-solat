@@ -21,6 +21,8 @@ import { SURAH } from '@/lib/surah';
 import { DASAR_PRIVASI, EMEL_PRIVASI, PRIVASI_BERKUAT } from '@/lib/privasi';
 import { parseTime, type WaktuSolat } from '@/lib/solat';
 import { julatKategori, kategoriPada, KATEGORI, sepertigaMalam, senaraiJulat } from '@/lib/kategori';
+import { KES_QADA_AUTO } from './kes-qada-auto';
+import { rancangQadaAuto, selesaiHingga, teksBuang, teksNotis, terapkanKiraan } from '@/lib/qadaAuto';
 import {
   tamatLalai, sahUzur, bertindih, tamatAwal, hariSelepasUzur, type Uzur,
 } from '@/lib/uzur';
@@ -644,6 +646,22 @@ for (const folder of ['ios/MariSolat/Resources', 'android/app/src/main/assets'])
 const NAMA_UJI = ['Membaca Al-Quran', 'Reading the Quran', 'Zikir selepas solat', 'Zikir after prayer', 'Solat 5 waktu', 'Five daily prayers', 'Baca Yasin', 'Membaca Al-Quran setiap malam', ' Membaca Al-Quran '];
 const kesNama = NAMA_UJI.flatMap(nama => (['ms', 'en'] as const).map(bahasa => ({ nama, bahasa, papar: namaPapar({ nama }, bahasa) })));
 for (const folder of FOLDER) tulis(`${folder}/nama-papar.json`, JSON.stringify({ kes: kesNama }, null, 2) + '\n');
+
+// Qada automatik (lib/qadaAuto.ts): kes dari scripts/kes-qada-auto.ts, jawapan dikira oleh fungsi web.
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const KQ = KES_QADA_AUTO;
+const kesQadaAuto = {
+  rancang: KQ.rancang.map(k => ({ nama: k.nama, masuk: k.input, keluar: rancangQadaAuto(k.input as any) })),
+  selesai: KQ.selesaiHingga.map(k => ({
+    hariIni: k.hariIni, subuh: k.subuh, kini: k.kini,
+    jawapan: selesaiHingga(k.hariIni, k.subuh ? new Date(k.subuh) : null, new Date(k.kini)),
+  })),
+  notis: KQ.teksNotis.map(k => ({ baru: k.baru, hariIni: k.hariIni, bahasa: k.bahasa, jawapan: teksNotis(k.baru as any, k.hariIni, k.bahasa as any) })),
+  buang: KQ.teksBuang.map(k => ({ tarikh: k.tarikh, slot: k.slot, bahasa: k.bahasa, jawapan: teksBuang(k.tarikh, k.slot as any, k.bahasa as any) })),
+  kiraan: KQ.kiraan.map(k => ({ counts: k.counts, initialTotal: k.initialTotal, r: k.rancangan, jawapan: terapkanKiraan(k.counts as any, k.initialTotal, k.rancangan as any) })),
+};
+for (const folder of FOLDER) tulis(`${folder}/qada-auto.json`, JSON.stringify(kesQadaAuto, null, 2) + '\n');
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 // Muka surat Al-Quran (lib/mukaSurat.ts): jadual 604 muka sebagai kod untuk kedua-dua
 // aplikasi, dan kes ujian (ayat pertama dan terakhir setiap muka) dengan jawapan web.

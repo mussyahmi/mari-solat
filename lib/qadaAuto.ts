@@ -110,7 +110,9 @@ export function terapkanKiraan(
     for (const sl of Object.values(r.buang)) if (sl.includes(s)) delta--;
     hasil[s] = Math.max(0, counts[s] + delta);
   }
-  return { counts: hasil, initialTotal: Math.max(0, initialTotal + kira(r.tambah) - kira(r.buang)) };
+  // initialTotal bergerak ikut perubahan sebenar kiraan (kiraan tidak turun bawah 0).
+  const jumlah = (c: QadaCounts) => SLOT.reduce((a, s) => a + c[s], 0);
+  return { counts: hasil, initialTotal: Math.max(0, initialTotal + jumlah(hasil) - jumlah(counts)) };
 }
 
 const TEKS = {

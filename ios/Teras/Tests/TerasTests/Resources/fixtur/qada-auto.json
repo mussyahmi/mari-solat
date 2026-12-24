@@ -1,0 +1,653 @@
+{
+  "rancang": [
+    {
+      "nama": "tambah_asas",
+      "masuk": {
+        "tetapan": {
+          "hidup": true,
+          "mula": "2026-12-20"
+        },
+        "lejar": {
+          "ditambah": {},
+          "baru": {},
+          "diselesaikanHingga": null
+        },
+        "logSolat": {
+          "2026-12-20": [
+            "subuh",
+            "zohor",
+            "asar",
+            "maghrib",
+            "isyak"
+          ],
+          "2026-12-21": [
+            "subuh",
+            "zohor",
+            "maghrib",
+            "isyak"
+          ]
+        },
+        "uzur": [],
+        "mulaSolat": "2026-12-01",
+        "hingga": "2026-12-21"
+      },
+      "keluar": {
+        "tambah": {
+          "2026-12-21": [
+            "asar"
+          ]
+        },
+        "buang": {},
+        "lejar": {
+          "ditambah": {
+            "2026-12-21": [
+              "asar"
+            ]
+          },
+          "baru": {
+            "2026-12-21": [
+              "asar"
+            ]
+          },
+          "diselesaikanHingga": "2026-12-21"
+        }
+      }
+    },
+    {
+      "nama": "tiada_ulang",
+      "masuk": {
+        "tetapan": {
+          "hidup": true,
+          "mula": "2026-12-20"
+        },
+        "lejar": {
+          "ditambah": {
+            "2026-12-21": [
+              "asar"
+            ]
+          },
+          "baru": {
+            "2026-12-21": [
+              "asar"
+            ]
+          },
+          "diselesaikanHingga": "2026-12-21"
+        },
+        "logSolat": {
+          "2026-12-20": [
+            "subuh",
+            "zohor",
+            "asar",
+            "maghrib",
+            "isyak"
+          ],
+          "2026-12-21": [
+            "subuh",
+            "zohor",
+            "maghrib",
+            "isyak"
+          ]
+        },
+        "uzur": [],
+        "mulaSolat": "2026-12-01",
+        "hingga": "2026-12-21"
+      },
+      "keluar": {
+        "tambah": {},
+        "buang": {},
+        "lejar": {
+          "ditambah": {
+            "2026-12-21": [
+              "asar"
+            ]
+          },
+          "baru": {
+            "2026-12-21": [
+              "asar"
+            ]
+          },
+          "diselesaikanHingga": "2026-12-21"
+        }
+      }
+    },
+    {
+      "nama": "tanda_lewat",
+      "masuk": {
+        "tetapan": {
+          "hidup": true,
+          "mula": "2026-12-20"
+        },
+        "lejar": {
+          "ditambah": {
+            "2026-12-21": [
+              "asar"
+            ]
+          },
+          "baru": {
+            "2026-12-21": [
+              "asar"
+            ]
+          },
+          "diselesaikanHingga": "2026-12-21"
+        },
+        "logSolat": {
+          "2026-12-20": [
+            "subuh",
+            "zohor",
+            "asar",
+            "maghrib",
+            "isyak"
+          ],
+          "2026-12-21": [
+            "subuh",
+            "zohor",
+            "asar",
+            "maghrib",
+            "isyak"
+          ]
+        },
+        "uzur": [],
+        "mulaSolat": "2026-12-01",
+        "hingga": "2026-12-21"
+      },
+      "keluar": {
+        "tambah": {},
+        "buang": {
+          "2026-12-21": [
+            "asar"
+          ]
+        },
+        "lejar": {
+          "ditambah": {},
+          "baru": {},
+          "diselesaikanHingga": "2026-12-21"
+        }
+      }
+    },
+    {
+      "nama": "uzur",
+      "masuk": {
+        "tetapan": {
+          "hidup": true,
+          "mula": "2026-12-20"
+        },
+        "lejar": {
+          "ditambah": {
+            "2026-12-21": [
+              "asar"
+            ]
+          },
+          "baru": {
+            "2026-12-21": [
+              "asar"
+            ]
+          },
+          "diselesaikanHingga": "2026-12-21"
+        },
+        "logSolat": {},
+        "uzur": [
+          {
+            "id": "u1",
+            "jenis": "haid",
+            "mula": "2026-12-20",
+            "tamat": "2026-12-27"
+          }
+        ],
+        "mulaSolat": "2026-12-01",
+        "hingga": "2026-12-24"
+      },
+      "keluar": {
+        "tambah": {},
+        "buang": {
+          "2026-12-21": [
+            "asar"
+          ]
+        },
+        "lejar": {
+          "ditambah": {},
+          "baru": {},
+          "diselesaikanHingga": "2026-12-24"
+        }
+      }
+    },
+    {
+      "nama": "belum_mula",
+      "masuk": {
+        "tetapan": {
+          "hidup": true,
+          "mula": "2026-12-22"
+        },
+        "lejar": {
+          "ditambah": {},
+          "baru": {},
+          "diselesaikanHingga": null
+        },
+        "logSolat": {},
+        "uzur": [],
+        "mulaSolat": "2026-12-01",
+        "hingga": "2026-12-21"
+      },
+      "keluar": {
+        "tambah": {},
+        "buang": {},
+        "lejar": {
+          "ditambah": {},
+          "baru": {},
+          "diselesaikanHingga": "2026-12-21"
+        }
+      }
+    },
+    {
+      "nama": "mati",
+      "masuk": {
+        "tetapan": {
+          "hidup": false,
+          "mula": "2026-12-20"
+        },
+        "lejar": {
+          "ditambah": {
+            "2026-12-21": [
+              "asar"
+            ]
+          },
+          "baru": {},
+          "diselesaikanHingga": "2026-12-21"
+        },
+        "logSolat": {
+          "2026-12-21": [
+            "subuh",
+            "zohor",
+            "maghrib",
+            "isyak"
+          ]
+        },
+        "uzur": [],
+        "mulaSolat": "2026-12-01",
+        "hingga": "2026-12-22"
+      },
+      "keluar": {
+        "tambah": {},
+        "buang": {},
+        "lejar": {
+          "ditambah": {
+            "2026-12-21": [
+              "asar"
+            ]
+          },
+          "baru": {},
+          "diselesaikanHingga": "2026-12-21"
+        }
+      }
+    },
+    {
+      "nama": "mula_solat_lewat",
+      "masuk": {
+        "tetapan": {
+          "hidup": true,
+          "mula": "2026-12-01"
+        },
+        "lejar": {
+          "ditambah": {
+            "2026-12-05": [
+              "subuh"
+            ]
+          },
+          "baru": {},
+          "diselesaikanHingga": "2026-12-09"
+        },
+        "logSolat": {},
+        "uzur": [],
+        "mulaSolat": "2026-12-10",
+        "hingga": "2026-12-10"
+      },
+      "keluar": {
+        "tambah": {
+          "2026-12-10": [
+            "subuh",
+            "zohor",
+            "asar",
+            "maghrib",
+            "isyak"
+          ]
+        },
+        "buang": {
+          "2026-12-05": [
+            "subuh"
+          ]
+        },
+        "lejar": {
+          "ditambah": {
+            "2026-12-10": [
+              "subuh",
+              "zohor",
+              "asar",
+              "maghrib",
+              "isyak"
+            ]
+          },
+          "baru": {
+            "2026-12-10": [
+              "subuh",
+              "zohor",
+              "asar",
+              "maghrib",
+              "isyak"
+            ]
+          },
+          "diselesaikanHingga": "2026-12-10"
+        }
+      }
+    },
+    {
+      "nama": "hidup_semula",
+      "masuk": {
+        "tetapan": {
+          "hidup": true,
+          "mula": "2026-12-24"
+        },
+        "lejar": {
+          "ditambah": {},
+          "baru": {},
+          "diselesaikanHingga": null
+        },
+        "logSolat": {},
+        "uzur": [],
+        "mulaSolat": "2026-12-01",
+        "hingga": "2026-12-23"
+      },
+      "keluar": {
+        "tambah": {},
+        "buang": {},
+        "lejar": {
+          "ditambah": {},
+          "baru": {},
+          "diselesaikanHingga": "2026-12-23"
+        }
+      }
+    },
+    {
+      "nama": "lintas_tahun",
+      "masuk": {
+        "tetapan": {
+          "hidup": true,
+          "mula": "2026-12-31"
+        },
+        "lejar": {
+          "ditambah": {},
+          "baru": {},
+          "diselesaikanHingga": null
+        },
+        "logSolat": {
+          "2026-12-31": [
+            "subuh",
+            "zohor",
+            "asar",
+            "maghrib"
+          ],
+          "2027-01-01": [
+            "subuh",
+            "zohor",
+            "asar",
+            "maghrib"
+          ]
+        },
+        "uzur": [],
+        "mulaSolat": "2026-12-01",
+        "hingga": "2027-01-01"
+      },
+      "keluar": {
+        "tambah": {
+          "2026-12-31": [
+            "isyak"
+          ],
+          "2027-01-01": [
+            "isyak"
+          ]
+        },
+        "buang": {},
+        "lejar": {
+          "ditambah": {
+            "2026-12-31": [
+              "isyak"
+            ],
+            "2027-01-01": [
+              "isyak"
+            ]
+          },
+          "baru": {
+            "2026-12-31": [
+              "isyak"
+            ],
+            "2027-01-01": [
+              "isyak"
+            ]
+          },
+          "diselesaikanHingga": "2027-01-01"
+        }
+      }
+    }
+  ],
+  "selesai": [
+    {
+      "hariIni": "2026-12-24",
+      "subuh": "2026-12-24T06:02:00+08:00",
+      "kini": "2026-12-24T05:59:00+08:00",
+      "jawapan": "2026-12-22"
+    },
+    {
+      "hariIni": "2026-12-24",
+      "subuh": "2026-12-24T06:02:00+08:00",
+      "kini": "2026-12-24T06:02:00+08:00",
+      "jawapan": "2026-12-23"
+    },
+    {
+      "hariIni": "2026-12-24",
+      "subuh": null,
+      "kini": "2026-12-24T06:29:00+08:00",
+      "jawapan": "2026-12-22"
+    },
+    {
+      "hariIni": "2026-12-24",
+      "subuh": null,
+      "kini": "2026-12-24T06:30:00+08:00",
+      "jawapan": "2026-12-23"
+    }
+  ],
+  "notis": [
+    {
+      "baru": {
+        "2026-12-23": [
+          "asar"
+        ]
+      },
+      "hariIni": "2026-12-24",
+      "bahasa": "ms",
+      "jawapan": "Asar semalam tidak ditanda, jadi ia ditambah ke qada. Dah solat? Tandakan dalam Jejak Ibadah."
+    },
+    {
+      "baru": {
+        "2026-12-23": [
+          "asar"
+        ]
+      },
+      "hariIni": "2026-12-24",
+      "bahasa": "en",
+      "jawapan": "Asar yesterday wasn't ticked, so it was added to qada. Prayed it? Tick it in the Ibadah Tracker."
+    },
+    {
+      "baru": {
+        "2026-12-22": [
+          "isyak"
+        ]
+      },
+      "hariIni": "2026-12-24",
+      "bahasa": "ms",
+      "jawapan": "Isyak pada 22 Dis tidak ditanda, jadi ia ditambah ke qada. Dah solat? Tandakan dalam Jejak Ibadah."
+    },
+    {
+      "baru": {
+        "2026-12-22": [
+          "isyak"
+        ]
+      },
+      "hariIni": "2026-12-24",
+      "bahasa": "en",
+      "jawapan": "Isyak on 22 Dec wasn't ticked, so it was added to qada. Prayed it? Tick it in the Ibadah Tracker."
+    },
+    {
+      "baru": {
+        "2026-12-22": [
+          "subuh",
+          "zohor"
+        ],
+        "2026-12-23": [
+          "asar"
+        ]
+      },
+      "hariIni": "2026-12-24",
+      "bahasa": "ms",
+      "jawapan": "3 solat yang tidak ditanda ditambah ke qada."
+    },
+    {
+      "baru": {
+        "2026-12-22": [
+          "subuh",
+          "zohor"
+        ],
+        "2026-12-23": [
+          "asar"
+        ]
+      },
+      "hariIni": "2026-12-24",
+      "bahasa": "en",
+      "jawapan": "3 unticked prayers were added to qada."
+    },
+    {
+      "baru": {},
+      "hariIni": "2026-12-24",
+      "bahasa": "ms",
+      "jawapan": null
+    }
+  ],
+  "buang": [
+    {
+      "tarikh": "2026-12-22",
+      "slot": "asar",
+      "bahasa": "ms",
+      "jawapan": "Asar 22 Dis dikeluarkan dari qada"
+    },
+    {
+      "tarikh": "2026-12-22",
+      "slot": "asar",
+      "bahasa": "en",
+      "jawapan": "Asar on 22 Dec removed from qada"
+    }
+  ],
+  "kiraan": [
+    {
+      "counts": {
+        "subuh": 0,
+        "zohor": 2,
+        "asar": 0,
+        "maghrib": 0,
+        "isyak": 0
+      },
+      "initialTotal": 0,
+      "r": {
+        "tambah": {},
+        "buang": {
+          "2026-12-21": [
+            "subuh",
+            "zohor"
+          ]
+        },
+        "lejar": {
+          "ditambah": {},
+          "baru": {},
+          "diselesaikanHingga": null
+        }
+      },
+      "jawapan": {
+        "counts": {
+          "subuh": 0,
+          "zohor": 1,
+          "asar": 0,
+          "maghrib": 0,
+          "isyak": 0
+        },
+        "initialTotal": 0
+      }
+    },
+    {
+      "counts": {
+        "subuh": 0,
+        "zohor": 2,
+        "asar": 0,
+        "maghrib": 0,
+        "isyak": 0
+      },
+      "initialTotal": 5,
+      "r": {
+        "tambah": {},
+        "buang": {
+          "2026-12-21": [
+            "subuh",
+            "zohor"
+          ]
+        },
+        "lejar": {
+          "ditambah": {},
+          "baru": {},
+          "diselesaikanHingga": null
+        }
+      },
+      "jawapan": {
+        "counts": {
+          "subuh": 0,
+          "zohor": 1,
+          "asar": 0,
+          "maghrib": 0,
+          "isyak": 0
+        },
+        "initialTotal": 4
+      }
+    },
+    {
+      "counts": {
+        "subuh": 1,
+        "zohor": 0,
+        "asar": 0,
+        "maghrib": 0,
+        "isyak": 0
+      },
+      "initialTotal": 5,
+      "r": {
+        "tambah": {
+          "2026-12-21": [
+            "subuh",
+            "asar"
+          ],
+          "2026-12-22": [
+            "asar"
+          ]
+        },
+        "buang": {},
+        "lejar": {
+          "ditambah": {},
+          "baru": {},
+          "diselesaikanHingga": null
+        }
+      },
+      "jawapan": {
+        "counts": {
+          "subuh": 2,
+          "zohor": 0,
+          "asar": 2,
+          "maghrib": 0,
+          "isyak": 0
+        },
+        "initialTotal": 8
+      }
+    }
+  ]
+}

@@ -109,6 +109,12 @@ export const KES_QADA_AUTO = {
       jangka: { counts: { subuh: 0, zohor: 1, asar: 0, maghrib: 0, isyak: 0 }, initialTotal: 0 },
     },
     {
+      nama: 'buang_slot_sifar_jumlah_kekal',
+      counts: { subuh: 0, zohor: 2, asar: 0, maghrib: 0, isyak: 0 }, initialTotal: 5,
+      rancangan: { tambah: {}, buang: { '2026-12-21': ['subuh', 'zohor'] }, lejar: KOSONG },
+      jangka: { counts: { subuh: 0, zohor: 1, asar: 0, maghrib: 0, isyak: 0 }, initialTotal: 4 },
+    },
+    {
       nama: 'tambah_kiraan',
       counts: { subuh: 1, zohor: 0, asar: 0, maghrib: 0, isyak: 0 }, initialTotal: 5,
       rancangan: { tambah: { '2026-12-21': ['subuh', 'asar'], '2026-12-22': ['asar'] }, buang: {}, lejar: KOSONG },
