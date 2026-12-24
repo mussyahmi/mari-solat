@@ -1,9 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { ChevronRightIcon, GiftIcon, LogOutIcon, MoonIcon, RotateCcwIcon, SettingsIcon, SunIcon, UserRoundIcon } from 'lucide-react';
-import { useTheme } from 'next-themes';
+import { ChevronRightIcon, GiftIcon, LogOutIcon, SettingsIcon, UserRoundIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -25,12 +23,7 @@ const ms = {
   menu: 'Menu',
   akaunAnda: 'Akaun anda',
   privasi: 'Urus akaun anda.',
-  qada: 'Qada solat',
-  belumBermula: 'Belum bermula',
-  baki: (n: number) => `${n} baki`,
   logKeluar: 'Log keluar',
-  modCerah: 'Mod cerah',
-  modGelap: 'Mod gelap',
   tetapan: 'Tetapan',
   apaBaru: 'Apa yang baru',
 };
@@ -41,12 +34,7 @@ const en: typeof ms = {
   menu: 'Menu',
   akaunAnda: 'Your account',
   privasi: 'Manage your account.',
-  qada: 'Qada prayers',
-  belumBermula: 'Not started',
-  baki: n => `${n} left`,
   logKeluar: 'Sign out',
-  modCerah: 'Light mode',
-  modGelap: 'Dark mode',
   tetapan: 'Settings',
   apaBaru: "What's new",
 };
@@ -60,11 +48,9 @@ const TEKS = { ms, en };
  * dan bukan sesuatu yang perlu ditemui semula.
  */
 export default function ButangAkaun() {
-  const { user, bakiQada, memuat, masuk, keluar } = useAkaun();
+  const { user, memuat, masuk, keluar } = useAkaun();
   const [buka, setBuka] = useState(false);
   const t = useTeks(TEKS);
-  const { resolvedTheme, setTheme } = useTheme();
-  const gelap = resolvedTheme === 'dark';
   // Di komputer (lg ke atas) menu jatuh di bawah avatar seperti KiraPoket; di telefon kekal lembaran.
   const [komputer, setKomputer] = useState(false);
   const bekas = useRef<HTMLDivElement>(null);
@@ -110,24 +96,7 @@ export default function ButangAkaun() {
 
   const isi = (
     <div className="flex flex-col gap-2">
-      {user ? (
-        <Link
-          href="/qada-solat"
-          onClick={() => setBuka(false)}
-          className="flex items-center gap-3 rounded-2xl bg-muted/60 p-3 transition-colors hover:bg-muted"
-        >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-w3-lembut text-w3">
-            <RotateCcwIcon className="size-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">{t.qada}</span>
-            <span className="block text-sm text-muted-foreground">
-              {bakiQada === null ? t.belumBermula : t.baki(bakiQada)}
-            </span>
-          </span>
-          <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
-        </Link>
-      ) : (
+      {!user && (
         <button
           onClick={() => { setBuka(false); masuk(); }}
           className="flex items-center gap-3 rounded-2xl bg-muted/60 p-3 text-left transition-colors hover:bg-muted"
@@ -145,15 +114,6 @@ export default function ButangAkaun() {
       {/* Pintasan seperti menu akaun KiraPoket. Semuanya juga ada di Lagi, kerana
           tanpa log masuk tiada lembaran ini. */}
       <ul className="rounded-2xl bg-muted/60 p-1">
-        <li>
-          {/* Lembaran kekal terbuka supaya perubahan kelihatan. Sistem kekal di Tetapan. */}
-          <BarisLagi
-            Ikon={gelap ? SunIcon : MoonIcon}
-            w={2}
-            label={gelap ? t.modCerah : t.modGelap}
-            onClick={() => setTheme(gelap ? 'light' : 'dark')}
-          />
-        </li>
         <li>
           <BarisLagi Ikon={SettingsIcon} w={5} label={t.tetapan} href="/tetapan" onNavigate={() => setBuka(false)} />
         </li>

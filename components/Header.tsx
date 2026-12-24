@@ -20,6 +20,7 @@ import InstallButton from '@/components/InstallButton';
 import NavLinks from '@/components/NavLinks';
 import ScrollableNav from '@/components/ScrollableNav';
 import ButangAkaun from '@/components/ButangAkaun';
+import ButangMod from '@/components/ButangMod';
 import { ID_KANDUNGAN } from '@/components/BarBawah';
 import { useTeks } from '@/components/BahasaProvider';
 import { cn } from '@/lib/utils';
@@ -93,7 +94,8 @@ export default function Header() {
 
       <div className="flex items-center gap-1">
       {/* Avatar dahulu, ☰ paling kanan (pilihan pemilik 22 Dis): laci terbuka dari kanan,
-          betul-betul di sebelah butangnya. Bahasa dan mod hanya di Tetapan dan lembaran akaun. */}
+          betul-betul di sebelah butangnya. Suis cerah / gelap di kiri avatar; bahasa hanya di Tetapan. */}
+      <ButangMod />
       <span className="mr-1">
         <ButangAkaun />
       </span>

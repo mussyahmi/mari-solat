@@ -27,7 +27,7 @@ const TEKS = { ms, en };
  * peranti lain. Tanda pada peranti ini hanya membantu memindahkan nilai lama
  * ke akaun, dan akaun yang dicipta selepas tarikh berkuat kuasa ditanda senyap.
  */
-export default function NotisPrivasi({ onBuka }: { onBuka?: (buka: boolean) => void } = {}) {
+export default function NotisPrivasi() {
   const t = useTeks(TEKS);
   const { bahasa } = useBahasa();
   const router = useRouter();
@@ -55,10 +55,7 @@ export default function NotisPrivasi({ onBuka }: { onBuka?: (buka: boolean) => v
     return () => { batal = true; };
   }, [user]);
 
-  // Hari ini memaparkan paling banyak satu kad yang meminta sesuatu; halaman
-  // perlu tahu bila notis ini terbuka supaya kad log masuk disembunyikan.
   const tampil = buka && !!user;
-  useEffect(() => { onBuka?.(tampil); }, [tampil, onBuka]);
 
   if (!tampil) return null;
 
