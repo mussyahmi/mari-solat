@@ -124,7 +124,7 @@ final class UrusTest: XCTestCase {
         let quran = Amalan(id: "q", nama: "Membaca Al-Quran", jenis: "sasaran", sasaran: 1, quran: true, mula: "x", susunan: 2)
         let biasa = Amalan(id: "b", nama: "Puasa", jenis: "jadual", mula: "x", susunan: 3)
         XCTAssertTrue(amalanDisemat(solat)); XCTAssertTrue(amalanDisemat(zikir))
-        XCTAssertFalse(amalanDisemat(quran)); XCTAssertFalse(amalanDisemat(biasa))
+        XCTAssertTrue(amalanDisemat(quran)); XCTAssertFalse(amalanDisemat(biasa))
         XCTAssertFalse(bolehPadam(solat)); XCTAssertFalse(bolehPadam(zikir))
         XCTAssertFalse(bolehPadam(quran)); XCTAssertTrue(bolehPadam(biasa))
     }

@@ -106,8 +106,8 @@ public func togolNilai(_ senarai: [Int], _ n: Int) -> [Int] {
 
 /* ── Senarai "Amalan saya" ─────────────────────────────────────── */
 
-/// Solat dan Zikir disemat di atas; tiada anak panah.
-public func amalanDisemat(_ a: Amalan) -> Bool { a.jenis == "solat" || a.jenis == "zikir" }
+/// Amalan lalai (Solat, Zikir, Al-Quran) disemat di atas; tiada anak panah.
+public func amalanDisemat(_ a: Amalan) -> Bool { adalahLalai(a) }
 /// Naik dimatikan bagi indeks <= 2 (seperti web).
 public func bolehNaik(_ i: Int) -> Bool { i > 2 }
 public func bolehTurun(_ i: Int, jumlah: Int) -> Bool { i < jumlah - 1 }

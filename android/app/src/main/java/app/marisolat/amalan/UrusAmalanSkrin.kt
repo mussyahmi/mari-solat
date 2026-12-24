@@ -142,9 +142,9 @@ fun AmalanSaya(
                     }
                     // Tindakan di baris sendiri: tiga sasaran 48dp tidak muat di sebelah nama pada skrin sempit.
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                        // Solat dan Zikir sentiasa di atas, jadi tiada anak panah (dan tiada ikon pin) untuknya.
-                        if (a.jenis != "solat" && a.jenis != "zikir") {
-                            IkonTindakan(Icons.Filled.ArrowUpward, stringResource(R.string.jejak_naik), aktif = bolehNaik(i)) { onAlih(i, -1) }
+                        // Amalan lalai (Solat, Zikir, Al-Quran) sentiasa di atas, jadi tiada anak panah untuknya.
+                        if (!adalahLalai(a)) {
+                            IkonTindakan(Icons.Filled.ArrowUpward, stringResource(R.string.jejak_naik), aktif = bolehNaik(i) && !adalahLalai(senarai[i - 1])) { onAlih(i, -1) }
                             IkonTindakan(Icons.Filled.ArrowDownward, stringResource(R.string.jejak_turun), aktif = bolehTurun(i, senarai.size)) { onAlih(i, 1) }
                         }
                         IkonTindakan(Icons.Filled.Edit, stringResource(R.string.jejak_ubah, a.namaTampil())) { onUbah(a) }
