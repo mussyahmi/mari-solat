@@ -132,6 +132,7 @@ Every section has one colour. The menu chip, the page's header chips, its number
 - A habit's colour is saved when it is created, so reordering never changes it.
 - A qada notice uses the Qada colour wherever it shows.
 - The Azan header in Tetapan is w1 purple.
+- Account menu rows, on every platform: Settings w6 blue, What's new w4 pink, Give feedback w2 teal, Buy me a coffee (web only) w5 orange.
 
 ### Where colour goes
 - **Colour only where it carries meaning:** to name a prayer, a habit or a section.

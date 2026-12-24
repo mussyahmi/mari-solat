@@ -66,7 +66,7 @@ struct LembaranAkaun: View {
                 VStack(spacing: 0) {
                     BarisLagi(ikon: "gearshape", i: 5, tajuk: T.teks("lagi_tetapan"), web: false, aksi: onTetapan)
                     BarisLagi(ikon: "gift", i: 3, tajuk: T.teks("lagi_apa_baru"), web: false, aksi: onApaBaru)
-                    BarisLagi(ikon: "message", i: 5, tajuk: T.teks("lagi_maklum_balas"), web: false) {
+                    BarisLagi(ikon: "message", i: 1, tajuk: T.teks("lagi_maklum_balas"), web: false) {
                         maklumBalas = true
                     }
                 }

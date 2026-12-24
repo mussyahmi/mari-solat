@@ -76,11 +76,15 @@ fun LembaranAkaun(
                     .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)).padding(4.dp),
             ) {
                 BarisLagi(
+                    Icons.Outlined.Settings, 5, stringResource(R.string.lagi_tetapan),
+                    luar = false, petunjuk = null,
+                ) { tutup { onTetapan() } }
+                BarisLagi(
                     Icons.Outlined.CardGiftcard, 3, stringResource(R.string.lagi_apa_baru),
                     luar = false, petunjuk = null,
                 ) { tutup { onApaBaru() } }
                 BarisLagi(
-                    Icons.AutoMirrored.Outlined.Chat, 5, stringResource(R.string.lagi_maklum_balas),
+                    Icons.AutoMirrored.Outlined.Chat, 1, stringResource(R.string.lagi_maklum_balas),
                     luar = false, petunjuk = null,
                 ) { dialogMaklum = true }
             }
