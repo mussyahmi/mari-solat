@@ -365,6 +365,7 @@ final class StorQada {
             try await rujukRekod(u).updateData(["streak": 0, "lastLogDate": logTerakhir])
         } catch {
             print("StorQada: tulis semula streak gagal: \(error)")
+            if uid == u { ralat = "qada_gagal_simpan" }
         }
     }
 

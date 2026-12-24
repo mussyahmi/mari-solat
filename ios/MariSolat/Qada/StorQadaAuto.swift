@@ -60,13 +60,13 @@ enum QadaAutoIO {
         }
 
         let kini = Date()
-        let hariIni = tarikhTempatan(kini)
+        let hariIni = tarikhMyt(kini)
         let bekas = await MainActor.run { Bekas.kongsi }
         var subuh: Date?
         if let zon = bekas.tetapan.baca().zon { subuh = await bekas.waktu.hari(zon: zon, tarikh: hariIni)?.masa[.subuh] }
         let hingga = selesaiHingga(hariIni: hariIni, subuhHariIni: subuh, kini: kini)
 
-        let mulaTahun = Int(solat.mula.prefix(4)) ?? 0, hinggaTahun = Int(hingga.prefix(4)) ?? 0
+        let mulaTahun = tahunMulaLog(mula: solat.mula, hingga: hingga), hinggaTahun = Int(hingga.prefix(4)) ?? 0
         let refLejar = db.document("users/\(uid)/qada/auto")
         let refKiraan = db.document("users/\(uid)/qada/counts")
         let refTahun = mulaTahun <= hinggaTahun
@@ -138,7 +138,7 @@ enum QadaAutoIO {
         let pengguna = db.document("users/\(uid)")
         if hidup {
             try await db.document("users/\(uid)/qada/auto").setData(lejarPeta(.kosong))
-            try await pengguna.setData(["qadaAuto": ["hidup": true, "mula": tarikhTempatan(Date())]], merge: true)
+            try await pengguna.setData(["qadaAuto": ["hidup": true, "mula": tarikhMyt()]], merge: true)
         } else {
             try await pengguna.setData(["qadaAuto": ["hidup": false]], merge: true)
         }
@@ -186,12 +186,13 @@ final class StorQadaAuto {
         tetapan = nil; dimuat = false; baru = [:]; ditambah = [:]
         guard let u else { return }
         let db = Firestore.firestore()
-        dengarP = db.document("users/\(u)").addSnapshotListener { [weak self] snap, _ in
+        dengarP = db.document("users/\(u)").addSnapshotListener { [weak self] snap, err in
             let t = QadaAutoIO.tetapanDari(snap?.data())
-            let ada = snap != nil
+            // Seperti web dan Android: ralat menandakan tetapan dimuat dengan nilai nil, supaya suis boleh digunakan.
+            let ada = snap != nil || err != nil
             Task { @MainActor in
                 guard let self, self.uid == u else { return }
-                self.tetapan = t
+                self.tetapan = err != nil ? nil : t
                 if ada { self.dimuat = true }
             }
         }
@@ -233,7 +234,7 @@ struct NotisQadaAutoBaris: View {
             let s = slot.filter { (stor.ditambah[tarikh] ?? []).contains($0) }
             if !s.isEmpty { kekal[tarikh] = s }
         }
-        let teks = teksNotis(baru: kekal, hariIni: tarikhTempatan(Date()), bahasa: tema.tetapan.bahasa)
+        let teks = teksNotis(baru: kekal, hariIni: tarikhMyt(), bahasa: tema.tetapan.bahasa)
         return Group {
             if let teks {
                 HStack(alignment: .top, spacing: 10) {

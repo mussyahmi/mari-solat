@@ -76,4 +76,19 @@ final class QadaAutoTest: XCTestCase {
             XCTAssertEqual(h.initialTotal, k.jawapan.initialTotal, "initialTotal \(k.counts)")
         }
     }
+
+    func testPilihBuangUtamakanTarikhDitulis() {
+        let b = ["2026-12-20": ["subuh"], "2026-12-22": ["asar", "isyak"]]
+        XCTAssertEqual(pilihBuang(b, tarikhDitulis: "2026-12-22")?.tarikh, "2026-12-22")
+        XCTAssertEqual(pilihBuang(b, tarikhDitulis: "2026-12-22")?.slot, "asar")
+        XCTAssertEqual(pilihBuang(b, tarikhDitulis: "2026-12-21")?.tarikh, "2026-12-20")
+        XCTAssertNil(pilihBuang([:], tarikhDitulis: "2026-12-22"))
+        XCTAssertNil(pilihBuang(["2026-12-22": []], tarikhDitulis: "2026-12-22"))
+    }
+
+    func testTahunMulaLogJatuhKeTahunHingga() {
+        XCTAssertEqual(tahunMulaLog(mula: "2025-03-01", hingga: "2026-12-23"), 2025)
+        XCTAssertEqual(tahunMulaLog(mula: "", hingga: "2026-12-23"), 2026)
+        XCTAssertEqual(tahunMulaLog(mula: "abcd", hingga: "2026-12-23"), 2026)
+    }
 }

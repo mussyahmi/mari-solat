@@ -143,3 +143,17 @@ public func teksBuang(tarikh: String, slot: String, bahasa: String) -> String {
     let t = tarikhPendek(tarikh, bahasa)
     return bahasa == "en" ? "\(label(slot)) on \(t) removed from qada" : "\(label(slot)) \(t) dikeluarkan dari qada"
 }
+
+/// Tahun mula gelung log: tahun `mula` amalan; jika tidak boleh dibaca, tahun `hingga` (tidak pernah 0).
+public func tahunMulaLog(mula: String, hingga: String) -> Int {
+    Int(mula.prefix(4)) ?? Int(hingga.prefix(4)) ?? 0
+}
+
+/// Entri `buang` yang dipaparkan: tarikh yang baru ditulis dahulu, jika tiada yang terawal. Nil jika tiada.
+public func pilihBuang(_ buang: [String: [String]], tarikhDitulis: String) -> (tarikh: String, slot: String)? {
+    let ada = buang.filter { !$0.value.isEmpty }
+    let tarikh = ada[tarikhDitulis] != nil ? tarikhDitulis : ada.keys.min()
+    guard let tarikh, let slot = ada[tarikh]?.first else { return nil }
+    return (tarikh, slot)
+}
+

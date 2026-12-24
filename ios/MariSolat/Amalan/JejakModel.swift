@@ -216,13 +216,13 @@ final class JejakModel {
         guard let baru = try? reducer(logEfektif(d.log[id]?[tarikh], lokal[kunci])) else { return }
         lokal[kunci] = baru
         let repo = repo
-        let adalahSolat = d.amalan.first { $0.id == id }?.jenis == "solat"
+        let adalahSolat = QadaAutoIO.amalanSolat(d.amalan)?.id == id
         Task { [weak self] in
             do {
                 try await repo.tulis(uid: uid, id: id, tarikh: tarikh, log: baru)
                 guard let self, self.uid == uid else { return }
                 self.lokal = bersihkanTertunda(self.lokal, kunci, baru)
-                if adalahSolat { await self.selepasTulisSolat(uid: uid, habitId: id) }
+                if adalahSolat { await self.selepasTulisSolat(uid: uid, habitId: id, tarikhDitulis: tarikh) }
             } catch {
                 print("JejakModel: tulis gagal: \(error)")
                 guard let self, self.uid == uid else { return }
@@ -240,14 +240,14 @@ final class JejakModel {
 
     /// Selepas tulis log Solat: selaraskan qada automatik, dan beritahu (dengan Buat asal) jika ada yang dikeluarkan.
     /// Terus ke peringkat uid (ia menyemak suis semula), tidak bergantung pada keadaan skrin.
-    private func selepasTulisSolat(uid: String, habitId: String) async {
+    private func selepasTulisSolat(uid: String, habitId: String, tarikhDitulis: String) async {
         let r: Rancangan?
         do { r = try await QadaAutoIO.selaraskan(uid: uid) } catch {
             print("JejakModel: qada automatik gagal: \(error)")
             return
         }
-        guard self.uid == uid, let r, let tarikh = r.buang.keys.sorted().first,
-              let slot = r.buang[tarikh]?.first else { return }
+        guard self.uid == uid, let r, let pilih = pilihBuang(r.buang, tarikhDitulis: tarikhDitulis) else { return }
+        let (tarikh, slot) = (pilih.tarikh, pilih.slot)
         petikanTertunda = nil
         tostBuatAsal = Tost(teksBuang(tarikh: tarikh, slot: slot, bahasa: T.bahasa),
                             tindakan: (T.teks("jejak_buat_asal"), { [weak self] in
