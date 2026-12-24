@@ -8,7 +8,7 @@ private let BULAN_NAMA: [String: [String]] = [
     "ms": ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"],
     "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
 ]
-private let BULAN_NAMA_PENDEK: [String: [String]] = [
+let BULAN_NAMA_PENDEK: [String: [String]] = [
     "ms": ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogs", "Sep", "Okt", "Nov", "Dis"],
     "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
 ]
