@@ -101,8 +101,7 @@ class PeringatanTest {
 
     @Test fun warnaDanAngka() {
         val p = cariPeringatan("q42:37")!!
-        assertEquals(Topik.SABAR.warna, warnaKad(p, null))
-        assertEquals(listOf(3, 0, 1, 4, 5, 2, 3), (0..6).map { warnaKad(p, it) })
+        assertEquals(Topik.SABAR.warna, warnaKad(p))
         assertEquals("٧٤", angkaArab(74))
         assertEquals("١٠٣", angkaArab(103))
     }

@@ -275,9 +275,10 @@ final class JejakModel {
     func alihAmalan(_ i: Int, _ arah: Int) {
         guard let uid, let sedia = data?.amalan,
               let baru = tukarSusunan(susunAmalan(sedia), i, arah) else { return }
+        let warna = warnaDikekalkan(susunAmalan(sedia), i, arah)
         let repo = repo
         Task { [weak self] in
-            do { try await repo.tukarSusunan(uid: uid, susunan: baru) } catch {
+            do { try await repo.tukarSusunan(uid: uid, susunan: baru, warna: warna) } catch {
                 print("JejakModel: susun gagal: \(error)")
                 self?.beritahu("jejak_gagal_susun")
             }

@@ -11,9 +11,9 @@ struct BolaNafas: View {
     var halo: Double = 0.6
 
     var body: some View {
-        let w = Palet.w[1]
+        let w = Palet.w[5]
         ZStack {
-            Circle().fill(Palet.lembut[1]).opacity(halo)
+            Circle().fill(Palet.lembut[5]).opacity(halo)
                 .scaleEffect(min(skala + 0.12, 1))
             Circle().fill(w)
                 .overlay {
@@ -133,7 +133,7 @@ struct IstighfarSkrin: View {
             // Kemajuan: satu titik bagi setiap istighfar.
             HStack(spacing: 8) {
                 ForEach(0..<jumlah, id: \.self) { n in
-                    Circle().fill(n < selesai ? Palet.w[1] : tema.surfaceVariant).frame(width: 10, height: 10)
+                    Circle().fill(n < selesai ? Palet.w[5] : tema.surfaceVariant).frame(width: 10, height: 10)
                 }
             }
             .accessibilityElement(children: .ignore)

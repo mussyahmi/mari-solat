@@ -227,7 +227,9 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
         val r = repo ?: return false
         val d = terkini ?: return false
         val baru = tukarSusunan(susunAmalan(d.amalan), i, arah)
-        return cuba("susun amalan") { r.tukarSusunan(baru) }
+        // Amalan lama tanpa `warna` mengambil warna daripada susunan: simpan warna itu sekarang.
+        val kekalWarna = d.amalan.filter { it.id in baru && it.warna == null }.associate { it.id to indeksWarna(it) }
+        return cuba("susun amalan") { r.tukarSusunan(baru, kekalWarna) }
     }
 
     private suspend fun cuba(apa: String, kerja: suspend () -> Unit): Boolean = try {

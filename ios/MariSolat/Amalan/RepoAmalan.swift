@@ -69,10 +69,14 @@ final class RepoAmalan: @unchecked Sendable {
         try await rujuk.delete()
     }
 
-    /// Kemas kini `susunan` beberapa amalan dalam satu batch.
-    func tukarSusunan(uid: String, susunan: [String: Int]) async throws {
+    /// Kemas kini `susunan` (dan `warna` amalan lama yang belum menyimpannya) dalam satu batch.
+    func tukarSusunan(uid: String, susunan: [String: Int], warna: [String: Int] = [:]) async throws {
         let b = db.batch()
-        for (id, n) in susunan { b.updateData(["susunan": n], forDocument: koleksi(uid).document(id)) }
+        for (id, n) in susunan {
+            var medan: [String: Any] = ["susunan": n]
+            if let w = warna[id] { medan["warna"] = w }
+            b.updateData(medan, forDocument: koleksi(uid).document(id))
+        }
         try await b.commit()
     }
 

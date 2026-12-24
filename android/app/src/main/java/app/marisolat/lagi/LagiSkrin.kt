@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.marisolat.R
 import app.marisolat.ui.CipIkon
+import app.marisolat.ui.tema.indeksSeksyen
 import app.marisolat.ui.Kad
 import app.marisolat.ui.TajukHalaman
 import app.marisolat.ui.rememberSkrolKepala
@@ -75,25 +76,25 @@ val KUMPULAN_LAGI = listOf(
     KumpulanLagi(
         R.string.lagi_kump_waktu,
         listOf(
-            ItemLagi(R.string.lagi_kategori, Icons.Outlined.Layers, 0, Tuju.Kategori),
-            ItemLagi(R.string.lagi_sepertiga, Icons.Outlined.NightsStay, 5, Tuju.Sepertiga),
+            ItemLagi(R.string.lagi_kategori, Icons.Outlined.Layers, indeksSeksyen("/kategori-solat"), Tuju.Kategori),
+            ItemLagi(R.string.lagi_sepertiga, Icons.Outlined.NightsStay, indeksSeksyen("/satu-pertiga-malam"), Tuju.Sepertiga),
         ),
     ),
     KumpulanLagi(
         R.string.lagi_kump_amalan,
         listOf(
-            ItemLagi(R.string.lagi_peringatan, Icons.Outlined.FavoriteBorder, 2, Tuju.Peringatan),
-            ItemLagi(R.string.lagi_tasbih, Icons.Outlined.AutoAwesome, 4, Tuju.Tasbih),
-            ItemLagi(R.string.lagi_istighfar, Icons.Outlined.Air, 5, Tuju.Istighfar),
+            ItemLagi(R.string.lagi_peringatan, Icons.Outlined.FavoriteBorder, indeksSeksyen("/peringatan"), Tuju.Peringatan),
+            ItemLagi(R.string.lagi_tasbih, Icons.Outlined.AutoAwesome, indeksSeksyen("/tasbih"), Tuju.Tasbih),
+            ItemLagi(R.string.lagi_istighfar, Icons.Outlined.Air, indeksSeksyen("/istighfar"), Tuju.Istighfar),
         ),
     ),
     KumpulanLagi(
         R.string.lagi_kump_ilmu,
         listOf(
-            ItemLagi(R.string.lagi_rukun, Icons.AutoMirrored.Outlined.MenuBook, 0, Tuju.Ilmu(HalamanIlmu.RUKUN)),
-            ItemLagi(R.string.lagi_syarat_wajib, Icons.Outlined.Description, 1, Tuju.Ilmu(HalamanIlmu.SYARAT_WAJIB)),
-            ItemLagi(R.string.lagi_syarat_sah, Icons.Outlined.VerifiedUser, 2, Tuju.Ilmu(HalamanIlmu.SYARAT_SAH)),
-            ItemLagi(R.string.lagi_pembatal, Icons.Outlined.Block, 3, Tuju.Ilmu(HalamanIlmu.PEMBATAL)),
+            ItemLagi(R.string.lagi_rukun, Icons.AutoMirrored.Outlined.MenuBook, indeksSeksyen("/rukun-solat"), Tuju.Ilmu(HalamanIlmu.RUKUN)),
+            ItemLagi(R.string.lagi_syarat_wajib, Icons.Outlined.Description, indeksSeksyen("/syarat-wajib-solat"), Tuju.Ilmu(HalamanIlmu.SYARAT_WAJIB)),
+            ItemLagi(R.string.lagi_syarat_sah, Icons.Outlined.VerifiedUser, indeksSeksyen("/syarat-sah-solat"), Tuju.Ilmu(HalamanIlmu.SYARAT_SAH)),
+            ItemLagi(R.string.lagi_pembatal, Icons.Outlined.Block, indeksSeksyen("/pembatal-solat"), Tuju.Ilmu(HalamanIlmu.PEMBATAL)),
         ),
     ),
 )

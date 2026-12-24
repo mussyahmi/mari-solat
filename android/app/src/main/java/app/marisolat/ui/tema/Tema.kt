@@ -61,6 +61,19 @@ fun indeksWaktu(w: Waktu) = when (w) {
     Waktu.ZOHOR -> 1; Waktu.ASAR -> 2; Waktu.MAGHRIB -> 3; Waktu.ISYAK -> 5
 }
 
+/**
+ * Warna tetap setiap bahagian (indeks ke palet), sama dengan WARNA_SEKSYEN dalam lib/aksen.ts dan
+ * iOS. Menu, kepala halaman dan tajuk di Utama membaca dari sini. Lihat DESIGN.md, "Section colours".
+ */
+val WARNA_SEKSYEN = mapOf(
+    "/" to 0, "/kategori-solat" to 4, "/satu-pertiga-malam" to 5, "/arah-kiblat" to 2, "/qada-solat" to 3,
+    "/amalan" to 1, "/peringatan" to 0, "/tasbih" to 4, "/istighfar" to 5,
+    "/rukun-solat" to 0, "/syarat-wajib-solat" to 1, "/syarat-sah-solat" to 2, "/pembatal-solat" to 3,
+)
+
+/** Indeks palet bagi satu bahagian (laluan web), seperti `paletSeksyen` di web. */
+fun indeksSeksyen(href: String): Int = WARNA_SEKSYEN[href] ?: 0
+
 @Composable
 fun warnaWaktu(w: Waktu): Color = LocalPalet.current.w[indeksWaktu(w)]
 

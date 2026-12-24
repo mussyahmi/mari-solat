@@ -143,8 +143,8 @@ private struct Jubin: View {
     var body: some View {
         let s = [
             (T.teks("kat_waktu"), T.teks("waktu_\(semasa.waktu.rawValue)"), warnaWaktu(semasa.waktu), true),
-            (T.teks("kat_bermula"), formatJam(semasa.dari), Palet.w[4], false),
-            (T.teks("kat_berakhir"), formatJam(semasa.ke), Palet.w[0], false),
+            (T.teks("kat_bermula"), formatJam(semasa.dari), Palet.seksyen("/kategori-solat"), false),
+            (T.teks("kat_berakhir"), formatJam(semasa.ke), Palet.seksyen("/kategori-solat"), false),
             (T.teks("kat_kategori_ini"), "\(formatJam(julat.dari)) – \(formatJam(julat.ke))", Palet.w[warnaKategori(kat)], false),
         ]
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {

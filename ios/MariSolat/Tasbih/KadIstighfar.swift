@@ -9,7 +9,7 @@ struct BahagianIstighfar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            TajukBahagian(ikon: "wind", tajuk: T.teks("istighfar_seksyen"))
+            TajukBahagian(ikon: "wind", tajuk: T.teks("istighfar_seksyen"), i: indeksSeksyen("/istighfar"))
             KadIstighfar(aktif: aktif, onBuka: onBuka)
         }
         .padding(.top, 24)
@@ -31,21 +31,21 @@ struct KadIstighfar: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(LAFAZ_ISTIGHFAR).font(Fon.arab(30)).lineSpacing(8)
                         .environment(\.layoutDirection, .rightToLeft)
-                        .foregroundStyle(Palet.w[1])
+                        .foregroundStyle(Palet.w[5])
                         .frame(maxWidth: .infinity, alignment: .trailing)
                     Text(T.teks("istighfar_makna")).font(Fon.kecil).foregroundStyle(tema.onSurface)
-                    Text(T.teks("istighfar_irama")).font(Fon.jakarta(12, 600)).foregroundStyle(Palet.w[1])
+                    Text(T.teks("istighfar_irama")).font(Fon.jakarta(12, 600)).foregroundStyle(Palet.w[5])
                         .padding(.top, 4)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             HStack(spacing: 8) {
-                mula("istighfar_s30", latar: tema.surfaceContainer, teks: Palet.w[1]) { onBuka(30) }
-                mula("istighfar_m1", latar: Palet.w[1], teks: Palet.teksPadaW2) { onBuka(60) }
+                mula("istighfar_s30", latar: tema.surfaceContainer, teks: Palet.w[5]) { onBuka(30) }
+                mula("istighfar_m1", latar: Palet.w[5], teks: Palet.teksPadaW2) { onBuka(60) }
             }
         }
         .padding(20)
-        .background(LinearGradient(colors: [Palet.lembut[1], Palet.lembut[1], Palet.lembut[5]],
+        .background(LinearGradient(colors: [Palet.lembut[5], Palet.lembut[5], Palet.lembut[5]],
                                    startPoint: .topLeading, endPoint: .bottomTrailing), in: BENTUK_KAD)
         .bayangKad()
     }
@@ -56,7 +56,7 @@ struct KadIstighfar: View {
             let t = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: Nafas.satu)
             let k = t < Nafas.masuk ? t / Nafas.masuk : 1 - (t - Nafas.masuk) / Nafas.keluar
             let skala = kurangGerak ? 0.86 : 0.72 + 0.28 * (1 - cos(Double.pi * k)) / 2
-            let w = Palet.w[1]
+            let w = Palet.w[5]
             ZStack {
                 Circle().fill(w.opacity(0.25)).frame(width: 80, height: 80).scaleEffect(skala)
                 Circle().fill(w)

@@ -41,6 +41,12 @@ enum Palet {
     static let teksPadaW2 = dinamik(UIColor.white, UIColor(oklch(0.22, 0.03, 195)))
 }
 
+/// Warna palet satu bahagian (WARNA_SEKSYEN), seperti `paletSeksyen` web.
+extension Palet {
+    static func seksyen(_ href: String) -> Color { w[indeksSeksyen(href)] }
+    static func seksyenLembut(_ href: String) -> Color { lembut[indeksSeksyen(href)] }
+}
+
 func warnaWaktu(_ w: Waktu) -> Color { Palet.w[indeksWaktu(w)] }
 func warnaWaktuLembut(_ w: Waktu) -> Color { Palet.lembut[indeksWaktu(w)] }
 

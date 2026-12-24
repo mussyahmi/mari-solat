@@ -20,6 +20,9 @@ func ikonQada(_ s: SolatQada) -> String {
     }
 }
 
+/// Warna bahagian Qada (WARNA_SEKSYEN): tiga jubin statistik semuanya merah jambu.
+let wQada = indeksSeksyen("/qada-solat")
+
 /// Indeks palet waktu (WARNA_WAKTU), sama dengan grid waktu Hari ini.
 func indeksQada(_ s: SolatQada) -> Int { indeksWaktu(Waktu(rawValue: s.rawValue) ?? .subuh) }
 
@@ -304,14 +307,14 @@ struct KadBakiQada: View {
             }
             if jumlah > 0 || anggaran != nil {
                 HStack(spacing: 0) {
-                    lajur(ikon: "calendar.badge.checkmark", i: 5, label: T.teks("qada_kadar_harian")) {
+                    lajur(ikon: "calendar.badge.checkmark", i: wQada, label: T.teks("qada_kadar_harian")) {
                         HStack(spacing: 2) {
-                            ButangBulatQada(simbol: "minus", label: T.teks("qada_kurang_kadar"), warna: Palet.w[5],
+                            ButangBulatQada(simbol: "minus", label: T.teks("qada_kurang_kadar"), warna: Palet.w[wQada],
                                             latar: tema.surfaceVariant, saiz: 26) { onKadar(-1) }
                                 .disabled(sibuk || rekod.kadarHarian <= 1)
-                            Text(verbatim: "\(rekod.kadarHarian)").angkaPaparan(20).foregroundStyle(Palet.w[5])
+                            Text(verbatim: "\(rekod.kadarHarian)").angkaPaparan(20).foregroundStyle(Palet.w[wQada])
                                 .frame(minWidth: 20)
-                            ButangBulatQada(simbol: "plus", label: T.teks("qada_tambah_kadar"), warna: Palet.w[5],
+                            ButangBulatQada(simbol: "plus", label: T.teks("qada_tambah_kadar"), warna: Palet.w[wQada],
                                             latar: tema.surfaceVariant, saiz: 26) { onKadar(1) }
                                 .disabled(sibuk)
                         }
@@ -319,9 +322,9 @@ struct KadBakiQada: View {
                     }
                     pemisah
                     let streak = rekod.streak
-                    lajur(ikon: "flame", i: 4, label: T.teks("qada_streak")) {
+                    lajur(ikon: "flame", i: wQada, label: T.teks("qada_streak")) {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(verbatim: "\(streak)").angkaPaparan(20).foregroundStyle(Palet.w[4])
+                            Text(verbatim: "\(streak)").angkaPaparan(20).foregroundStyle(Palet.w[wQada])
                             Text(T.teks(streak == 1 ? "qada_hari.one" : "qada_hari.other"))
                                 .font(Fon.jakarta(12)).foregroundStyle(lembut)
                         }
@@ -329,7 +332,7 @@ struct KadBakiQada: View {
                     }
                     .accessibilityElement(children: .combine)
                     pemisah
-                    lajur(ikon: "calendar", i: 0, label: T.teks("qada_anggaran_selesai")) {
+                    lajur(ikon: "calendar", i: wQada, label: T.teks("qada_anggaran_selesai")) {
                         if let a = anggaran {
                             VStack(spacing: 4) {
                                 HStack(alignment: .firstTextBaseline, spacing: 4) {

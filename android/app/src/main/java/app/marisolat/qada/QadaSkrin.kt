@@ -87,6 +87,7 @@ import app.marisolat.ui.ruangBawah
 import app.marisolat.ui.tema.BentukKad
 import app.marisolat.ui.tema.LocalPalet
 import app.marisolat.ui.tema.angkaPaparan
+import app.marisolat.ui.tema.indeksSeksyen
 import app.marisolat.ui.tema.indeksWaktu
 import app.marisolat.ui.tema.paparan
 import app.marisolat.ui.warnaPembahagi
@@ -145,6 +146,9 @@ internal fun ikonQada(s: SolatQada): ImageVector = when (s) {
     SolatQada.MAGHRIB -> IKON_MAGHRIB
     SolatQada.ISYAK -> IKON_ISYAK
 }
+
+/** Warna bahagian Qada Solat (merah jambu, WARNA_SEKSYEN): tiga jubin statistik. */
+private val W_QADA get() = indeksSeksyen("/qada-solat")
 
 /** Indeks palet waktu (WARNA_WAKTU), sama dengan grid waktu Hari ini. */
 internal fun indeksQada(s: SolatQada): Int = indeksWaktu(Waktu.valueOf(s.name))
@@ -445,32 +449,32 @@ private fun KadBakiQada(rekod: RekodQada, sibuk: Boolean, bahasa: String, onKada
                     .clip(RoundedCornerShape(16.dp)).background(skema.surfaceContainer.copy(alpha = 0.6f))
                     .padding(vertical = 12.dp),
             ) {
-                Lajur(Icons.Outlined.EventAvailable, 5, stringResource(R.string.qada_kadar_harian)) {
+                Lajur(Icons.Outlined.EventAvailable, W_QADA, stringResource(R.string.qada_kadar_harian)) {
                     Row(Modifier.height(28.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         ButangBulatQada(
-                            Icons.Outlined.Remove, stringResource(R.string.qada_kurang_kadar), p.w[5], skema.surfaceVariant,
+                            Icons.Outlined.Remove, stringResource(R.string.qada_kurang_kadar), p.w[W_QADA], skema.surfaceVariant,
                             saiz = 26.dp, kotak = 28.dp, aktif = !sibuk && rekod.kadarHarian > 1,
                         ) { onKadar(-1) }
                         Text(
                             "${rekod.kadarHarian}", Modifier.widthIn(min = 20.dp),
-                            style = angkaPaparan(20.sp), color = p.w[5], textAlign = TextAlign.Center,
+                            style = angkaPaparan(20.sp), color = p.w[W_QADA], textAlign = TextAlign.Center,
                         )
                         ButangBulatQada(
-                            Icons.Outlined.Add, stringResource(R.string.qada_tambah_kadar), p.w[5], skema.surfaceVariant,
+                            Icons.Outlined.Add, stringResource(R.string.qada_tambah_kadar), p.w[W_QADA], skema.surfaceVariant,
                             saiz = 26.dp, kotak = 28.dp, aktif = !sibuk,
                         ) { onKadar(1) }
                     }
                 }
                 Pemisah()
                 val streak = rekod.streak
-                Lajur(Icons.Outlined.LocalFireDepartment, 4, stringResource(R.string.qada_streak), Modifier.semantics(mergeDescendants = true) { }) {
+                Lajur(Icons.Outlined.LocalFireDepartment, W_QADA, stringResource(R.string.qada_streak), Modifier.semantics(mergeDescendants = true) { }) {
                     Row(Modifier.height(28.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("$streak", Modifier.alignByBaseline(), style = angkaPaparan(20.sp), color = p.w[4])
+                        Text("$streak", Modifier.alignByBaseline(), style = angkaPaparan(20.sp), color = p.w[W_QADA])
                         Text(pluralStringResource(R.plurals.qada_hari, streak), Modifier.alignByBaseline(), style = MaterialTheme.typography.bodySmall, color = lembut)
                     }
                 }
                 Pemisah()
-                Lajur(Icons.Outlined.CalendarToday, 0, stringResource(R.string.qada_anggaran_selesai)) {
+                Lajur(Icons.Outlined.CalendarToday, W_QADA, stringResource(R.string.qada_anggaran_selesai)) {
                     if (anggaran != null) {
                         val tarikh = tarikhQada(anggaran.tarikh, bulanPendek)
                         Column(
@@ -479,7 +483,7 @@ private fun KadBakiQada(rekod: RekodQada, sibuk: Boolean, bahasa: String, onKada
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Row(Modifier.height(28.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("${anggaran.nilai}", Modifier.alignByBaseline(), style = angkaPaparan(20.sp), color = p.w[0])
+                                Text("${anggaran.nilai}", Modifier.alignByBaseline(), style = angkaPaparan(20.sp), color = p.w[W_QADA])
                                 Text(anggaran.unit, Modifier.alignByBaseline(), style = MaterialTheme.typography.bodySmall, color = lembut)
                             }
                             Text(tarikh, fontSize = 11.sp, lineHeight = 13.sp, color = lembut, maxLines = 1, softWrap = false)

@@ -152,12 +152,8 @@ public let SEMUA_PERINGATAN: [Peringatan] = [
     m(6859, "2702", .rahmat, .zikir),
 ]
 
-/// Urutan warna kad berturutan (PUTARAN web): kad bersebelahan sentiasa berbeza warna.
-public let PUTARAN_WARNA_PERINGATAN = [3, 0, 1, 4, 5, 2]
-
-/// Indeks palet kad: berputar ikut kedudukan dalam senarai; tanpa kedudukan, warna topik pertama.
-public func warnaKadPeringatan(_ p: Peringatan, kedudukan: Int?) -> Int {
-    if let k = kedudukan { return PUTARAN_WARNA_PERINGATAN[((k % 6) + 6) % 6] }
+/// Indeks palet kad: warna topik pertamanya, bukan kedudukan dalam senarai.
+public func warnaKadPeringatan(_ p: Peringatan) -> Int {
     return TOPIK_PERINGATAN.first { $0.id == p.topik.first }?.warna ?? 0
 }
 

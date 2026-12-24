@@ -27,6 +27,7 @@ import app.marisolat.ui.rememberSkrolKepala
 import app.marisolat.ui.ruangAtas
 import app.marisolat.ui.ruangBawah
 import app.marisolat.ui.CipIkon
+import app.marisolat.ui.tema.indeksSeksyen
 import app.marisolat.ui.Kad
 import app.marisolat.ui.ButangPil
 import app.marisolat.ui.TajukHalaman
@@ -146,6 +147,9 @@ fun KiblatSkrin(bahasa: String) {
         }
     }
 }
+
+/** Warna bahagian Arah Kiblat (hijau, WARNA_SEKSYEN): jubin, cip dan petua. */
+private val W_KIBLAT get() = indeksSeksyen("/arah-kiblat")
 
 /** Kad ralat lokasi (web): tajuk paparan, huraian dan butang utama. */
 @Composable
@@ -272,16 +276,16 @@ private fun Kompas(t: Titik, bahasa: String) {
                 else -> R.string.kiblat_belum_aktif
             },
         )
-        Jubin(Modifier.weight(1f), arahAnda, stringResource(R.string.kiblat_arah_anda), 5, angka = true, hadap = hadap)
-        Jubin(Modifier.weight(1f), bezaSudut, stringResource(R.string.kiblat_beza_sudut), 4, angka = true, hadap = hadap)
-        Jubin(Modifier.weight(1f), kompas, stringResource(R.string.kiblat_kompas), 1, angka = false, hadap = false)
+        Jubin(Modifier.weight(1f), arahAnda, stringResource(R.string.kiblat_arah_anda), W_KIBLAT, angka = true, hadap = hadap)
+        Jubin(Modifier.weight(1f), bezaSudut, stringResource(R.string.kiblat_beza_sudut), W_KIBLAT, angka = true, hadap = hadap)
+        Jubin(Modifier.weight(1f), kompas, stringResource(R.string.kiblat_kompas), W_KIBLAT, angka = false, hadap = false)
     }
 
     // Cari masjid berdekatan (web: selepas jubin, sebelum "Cara arah ini dikira"), guna lokasi sedia ada.
     app.marisolat.lagi.CariMasjid(awal = t.lat to t.lng)
 
     Kad(Modifier.fillMaxWidth()) {
-        CipIkon(Icons.Outlined.Public, 5)
+        CipIkon(Icons.Outlined.Public, W_KIBLAT)
         Text(stringResource(R.string.kiblat_cara_dikira), Modifier.padding(top = 16.dp), style = paparan(24.sp, 30.sp))
         Text(stringResource(R.string.kiblat_penerangan), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp))
     }
@@ -290,7 +294,7 @@ private fun Kompas(t: Titik, bahasa: String) {
         Text(stringResource(R.string.kiblat_nombor_tajuk), style = paparan(18.sp, 24.sp))
         Text(stringResource(R.string.kiblat_nombor_teks, darjah), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp))
         val petua = stringArrayResource(R.array.kiblat_petua)
-        val cip = listOf(Icons.Outlined.ElectricalServices to 3, Icons.Outlined.AllInclusive to 0, Icons.Outlined.Smartphone to 1)
+        val cip = listOf(Icons.Outlined.ElectricalServices, Icons.Outlined.AllInclusive, Icons.Outlined.Smartphone)
         Column(Modifier.padding(top = 12.dp)) {
             petua.forEachIndexed { i, p ->
                 if (i > 0) HorizontalDivider(color = app.marisolat.ui.warnaPembahagi())
@@ -298,8 +302,7 @@ private fun Kompas(t: Titik, bahasa: String) {
                     Modifier.padding(top = 16.dp, bottom = if (i == petua.lastIndex) 0.dp else 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    val (ikon, w) = cip[i % cip.size]
-                    CipIkon(ikon, w)
+                    CipIkon(cip[i % cip.size], W_KIBLAT)
                     Text(p, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp))
                 }
             }

@@ -150,7 +150,8 @@ struct TasbihSkrin: View {
     }
 
     private func namaPreset(_ p: PresetTasbih) -> String { p.id == "bebas" ? T.teks("tasbih_bebas") : p.name }
-    private func indeks(_ p: PresetTasbih) -> Int { presets.firstIndex(of: p) ?? 0 }
+    /// Semua zikir memakai warna bahagian Tasbih (WARNA_SEKSYEN), bukan warna mengikut kedudukan.
+    private func indeks(_ p: PresetTasbih) -> Int { indeksSeksyen("/tasbih") }
 
     @ViewBuilder private func isi(_ p: PresetTasbih) -> some View {
         let kiraan = keadaan.kiraan[p.id, default: 0]
@@ -322,14 +323,14 @@ struct TasbihSkrin: View {
 
     private func jubin(_ p: PresetTasbih, kiraan: Int, pusingan: Int, i: Int) -> some View {
         let ada = p.target > 0
-        let data: [(String, String, Int)] = [
-            (T.teks("tasbih_sasaran"), ada ? "\(p.target)" : "-", 0),
-            (T.teks("tasbih_baki"), ada ? "\(p.target - kiraan)" : "-", 2),
-            (T.teks("tasbih_pusingan"), "\(pusingan)", 4),
+        let data: [(String, String)] = [
+            (T.teks("tasbih_sasaran"), ada ? "\(p.target)" : "-"),
+            (T.teks("tasbih_baki"), ada ? "\(p.target - kiraan)" : "-"),
+            (T.teks("tasbih_pusingan"), "\(pusingan)"),
         ]
         return HStack(spacing: 10) {
             ForEach(Array(data.enumerated()), id: \.offset) { _, d in
-                let k = (i + d.2) % 6
+                let k = i % 6
                 VStack(alignment: .leading, spacing: 8) {
                     Text(verbatim: d.1).angkaPaparan(30).foregroundStyle(Palet.w[k]).lineLimit(1).minimumScaleFactor(0.6)
                     Text(d.0).font(Fon.jakarta(12)).foregroundStyle(Palet.w[k]).lineLimit(1)

@@ -46,3 +46,15 @@ public func indeksWaktu(_ w: Waktu) -> Int {
     case .isyak: return 5
     }
 }
+
+/// Warna tetap setiap bahagian (indeks ke palet, 0 = w1 ... 5 = w6), sama dengan WARNA_SEKSYEN dalam
+/// lib/aksen.ts dan Android. Menu, kepala halaman dan tajuk di Hari ini membaca dari sini.
+/// Bahagian bersebelahan dalam menu tidak berkongsi warna. Lihat DESIGN.md, "Section colours".
+public let WARNA_SEKSYEN: [String: Int] = [
+    "/": 0, "/kategori-solat": 4, "/satu-pertiga-malam": 5, "/arah-kiblat": 2, "/qada-solat": 3,
+    "/amalan": 1, "/peringatan": 0, "/tasbih": 4, "/istighfar": 5,
+    "/rukun-solat": 0, "/syarat-wajib-solat": 1, "/syarat-sah-solat": 2, "/pembatal-solat": 3,
+]
+
+/// Indeks palet bagi satu bahagian, seperti `paletSeksyen` web.
+public func indeksSeksyen(_ href: String) -> Int { WARNA_SEKSYEN[href] ?? 0 }

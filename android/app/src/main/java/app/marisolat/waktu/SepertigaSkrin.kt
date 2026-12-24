@@ -54,6 +54,7 @@ import app.marisolat.solat.sepertigaMalam
 import app.marisolat.ui.Kad
 import app.marisolat.ui.tema.LocalPalet
 import app.marisolat.ui.tema.angkaPaparan
+import app.marisolat.ui.tema.indeksSeksyen
 import app.marisolat.ui.tema.indeksWaktu
 import app.marisolat.ui.tema.paparan
 import app.marisolat.ui.warnaPembahagi
@@ -62,8 +63,8 @@ import java.time.Instant
 
 private enum class Keadaan { SEBELUM, BERLANGSUNG, TAMAT }
 
-/** Warna cip nombor setiap langkah, bergilir supaya yang bersebelahan berbeza (`WARNA_LANGKAH` web). */
-private val WARNA_LANGKAH = listOf(5, 0, 1, 3)
+/** Warna bahagian Satu Pertiga Malam (biru, WARNA_SEKSYEN): header, kiraan, bar dan langkah. */
+private val W_MALAM get() = indeksSeksyen("/satu-pertiga-malam")
 
 /** Penanda dalam teks supaya perkataan berwarna boleh diletakkan di tengah ayat yang diterjemah: A = w4, B = w1, C = w6. */
 private fun tanda(s: String, a: Char) = "$a$s${a + 1}"
@@ -139,7 +140,7 @@ private fun KadKiraan(malam: Malam, keadaan: Keadaan, kini: Instant) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(16.dp)).background(p.w[0]), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(16.dp)).background(p.w[W_MALAM]), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.NightsStay, null, tint = skema.onPrimary, modifier = Modifier.size(20.dp))
             }
             Text(
@@ -156,11 +157,11 @@ private fun KadKiraan(malam: Malam, keadaan: Keadaan, kini: Instant) {
         Text(
             "${jamPendek(malam.dari)} – ${jamPendek(malam.subuh)} AM",
             Modifier.clip(CircleShape).background(kad).padding(horizontal = 12.dp, vertical = 4.dp),
-            color = p.w[0], fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+            color = p.w[W_MALAM], fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
             style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
         )
 
-        KiraTurun(baki, if (keadaan == Keadaan.TAMAT) p.w[5].copy(alpha = 0.4f) else if (keadaan == Keadaan.BERLANGSUNG) p.w[0] else p.w[5])
+        KiraTurun(baki, if (keadaan == Keadaan.TAMAT) p.w[W_MALAM].copy(alpha = 0.4f) else p.w[W_MALAM])
 
         Text(
             stringResource(
@@ -177,11 +178,11 @@ private fun KadKiraan(malam: Malam, keadaan: Keadaan, kini: Instant) {
         Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
             BoxWithConstraints(Modifier.fillMaxWidth().height(16.dp), contentAlignment = Alignment.CenterStart) {
                 Box(Modifier.fillMaxWidth().height(12.dp).clip(CircleShape).background(kad))
-                Box(Modifier.offset(x = maxWidth * kadarMula).width(maxWidth * (1f - kadarMula)).height(12.dp).clip(CircleShape).background(p.w[0]))
+                Box(Modifier.offset(x = maxWidth * kadarMula).width(maxWidth * (1f - kadarMula)).height(12.dp).clip(CircleShape).background(p.w[W_MALAM]))
                 if (keadaan != Keadaan.TAMAT) {
                     Box(
                         Modifier.offset(x = maxWidth * kadarKini - 8.dp).size(16.dp).clip(CircleShape)
-                            .background(skema.surfaceContainer).border(3.dp, p.w[5], CircleShape),
+                            .background(skema.surfaceContainer).border(3.dp, p.w[W_MALAM], CircleShape),
                     )
                 }
             }
@@ -190,7 +191,7 @@ private fun KadKiraan(malam: Malam, keadaan: Keadaan, kini: Instant) {
                 Text(stringResource(R.string.waktu_maghrib), style = kecil, color = lembut)
                 Text(
                     stringResource(R.string.sp_terakhir_bermula, jamPendek(malam.dari)), Modifier.weight(1f),
-                    style = kecil.copy(fontWeight = FontWeight.SemiBold), color = p.w[0], textAlign = TextAlign.Center,
+                    style = kecil.copy(fontWeight = FontWeight.SemiBold), color = p.w[W_MALAM], textAlign = TextAlign.Center,
                 )
                 Text(stringResource(R.string.waktu_subuh), style = kecil, color = lembut)
             }
@@ -248,8 +249,8 @@ private fun Butiran(malam: Malam) {
             Jubin(subuh, stringResource(R.string.waktu_subuh), indeksWaktu(Waktu.SUBUH), Modifier.weight(1f).fillMaxHeight())
         }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Jubin(stringResource(R.string.sp_tempoh, malamJ, malamM), stringResource(R.string.sp_tempoh_malam), 5, Modifier.weight(1f).fillMaxHeight())
-            Jubin(stringResource(R.string.sp_tempoh, pertigaJ, pertigaM), stringResource(R.string.sp_satu_pertiga), 1, Modifier.weight(1f).fillMaxHeight())
+            Jubin(stringResource(R.string.sp_tempoh, malamJ, malamM), stringResource(R.string.sp_tempoh_malam), W_MALAM, Modifier.weight(1f).fillMaxHeight())
+            Jubin(stringResource(R.string.sp_tempoh, pertigaJ, pertigaM), stringResource(R.string.sp_satu_pertiga), W_MALAM, Modifier.weight(1f).fillMaxHeight())
         }
     }
 
@@ -280,7 +281,7 @@ private fun Butiran(malam: Malam) {
         Column(Modifier.padding(top = 12.dp)) {
             langkah.forEachIndexed { i, (tajuk, teks) ->
                 if (i > 0) HorizontalDivider(color = warnaPembahagi())
-                val w = WARNA_LANGKAH[i % WARNA_LANGKAH.size]
+                val w = W_MALAM
                 Row(
                     Modifier.fillMaxWidth().padding(top = if (i == 0) 4.dp else 16.dp, bottom = if (i == langkah.lastIndex) 0.dp else 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -298,7 +299,7 @@ private fun Butiran(malam: Malam) {
     }
 
     Kad(Modifier.fillMaxWidth()) {
-        CipBulat(Icons.Outlined.Schedule, 5)
+        CipBulat(Icons.Outlined.Schedule, W_MALAM)
         Text(stringResource(R.string.sp_bukan_tengah_malam), Modifier.padding(top = 16.dp).semantics { heading() }, style = paparan(18.sp, 28.sp))
         val tengah = Instant.ofEpochMilli(malam.maghrib.toEpochMilli() + (malam.subuh.toEpochMilli() - malam.maghrib.toEpochMilli()) / 2)
         Text(
@@ -308,7 +309,7 @@ private fun Butiran(malam: Malam) {
         )
     }
     Kad(Modifier.fillMaxWidth()) {
-        CipBulat(Icons.Outlined.AutoAwesome, 0)
+        CipBulat(Icons.Outlined.AutoAwesome, W_MALAM)
         Text(stringResource(R.string.sp_kenapa_disebut), Modifier.padding(top = 16.dp).semantics { heading() }, style = paparan(18.sp, 28.sp))
         Text(stringResource(R.string.sp_sebab), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp), color = senyap)
     }

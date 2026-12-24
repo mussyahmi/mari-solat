@@ -135,12 +135,11 @@ private fun kongsi(k: Context, isi: String, tajuk: String) {
 
 /**
  * Satu ayat atau hadis (KadPeringatan web), dengan teks diambil dari sumber asalnya. Warna kad
- * berputar mengikut [kedudukan] dalam senarai; ikon membezakan Al-Quran dan hadis.
+ * ialah warna topiknya; ikon membezakan Al-Quran dan hadis.
  */
 @Composable
 fun KadPeringatan(
     p: Peringatan,
-    kedudukan: Int?,
     bahasa: String,
     disimpan: Boolean,
     onTogolSimpan: () -> Unit,
@@ -149,7 +148,7 @@ fun KadPeringatan(
     val konteks = LocalContext.current
     val sumber = (konteks.applicationContext as MariSolatApp).container.teksPeringatan
     val palet = LocalPalet.current
-    val i = warnaKad(p, kedudukan)
+    val i = warnaKad(p)
     val w = palet.w[i]
     val lembut = palet.lembut[i]
     val kad = MaterialTheme.colorScheme.surfaceContainer

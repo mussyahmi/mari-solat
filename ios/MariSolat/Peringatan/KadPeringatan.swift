@@ -81,7 +81,6 @@ struct KadPeringatan: View {
     @Environment(Tema.self) private var tema
     let p: Peringatan
     /// Kedudukan dalam senarai: warna berputar supaya kad bersebelahan berbeza warna.
-    let kedudukan: Int?
     @State private var teks: TeksPeringatan?
     @State private var gagal = false
     @State private var mod: ModTeks = .dua
@@ -89,14 +88,13 @@ struct KadPeringatan: View {
     @State private var cubaan = 0
     private let model = ModelPeringatan.kongsi
 
-    init(p: Peringatan, kedudukan: Int? = nil) {
+    init(p: Peringatan) {
         self.p = p
-        self.kedudukan = kedudukan
         _teks = State(initialValue: CACHE_PERINGATAN.baca(p.id))
     }
 
     var body: some View {
-        let i = warnaKadPeringatan(p, kedudukan: kedudukan)
+        let i = warnaKadPeringatan(p)
         let w = Palet.w[i]
         VStack(alignment: .leading, spacing: 0) {
             kepala(i: i, w: w)

@@ -98,13 +98,13 @@ fun PrivasiSkrin(
             t.bahagian.forEachIndexed { i, b ->
                 Kad(Modifier.fillMaxWidth(), padding = 20.dp) {
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        CipIkon(IKON_BAHAGIAN[i % IKON_BAHAGIAN.size], i)
+                        CipIkon(IKON_BAHAGIAN[i % IKON_BAHAGIAN.size], 0)
                         Text(b.tajuk, Modifier.weight(1f).semantics { heading() }, fontWeight = FontWeight.SemiBold)
                     }
                     Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         b.titik.forEach { x ->
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Box(Modifier.padding(top = 8.dp).size(6.dp).clip(CircleShape).background(p.w[i % 6]))
+                                Box(Modifier.padding(top = 8.dp).size(6.dp).clip(CircleShape).background(p.w[0]))
                                 Text(x, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp))
                             }
                         }

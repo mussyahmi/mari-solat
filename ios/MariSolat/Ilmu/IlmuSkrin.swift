@@ -11,11 +11,12 @@ enum MuatIlmu {
     }()
 }
 
-/// Cip nombor berwarna (`angka-paparan` web, size-10, rounded-2xl) dengan warna palet ke-`i`.
+/// Cip nombor berwarna (`angka-paparan` web, size-10, rounded-2xl) dengan warna bahagian (WARNA_SEKSYEN).
 private struct CipNombor: View {
     let n: Int
+    let laluan: String
     var body: some View {
-        let i = (n - 1) % 6
+        let i = indeksSeksyen(laluan)
         Text(verbatim: "\(n)")
             .angkaPaparan(18)
             .foregroundStyle(Palet.w[i])
@@ -56,7 +57,7 @@ struct RukunSkrin: View {
                 SenaraiBerbaris(bilangan: nampak.count) { k in
                     let (no, item) = nampak[k]
                     HStack(alignment: .top, spacing: 16) {
-                        CipNombor(n: no + 1)
+                        CipNombor(n: no + 1, laluan: "/rukun-solat")
                         VStack(alignment: .leading, spacing: 8) {
                             // Bintang tama'ninah: superskrip malap, dibaca oleh nota kaki di bawah.
                             (Text(item.name).font(Fon.jakarta(18, 500)).foregroundStyle(tema.onSurface)
@@ -109,7 +110,7 @@ struct SyaratWajibSkrin: View {
                 SenaraiBerbaris(bilangan: h.senarai.count) { k in
                     let item = h.senarai[k]
                     HStack(alignment: .top, spacing: 16) {
-                        CipNombor(n: k + 1)
+                        CipNombor(n: k + 1, laluan: "/syarat-wajib-solat")
                         VStack(alignment: .leading, spacing: 4) {
                             Text(item.name).font(Fon.jakarta(18, 500)).foregroundStyle(tema.onSurface)
                             if let n = item.note {
@@ -128,7 +129,7 @@ struct SyaratWajibSkrin: View {
                         if let u = URL(string: URL_VIDEO_SYARAT_WAJIB) { UIApplication.shared.open(u) }
                     }) {
                         HStack(spacing: 12) {
-                            CipIkon("play.fill", i: 4)
+                            CipIkon("play.fill", i: indeksSeksyen("/syarat-wajib-solat"))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(h.tajukVideo).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface)
                                 Text(T.teks("ilmu_buka_video")).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
@@ -162,7 +163,7 @@ struct SyaratSahSkrin: View {
                     ForEach(Array(h.senarai.enumerated()), id: \.offset) { i, item in
                         Kad {
                             HStack(alignment: .top, spacing: 16) {
-                                CipNombor(n: i + 1)
+                                CipNombor(n: i + 1, laluan: "/syarat-sah-solat")
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text(item.name).font(Fon.jakarta(18, 500)).foregroundStyle(tema.onSurface)
                                     Text(item.desc).font(Fon.badan).lineSpacing(4).foregroundStyle(tema.onSurfaceVariant)
@@ -171,11 +172,11 @@ struct SyaratSahSkrin: View {
                                         VStack(alignment: .leading, spacing: 6) {
                                             Text(q.text).font(Fon.jakartaCondong(14)).lineSpacing(4)
                                                 .foregroundStyle(tema.onSurface.opacity(0.8))
-                                            Text(q.source).font(Fon.jakarta(12, 500)).foregroundStyle(Palet.w[i % 6])
+                                            Text(q.source).font(Fon.jakarta(12, 500)).foregroundStyle(Palet.w[indeksSeksyen("/syarat-sah-solat")])
                                         }
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .padding(.horizontal, 16).padding(.vertical, 12)
-                                        .background(Palet.lembut[i % 6], in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                        .background(Palet.lembut[indeksSeksyen("/syarat-sah-solat")], in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                                         .padding(.top, 10)
                                     }
                                 }
@@ -217,9 +218,9 @@ struct PembatalSkrin: View {
                 SenaraiBerbaris(bilangan: h.senarai.count) { k in
                     HStack(alignment: .top, spacing: 16) {
                         Image(systemName: "xmark").font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(Palet.w[k % 6])
+                            .foregroundStyle(Palet.seksyen("/pembatal-solat"))
                             .frame(width: 40, height: 40)
-                            .background(Palet.lembut[k % 6], in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .background(Palet.seksyenLembut("/pembatal-solat"), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                             .accessibilityHidden(true)
                         Text(h.senarai[k]).font(Fon.jakarta(18)).lineSpacing(3).foregroundStyle(tema.onSurface)
                             .padding(.top, 6)

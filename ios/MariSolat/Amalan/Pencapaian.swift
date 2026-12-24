@@ -86,26 +86,27 @@ struct Pencapaian: View {
         let quran = susun.first(where: adalahQuran)
         let baki = quran.map { bakiSebelum($0, log[$0.id] ?? [:], tambahHari(hariIni, 1), hariIni: hariIni, hijri: hijri) }
         return HStack(spacing: 10) {
-            jubin(0, label: T.teks("jejak_stat_hari_lengkap")) {
-                (Text(verbatim: "\(jumlah.siap)") + Text(verbatim: " / \(jumlah.perlu)").foregroundColor(Palet.w[0].opacity(0.5)))
+            jubin(label: T.teks("jejak_stat_hari_lengkap")) {
+                (Text(verbatim: "\(jumlah.siap)") + Text(verbatim: " / \(jumlah.perlu)").foregroundColor(tema.primary.opacity(0.5)))
             }
-            jubin(1, label: T.teks("jejak_stat_kadar")) { Text(verbatim: "\(kadar)%") }
+            jubin(label: T.teks("jejak_stat_kadar")) { Text(verbatim: "\(kadar)%") }
             if let quran, let baki {
-                jubin(4, label: T.teks("jejak_stat_baki", unitPapar(quran.unit, bahasa: bahasa, n: baki))) { Text(verbatim: "\(baki)") }
+                jubin(label: T.teks("jejak_stat_baki", unitPapar(quran.unit, bahasa: bahasa, n: baki))) { Text(verbatim: "\(baki)") }
             }
         }
         // Tinggi sama untuk semua jubin, seperti grid web: HStack mengambil tinggi jubin tertinggi.
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func jubin(_ w: Int, label: String, @ViewBuilder nilai: () -> some View) -> some View {
+    /// Semua jubin memakai warna tema (PALET_UTAMA web), bukan pelangi.
+    private func jubin(label: String, @ViewBuilder nilai: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            nilai().angkaPaparan(30).foregroundStyle(Palet.w[w]).lineLimit(1).minimumScaleFactor(0.6)
-            Text(label).font(Fon.jakarta(12)).foregroundStyle(Palet.w[w]).fixedSize(horizontal: false, vertical: true)
+            nilai().angkaPaparan(30).foregroundStyle(tema.primary).lineLimit(1).minimumScaleFactor(0.6)
+            Text(label).font(Fon.jakarta(12)).foregroundStyle(tema.primary).fixedSize(horizontal: false, vertical: true)
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Palet.lembut[w], in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(tema.primaryContainer, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 

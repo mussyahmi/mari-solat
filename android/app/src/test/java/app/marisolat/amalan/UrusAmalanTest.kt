@@ -35,7 +35,8 @@ class UrusAmalanTest {
         assertEquals(hariIni, m["mula"])
         assertFalse(m.containsKey("item"))
         assertFalse(m.containsKey("jadual"))
-        assertFalse(m.containsKey("warna"))
+        // Warna sentiasa disimpan: tanpa pilihan, ia ialah susunan.
+        assertEquals(5, m["warna"])
     }
 
     @Test fun unitKosongGantiDenganUnitGanti() {
@@ -47,6 +48,12 @@ class UrusAmalanTest {
     @Test fun warnaDisimpanBilaDipilih() {
         val d = drafBaru(hariIni, "u").copy(nama = "Baca", warna = 4)
         assertEquals(4, binaAmalan(d, "x", 0, "kali").kePeta()["warna"])
+    }
+
+    @Test fun warnaAmalanLamaDikekalkanBilaDiubah() {
+        val asal = Amalan(id = "x", nama = "A", jenis = "sasaran", mula = hariIni, susunan = 8)
+        val d = drafBaru(hariIni, "u").copy(nama = "A")
+        assertEquals(2, binaAmalan(d, "x", 8, "kali", asal).kePeta()["warna"])
     }
 
     @Test fun zikirSimpanItemSahajaTanpaSasaran() {

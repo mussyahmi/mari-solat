@@ -37,8 +37,10 @@ final class UrusTest: XCTestCase {
 
     func testSolatDokumenTanpaMedanLain() {
         var d = draf("solat"); d.warna = nil
-        let a = amalanDariDraf(d, id: "x", susunan: 0, unitGanti: "kali")
-        XCTAssertEqual(a.kePeta().keys.sorted(), ["jenis", "mula", "nama", "susunan"])
+        let a = amalanDariDraf(d, id: "x", susunan: 8, unitGanti: "kali")
+        // Warna disimpan sekarang (susunan 8, seperti web) supaya menyusun semula tidak menukarnya.
+        XCTAssertEqual(a.kePeta().keys.sorted(), ["jenis", "mula", "nama", "susunan", "warna"])
+        XCTAssertEqual(a.warna, 8)
     }
 
     func testUbahKekalkanQuranDanPenanda() {
