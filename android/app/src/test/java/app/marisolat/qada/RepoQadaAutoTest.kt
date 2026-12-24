@@ -72,4 +72,18 @@ class RepoQadaAutoTest {
         assertEquals(mapOf("2026-12-22" to listOf("isyak")), tapisDitambah(b, mapOf("2026-12-22" to listOf("isyak"))))
         assertTrue(tapisDitambah(b, emptyMap()).isEmpty())
     }
+
+    @Test fun pilihBuangUtamakanTarikhDitulis() {
+        val b = mapOf("2026-12-20" to listOf("subuh"), "2026-12-22" to listOf("asar", "isyak"))
+        assertEquals("2026-12-22" to "asar", pilihBuang(b, "2026-12-22"))
+        assertEquals("2026-12-20" to "subuh", pilihBuang(b, "2026-12-21"))
+        assertNull(pilihBuang(emptyMap(), "2026-12-22"))
+        assertNull(pilihBuang(mapOf("2026-12-22" to emptyList()), "2026-12-22"))
+    }
+
+    @Test fun tahunMulaJatuhKeTahunHingga() {
+        assertEquals(2025, tahunMula("2025-03-01", "2026-12-23"))
+        assertEquals(2026, tahunMula("", "2026-12-23"))
+        assertEquals(2026, tahunMula("abcd", "2026-12-23"))
+    }
 }

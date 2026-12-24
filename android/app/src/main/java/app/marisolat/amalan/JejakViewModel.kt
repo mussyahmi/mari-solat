@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import app.marisolat.AppContainer
+import app.marisolat.qada.amalanSolat
+import app.marisolat.qada.pilihBuang
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -182,14 +184,14 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
         val d = terkini ?: return
         val baru = reducer(logEfektif(d.log[id]?.get(tarikh), lokal.value[id to tarikh]))
         val kunci = id to tarikh
-        val adalahSolat = d.amalan.firstOrNull { it.id == id }?.jenis == "solat"
+        val adalahSolat = amalanSolat(d.amalan)?.id == id
         val uid = c.akaun.pengguna.value?.uid
         lokal.value = lokal.value + (kunci to baru)
         viewModelScope.launch {
             try {
                 r.tulis(id, tarikh, baru)
                 lokal.value = bersihkanTertunda(lokal.value, kunci, baru)
-                if (adalahSolat && uid != null) selepasTulisSolat(uid, id)
+                if (adalahSolat && uid != null) selepasTulisSolat(uid, id, tarikh)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -205,11 +207,10 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
      * dikeluarkan. Terus ke peringkat uid (ia menyemak suis semula), tidak bergantung pada keadaan skrin.
      * Ralat dilog di dalam; tidak menggagalkan tanda yang sudah disimpan.
      */
-    private suspend fun selepasTulisSolat(uid: String, habitId: String) {
+    private suspend fun selepasTulisSolat(uid: String, habitId: String, tarikhDitulis: String) {
         val r = c.qadaAuto.selaraskanUntuk(uid) ?: return
         if (c.akaun.pengguna.value?.uid != uid) return
-        val tarikh = r.buang.keys.sorted().firstOrNull() ?: return
-        val slot = r.buang[tarikh]?.firstOrNull() ?: return
+        val (tarikh, slot) = pilihBuang(r.buang, tarikhDitulis) ?: return
         potretTertunda = null
         _buangQada.tryEmit(BuangQada(habitId, tarikh, slot))
     }

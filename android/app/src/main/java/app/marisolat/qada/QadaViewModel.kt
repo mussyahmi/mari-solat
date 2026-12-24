@@ -467,6 +467,7 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "tulis semula streak gagal", e)
+            if (uid == u) _pesan.tryEmit(PesanQada.GagalSimpan)
         }
     }
 

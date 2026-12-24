@@ -44,6 +44,17 @@ private const val TAG = "QadaAuto"
 /** Amalan Solat yang sama dipilih web: `susunan` terkecil (seri ikut urutan senarai). Satu-satunya pemilih. */
 fun amalanSolat(senarai: List<Amalan>): Amalan? = senarai.filter { it.jenis == "solat" }.minByOrNull { it.susunan }
 
+/** Tahun mula gelung log: tahun `mula` amalan; jika tidak boleh dibaca, tahun `hingga` (tidak pernah 0). */
+fun tahunMula(mula: String, hingga: String): Int =
+    mula.take(4).toIntOrNull() ?: hingga.take(4).toIntOrNull() ?: 0
+
+/** Entri `buang` yang dipaparkan: tarikh yang baru ditulis dahulu, jika tiada yang terawal. Null jika tiada. */
+fun pilihBuang(buang: Map<String, List<String>>, tarikhDitulis: String): Pair<String, String>? {
+    val tarikh = (if (buang[tarikhDitulis].orEmpty().isNotEmpty()) tarikhDitulis else null)
+        ?: buang.filterValues { it.isNotEmpty() }.keys.minOrNull() ?: return null
+    return tarikh to buang.getValue(tarikh).first()
+}
+
 fun tetapanDari(data: Map<String, Any?>?): TetapanQadaAuto? {
     val m = data?.get("qadaAuto") as? Map<*, *> ?: return null
     val mula = m["mula"] as? String ?: return null
@@ -136,8 +147,8 @@ class RepoQadaAuto(
         }
         val hingga = selesaiHingga(hariIni, subuh, kini)
 
-        val mulaTahun = solat.mula.take(4).toIntOrNull() ?: 0
         val hinggaTahun = hingga.take(4).toIntOrNull() ?: 0
+        val mulaTahun = tahunMula(solat.mula, hingga)
         val refLejar = rujuk("users/$uid/qada/auto")
         val refKiraan = rujuk("users/$uid/qada/counts")
         val refTahun = (mulaTahun..hinggaTahun).map { rujuk("users/$uid/amalan/${solat.id}/tahun/$it") }
