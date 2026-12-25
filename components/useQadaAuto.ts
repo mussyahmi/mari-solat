@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  arrayRemove, collection, doc, getDoc, getDocs, onSnapshot, runTransaction, setDoc,
+  arrayRemove, collection, doc, getDoc, getDocs, onSnapshot, runTransaction, setDoc, writeBatch,
 } from 'firebase/firestore';
 import { toast } from 'sonner';
 import { db } from '@/firebase';
@@ -166,8 +166,11 @@ export function useQadaAuto({ autoMuat = false }: { autoMuat?: boolean } = {}) {
     if (!uid) return;
     if (hidupBaru) {
       // Solat yang sudah ditambah kekal sebagai qada biasa; lejar bermula kosong.
-      await setDoc(doc(db, 'users', uid, 'qada', 'auto'), LEJAR_KOSONG);
-      await setDoc(doc(db, 'users', uid), { qadaAuto: { hidup: true, mula: todayStr() } }, { merge: true });
+      // Satu kelompok: lejar kosong dan suis hidup berlaku bersama, atau tidak langsung.
+      const b = writeBatch(db);
+      b.set(doc(db, 'users', uid, 'qada', 'auto'), LEJAR_KOSONG);
+      b.set(doc(db, 'users', uid), { qadaAuto: { hidup: true, mula: todayStr() } }, { merge: true });
+      await b.commit();
     } else {
       await setDoc(doc(db, 'users', uid), { qadaAuto: { hidup: false } }, { merge: true });
     }

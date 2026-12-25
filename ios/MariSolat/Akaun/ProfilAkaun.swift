@@ -63,10 +63,28 @@ struct LembaranAkaun: View {
                         Text(T.teks("akaun_masuk_huraian")).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant)
                     }
                 }
+                if let u = akaun.pengguna {
+                    // Akaun yang sedang log masuk: label sahaja (bukan butang), di tempat baris log masuk.
+                    HStack(spacing: 12) {
+                        AvatarAkaun(pengguna: u, saiz: 40)
+                        VStack(alignment: .leading, spacing: 0) {
+                            if let n = u.namaPapar {
+                                Text(n).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface).lineLimit(1)
+                            }
+                            if let e = u.email {
+                                Text(verbatim: e).font(Fon.kecil).foregroundStyle(tema.onSurfaceVariant).lineLimit(1).truncationMode(.middle)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(12)
+                    .background(tema.surfaceContainer, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .accessibilityElement(children: .combine)
+                }
                 VStack(spacing: 0) {
                     BarisLagi(ikon: "gearshape", i: 5, tajuk: T.teks("lagi_tetapan"), web: false, aksi: onTetapan)
                     BarisLagi(ikon: "gift", i: 3, tajuk: T.teks("lagi_apa_baru"), web: false, aksi: onApaBaru)
-                    BarisLagi(ikon: "message", i: 5, tajuk: T.teks("lagi_maklum_balas"), web: false) {
+                    BarisLagi(ikon: "message", i: 1, tajuk: T.teks("lagi_maklum_balas"), web: false) {
                         maklumBalas = true
                     }
                 }
@@ -84,7 +102,7 @@ struct LembaranAkaun: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(tema.surface)
         .dialogMaklumBalas($maklumBalas)
-        .presentationDetents([.height(akaun.pengguna == nil ? 380 : 360), .large])
+        .presentationDetents([.height(akaun.pengguna == nil ? 380 : 390), .large])
         .presentationDragIndicator(.visible)
     }
 

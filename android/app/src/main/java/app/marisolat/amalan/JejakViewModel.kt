@@ -179,7 +179,10 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
     val tulisanLokal: StateFlow<Map<Pair<String, String>, LogHari>> get() = lokal.asStateFlow()
 
     /** Kemas kini optimis, kemudian tulis; jika gagal, pulihkan dan beritahu. */
-    fun ubah(id: String, tarikh: String, reducer: (LogHari?) -> LogHari) {
+    /** [tulisKhas]: tulis selain seluruh log hari (cth. arrayRemove untuk Buat asal); paparan setempat tetap ikut [reducer]. */
+    fun ubah(id: String, tarikh: String, reducer: (LogHari?) -> LogHari) = ubah(id, tarikh, null, reducer)
+
+    private fun ubah(id: String, tarikh: String, tulisKhas: (suspend (RepoAmalan) -> Unit)?, reducer: (LogHari?) -> LogHari) {
         val r = repo ?: return
         val d = terkini ?: return
         val baru = reducer(logEfektif(d.log[id]?.get(tarikh), lokal.value[id to tarikh]))
@@ -189,7 +192,7 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
         lokal.value = lokal.value + (kunci to baru)
         viewModelScope.launch {
             try {
-                r.tulis(id, tarikh, baru)
+                if (tulisKhas != null) tulisKhas(r) else r.tulis(id, tarikh, baru)
                 lokal.value = bersihkanTertunda(lokal.value, kunci, baru)
                 if (adalahSolat && uid != null) selepasTulisSolat(uid, id, tarikh)
             } catch (e: CancellationException) {
@@ -217,7 +220,7 @@ class JejakViewModel(private val c: AppContainer) : ViewModel() {
 
     /** Buat asal toast qada: nyahtanda waktu itu pada tarikh itu; menulisnya menyelaraskan semula dan menambahnya kembali. */
     fun buatAsalQada(b: BuangQada) {
-        ubah(b.habitId, b.tarikh) { l -> (l ?: LogHari()).copy(solat = l?.solat.orEmpty().filter { it != b.slot }) }
+        ubah(b.habitId, b.tarikh, { it.buangSolat(b.habitId, b.tarikh, b.slot) }) { l -> (l ?: LogHari()).copy(solat = l?.solat.orEmpty().filter { it != b.slot }) }
     }
 
     /**

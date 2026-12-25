@@ -1137,13 +1137,15 @@ function KepalaAmalan({
   );
   const gaya = siap ? { background: gradien(p.css) } : { borderColor: `oklch(from ${p.css} l c h / 0.35)` };
   return (
-    <div className="flex items-center gap-3">
+    // Tindakan di kanan turun ke baris sendiri apabila tidak muat di sebelah tajuk (cth. dua pil
+    // Haid / Nifas pada skrin sempit), supaya tajuk tidak dihimpit. Sama seperti iOS dan Android.
+    <div className="flex flex-wrap items-center gap-3">
       {/* Bulatan hanya sebagai butang tanda (amalan ya/tidak); selainnya tajuk bahagian
           di atas sudah membawa ikon amalan, jadi bulatan hiasan hanya mengulanginya. */}
       {onBulatan && (
         <button type="button" onClick={onBulatan} aria-pressed={siap} aria-label={labelBulatan} className={kelas} style={gaya}>{isi}</button>
       )}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-36 flex-1">
         <p className="truncate text-lg font-bold leading-tight">{tajuk ?? namaPapar(a, bahasa)}</p>
         <p className={cn('mt-0.5 text-sm', siap ? p.teks : 'text-muted-foreground')}>{subtajuk}</p>
       </div>

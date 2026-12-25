@@ -151,6 +151,17 @@ private struct KadDasar<Isi: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private func kiri(_ t: some View) -> some View {
+        HStack(spacing: 12) {
+            if let onBulatan {
+                Button(action: onBulatan) { BulatanStatus(a: a, siap: siap) }.buttonStyle(.plain)
+                    .accessibilityLabel(namaPapar(a, bahasa: T.bahasa))
+                    .accessibilityAddTraits(siap ? .isSelected : [])
+            }
+            t
+        }
+    }
+
     private var warnaAmalan: Color { adalahLalai(a) ? tema.primary : Palet.w[indeksWarna(a)] }
 
     var body: some View {
@@ -158,15 +169,18 @@ private struct KadDasar<Isi: View>: View {
             TajukAmalan(a: a)
             Kad(latar: siap ? (adalahLalai(a) ? tema.primaryContainer.opacity(0.7) : Palet.lembut[indeksWarna(a)]) : nil,
                 sempadan: !siap, padding: 16, jarak: 16) {
-                HStack(spacing: 12) {
-                    if let onBulatan {
-                        Button(action: onBulatan) { BulatanStatus(a: a, siap: siap) }.buttonStyle(.plain)
-                            .accessibilityLabel(namaPapar(a, bahasa: T.bahasa))
-                            .accessibilityAddTraits(siap ? .isSelected : [])
+                // Tindakan di kanan turun ke baris sendiri apabila tidak muat di sebelah tajuk selebar 144
+                // (cth. dua pil Haid / Nifas pada skrin sempit), supaya tajuk tidak dihimpit. Sama seperti web dan Android.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        kiri(teks.frame(minWidth: 144, idealWidth: 144, maxWidth: .infinity, alignment: .leading))
+                        // fixedSize: Alir (ButangUzur) mengambil seluruh lebar yang ditawarkan dan menghimpit tajuk.
+                        if let kanan { kanan.fixedSize().layoutPriority(1) }
                     }
-                    teks
-                    // fixedSize: Alir (ButangUzur) mengambil seluruh lebar yang ditawarkan dan menghimpit tajuk.
-                    if let kanan { kanan.fixedSize().layoutPriority(1) }
+                    VStack(alignment: .leading, spacing: 12) {
+                        kiri(teks)
+                        if let kanan { kanan.fixedSize() }
+                    }
                 }
                 isi()
             }

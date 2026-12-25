@@ -137,8 +137,11 @@ enum QadaAutoIO {
     static func tukar(uid: String, hidup: Bool) async throws {
         let pengguna = db.document("users/\(uid)")
         if hidup {
-            try await db.document("users/\(uid)/qada/auto").setData(lejarPeta(.kosong))
-            try await pengguna.setData(["qadaAuto": ["hidup": true, "mula": tarikhMyt()]], merge: true)
+            // Satu kelompok: lejar kosong dan suis hidup berlaku bersama, atau tidak langsung.
+            let b = db.batch()
+            b.setData(lejarPeta(.kosong), forDocument: db.document("users/\(uid)/qada/auto"))
+            b.setData(["qadaAuto": ["hidup": true, "mula": tarikhMyt()]], forDocument: pengguna, merge: true)
+            try await b.commit()
         } else {
             try await pengguna.setData(["qadaAuto": ["hidup": false]], merge: true)
         }

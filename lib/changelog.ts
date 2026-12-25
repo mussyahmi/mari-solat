@@ -23,10 +23,13 @@ export const CHANGELOG: Entri[] = [
   {
     versi: '2.8.1',
     tarikh: '2026-12-25',
-    perubahan: { ms: [], en: [] },
+    perubahan: {
+      ms: ['Menu akaun kini menunjukkan gambar, nama dan e-mel akaun Google anda'],
+      en: ['The account menu now shows your Google photo, name and email'],
+    },
     baiki: {
-      ms: ['Jejak Ibadah: baris lima waktu solat dan warna bulatannya kini lebih jelas, terutamanya dalam mod gelap'],
-      en: ['Ibadah Tracker: the five daily prayer rows and their circle colours are now easier to see, especially in dark mode'],
+      ms: ['Jejak Ibadah: baris lima waktu solat dan warna bulatannya kini lebih jelas, terutamanya dalam mod gelap', 'Semalam dan Esok kini menunjukkan bulatan solat dan satu pertiga malam, dan bertukar hari hanya menukar waktu, bukan seluruh halaman', 'Jejak Ibadah: nama amalan tidak lagi terpotong, dan butang Haid / Nifas turun ke bawah tajuk apabila ruang sempit', 'Menu akaun lebih kemas: setiap ikon dengan warnanya sendiri dan butang Log keluar seperti aplikasi'],
+      en: ['Ibadah Tracker: the five daily prayer rows and their circle colours are now easier to see, especially in dark mode', 'Yesterday and Tomorrow now show the prayer circle and the last third of the night, and switching days only changes the times, not the whole page', 'Ibadah Tracker: practice names are no longer cut off, and the Haid / Nifas buttons move under the heading when space is tight', 'A tidier account menu: every icon has its own colour and the Sign out button matches the apps'],
     },
   },
   {

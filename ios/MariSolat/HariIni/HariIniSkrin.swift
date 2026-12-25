@@ -55,8 +55,8 @@ struct HariIniSkrin: View {
     /// -1 semalam, 0 hari ini, 1 esok.
     @State private var offset = 0
     @State private var kini = Date()
-    @State private var muatan: Muatan?
-    @State private var kunciMuatan: String?
+    /// Muatan semalam, hari ini dan esok ("zon|tarikh"), dimuat serentak supaya bertukar tab serta-merta.
+    @State private var muatanHari: [String: Muatan] = [:]
     @State private var dialogZon = false
     /// Skrin asli (Peringatan, Kategori Waktu, Satu Pertiga Malam) terbuka di atas Hari ini (dalam tab yang sama).
     @State private var halaman: HalamanHariIni?
@@ -167,30 +167,42 @@ struct HariIniSkrin: View {
         }
     }
 
+    private func muatHari(zon: String, tarikh: String, hariIni: String) async {
+        let kunci = "\(zon)|\(tarikh)"
+        for await baru in model.muatan(zon: zon, tarikh: tarikh) {
+            // Buang hari yang bukan lagi semalam, hari ini atau esok (selepas tengah malam atau tukar zon).
+            let simpan = Set((-1...1).map { "\(zon)|\(tambahHari(hariIni, $0))" })
+            muatanHari = muatanHari.filter { simpan.contains($0.key) }
+            muatanHari[kunci] = baru
+        }
+    }
+
     @ViewBuilder private func isiZon(zon: String, t: Tetapan) -> some View {
         let hariIni = tarikhMyt(kini)
         let tarikh = tambahHari(hariIni, offset)
         let kunci = "\(zon)|\(tarikh)"
-        let m = kunciMuatan == kunci ? muatan : nil
+        let m = muatanHari[kunci]
         let uid = akaun.pengguna?.uid
         // Hari uzur: tiada cincin dan tiada solat ditanda siap di langit.
-        let uzurHariIni = uid != nil && uzurPada(uzurStor.senarai, hariIni) != nil
+        // Tab yang dipapar: Semalam ikut tanda dalam Jejak, Esok sentiasa 0/5, hari uzur tiada cincin.
+        let uzurDipapar = uid != nil && uzurPada(uzurStor.senarai, tarikh) != nil
+        let tandaDipapar: Set<String>? = uzurDipapar ? nil
+            : offset == 0 ? model.status?.solat : offset < 0 ? model.solatSemalam : []
         PilSegmen(pilihan: [(-1, T.teks("hari_semalam")), (0, T.teks("hari_ini")), (1, T.teks("hari_esok"))],
                   terpilih: offset, padatMenegak: 6) { offset = $0 }
-            .task(id: "\(kunci)|\(model.versi)") {
-                for await baru in model.muatan(zon: zon, tarikh: tarikh) {
-                    muatan = baru
-                    kunciMuatan = kunci
-                }
-            }
+            // Ketiga-tiga hari dimuat sebaik Utama dibuka: bertukar tab hanya menukar kad langit, tarikh
+            // dan grid waktu, tanpa rangka memuat.
+            .task(id: "\(zon)|\(hariIni)|-1|\(model.versi)") { await muatHari(zon: zon, tarikh: tambahHari(hariIni, -1), hariIni: hariIni) }
+            .task(id: "\(zon)|\(hariIni)|0|\(model.versi)") { await muatHari(zon: zon, tarikh: hariIni, hariIni: hariIni) }
+            .task(id: "\(zon)|\(hariIni)|1|\(model.versi)") { await muatHari(zon: zon, tarikh: tambahHari(hariIni, 1), hariIni: hariIni) }
             .task(id: "\(uid ?? "-")|\(hariIni)") { await model.pantauStatus(uid: uid, tarikh: hariIni) }
         if let hari = m?.hari, let m {
             let sterus = offset == 0 ? seterusnyaKad(hariIni: hari, esok: m.esok, kini: kini) : nil
             VStack(spacing: 12) {
                 KadLangit(hari: hari, offset: offset, sterus: sterus, kini: kini, namaZon: t.namaZon,
                           semalam: m.semalam, esok: m.esok,
-                          ditunai: offset == 0 && !uzurHariIni ? model.status?.solat ?? [] : [],
-                          cincin: offset == 0 && uid != nil && !uzurHariIni ? model.status?.solat.count : nil,
+                          ditunai: tandaDipapar ?? [],
+                          cincin: uid != nil ? tandaDipapar?.count : nil,
                           onTukar: onBukaTetapan, onCincin: onBukaJejak,
                           onKategori: { bukaHalaman(.kategori) }, onSepertiga: { bukaHalaman(.sepertiga) })
                 BarisTarikh(hari: hari)
@@ -205,8 +217,8 @@ struct HariIniSkrin: View {
         } else {
             RangkaMuat()
         }
-        // Seperti web: hanya untuk hari ini, semasa memuat atau selepas data tiba (bukan bila gagal).
-        if offset == 0 && !(m != nil && m?.hari == nil) {
+        // Sama pada ketiga-tiga tab (seperti web), semasa memuat atau selepas data tiba (bukan bila gagal).
+        if !(m != nil && m?.hari == nil) {
             BahagianIstighfar(aktif: halaman == nil) { bukaHalaman(.istighfar($0)) }
             PeringatanHariIni(tarikh: hariIni, onSemua: { bukaHalaman(.peringatan) })
         }
@@ -400,15 +412,18 @@ private struct KadLangit: View {
         VStack(alignment: .leading, spacing: 0) {
             if offset != 0 {
                 let (masihi, _, hijri) = teksTarikh(hari)
-                tajuk(T.teks(offset < 0 ? "hari_semalam" : "hari_esok"))
+                barisTajuk(T.teks(offset < 0 ? "hari_semalam" : "hari_esok"))
                 Text(T.teks("langit_keterangan", T.teks("nama_hari.\(hariMinggu(hari.tarikh))"), masihi, hijri))
                     .font(Fon.kecil).foregroundStyle(lembut).padding(.top, 4)
+                // Malam yang bermula pada Maghrib hari itu (seperti tab Hari ini selepas Subuh).
+                cipSepertiga(sepertigaMalam(hari, kini: hari.pada(.maghrib), semalam: semalam, esok: esok))
+                    .padding(.top, 12)
             } else if let s = sterus {
                 kiraan(s)
             } else {
                 barisTajuk(T.teks("langit_selesai"))
             }
-            Spacer().frame(height: statik ? 28 : 4)
+            Spacer().frame(height: offset == 0 && sterus == nil ? 28 : 4)
             Lengkung(hari: hari, kini: kini, statik: statik,
                      nampakMatahari: !statik && sterus?.esok == false, ditunai: ditunai)
         }
@@ -417,6 +432,17 @@ private struct KadLangit: View {
         .background { Kecerunan160(henti: langit(fasa)) }
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .bayangKad()
+    }
+
+    private func cipSepertiga(_ malam: Malam) -> some View {
+        CipLangit(aksi: onSepertiga) {
+            Image(systemName: "moon").font(.system(size: 12, weight: .semibold))
+            Text(T.teks("langit_sepertiga")).fontWeight(.semibold)
+            Text(formatJam(malam.dari)).monospacedDigit().foregroundStyle(lembut)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T.teks("langit_sepertiga_label", formatJam(malam.dari), formatJam(malam.subuh)))
+        .accessibilityAddTraits(.isLink)
     }
 
     private func tajuk(_ s: String) -> some View {
@@ -468,14 +494,7 @@ private struct KadLangit: View {
                         .foregroundStyle(lembut)
                 }
             }
-            CipLangit(aksi: onSepertiga) {
-                Image(systemName: "moon").font(.system(size: 12, weight: .semibold))
-                Text(T.teks("langit_sepertiga")).fontWeight(.semibold)
-                Text(formatJam(malam.dari)).monospacedDigit().foregroundStyle(lembut)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T.teks("langit_sepertiga_label", formatJam(malam.dari), formatJam(malam.subuh)))
-            .accessibilityAddTraits(.isLink)
+            cipSepertiga(malam)
         }
         .padding(.top, 12)
     }

@@ -19,7 +19,7 @@ import KadIstighfar from "@/components/KadIstighfar";
 import HeroLangit from "@/components/HeroLangit";
 import { useAkaun } from "@/components/AkaunProvider";
 import { useBahasa, useTeks } from "@/components/BahasaProvider";
-import { KATEGORI, kategoriPada, julatKategori, julatSemasa } from "@/lib/kategori";
+import { KATEGORI, kategoriPada, julatKategori, julatSemasa, sepertigaMalam } from "@/lib/kategori";
 import {
   CalendarDays,
   MoonStar,
@@ -108,6 +108,8 @@ export default function HalamanUtama() {
 
   const [zon, setZon] = useState<string | null>(null);
   const [waktuHari, setWaktuHari] = useState<WaktuMengikutHari>({});
+  /** Lusa: hanya untuk Subuh selepas malam Esok (cip satu pertiga malam pada tab Esok). */
+  const [waktuLusa, setWaktuLusa] = useState<WaktuSolat | undefined>();
   const [hari, setHari] = useState<Hari>("hariIni");
   // Paling banyak satu kad yang meminta sesuatu: notis privasi didahulukan,
   // kad log masuk dalam Status hari ini menunggu sehingga ia ditutup.
@@ -243,6 +245,9 @@ export default function HalamanUtama() {
       );
       const peta = Object.fromEntries(hasil) as WaktuMengikutHari;
       setWaktuHari(peta);
+      // Tidak wajib: tanpa lusa, malam Esok guna Subuh esok dianjak sehari.
+      setWaktuLusa(undefined);
+      fetchSolat(kod, new Date(Date.now() + 2 * 86_400_000)).then(d => setWaktuLusa(binaWaktu(d.prayerTime))).catch(() => {});
       if (peta.hariIni) simpanCacheWaktu(peta.hariIni);
     } catch {
       // Tiada toast di sini: <GagalMuat /> sudah mengambil alih skrin dengan
@@ -307,6 +312,16 @@ export default function HalamanUtama() {
     if (jumlah <= 0) return null;
     return { mula: new Date(s2.getTime() - jumlah / 3), tamat: s2 };
   }, [waktuKini, waktuHari.esok, kini]);
+
+  // Semalam dan Esok: malam yang bermula pada Maghrib hari itu (seperti Hari ini selepas Subuh).
+  const malamPapar = useMemo(() => {
+    if (hari === "hariIni") return null;
+    const w = waktuHari[hari];
+    if (!w) return null;
+    const maghrib = parseTime(w.maghrib, tarikhApi(w.gregorianDate));
+    const m = sepertigaMalam(w, maghrib, { esok: hari === "semalam" ? waktuHari.hariIni : waktuLusa });
+    return { mula: m.dari, tamat: m.subuh };
+  }, [hari, waktuHari, waktuLusa]);
 
 
   return (
@@ -387,8 +402,9 @@ export default function HalamanUtama() {
                 kini={kini}
                 zon={zon}
                 kategori={null}
-                malam={null}
+                malam={malamPapar}
                 paparan={{
+                  hari: hari === "semalam" ? "semalam" : "esok",
                   tajuk: t.hari[hari],
                   // Hari dalam minggu + tarikh penuh: jelas hari mana yang sedang dilihat.
                   keterangan: `${HARI[bahasa][tarikhApi(waktuDipapar.gregorianDate).getDay()]}, ${formatGregorianDate(waktuDipapar.gregorianDate, bahasa)} · ${formatHijriDate(waktuDipapar.hijriDate)}`,
@@ -425,11 +441,10 @@ export default function HalamanUtama() {
         </>
       )}
 
-      {/* Semalam dan esok berhenti di grid waktu — Al-Quran, Nafas Istighfar
-          dan peringatan hanya untuk hari ini. Bahagian ini tidak bergantung
-          pada waktu solat, jadi ia dipapar sejak rangka lagi dan tidak
-          dilekap semula apabila data tiba. */}
-      {hariIni && (waktuDipapar || !(tiadaZon || ralat)) && (<>
+      {/* Sama pada ketiga-tiga tab: bertukar hari hanya menukar kad langit, tarikh dan
+          grid waktu, bukan seluruh halaman. Bahagian ini tidak bergantung pada waktu solat,
+          jadi ia dipapar sejak rangka lagi dan tidak dilekap semula apabila data tiba. */}
+      {(waktuDipapar || !(tiadaZon || ralat)) && (<>
         <section className="mt-10">
           <h2 className="mb-4 flex items-center gap-3">
             <span className="flex size-10 items-center justify-center rounded-2xl bg-w6-lembut text-w6">

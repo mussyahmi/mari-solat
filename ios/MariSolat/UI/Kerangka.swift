@@ -264,14 +264,8 @@ private struct Kepala: View {
     }
 
     @ViewBuilder private var avatar: some View {
-        let u = akaun.pengguna
-        let huruf = (u?.displayName ?? u?.email)?.trimmingCharacters(in: .whitespaces).first.map { String($0).uppercased() }
-        if let huruf {
-            Text(huruf)
-                .font(Fon.jakarta(16, 600))
-                .foregroundStyle(tema.onPrimary)
-                .frame(width: 32, height: 32)
-                .background(tema.primary, in: Circle())
+        if let u = akaun.pengguna {
+            AvatarAkaun(pengguna: u, saiz: 32)
         } else {
             Image(systemName: "person")
                 .font(.system(size: 19))

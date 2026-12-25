@@ -1,5 +1,6 @@
 package app.marisolat.amalan
 
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
@@ -73,6 +74,12 @@ class RepoAmalan(private val db: FirebaseFirestore, private val uid: String) {
     suspend fun tulis(id: String, tarikh: String, isi: LogHari) {
         amalanKoleksi.document(id).collection("tahun").document(tarikh.take(4))
             .set(mapOf(tarikh to isi.kePeta()), SetOptions.merge()).await()
+    }
+
+    /** Nyahtanda satu waktu sahaja (arrayRemove), supaya tanda lain dari peranti lain tidak ditimpa. */
+    suspend fun buangSolat(id: String, tarikh: String, slot: String) {
+        amalanKoleksi.document(id).collection("tahun").document(tarikh.take(4))
+            .set(mapOf(tarikh to mapOf("solat" to FieldValue.arrayRemove(slot))), SetOptions.merge()).await()
     }
 
     /** Id dokumen baharu, dijana tempatan seperti `doc(collection(...)).id` web. */

@@ -15,6 +15,8 @@ import BarisLagi from '@/components/BarisLagi';
 import Footer from '@/components/Footer';
 import MaklumBalas from '@/components/MaklumBalas';
 import { APP_VERSION } from '@/lib/version';
+import { cn } from '@/lib/utils';
+import { profilAkaun } from '@/lib/profil';
 
 const ms = {
   logMasuk: 'Log masuk',
@@ -84,7 +86,8 @@ export default function ButangAkaun() {
     };
   }, [buka, komputer]);
 
-  const huruf = (user?.displayName ?? user?.email)?.trim().charAt(0).toUpperCase() || null;
+  const profil = user ? profilAkaun(user) : null;
+  const huruf = (profil?.nama ?? user?.email)?.trim().charAt(0).toUpperCase() || null;
 
   if (memuat) {
     return (
@@ -111,6 +114,16 @@ export default function ButangAkaun() {
           <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
         </button>
       )}
+      {user && (
+        // Akaun yang sedang log masuk: label sahaja (bukan butang), di tempat baris log masuk.
+        <div className="flex items-center gap-3 rounded-2xl bg-muted/60 p-3">
+          <Avatar foto={profil?.foto ?? null} huruf={huruf} />
+          <span className="min-w-0 flex-1">
+            {profil?.nama && <span className="block truncate font-semibold">{profil.nama}</span>}
+            {user.email && <span className="block truncate text-sm text-muted-foreground">{user.email}</span>}
+          </span>
+        </div>
+      )}
       {/* Pintasan seperti menu akaun KiraPoket. Semuanya juga ada di Lagi, kerana
           tanpa log masuk tiada lembaran ini. */}
       <ul className="rounded-2xl bg-muted/60 p-1">
@@ -128,7 +141,7 @@ export default function ButangAkaun() {
       {user && (
         <button
           onClick={() => { setBuka(false); keluar(); }}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-muted px-5 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-ring px-5 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-muted"
         >
           <LogOutIcon className="size-4" />
           {t.logKeluar}
@@ -143,14 +156,7 @@ export default function ButangAkaun() {
       <div ref={bekas} className="relative">
         {/* Sentiasa membuka menu, juga tanpa log masuk: Tetapan dan Apa yang baru hanya ada di sini. */}
         <Button variant="ghost" size="icon" onClick={() => setBuka(b => !b)} aria-expanded={buka} aria-label={user ? t.akaunAnda : t.menu} className="sentuh rounded-full">
-          {huruf ? (
-            // Huruf pertama dalam bulatan warna tema, seperti kepala aplikasi iOS dan Android.
-            <span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-              {huruf}
-            </span>
-          ) : (
-            <UserRoundIcon />
-          )}
+          {user ? <Avatar foto={profil?.foto ?? null} huruf={huruf} kecil /> : <UserRoundIcon />}
         </Button>
         {buka && (
           <div
@@ -169,14 +175,7 @@ export default function ButangAkaun() {
     <>
       {/* Sentiasa membuka lembaran, juga tanpa log masuk: Tetapan dan Apa yang baru hanya ada di sini. */}
       <Button variant="ghost" size="icon" onClick={() => setBuka(true)} aria-label={user ? t.akaunAnda : t.menu} className="sentuh rounded-full">
-        {huruf ? (
-          // Huruf pertama dalam bulatan warna tema, seperti kepala aplikasi iOS dan Android.
-          <span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-            {huruf}
-          </span>
-        ) : (
-          <UserRoundIcon />
-        )}
+        {user ? <Avatar foto={profil?.foto ?? null} huruf={huruf} kecil /> : <UserRoundIcon />}
       </Button>
 
       <Dialog open={buka} onOpenChange={setBuka}>
@@ -189,5 +188,32 @@ export default function ButangAkaun() {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/**
+ * Gambar akaun Google; huruf pertama dalam bulatan warna tema jika tiada gambar, semasa dimuat
+ * atau jika gagal (luar talian). Sama seperti iOS dan Android.
+ */
+function Avatar({ foto, huruf, kecil = false }: { foto: string | null; huruf: string | null; kecil?: boolean }) {
+  const [gagal, setGagal] = useState<string | null>(null);
+  const [siap, setSiap] = useState<string | null>(null);
+  const saiz = kecil ? 'size-7 text-sm' : 'size-10 text-base';
+  const ada = !!foto && gagal !== foto;
+  return (
+    <span aria-hidden className={cn('relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-semibold text-primary-foreground', saiz)}>
+      {huruf ?? <UserRoundIcon className={kecil ? 'size-4' : 'size-5'} />}
+      {ada && (
+        // eslint-disable-next-line @next/next/no-img-element -- gambar luar yang kecil; next/image tidak sesuai untuk eksport statik
+        <img
+          src={foto}
+          alt=""
+          referrerPolicy="no-referrer"
+          onLoad={() => setSiap(foto)}
+          onError={() => setGagal(foto)}
+          className={cn('absolute inset-0 size-full object-cover transition-opacity', siap === foto ? 'opacity-100' : 'opacity-0')}
+        />
+      )}
+    </span>
   );
 }

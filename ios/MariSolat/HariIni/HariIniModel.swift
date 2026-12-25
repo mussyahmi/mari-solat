@@ -31,6 +31,8 @@ final class HariIniModel {
     private(set) var mengesan = false
     private(set) var ralatLokasi: RalatLokasi?
     private(set) var status: StatusIbadah?
+    /// Solat yang ditanda semalam (cincin dan tanda pada tab Semalam); nil sehingga log tiba.
+    private(set) var solatSemalam: Set<String>?
 
     @ObservationIgnored private let bekas = Bekas.kongsi
     @ObservationIgnored let api = ApiSolat()
@@ -184,7 +186,11 @@ final class HariIniModel {
     /// Dengar status ibadah hari ini untuk `uid` sehingga tugas dibatalkan; nil jika tidak dapat dibaca.
     func pantauStatus(uid: String?, tarikh: String) async {
         status = nil
+        solatSemalam = nil
         guard let uid, let tahun = Int(tarikh.prefix(4)) else { return }
+        // Pada 1 Januari, semalam berada dalam dokumen tahun lepas.
+        let semalam = tambahHari(tarikh, -1)
+        let tahunSemalam = Int(semalam.prefix(4)) ?? tahun
         let repo = RepoAmalan()
         var dalaman: Task<Void, Never>?
         defer { dalaman?.cancel() }
@@ -197,11 +203,14 @@ final class HariIniModel {
                 logStatus = [:]
                 dalaman = Task { [self] in
                     await withTaskGroup(of: Void.self) { g in
-                        for (i, a) in [solat, zikir, quran].enumerated() {
+                        // 3: log Solat tahun semalam, hanya jika lain daripada tahun ini.
+                        let senaraiDengar: [(Int, Amalan?, Int)] = [(0, solat, tahun), (1, zikir, tahun), (2, quran, tahun)]
+                            + (tahunSemalam != tahun ? [(3, solat, tahunSemalam)] : [])
+                        for (i, a, th) in senaraiDengar {
                             guard let id = a?.id else { logStatus[i] = [:]; continue }
                             g.addTask { @MainActor [self] in
                                 do {
-                                    for try await l in repo.log(uid: uid, id: id, tahun: tahun) {
+                                    for try await l in repo.log(uid: uid, id: id, tahun: th) {
                                         logStatus[i] = l
                                         kiraStatus(solat: solat, zikir: zikir, quran: quran, tarikh: tarikh)
                                     }
@@ -222,6 +231,9 @@ final class HariIniModel {
     /// Seperti `combine` Android: hanya selepas ketiga-tiga log tiba sekurang-kurangnya sekali.
     private func kiraStatus(solat: Amalan?, zikir: Amalan?, quran: Amalan?, tarikh: String) {
         guard let ls = logStatus[0], let lz = logStatus[1], let lq = logStatus[2] else { return }
+        let semalam = tambahHari(tarikh, -1)
+        let logSemalam = semalam.prefix(4) == tarikh.prefix(4) ? ls : logStatus[3]
+        if let logSemalam { solatSemalam = Set((logSemalam[semalam]?.solat ?? []).filter { SLOT.contains($0) }) }
         let n = zikir?.item?.count ?? 0
         var logZikir = lz[tarikh]
         logZikir?.n = n

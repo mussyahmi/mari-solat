@@ -210,7 +210,10 @@ final class JejakModel {
     }
 
     /// Kemas kini optimis, kemudian tulis; jika gagal, pulihkan dan beritahu.
-    func ubah(_ id: String, _ tarikh: String, _ reducer: (LogHari?) throws -> LogHari) {
+    /// [tulisKhas]: tulis selain seluruh log hari (cth. arrayRemove untuk Buat asal); paparan setempat tetap ikut [reducer].
+    func ubah(_ id: String, _ tarikh: String,
+              tulisKhas: (@Sendable (RepoAmalan, String) async throws -> Void)? = nil,
+              _ reducer: (LogHari?) throws -> LogHari) {
         guard let uid, let d = data, !d.memuat, !d.gagal else { return }
         let kunci = KunciLog(id: id, tarikh: tarikh)
         guard let baru = try? reducer(logEfektif(d.log[id]?[tarikh], lokal[kunci])) else { return }
@@ -219,7 +222,7 @@ final class JejakModel {
         let adalahSolat = QadaAutoIO.amalanSolat(d.amalan)?.id == id
         Task { [weak self] in
             do {
-                try await repo.tulis(uid: uid, id: id, tarikh: tarikh, log: baru)
+                if let tulisKhas { try await tulisKhas(repo, uid) } else { try await repo.tulis(uid: uid, id: id, tarikh: tarikh, log: baru) }
                 guard let self, self.uid == uid else { return }
                 self.lokal = bersihkanTertunda(self.lokal, kunci, baru)
                 if adalahSolat { await self.selepasTulisSolat(uid: uid, habitId: id, tarikhDitulis: tarikh) }
@@ -252,7 +255,9 @@ final class JejakModel {
         tostBuatAsal = Tost(teksBuang(tarikh: tarikh, slot: slot, bahasa: T.bahasa),
                             tindakan: (T.teks("jejak_buat_asal"), { [weak self] in
             // Nyahtanda waktu itu pada tarikh itu; menulisnya menyelaraskan semula dan menambahnya kembali.
-            self?.ubah(habitId, tarikh) { l in
+            self?.ubah(habitId, tarikh, tulisKhas: { repo, uid in
+                try await repo.buangSolat(uid: uid, id: habitId, tarikh: tarikh, slot: slot)
+            }) { l in
                 var b = l ?? LogHari()
                 b.solat = (b.solat ?? []).filter { $0 != slot }
                 return b

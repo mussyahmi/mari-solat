@@ -550,6 +550,9 @@ fun Kerangka() {
                 if (lembaranAkaun) {
                     LembaranAkaun(
                         masuk = pengguna != null,
+                        nama = pengguna?.namaPapar,
+                        emel = pengguna?.email,
+                        foto = pengguna?.fotoPapar,
                         onMasuk = masukGoogle,
                         onTutup = { lembaranAkaun = false },
                         onLogKeluar = { bekas.akaun.keluar() },
@@ -658,20 +661,12 @@ private fun KandunganKepala(
         }
         val u = pengguna
         IconButton(onClick = onAkaun) {
-            val huruf = (u?.displayName ?: u?.email)?.trim()?.firstOrNull()?.uppercaseChar()
-            if (u != null && huruf != null) {
+            if (u != null) {
                 val labelAkaun = stringResource(R.string.akaun_anda)
-                Box(
-                    Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
-                        .semantics(mergeDescendants = true) { contentDescription = labelAkaun },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        huruf.toString(),
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
+                AvatarAkaun(
+                    u.namaPapar, u.email, u.fotoPapar, 32.dp,
+                    Modifier.semantics(mergeDescendants = true) { contentDescription = labelAkaun },
+                )
             } else {
                 Icon(
                     Icons.Outlined.Person,

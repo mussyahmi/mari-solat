@@ -41,7 +41,7 @@ export default function MaklumBalas({ baris }: { baris?: boolean }) {
   return (
     <>
       {baris ? (
-        <BarisLagi Ikon={MessageCircleIcon} w={5} label={t.label} hujung="anak-panah" onClick={() => setBuka(true)} />
+        <BarisLagi Ikon={MessageCircleIcon} w={1} label={t.label} hujung="anak-panah" onClick={() => setBuka(true)} />
       ) : (
         <button
           onClick={() => setBuka(true)}

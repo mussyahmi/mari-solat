@@ -1,5 +1,6 @@
 package app.marisolat.akaun
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -7,7 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -44,6 +49,7 @@ import app.marisolat.BuildConfig
 import app.marisolat.R
 import app.marisolat.lagi.BarisLagi
 import app.marisolat.lagi.DialogMaklumBalas
+import app.marisolat.ui.AvatarAkaun
 import app.marisolat.ui.CipIkon
 import app.marisolat.ui.LembaranKaca
 
@@ -53,6 +59,9 @@ import app.marisolat.ui.LembaranKaca
 @Composable
 fun LembaranAkaun(
     masuk: Boolean,
+    nama: String?,
+    emel: String?,
+    foto: String?,
     onMasuk: () -> Unit,
     onTutup: () -> Unit,
     onLogKeluar: () -> Unit,
@@ -71,25 +80,32 @@ fun LembaranAkaun(
                     onKetik = { tutup { onMasuk() } },
                 )
             }
+            if (masuk) BarisPengguna(nama, emel, foto)
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)).padding(4.dp),
             ) {
                 BarisLagi(
+                    Icons.Outlined.Settings, 5, stringResource(R.string.lagi_tetapan),
+                    luar = false, petunjuk = null,
+                ) { tutup { onTetapan() } }
+                BarisLagi(
                     Icons.Outlined.CardGiftcard, 3, stringResource(R.string.lagi_apa_baru),
                     luar = false, petunjuk = null,
                 ) { tutup { onApaBaru() } }
                 BarisLagi(
-                    Icons.AutoMirrored.Outlined.Chat, 5, stringResource(R.string.lagi_maklum_balas),
+                    Icons.AutoMirrored.Outlined.Chat, 1, stringResource(R.string.lagi_maklum_balas),
                     luar = false, petunjuk = null,
                 ) { dialogMaklum = true }
             }
             if (masuk) {
                 OutlinedButton(
                     onClick = { tutup { onLogKeluar() } },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
                     shape = CircleShape,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                    // Sama dengan iOS (ButangIkon .garis): teks warna tema, garis `outline`.
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 ) {
                     Icon(Icons.AutoMirrored.Outlined.Logout, null, Modifier.size(18.dp))
                     Text(stringResource(R.string.tetapan_log_keluar), Modifier.padding(start = 8.dp))
@@ -101,6 +117,28 @@ fun LembaranAkaun(
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** Akaun yang sedang log masuk: label sahaja (bukan butang), di tempat baris log masuk. */
+@Composable
+private fun BarisPengguna(nama: String?, emel: String?, foto: String?) {
+    val skema = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+            .background(skema.onSurface.copy(alpha = 0.06f)).padding(12.dp)
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        AvatarAkaun(nama, emel, foto, 40.dp)
+        Column(Modifier.weight(1f)) {
+            if (!nama.isNullOrBlank()) Text(nama, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (emel != null) Text(
+                emel, style = MaterialTheme.typography.bodyMedium, color = skema.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
     }
