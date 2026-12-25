@@ -66,16 +66,9 @@ struct LembaranAkaun: View {
                 if let u = akaun.pengguna {
                     // Akaun yang sedang log masuk: label sahaja (bukan butang), di tempat baris log masuk.
                     HStack(spacing: 12) {
-                        let huruf = (u.displayName ?? u.email)?.trimmingCharacters(in: .whitespaces).first.map { String($0).uppercased() }
-                        Group {
-                            if let huruf { Text(huruf).font(Fon.jakarta(16, 600)) } else { Image(systemName: "person").font(.system(size: 18)) }
-                        }
-                        .foregroundStyle(tema.onPrimary)
-                        .frame(width: 40, height: 40)
-                        .background(tema.primary, in: Circle())
-                        .accessibilityHidden(true)
+                        AvatarAkaun(pengguna: u, saiz: 40)
                         VStack(alignment: .leading, spacing: 0) {
-                            if let n = u.displayName, !n.isEmpty {
+                            if let n = u.namaPapar {
                                 Text(n).font(Fon.jakarta(16, 600)).foregroundStyle(tema.onSurface).lineLimit(1)
                             }
                             if let e = u.email {
@@ -109,7 +102,7 @@ struct LembaranAkaun: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(tema.surface)
         .dialogMaklumBalas($maklumBalas)
-        .presentationDetents([.height(akaun.pengguna == nil ? 380 : 440), .large])
+        .presentationDetents([.height(akaun.pengguna == nil ? 380 : 390), .large])
         .presentationDragIndicator(.visible)
     }
 
