@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -148,10 +149,12 @@ internal fun TajukAmalan(a: Amalan) {
             Modifier.size(36.dp).clip(RoundedCornerShape(16.dp)).background(if (lalai) skema.primaryContainer else p.lembut[i]),
             contentAlignment = Alignment.Center,
         ) { Icon(ikonAmalan(a), null, Modifier.size(18.dp), tint = if (lalai) skema.primary else p.w[i]) }
-        // Nama dibalut (sehingga dua baris), tidak dipotong.
-        Text(a.namaTampil(), Modifier.weight(1f, fill = false), style = paparan(20.sp, 26.sp), maxLines = 2)
-        if (lalai) LencanaLalai()
-        Spacer(Modifier.weight(1f))
+        // Nama dan lencana berkongsi semua ruang sebelum pensel; nama dibalut (sehingga dua baris).
+        // (Dahulu ruang dibahagi dua dengan Spacer, jadi nama terpotong pada skrin tertentu.)
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(a.namaTampil(), Modifier.weight(1f, fill = false), style = paparan(20.sp, 26.sp), maxLines = 2)
+            if (lalai) LencanaLalai()
+        }
         // Pensel ubah di hujung tajuk: membuka borang yang sama dengan pensel "Amalan saya".
         val ubah = LocalUbahAmalan.current
         if (ubah != null && a.id != "solat-uzur") {
@@ -186,7 +189,17 @@ private fun KadDasar(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TajukAmalan(a)
         app.marisolat.ui.Kad(Modifier.fillMaxWidth(), latar = latar, sempadan = sempadan, jarak = 16.dp) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Tindakan di kanan turun ke baris sendiri apabila tidak muat di sebelah tajuk selebar 144
+            // (cth. dua pil Haid / Nifas pada skrin sempit), supaya tajuk tidak dihimpit. Sama seperti web dan iOS.
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+              Row(
+                Modifier.weight(1f).widthIn(min = if (onBulatan != null) 212.dp else 144.dp).align(Alignment.CenterVertically),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+              ) {
                 // Bulatan status 56 hanya bagi amalan berjadual: ia butang yang menanda selesai (web KepalaAmalan): ikon dalam cincin 3dp bertinta; penuh bergradien dengan tanda semak bila siap.
                 if (onBulatan != null) Box(
                     Modifier.alpha(pudar).size(56.dp).clip(CircleShape)
@@ -210,8 +223,9 @@ private fun KadDasar(
                         Text(subtajuk, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                // Tanpa weight: butang tidak dipotong, tajuk dan subtajuk mengecil.
-                if (kanan != null) kanan()
+              }
+                // Tanpa weight: butang tidak dipotong.
+                if (kanan != null) Box(Modifier.align(Alignment.CenterVertically)) { kanan() }
             }
             Column(Modifier.alpha(pudar), verticalArrangement = Arrangement.spacedBy(16.dp)) { content() }
         }
@@ -242,15 +256,21 @@ fun KadSolat(
     // Gaya "tidak dijadualkan hari ini" yang sama (opacity-55 web): kad dipudarkan dan tidak boleh ditanda.
     // Butang Haid / Nifas dalam kepala tidak dipudarkan, hanya selebihnya kad.
     Box {
-        // Hari uzur: tiada kiraan "n daripada 5", label uzur sudah cukup.
+        // Hari uzur: tajuk kekal "n / 5", dengan label uzur kelabu di atas baris waktu (seperti iOS dan web).
         KadDasar(
             a,
-            if (uzur != null) stringResource(if (uzur == "haid") R.string.uzur_label_haid else R.string.uzur_label_nifas)
-            else stringResource(R.string.jejak_solat_siap, dibuat.count { it in SLOT }),
-            if (uzur != null) null else stringResource(R.string.jejak_lima_waktu),
+            stringResource(R.string.jejak_solat_siap, dibuat.count { it in SLOT }),
+            stringResource(R.string.jejak_lima_waktu),
             kanan = kepala,
             siap = uzur == null && dibuat.count { it in SLOT } == SLOT.size,
         ) {
+            if (uzur != null) {
+                Text(
+                    stringResource(if (uzur == "haid") R.string.uzur_label_haid else R.string.uzur_label_nifas),
+                    style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = skema.onSurfaceVariant,
+                    modifier = Modifier.clip(CircleShape).background(skema.surfaceVariant).padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+            }
             // Hari uzur: hanya lima baris waktu dipudarkan, bukan tajuk kad atau butang Haid / Nifas.
             Column(Modifier.alpha(if (uzur != null) 0.55f else 1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 WAKTU_FARDU.forEach { w ->

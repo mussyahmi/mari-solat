@@ -113,6 +113,7 @@ import app.marisolat.solat.fasaPada
 import app.marisolat.solat.formatBakiRingkas
 import app.marisolat.solat.formatJamMinit
 import app.marisolat.solat.kategoriSemasa
+import app.marisolat.solat.Malam
 import app.marisolat.solat.sepertigaMalam
 import app.marisolat.solat.seterusnya
 import app.marisolat.tetapan.PilihZonDialog
@@ -274,10 +275,21 @@ fun HariIniSkrin(
             val uid = pengguna?.uid
             val tarikhStr = hariIni.toString()
             // Hari uzur: tiada cincin dan tiada solat ditanda siap di langit; lencana kelabu di bawah.
-            val uzurHariIni = if (uid == null) null else uzurPada(senaraiUzur, tarikhStr)
             val status by remember(uid, tarikhStr) {
                 if (uid == null) kotlinx.coroutines.flow.flowOf(null) else vm.status(uid, tarikhStr)
             }.collectAsState(initial = null)
+            // Tab Semalam: tanda solat semalam ikut Jejak; Esok sentiasa 0/5; hari uzur tiada cincin.
+            val semalamStr = hariIni.minusDays(1).toString()
+            val statusSemalam by remember(uid, semalamStr, offset < 0) {
+                if (uid == null || offset >= 0) kotlinx.coroutines.flow.flowOf(null) else vm.status(uid, semalamStr)
+            }.collectAsState(initial = null)
+            val uzurDipapar = if (uid == null) null else uzurPada(senaraiUzur, tarikh.toString())
+            val tandaDipapar: Set<String>? = when {
+                uzurDipapar != null -> null
+                offset == 0 -> status?.solat
+                offset < 0 -> statusSemalam?.solat
+                else -> emptySet()
+            }
             PilSegmen(
                 listOf(-1 to stringResource(R.string.hari_semalam), 0 to stringResource(R.string.hari_ini), 1 to stringResource(R.string.hari_esok)),
                 terpilih = offset,
@@ -293,9 +305,9 @@ fun HariIniSkrin(
                     KadLangit(
                         hari, offset, sterus, kini, t, bahasa,
                         semalam = m.semalam, esok = m.esok,
-                        ditunai = if (offset == 0 && uzurHariIni == null) status?.solat.orEmpty() else emptySet(),
-                        // Cincin kemajuan: hanya bila log masuk dan hari ini; kiraan sama seperti "Solat x/5".
-                        cincin = if (offset == 0 && uid != null && uzurHariIni == null) status?.solat?.size else null,
+                        ditunai = tandaDipapar.orEmpty(),
+                        // Cincin kemajuan bila log masuk, pada ketiga-tiga tab; kiraan sama seperti "Solat x/5".
+                        cincin = if (uid != null) tandaDipapar?.size else null,
                         onCincin = onBukaJejak,
                         onTukar = onBukaTetapan,
                         onBukaKategori = onBukaKategori,
@@ -468,6 +480,16 @@ private fun teksTarikh(h: WaktuHari): Pair<String, String> {
 /** Kad langit (HeroLangit web): tajuk kiraan detik, baris zon, cip kategori dan ⅓ malam, dan lengkung matahari. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
+private fun CipSepertiga(j: Malam, onClick: () -> Unit) {
+    val label = stringResource(R.string.langit_sepertiga_label, formatJam(j.dari), formatJam(j.subuh))
+    CipLangit(onClick = onClick, modifier = Modifier.semantics { contentDescription = label }) {
+        Icon(Icons.Outlined.DarkMode, null, tint = Color.White, modifier = Modifier.size(12.dp))
+        Text(stringResource(R.string.langit_sepertiga), fontWeight = FontWeight.SemiBold)
+        Text(formatJam(j.dari), color = Color.White.copy(alpha = 0.9f), style = androidx.compose.material3.LocalTextStyle.current.merge(TABULAR))
+    }
+}
+
+@Composable
 private fun KadLangit(
     hari: WaktuHari, offset: Int, sterus: Seterusnya?, kini: Instant, t: Tetapan, bahasa: String,
     semalam: WaktuHari?, esok: WaktuHari?, ditunai: Set<String>,
@@ -500,11 +522,14 @@ private fun KadLangit(
     ) {
         when {
             offset != 0 -> {
-                Text(stringResource(if (offset < 0) R.string.hari_semalam else R.string.hari_esok), style = tajukGaya)
+                Tajuk(stringResource(if (offset < 0) R.string.hari_semalam else R.string.hari_esok))
                 Text(
                     stringResource(R.string.langit_keterangan, namaHari, masihi, hijri),
                     color = lembut, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp),
                 )
+                // Malam yang bermula pada Maghrib hari itu (seperti tab Hari ini selepas Subuh).
+                val malam = remember(hari, semalam, esok) { sepertigaMalam(hari, hari.pada(Waktu.MAGHRIB), semalam, esok) }
+                Row(Modifier.padding(top = 12.dp)) { CipSepertiga(malam, onBukaSepertiga) }
             }
             sterus == null -> Tajuk(stringResource(R.string.langit_selesai))
             else -> {
@@ -541,19 +566,12 @@ private fun KadLangit(
                                 )
                             }
                         }
-                        malam.let { j ->
-                            val label = stringResource(R.string.langit_sepertiga_label, formatJam(j.dari), formatJam(j.subuh))
-                            CipLangit(onClick = onBukaSepertiga, modifier = Modifier.semantics { contentDescription = label }) {
-                                Icon(Icons.Outlined.DarkMode, null, tint = Color.White, modifier = Modifier.size(12.dp))
-                                Text(stringResource(R.string.langit_sepertiga), fontWeight = FontWeight.SemiBold)
-                                Text(formatJam(j.dari), color = Color.White.copy(alpha = 0.9f), style = androidx.compose.material3.LocalTextStyle.current.merge(TABULAR))
-                            }
-                        }
+                        CipSepertiga(malam, onBukaSepertiga)
                     }
                 }
             }
         }
-        Spacer(Modifier.height(if (statik) 28.dp else 4.dp))
+        Spacer(Modifier.height(if (offset == 0 && sterus == null) 28.dp else 4.dp))
         Lengkung(hari, kini, statik = statik, nampakMatahari = !statik && sterus?.esok == false, ditunai = ditunai)
     }
 }

@@ -7,7 +7,11 @@ import { useAmalanHariIni } from '@/components/useAmalanHariIni';
 import { useUzur } from '@/components/useUzur';
 import { uzurPada } from '@/lib/uzur';
 import { todayStr } from '@/lib/qada';
-import { LABEL_SLOT, SLOT, type Slot } from '@/lib/amalan';
+import { useEffect, useState } from 'react';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '@/firebase';
+import { useAkaun } from '@/components/AkaunProvider';
+import { LABEL_SLOT, SLOT, tambahHari, type Slot } from '@/lib/amalan';
 import { fasaPada, parseTime, type Fasa, type Waktu, type WaktuSolat } from '@/lib/solat';
 import { palet, WARNA_WAKTU } from '@/lib/aksen';
 
@@ -23,6 +27,8 @@ const ms = {
   sepertiga: '⅓ malam',
   sepertigaLabel: (m: string, t: string) => `Satu pertiga malam: ${m} hingga ${t}`,
   cincin: (n: number, j: number) => `${n} daripada ${j} solat ditunaikan hari ini`,
+  cincinSemalam: (n: number, j: number) => `${n} daripada ${j} solat ditunaikan semalam`,
+  cincinEsok: (n: number, j: number) => `${n} daripada ${j} solat esok`,
 };
 const en: typeof ms = {
   dalam: (w, baki) => `${w} in ${baki}`,
@@ -36,6 +42,8 @@ const en: typeof ms = {
   sepertiga: 'last ⅓',
   sepertigaLabel: (m, t) => `Last third of the night: ${m} to ${t}`,
   cincin: (n, j) => `${n} of ${j} prayers done today`,
+  cincinSemalam: (n, j) => `${n} of ${j} prayers done yesterday`,
+  cincinEsok: (n, j) => `${n} of ${j} prayers tomorrow`,
 };
 const TEKS = { ms, en };
 
@@ -56,6 +64,22 @@ const UFUK = 78;
 const AMP = 52;
 const PAD = 18;
 const LIMA: Slot[] = [...SLOT];
+
+/** Solat yang ditanda pada `tarikh` (tahun dokumen ikut tarikh itu); null sehingga dibaca. */
+function useTandaSolat(uid: string | undefined, id: string | undefined, tarikh: string): Slot[] | null {
+  const [data, setData] = useState<{ kunci: string; v: Slot[] } | null>(null);
+  const kunci = `${uid}|${id}|${tarikh}`;
+  useEffect(() => {
+    if (!uid || !id) return;
+    return onSnapshot(
+      doc(db, 'users', uid, 'amalan', id, 'tahun', tarikh.slice(0, 4)),
+      s => setData({ kunci, v: ((s.data()?.[tarikh]?.solat as Slot[] | undefined) ?? []) }),
+      () => setData({ kunci, v: [] }),
+    );
+  }, [uid, id, tarikh, kunci]);
+  if (!uid || !id) return uid ? [] : null;
+  return data?.kunci === kunci ? data.v : null;
+}
 
 /** Cincin kemajuan solat hari ini: 44px, garisan 4px, bermula dari jam 12 mengikut arah jam. */
 const CINCIN_R = 20;
@@ -103,11 +127,15 @@ export default function HeroLangit({
    * Mod paparan untuk semalam dan esok: tiada kiraan detik, matahari atau
    * tanda solat — hanya jadual hari itu pada lengkung yang sama.
    */
-  paparan?: { tajuk: string; keterangan: string; fasa: Fasa };
+  paparan?: { hari: 'semalam' | 'esok'; tajuk: string; keterangan: string; fasa: Fasa };
 }) {
   const t = useTeks(TEKS);
   const { amalan, log, adaAkaun } = useAmalanHariIni();
   const { senarai: senaraiUzur } = useUzur();
+  const { user } = useAkaun();
+  const tarikhPapar = paparan ? tambahHari(todayStr(), paparan.hari === 'semalam' ? -1 : 1) : todayStr();
+  const solatUtama = amalan.find(a => a.jenis === 'solat');
+  const tandaSemalam = useTandaSolat(paparan?.hari === 'semalam' ? user?.uid : undefined, solatUtama?.id, tarikhPapar);
 
   const statik = !!paparan || !seterusnya || !masa;
   // Lengkung hanya memerlukan jarak relatif antara waktu, jadi tarikh asas
@@ -153,15 +181,16 @@ export default function HeroLangit({
   const nampakMatahari = !statik && kiniMs >= mula && kiniMs <= tamat && parseTime(waktu.subuh, kini).toDateString() === asas.toDateString();
   const siang = kiniMs > syuruk && kiniMs < maghrib;
 
-  // Tanda solat yang sudah ditunaikan — hari ini sahaja.
-  const amalanSolat = statik ? undefined : amalan.find(a => a.jenis === 'solat');
+  // Tanda solat hari yang dipapar: Hari ini dan Semalam ikut Jejak Ibadah, Esok sentiasa kosong (0/5).
   // Hari uzur (haid / nifas): tiada solat ditanda siap dan tiada cincin.
-  const uzurHariIni = !!uzurPada(senaraiUzur, todayStr());
-  const ditunai = uzurHariIni ? [] : (amalanSolat && log[amalanSolat.id]?.solat) ?? [];
-  // Cincin kemajuan: hari ini sahaja (bukan semalam atau esok) dan hanya bila log masuk.
-  const solatHariIni = amalan.find(a => a.jenis === 'solat');
-  const nSolat = (solatHariIni && log[solatHariIni.id]?.solat)?.filter(sl => LIMA.includes(sl)).length ?? 0;
-  const tunjukCincin = !paparan && adaAkaun && !uzurHariIni;
+  const uzurDipapar = !!uzurPada(senaraiUzur, tarikhPapar);
+  const tandaHari: Slot[] = !paparan ? ((solatUtama && log[solatUtama.id]?.solat) ?? [])
+    : paparan.hari === 'semalam' ? (tandaSemalam ?? []) : [];
+  const ditunai = uzurDipapar ? [] : tandaHari;
+  const nSolat = ditunai.filter(sl => LIMA.includes(sl)).length;
+  const tunjukCincin = adaAkaun && !uzurDipapar && (paparan?.hari !== 'semalam' || tandaSemalam !== null);
+  const labelCincin = (!paparan ? t.cincin : paparan.hari === 'semalam' ? t.cincinSemalam : t.cincinEsok)(nSolat, LIMA.length);
+  const tunjukCip = (!statik && !!kategori) || !!malam;
 
 
   const namaZon = zon?.split(' · ').slice(1).join(' · ') || zon;
@@ -172,7 +201,7 @@ export default function HeroLangit({
         <h1 className="tabular min-w-0 text-[1.75rem] font-extrabold leading-tight tracking-tight [text-wrap:balance] sm:text-4xl">
           {paparan ? paparan.tajuk : t.dalam(namaSeterusnya, bakiTeks)}
         </h1>
-        {tunjukCincin && <CincinSolat n={nSolat} label={t.cincin(nSolat, LIMA.length)} />}
+        {tunjukCincin && <CincinSolat n={nSolat} label={labelCincin} />}
       </div>
       <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-white/90 sm:text-base">
         <span className="tabular">{paparan ? paparan.keterangan : masa ? t.pada(fmt(masa)) : ''}</span>
@@ -188,9 +217,9 @@ export default function HeroLangit({
 
       {/* Dua fakta masa hari ini sebagai cip, bukan dilukis pada lengkung —
           lengkung kekal untuk waktu solat sahaja. */}
-      {!statik && (kategori || malam) && (
+      {tunjukCip && (
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {kategori && (
+          {!statik && kategori && (
             <Link href="/kategori-solat" className="inline-flex items-center gap-2 rounded-full bg-white/25 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm transition-colors hover:bg-white/35">
               <span className="size-2 rounded-full bg-white" aria-hidden />
               {kategori.nama}
@@ -212,7 +241,7 @@ export default function HeroLangit({
         </div>
       )}
 
-      <svg viewBox={`0 0 ${W} ${H}`} className={`mx-auto w-full max-w-xl overflow-visible ${statik ? 'mt-7' : 'mt-1'}`} role="img" aria-label={paparan ? paparan.tajuk : t.dalam(namaSeterusnya, bakiTeks)}>
+      <svg viewBox={`0 0 ${W} ${H}`} className={`mx-auto w-full max-w-xl overflow-visible ${tunjukCip ? 'mt-1' : 'mt-7'}`} role="img" aria-label={paparan ? paparan.tajuk : t.dalam(namaSeterusnya, bakiTeks)}>
         <defs>
           <clipPath id="atasUfuk"><rect x="0" y="0" width={W} height={UFUK} /></clipPath>
           <clipPath id="bawahUfuk"><rect x="0" y={UFUK} width={W} height={H} /></clipPath>
