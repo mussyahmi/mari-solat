@@ -5,7 +5,7 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import app.marisolat.R
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
@@ -27,10 +27,10 @@ class Akaun(private val auth: FirebaseAuth, private val cred: CredentialManager)
 
     /** Kelayakan Google baharu (untuk log masuk dan untuk pengesahan semula). */
     suspend fun kelayakanGoogle(activity: Activity): AuthCredential {
-        val pilihan = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(false)
-            .setServerClientId(activity.getString(R.string.default_web_client_id))
-            .build()
+        // Aliran butang "Log masuk dengan Google", bukan pemilih akaun ringkas (GetGoogleIdOption): pemilih
+        // itu ranap sebelum muncul pada sesetengah telefon Xiaomi (TransactionTooLargeException dalam
+        // CredentialChooserActivity), lalu log masuk tergantung tanpa jawapan.
+        val pilihan = GetSignInWithGoogleOption.Builder(activity.getString(R.string.default_web_client_id)).build()
         val hasil = cred.getCredential(activity, GetCredentialRequest.Builder().addCredentialOption(pilihan).build())
         val c = hasil.credential
         require(c is CustomCredential && c.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
