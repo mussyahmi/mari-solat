@@ -55,8 +55,8 @@ struct HariIniSkrin: View {
     /// -1 semalam, 0 hari ini, 1 esok.
     @State private var offset = 0
     @State private var kini = Date()
-    @State private var muatan: Muatan?
-    @State private var kunciMuatan: String?
+    /// Muatan semalam, hari ini dan esok ("zon|tarikh"), dimuat serentak supaya bertukar tab serta-merta.
+    @State private var muatanHari: [String: Muatan] = [:]
     @State private var dialogZon = false
     /// Skrin asli (Peringatan, Kategori Waktu, Satu Pertiga Malam) terbuka di atas Hari ini (dalam tab yang sama).
     @State private var halaman: HalamanHariIni?
@@ -167,11 +167,21 @@ struct HariIniSkrin: View {
         }
     }
 
+    private func muatHari(zon: String, tarikh: String, hariIni: String) async {
+        let kunci = "\(zon)|\(tarikh)"
+        for await baru in model.muatan(zon: zon, tarikh: tarikh) {
+            // Buang hari yang bukan lagi semalam, hari ini atau esok (selepas tengah malam atau tukar zon).
+            let simpan = Set((-1...1).map { "\(zon)|\(tambahHari(hariIni, $0))" })
+            muatanHari = muatanHari.filter { simpan.contains($0.key) }
+            muatanHari[kunci] = baru
+        }
+    }
+
     @ViewBuilder private func isiZon(zon: String, t: Tetapan) -> some View {
         let hariIni = tarikhMyt(kini)
         let tarikh = tambahHari(hariIni, offset)
         let kunci = "\(zon)|\(tarikh)"
-        let m = kunciMuatan == kunci ? muatan : nil
+        let m = muatanHari[kunci]
         let uid = akaun.pengguna?.uid
         // Hari uzur: tiada cincin dan tiada solat ditanda siap di langit.
         // Tab yang dipapar: Semalam ikut tanda dalam Jejak, Esok sentiasa 0/5, hari uzur tiada cincin.
@@ -180,12 +190,11 @@ struct HariIniSkrin: View {
             : offset == 0 ? model.status?.solat : offset < 0 ? model.solatSemalam : []
         PilSegmen(pilihan: [(-1, T.teks("hari_semalam")), (0, T.teks("hari_ini")), (1, T.teks("hari_esok"))],
                   terpilih: offset, padatMenegak: 6) { offset = $0 }
-            .task(id: "\(kunci)|\(model.versi)") {
-                for await baru in model.muatan(zon: zon, tarikh: tarikh) {
-                    muatan = baru
-                    kunciMuatan = kunci
-                }
-            }
+            // Ketiga-tiga hari dimuat sebaik Utama dibuka: bertukar tab hanya menukar kad langit, tarikh
+            // dan grid waktu, tanpa rangka memuat.
+            .task(id: "\(zon)|\(hariIni)|-1|\(model.versi)") { await muatHari(zon: zon, tarikh: tambahHari(hariIni, -1), hariIni: hariIni) }
+            .task(id: "\(zon)|\(hariIni)|0|\(model.versi)") { await muatHari(zon: zon, tarikh: hariIni, hariIni: hariIni) }
+            .task(id: "\(zon)|\(hariIni)|1|\(model.versi)") { await muatHari(zon: zon, tarikh: tambahHari(hariIni, 1), hariIni: hariIni) }
             .task(id: "\(uid ?? "-")|\(hariIni)") { await model.pantauStatus(uid: uid, tarikh: hariIni) }
         if let hari = m?.hari, let m {
             let sterus = offset == 0 ? seterusnyaKad(hariIni: hari, esok: m.esok, kini: kini) : nil
@@ -208,8 +217,8 @@ struct HariIniSkrin: View {
         } else {
             RangkaMuat()
         }
-        // Seperti web: hanya untuk hari ini, semasa memuat atau selepas data tiba (bukan bila gagal).
-        if offset == 0 && !(m != nil && m?.hari == nil) {
+        // Sama pada ketiga-tiga tab (seperti web), semasa memuat atau selepas data tiba (bukan bila gagal).
+        if !(m != nil && m?.hari == nil) {
             BahagianIstighfar(aktif: halaman == nil) { bukaHalaman(.istighfar($0)) }
             PeringatanHariIni(tarikh: hariIni, onSemua: { bukaHalaman(.peringatan) })
         }

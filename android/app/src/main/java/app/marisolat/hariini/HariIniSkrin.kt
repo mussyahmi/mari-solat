@@ -264,13 +264,19 @@ fun HariIniSkrin(
             PromptZon(mengesan, ralat, kesanLokasi, { dialogZon = true })
         } else {
             val tarikh = hariIni.plusDays(offset.toLong())
-            // Muatan disimpan bersama kuncinya: selepas hari ditukar, rangka dipaparkan sehingga
-            // data hari baharu tiba, bukan data hari lama di bawah pil baharu.
-            val kunci = "$zon|$tarikh"
-            val muatan by produceState<Pair<String, Muatan>?>(null, zon, tarikh, versi, disegarkan) {
-                vm.muatan(zon, tarikh).collect { value = kunci to it }
+            // Semalam, hari ini dan esok dimuat serentak sebaik Utama dibuka: bertukar tab hanya
+            // menukar kad langit, tarikh dan grid waktu, tanpa rangka memuat. Setiap muatan disimpan
+            // bersama kuncinya supaya data hari lama tidak dipapar di bawah pil baharu.
+            @Composable fun muatPada(n: Long): Muatan? {
+                val t = hariIni.plusDays(n)
+                val kunci = "$zon|$t"
+                val muatan by produceState<Pair<String, Muatan>?>(null, zon, t, versi, disegarkan) {
+                    vm.muatan(zon, t).collect { value = kunci to it }
+                }
+                return muatan?.takeIf { it.first == kunci }?.second
             }
-            val m = muatan?.takeIf { it.first == kunci }?.second
+            val muatanHari = listOf(muatPada(-1), muatPada(0), muatPada(1))
+            val m = muatanHari[offset + 1]
             // Status hari ini didengar sebaik zon diketahui, bukan selepas muatan tiba.
             val uid = pengguna?.uid
             val tarikhStr = hariIni.toString()
@@ -321,10 +327,9 @@ fun HariIniSkrin(
                 val sorot = if (offset == 0) sterus?.takeIf { !it.esok }?.waktu else if (subuhEsok) Waktu.SUBUH else null
                 RelWaktu(hari, sorot, if (offset == 0) kini else null)
             }
-            // Nafas Istighfar dan peringatan hari ini (web: hari ini sahaja): tidak bergantung
-            // pada waktu solat, jadi ia dipapar semasa memuat juga, tetapi tidak di atas ralat.
-            if (offset == 0 && !(m != null && m.hari == null)) {
-                // Nafas Istighfar (web: sebelum peringatan, hari ini sahaja).
+            // Nafas Istighfar dan peringatan hari ini, sama pada ketiga-tiga tab (seperti web): tidak
+            // bergantung pada waktu solat, jadi ia dipapar semasa memuat juga, tetapi tidak di atas ralat.
+            if (!(m != null && m.hari == null)) {
                 app.marisolat.tasbih.BahagianIstighfar(onBuka = onBukaIstighfar, modifier = Modifier.padding(top = 24.dp))
                 app.marisolat.peringatan.PeringatanHariIni(
                     hariIni, bahasa, onLihatSemua = onBukaPeringatan, modifier = Modifier.padding(top = 24.dp),

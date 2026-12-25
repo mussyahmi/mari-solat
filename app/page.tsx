@@ -441,11 +441,10 @@ export default function HalamanUtama() {
         </>
       )}
 
-      {/* Semalam dan esok berhenti di grid waktu — Al-Quran, Nafas Istighfar
-          dan peringatan hanya untuk hari ini. Bahagian ini tidak bergantung
-          pada waktu solat, jadi ia dipapar sejak rangka lagi dan tidak
-          dilekap semula apabila data tiba. */}
-      {hariIni && (waktuDipapar || !(tiadaZon || ralat)) && (<>
+      {/* Sama pada ketiga-tiga tab: bertukar hari hanya menukar kad langit, tarikh dan
+          grid waktu, bukan seluruh halaman. Bahagian ini tidak bergantung pada waktu solat,
+          jadi ia dipapar sejak rangka lagi dan tidak dilekap semula apabila data tiba. */}
+      {(waktuDipapar || !(tiadaZon || ralat)) && (<>
         <section className="mt-10">
           <h2 className="mb-4 flex items-center gap-3">
             <span className="flex size-10 items-center justify-center rounded-2xl bg-w6-lembut text-w6">
