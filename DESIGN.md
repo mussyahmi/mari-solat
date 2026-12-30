@@ -311,3 +311,4 @@ The tokens say which value; these say which arrangement. Two screens can use onl
 - [ ] Fraunces only on titles and big numbers; glass only on things that float; one main action.
 - [ ] Buttons, confirms, asking cards and empty states follow section 11; delete still looks different from the theme colour in the pink theme.
 - [ ] Screenshotted and audited against the `refactoring-ui` skill.
+- [ ] Reviewed with `/unslop-anything review` (the changed screen); fix what it finds or note why not.
