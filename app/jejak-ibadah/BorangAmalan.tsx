@@ -34,6 +34,7 @@ const ms = {
   turun: 'Turun',
   buang: 'Buang',
   contohZikir: 'cth. Selawat 10x',
+  namaZikir: 'Nama zikir',
   tambah: 'Tambah',
   bila: 'Bila',
   pilihanJadual: {
@@ -74,6 +75,7 @@ const en: typeof ms = {
   turun: 'Move down',
   buang: 'Remove',
   contohZikir: 'e.g. Selawat 10x',
+  namaZikir: 'Zikir name',
   tambah: 'Add',
   bila: 'When',
   pilihanJadual: {
@@ -274,7 +276,8 @@ function Isi({
               {item.map((it: ItemZikir, i) => (
                 <li key={it.id} className="flex items-center gap-1 py-1.5">
                   <input
-                    className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none"
+                    className="min-w-0 flex-1 rounded-lg bg-transparent px-1 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-label={t.namaZikir}
                     value={it.nama}
                     onChange={e => kemas({ item: item.map(x => x.id === it.id ? { ...x, nama: e.target.value } : x) })}
                     maxLength={60}

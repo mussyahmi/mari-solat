@@ -210,7 +210,7 @@ export default function HeroLangit({
           <>
             {namaZon && <><span aria-hidden>·</span><span className="max-w-[16ch] truncate sm:max-w-none">{namaZon}</span></>}
             <span aria-hidden>·</span>
-            <Link href="/tetapan" className="underline underline-offset-4">{t.tukar}</Link>
+            <Link href="/tetapan" className="sentuh underline underline-offset-4">{t.tukar}</Link>
           </>
         )}
       </p>
