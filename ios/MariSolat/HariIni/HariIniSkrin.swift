@@ -635,7 +635,9 @@ private struct Lengkung: View {
                 let teks = ctx.resolve(Text(label[sl] ?? sl).font(Fon.jakarta(11 * s, 700)).foregroundColor(.white))
                 ctx.drawLayer { l in
                     l.addFilter(.shadow(color: .black.opacity(0.2), radius: 1))
-                    l.draw(teks, at: CGPoint(x: c.x, y: dasar), anchor: UnitPoint(x: 0.5, y: 0.8))
+                    // Maghrib: label bermula di kanan titik supaya tidak menimpa lengkung (seperti web).
+                    let kanan = w == .maghrib
+                    l.draw(teks, at: CGPoint(x: kanan ? c.x - 4 * s : c.x, y: dasar), anchor: UnitPoint(x: kanan ? 0 : 0.5, y: 0.8))
                 }
             }
         }

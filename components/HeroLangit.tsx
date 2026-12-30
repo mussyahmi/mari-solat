@@ -273,6 +273,9 @@ export default function HeroLangit({
           // Maghrib jatuh tepat di ufuk dan Isyak rapat selepasnya; labelnya
           // dipisahkan ke atas dan bawah supaya tidak bertindih.
           const atas = sl === 'maghrib' || (sl !== 'isyak' && cy <= UFUK);
+          // Lengkung menurun dari kiri atas ke Maghrib, jadi labelnya dimulakan di sebelah
+          // kanan titik (bahagian lengkung itu sudah di bawah ufuk) supaya tidak menimpa garis.
+          const kanan = sl === 'maghrib';
           const sudah = ditunai.includes(sl);
           const masuk = ms <= kiniMs;
           const w = palet(WARNA_WAKTU[sl]);
@@ -288,7 +291,7 @@ export default function HeroLangit({
                 stroke="#fff" strokeWidth="2"
               />
               {sudah && <path d={`M${cx - 3.4} ${cy} l2.4 2.4 4.4 -4.8`} fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />}
-              <text x={cx} y={atas ? cy - 13 : cy + 21} textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff" style={{ paintOrder: 'stroke', stroke: '#00000022', strokeWidth: 2 }}>
+              <text x={kanan ? cx - 4 : cx} y={atas ? cy - 13 : cy + 21} textAnchor={kanan ? 'start' : 'middle'} fontSize="11" fontWeight="700" fill="#fff" style={{ paintOrder: 'stroke', stroke: '#00000022', strokeWidth: 2 }}>
                 {LABEL_SLOT[sl]}
               </text>
 
