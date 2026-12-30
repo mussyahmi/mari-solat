@@ -42,7 +42,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             menatal melepasi bar kaca yang terapung. */}
         <div
           id={ID_KANDUNGAN}
-          className="relative min-h-0 min-w-0 flex-1 scroll-pt-[var(--tinggi-kepala,4.5rem)] overflow-y-auto pt-[var(--tinggi-kepala,4.5rem)] pb-[calc(7rem+env(safe-area-inset-bottom))] focus-visible:outline-none lg:pb-0"
+          className="relative min-h-0 min-w-0 flex-1 scroll-pt-[var(--tinggi-kepala,4.5rem)] overflow-y-auto pt-[var(--tinggi-kepala,4.5rem)] pb-[calc(7rem+env(safe-area-inset-bottom))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:pb-0"
           tabIndex={0}
         >
           <div

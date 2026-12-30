@@ -717,7 +717,9 @@ private fun Lengkung(hari: WaktuHari, kini: Instant, statik: Boolean, nampakMata
             val ukuran = ukur.measure(label.getValue(sl), gayaLabel)
             // SVG: garis dasar pada cy-13 (atas) atau cy+21 (bawah).
             val dasar = if (atas) c.y - 13 * s else c.y + 21 * s
-            drawText(ukuran, topLeft = Offset(c.x - ukuran.size.width / 2f, dasar - ukuran.firstBaseline))
+            // Maghrib: label bermula di kanan titik supaya tidak menimpa lengkung (seperti web).
+            val kiri = if (w == Waktu.MAGHRIB) c.x - 4 * s else c.x - ukuran.size.width / 2f
+            drawText(ukuran, topLeft = Offset(kiri, dasar - ukuran.firstBaseline))
         }
     }
 }

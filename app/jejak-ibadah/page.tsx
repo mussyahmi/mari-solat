@@ -1419,6 +1419,7 @@ function BarisZikir({
               onChange={e => setBaru(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); tambah(); } }}
               placeholder={t.zikirBaru}
+              aria-label={t.zikirBaru}
               maxLength={60}
               autoFocus
               className="min-w-0 flex-1 rounded-full bg-muted px-4 py-2.5 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"

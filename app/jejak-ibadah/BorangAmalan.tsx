@@ -35,6 +35,7 @@ const ms = {
   buang: 'Buang',
   contohZikir: 'cth. Selawat 10x',
   namaZikir: 'Nama zikir',
+  zikirBaharu: 'Zikir baharu',
   tambah: 'Tambah',
   bila: 'Bila',
   pilihanJadual: {
@@ -76,6 +77,7 @@ const en: typeof ms = {
   buang: 'Remove',
   contohZikir: 'e.g. Selawat 10x',
   namaZikir: 'Zikir name',
+  zikirBaharu: 'New zikir',
   tambah: 'Add',
   bila: 'When',
   pilihanJadual: {
@@ -295,6 +297,7 @@ function Isi({
                 onChange={e => setItemBaru(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); tambahItem(); } }}
                 placeholder={t.contohZikir}
+                aria-label={t.zikirBaharu}
                 maxLength={60}
               />
               <button type="button" onClick={tambahItem} disabled={!itemBaru.trim()} className="flex shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-sm hover:bg-muted disabled:opacity-40">
