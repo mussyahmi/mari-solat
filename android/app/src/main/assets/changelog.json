@@ -1,6 +1,26 @@
 {
   "entri": [
     {
+      "versi": "2.8.2",
+      "tarikh": "2026-12-31",
+      "perubahan": {
+        "ms": [],
+        "en": []
+      },
+      "baiki": {
+        "ms": [
+          "Jejak Ibadah: jika amalan gagal dimuatkan, halaman kini menunjukkan sebabnya dengan butang Cuba lagi, bukan senarai kosong",
+          "Pautan tukar zon pada kad langit kini lebih mudah diketik di telefon",
+          "Jejak Ibadah: kotak nama zikir kini jelas kelihatan apabila dipilih dengan papan kekunci dan dibaca oleh pembaca skrin"
+        ],
+        "en": [
+          "Ibadah Tracker: if your practices fail to load, the page now says so with a Try again button, instead of an empty list",
+          "The zone change link on the sky card is now easier to tap on phones",
+          "Ibadah Tracker: zikir name boxes now show clearly when chosen with the keyboard and are read out by screen readers"
+        ]
+      }
+    },
+    {
       "versi": "2.8.1",
       "tarikh": "2026-12-25",
       "perubahan": {

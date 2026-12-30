@@ -15,7 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { spring } from '@/lib/motion';
 import { isInAppBrowser, cn } from '@/lib/utils';
 import { todayStr } from '@/lib/qada';
-import { BULAN, HARI, HARI_PENDEK, bahasaSemasa, teksSemasa, type Bahasa } from '@/lib/bahasa';
+import { BULAN, HARI, HARI_PENDEK, bahasaSemasa, type Bahasa } from '@/lib/bahasa';
 import { useBahasa, useTeks } from '@/components/BahasaProvider';
 import { bacaCacheWaktu, parseTime } from '@/lib/solat';
 import {
@@ -67,7 +67,8 @@ const labelBahagian = 'text-xs text-muted-foreground/60 uppercase tracking-wides
 const ms = {
   hariIni: 'Hari ini',
   semalam: 'Semalam',
-  gagalMuat: 'Amalan tidak dapat dimuatkan. Rekod anda tidak berubah. Semak sambungan dan muat semula halaman.',
+  gagalMuat: 'Amalan tidak dapat dimuatkan. Rekod anda selamat. Semak sambungan dan cuba lagi.',
+  cubaLagi: 'Cuba lagi',
   gagalRekod: 'Tidak disimpan. Rekod anda tidak berubah. Semak sambungan dan cuba lagi.',
   gagalSimpan: 'Amalan tidak disimpan. Tiada apa yang berubah. Semak sambungan dan cuba lagi.',
   dipadam: (n: string) => `${n} dipadam`,
@@ -163,7 +164,8 @@ const ms = {
 const en: typeof ms = {
   hariIni: 'Today',
   semalam: 'Yesterday',
-  gagalMuat: "Your practices couldn't be loaded. Your records haven't changed. Check your connection and reload the page.",
+  gagalMuat: "Couldn't load your practices. Your records are safe. Check your connection and try again.",
+  cubaLagi: 'Try again',
   gagalRekod: "Not saved. Your record hasn't changed. Check your connection and try again.",
   gagalSimpan: "The practice wasn't saved. Nothing has changed. Check your connection and try again.",
   dipadam: n => `${n} deleted`,
@@ -287,6 +289,9 @@ export default function AmalanPage() {
   const [hariIni, setHariIni] = useState(todayStr);
   const [dipilih, setDipilih] = useState(todayStr);
   const [amalan, setAmalan] = useState<Amalan[] | null>(null);
+  // Muat gagal: tunjuk ralat dengan Cuba lagi (seperti aplikasi), bukan senarai kosong.
+  const [gagalMuat, setGagalMuat] = useState(false);
+  const [cubaan, setCubaan] = useState(0);
   const [logMentah, setLogMentah] = useState<Record<string, Record<string, LogTahun>>>({});
   const [paparan, setPaparan] = useState<Paparan>('bulan');
   const [anjakan, setAnjakan] = useState(0);
@@ -320,13 +325,14 @@ export default function AmalanPage() {
       query(collection(db, 'users', user.uid, 'amalan'), orderBy('susunan')),
       snap => {
         const semua = snap.docs.map(d => ({ id: d.id, ...d.data() }) as Amalan);
+        setGagalMuat(false);
         setAmalan(semua);
         // Solat, Al-Quran dan Zikir sentiasa ada untuk setiap pengguna.
         pastikanLalai(user.uid, semua, bahasaSemasa());
       },
-      () => { setAmalan([]); toast.error(teksSemasa(TEKS).gagalMuat); }
+      () => { setAmalan([]); setGagalMuat(true); }
     );
-  }, [user]);
+  }, [user, cubaan]);
 
   const { dari, hingga } = julat(paparan, anjakan, hariIni);
 
@@ -492,6 +498,24 @@ export default function AmalanPage() {
           </p>
         </motion.div>
       </motion.main>
+    );
+  }
+
+  if (gagalMuat) {
+    return (
+      <main className="mx-auto w-full max-w-7xl px-5 pb-16 pt-4 lg:px-10">
+        <div className="max-w-xl space-y-4">
+          <h1 className="paparan text-4xl lg:text-5xl">{t.tajuk}</h1>
+          <p className="text-muted-foreground">{t.gagalMuat}</p>
+          <button
+            type="button"
+            onClick={() => { setGagalMuat(false); setAmalan(null); setCubaan(c => c + 1); }}
+            className="rounded-full bg-muted px-6 py-2.5 text-sm font-medium transition-colors hover:bg-muted/70 pointer-coarse:min-h-11"
+          >
+            {t.cubaLagi}
+          </button>
+        </div>
+      </main>
     );
   }
 
@@ -1381,7 +1405,7 @@ function BarisZikir({
                     else e.target.value = it.nama;
                   }}
                   onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                  className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"
+                  className="min-w-0 flex-1 rounded-lg bg-transparent px-1 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <button type="button" aria-label={t.naik} disabled={i === 0} onClick={() => { const x = [...item]; [x[i - 1], x[i]] = [x[i], x[i - 1]]; simpanSenarai(x); }} className="sentuh rounded-full p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowUp className="size-4" /></button>
                 <button type="button" aria-label={t.turun} disabled={i === item.length - 1} onClick={() => { const x = [...item]; [x[i], x[i + 1]] = [x[i + 1], x[i]]; simpanSenarai(x); }} className="sentuh rounded-full p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-25"><ArrowDown className="size-4" /></button>
