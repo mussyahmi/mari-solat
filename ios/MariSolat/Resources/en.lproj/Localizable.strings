@@ -282,6 +282,7 @@
 "tab_qada" = "Qada";
 "qada_gagal_muat" = "Your qada data couldn't be loaded. Your records weren't changed. Check your connection and try again in a moment.";
 "qada_gagal_simpan" = "Your change wasn't saved to your account, so your saved count is shown again. Check your connection and try again.";
+"qada_gagal_streak" = "Your streak couldn't be updated in your account. It will be tried again later.";
 "qada_dikurang" = "%lld qada cleared";
 "qada_jejak_tajuk" = "Track your qada";
 "qada_jejak_huraian" = "Keep count of missed prayers, set a daily pace, and see when you’re likely to finish.";

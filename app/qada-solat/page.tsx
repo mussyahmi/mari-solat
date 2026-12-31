@@ -34,6 +34,7 @@ const ms = {
   gagalMuat: 'Data qada anda tidak dapat dimuatkan. Rekod anda tidak diubah. Semak sambungan dan cuba lagi sebentar.',
   cubaLagi: 'Cuba lagi',
   gagalSimpan: 'Perubahan tidak disimpan ke akaun anda, jadi kiraan yang tersimpan dipaparkan semula. Semak sambungan dan cuba lagi.',
+  gagalStreak: 'Streak anda tidak dapat dikemas kini dalam akaun. Ia akan dicuba semula kemudian.',
   qadaDikurang: (n: number) => `${n} qada dikurangkan`,
   gagalLogMasuk: 'Anda belum log masuk. Cuba lagi, atau buka halaman ini dalam pelayar seperti Chrome atau Safari.',
   jejakTajuk: 'Jejak qada anda',
@@ -84,6 +85,7 @@ const en: typeof ms = {
   gagalMuat: "Your qada data couldn't be loaded. Your records weren't changed. Check your connection and try again in a moment.",
   cubaLagi: 'Try again',
   gagalSimpan: "Your change wasn't saved to your account, so your saved count is shown again. Check your connection and try again.",
+  gagalStreak: "Your streak couldn't be updated in your account. It will be tried again later.",
   qadaDikurang: n => `${n} qada cleared`,
   gagalLogMasuk: "You're not signed in. Try again, or open this page in a browser like Chrome or Safari.",
   jejakTajuk: 'Track your qada',
@@ -362,7 +364,7 @@ export default function QadaSolatPage() {
               // Hanya medan yang diubah, supaya kiraan tidak menimpa selaras serentak.
               await updateDoc(refRekod, { streak: 0, lastLogDate: r.lastLogDate });
             } catch (err) {
-              toast.error(teksSemasa(TEKS).gagalSimpan);
+              toast.error(teksSemasa(TEKS).gagalStreak);
               console.error(err);
             }
           });

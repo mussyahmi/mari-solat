@@ -282,6 +282,7 @@
 "tab_qada" = "Qada";
 "qada_gagal_muat" = "Data qada anda tidak dapat dimuatkan. Rekod anda tidak diubah. Semak sambungan dan cuba lagi sebentar.";
 "qada_gagal_simpan" = "Perubahan tidak disimpan ke akaun anda, jadi kiraan yang tersimpan dipaparkan semula. Semak sambungan dan cuba lagi.";
+"qada_gagal_streak" = "Streak anda tidak dapat dikemas kini dalam akaun. Ia akan dicuba semula kemudian.";
 "qada_dikurang" = "%lld qada dikurangkan";
 "qada_jejak_tajuk" = "Jejak qada anda";
 "qada_jejak_huraian" = "Simpan kiraan solat yang tertinggal, tetapkan kadar harian, dan lihat anggaran tarikh anda selesai.";

@@ -52,6 +52,7 @@ data class KeadaanQada(
 sealed class PesanQada(@StringRes val id: Int) {
     data object GagalMuat : PesanQada(R.string.qada_gagal_muat)
     data object GagalSimpan : PesanQada(R.string.qada_gagal_simpan)
+    data object GagalStreak : PesanQada(R.string.qada_gagal_streak)
     data class Dikurang(val n: Int) : PesanQada(R.string.qada_dikurang)
 
     fun teks(k: Context): String = if (this is Dikurang) k.getString(id, n) else k.getString(id)
@@ -467,7 +468,7 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "tulis semula streak gagal", e)
-            if (uid == u) _pesan.tryEmit(PesanQada.GagalSimpan)
+            if (uid == u) _pesan.tryEmit(PesanQada.GagalStreak)
         }
     }
 
