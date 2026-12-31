@@ -11,7 +11,7 @@ import { paletSeksyen } from '@/lib/aksen';
 import { cn } from '@/lib/utils';
 import CariMasjid from '@/components/CariMasjid';
 
-type RalatLokasi = 'tiadaSokongan' | 'ditolak';
+type RalatLokasi = 'tiadaSokongan' | 'ditolak' | 'gagal';
 
 const ms = {
   tajuk: 'Arah Kiblat',
@@ -20,6 +20,8 @@ const ms = {
   mengesan: 'Mengesan lokasi anda…',
   tiadaSokongan: 'Geolokasi tidak disokong oleh pelayar anda.',
   ditolak: 'Tidak dapat mengakses lokasi. Sila benarkan akses lokasi dan cuba semula.',
+  gagal: 'Pastikan lokasi dihidupkan, kemudian cuba lagi.',
+  kompasDitolak: 'Kompas tidak dibenarkan. Bacaan darjah tetap tepat. Muat semula halaman dan pilih Benarkan untuk mencuba lagi.',
   tidakDikesan: 'Lokasi tidak dikesan',
   cubaLagi: 'Cuba lagi',
   kiblat: 'Kiblat',
@@ -31,6 +33,7 @@ const ms = {
   aktif: 'Aktif',
   tiadaSensor: 'Tiada sensor',
   belumAktif: 'Belum diaktifkan',
+  tidakDibenarkan: 'Tidak dibenarkan',
   caraDikira: 'Cara arah ini dikira',
   penerangan: 'Arah ini dikira sebagai laluan terpendek di atas permukaan bumi dari kedudukan anda ke Kaabah di Makkah (21.4225° U, 39.8262° T). Kerana bumi sfera, laluan terpendek itu bukan garis lurus di atas peta rata.',
   nomborTajuk: 'Nombor boleh dipercayai, kompas bergantung telefon',
@@ -51,6 +54,8 @@ const en: typeof ms = {
   mengesan: 'Finding your location…',
   tiadaSokongan: "Your browser doesn't support geolocation.",
   ditolak: "Couldn't access your location. Please allow location access and try again.",
+  gagal: 'Make sure location is on, then try again.',
+  kompasDitolak: "The compass wasn't allowed. The degree reading is still correct. Reload the page and choose Allow to try again.",
   tidakDikesan: 'Location not found',
   cubaLagi: 'Try again',
   kiblat: 'Qibla',
@@ -62,6 +67,7 @@ const en: typeof ms = {
   aktif: 'Active',
   tiadaSensor: 'No sensor',
   belumAktif: 'Not enabled yet',
+  tidakDibenarkan: 'Not allowed',
   caraDikira: 'How this direction is calculated',
   penerangan: 'The direction is the shortest path over the surface of the earth from where you are to the Kaabah in Makkah (21.4225° N, 39.8262° E). Because the earth is a sphere, that shortest path is not a straight line on a flat map.',
   nomborTajuk: 'Trust the number; the compass depends on your phone',
@@ -114,6 +120,7 @@ export default function ArahKiblatPage() {
 
   const [heading, setHeading] = useState<number | null>(null);
   const [diizinkan, setDiizinkan] = useState(false);
+  const [kompasDitolak, setKompasDitolak] = useState(false);
   // Nilai pelayan dahulu (tiada navigator di sana), kemudian nilai klien; HTML pelayan dan klien sepadan.
   const dipasang = useSyncExternalStore(tiadaLanggan, () => true, () => false);
   const adaGeolokasi = useSyncExternalStore(tiadaLanggan, () => 'geolocation' in navigator, () => true);
@@ -130,8 +137,9 @@ export default function ArahKiblatPage() {
         setCoords({ lat: c.latitude, lng: c.longitude });
         setLocLoading(false);
       },
-      () => {
-        setLocError('ditolak');
+      e => {
+        // Hanya PERMISSION_DENIED bermaksud izin; tamat masa atau tiada kedudukan ialah kegagalan biasa (seperti aplikasi).
+        setLocError(e.code === e.PERMISSION_DENIED ? 'ditolak' : 'gagal');
         setLocLoading(false);
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -174,8 +182,8 @@ export default function ArahKiblatPage() {
     const minta = (DeviceOrientationEvent as KelasOrientasiIOS).requestPermission;
     if (minta) {
       minta()
-        .then(res => { if (res === 'granted') setDiizinkan(true); })
-        .catch(() => {});
+        .then(res => { if (res === 'granted') setDiizinkan(true); else setKompasDitolak(true); })
+        .catch(() => setKompasDitolak(true));
     } else {
       setDiizinkan(true);
     }
@@ -196,20 +204,10 @@ export default function ArahKiblatPage() {
   }, [isAligned]);
 
   // Hanya selepas dipasang: DeviceOrientationEvent tidak wujud di pelayan.
-  const needsPermissionButton = dipasang && perluMinta && !motionGranted;
+  const needsPermissionButton = dipasang && perluMinta && !motionGranted && !kompasDitolak;
 
   return (
-    <PageShell
-      tajuk={t.tajuk}
-      lede={t.lede}
-      aksi={
-        needsPermissionButton ? (
-          <Button size="sm" variant="outline" className="rounded-full" onClick={requestPermission}>
-            {t.aktifkanKompas}
-          </Button>
-        ) : undefined
-      }
-    >
+    <PageShell tajuk={t.tajuk} lede={t.lede}>
       {locLoading ? (
         <div className="kad flex items-center gap-2 p-5 text-muted-foreground">
           <Loader2Icon className="size-4 animate-spin" />
@@ -259,17 +257,29 @@ export default function ArahKiblatPage() {
               <p className="text-muted-foreground">{t.dariUtara(namaArah(qibla, bahasa))}</p>
             </div>
 
-            <div className="shrink-0 self-center">
+            {/* Lebar ikut ruang (paling besar 240/288/320px), supaya dail tidak terkeluar dari kad
+                pada zum 200%. Butang dan mesej kompas di bawah dail, di tempat aplikasi memaparkan
+                mesej kompasnya, bukan di sebelah tajuk halaman. */}
+            <div className="flex w-full max-w-60 shrink-0 flex-col items-center gap-4 self-center sm:max-w-72 lg:w-80 lg:max-w-80">
               <QiblaCard qibla={qibla} heading={heading} isAligned={isAligned} />
+              {needsPermissionButton && (
+                <Button variant="outline" className="sentuh rounded-full" onClick={requestPermission}>
+                  {t.aktifkanKompas}
+                </Button>
+              )}
+              {kompasDitolak && (
+                <p role="status" className="text-center text-sm leading-relaxed text-muted-foreground">{t.kompasDitolak}</p>
+              )}
             </div>
           </div>
 
-          <dl className="grid grid-cols-3 gap-2.5 sm:gap-3">
+          {/* Satu lajur bila sangat sempit (zum 200%), supaya label tidak terpotong. */}
+          <dl className="grid grid-cols-1 gap-2.5 min-[18rem]:grid-cols-3 sm:gap-3">
             {(
               [
                 [t.arahAnda, normalizedHeading !== null ? `${Math.round(normalizedHeading)}°` : '-', true],
                 [t.bezaSudut, alignmentError !== null ? `${Math.round(alignmentError)}°` : '-', true],
-                [t.kompas, heading !== null ? t.aktif : motionGranted ? t.tiadaSensor : t.belumAktif, false],
+                [t.kompas, heading !== null ? t.aktif : motionGranted ? t.tiadaSensor : kompasDitolak ? t.tidakDibenarkan : t.belumAktif, false],
               ] as const
             ).map(([label, nilai, angka]) => (
               <div key={label} className={cn('rounded-3xl p-4 sm:p-5', paletSeksyen('/arah-kiblat').lembut)}>

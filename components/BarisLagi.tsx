@@ -36,10 +36,12 @@ export default function BarisLagi(p: Props) {
   const warna = palet(w);
   const isi = (
     <>
-      <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-xl', warna.lembut, warna.teks)}>
+      {/* Disembunyikan bila sangat sempit (zum 200%): label lebih penting daripada cip. */}
+      <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-xl max-[14rem]:hidden', warna.lembut, warna.teks)}>
         <Ikon className="size-[18px]" strokeWidth={2} aria-hidden />
       </span>
-      <span className="min-w-0 flex-1">{label}</span>
+      {/* Patah perkataan hanya bila ia masih tidak muat, supaya tidak menimpa ikon hujung. */}
+      <span className="min-w-0 flex-1 break-words hyphens-auto">{label}</span>
       {sibuk ? (
         <Loader2Icon className="size-4 animate-spin text-muted-foreground" aria-hidden />
       ) : hujung === 'anak-panah' ? (
