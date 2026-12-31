@@ -382,6 +382,7 @@ fun Kerangka() {
                                     onSepertiga = { nav.navigate(LALUAN_WAKTU_SEPERTIGA) { launchSingleTop = true } },
                                     onTasbih = { nav.navigate(LALUAN_TASBIH) { launchSingleTop = true } },
                                     onIstighfar = { nav.navigate(laluanIstighfarLagi(60_000L)) { launchSingleTop = true } },
+                                    onTetapan = { nav.navigate(LALUAN_TETAPAN) { launchSingleTop = true } },
                                 )
                             }
                             // Empat halaman ilmu natif dari Lagi, di atas tab itu (bar kekal pada Lagi).

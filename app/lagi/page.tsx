@@ -1,5 +1,6 @@
 'use client';
 
+import { SettingsIcon } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/nav';
 import { IKON } from '@/components/NavLinks';
 import BarisLagi from '@/components/BarisLagi';
@@ -8,9 +9,11 @@ import { useBahasa, useTeks } from '@/components/BahasaProvider';
 
 const ms = {
   tajuk: 'Lagi',
+  tetapan: 'Tetapan',
 };
 const en: typeof ms = {
   tajuk: 'More',
+  tetapan: 'Settings',
 };
 const TEKS = { ms, en };
 
@@ -52,9 +55,11 @@ export default function LagiPage() {
           </section>
         ))}
 
-        {/* Tetapan, Apa yang baru, maklum balas dan kopi kini dalam lembaran akaun (ikon atas
-            kanan); Cari masjid di Hari ini. Pasang kekal di sini, dan hilang bila tiada apa dipasang. */}
-        <div className="kad p-2 empty:hidden">
+        {/* Tetapan juga di lembaran akaun (ikon atas kanan); di sini kerana tab Lagi ialah tempat
+            pertama orang mencarinya. Apa yang baru dan maklum balas hanya di lembaran akaun.
+            Pasang hanya bila pelayar menawarkannya. Warna dan ikon sama dengan lembaran akaun. */}
+        <div className="kad p-2">
+          <BarisLagi Ikon={SettingsIcon} w={5} label={t.tetapan} href="/tetapan" />
           <InstallButton baris />
         </div>
       </div>

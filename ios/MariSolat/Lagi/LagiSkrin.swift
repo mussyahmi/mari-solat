@@ -27,7 +27,7 @@ private let KUMPULAN_LAGI: [(kunci: String, item: [ItemLagi])] = [
     ]),
     ("lagi_kump_amalan", [
         ItemLagi(kunci: "lagi_peringatan", ikon: "heart", laluan: "/peringatan", tujuan: .peringatan),
-        ItemLagi(kunci: "lagi_tasbih", ikon: "sparkles", laluan: "/tasbih", tujuan: .tasbih),
+        ItemLagi(kunci: "lagi_tasbih", ikon: "circle.dashed", laluan: "/tasbih", tujuan: .tasbih),
         ItemLagi(kunci: "lagi_istighfar", ikon: "wind", laluan: "/istighfar", tujuan: .istighfar),
     ]),
     ("lagi_kump_ilmu", [
@@ -184,6 +184,11 @@ struct LagiSkrin: View {
                         ForEach(k.item, id: \.kunci) { item in baris(item) }
                     }
                 }
+            }
+            // Tetapan juga di lembaran akaun; di sini kerana tab Lagi ialah tempat pertama orang
+            // mencarinya. Warna dan ikon sama dengan baris di lembaran akaun.
+            Kad(padding: 8) {
+                BarisLagi(ikon: "gearshape", i: 5, tajuk: T.teks("lagi_tetapan"), web: false) { halaman = .tetapan }
             }
         }
     }

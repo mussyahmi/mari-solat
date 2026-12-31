@@ -111,7 +111,7 @@ import java.util.Locale
 // ---- Bantuan dikongsi ----
 
 /** Ikon Lucide 24x24 bergaris 2 (sama dengan IKON_WAKTU web), diwarnakan oleh `Icon`. */
-private fun lucide(nama: String, vararg laluan: String): ImageVector =
+internal fun lucide(nama: String, vararg laluan: String): ImageVector =
     ImageVector.Builder(nama, 24.dp, 24.dp, 24f, 24f).apply {
         laluan.forEach {
             addPath(

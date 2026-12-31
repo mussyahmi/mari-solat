@@ -16,11 +16,12 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Air
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.Settings
+import app.marisolat.qada.lucide
 import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.CircularProgressIndicator
@@ -68,6 +69,45 @@ class ItemLagi(val label: Int, val ikon: ImageVector, val w: Int, val tuju: Tuju
 
 class KumpulanLagi(val label: Int, val item: List<ItemLagi>)
 
+/** Gelang manik tasbih: Lucide CircleDashed, sama dengan web (bukan bintang kilau, yang kini bermaksud ciri AI). */
+private val IKON_TASBIH = lucide(
+    "CircleDashed", "M10.1 2.182a10 10 0 0 1 3.8 0", "M13.9 21.818a10 10 0 0 1-3.8 0", "M17.609 3.721a10 10 0 0 1 2.69 2.7",
+    "M2.182 13.9a10 10 0 0 1 0-3.8", "M20.279 17.609a10 10 0 0 1-2.7 2.69", "M21.818 10.1a10 10 0 0 1 0 3.8",
+    "M3.721 6.391a10 10 0 0 1 2.7-2.69", "M6.391 20.279a10 10 0 0 1-2.69-2.7",
+)
+
+/**
+ * Baris senarai: cip ikon berwarna, label, dan tanda keluar aplikasi ([luar]) atau anak panah
+ * (dalam aplikasi). [petunjuk] memberitahu TalkBack ke mana ia dibuka. [sibuk]: pemutar
+ * menggantikan tanda dan baris tidak boleh diketik (Cari masjid semasa mencari lokasi).
+ */
+@Composable
+internal fun BarisLagi(
+    ikon: ImageVector, w: Int, label: String, luar: Boolean, petunjuk: String?,
+    sibuk: Boolean = false, tanda: Boolean = true, onKlik: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp))
+            .clickable(enabled = !sibuk, role = Role.Button, onClickLabel = petunjuk, onClick = onKlik)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        CipIkon(ikon, w, saiz = 36.dp)
+        Text(label, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+        if (sibuk) {
+            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else if (tanda) {
+            Icon(
+                if (luar) Icons.AutoMirrored.Outlined.OpenInNew else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+    }
+}
+
 /**
  * Kumpulan `lib/nav.ts` mengikut susunan web, tanpa item yang sudah menjadi tab (Waktu Solat,
  * Arah Kiblat, Qada Solat, Jejak Ibadah). Ikon dan warna mengikut NavLinks.tsx.
@@ -84,7 +124,7 @@ val KUMPULAN_LAGI = listOf(
         R.string.lagi_kump_amalan,
         listOf(
             ItemLagi(R.string.lagi_peringatan, Icons.Outlined.FavoriteBorder, indeksSeksyen("/peringatan"), Tuju.Peringatan),
-            ItemLagi(R.string.lagi_tasbih, Icons.Outlined.AutoAwesome, indeksSeksyen("/tasbih"), Tuju.Tasbih),
+            ItemLagi(R.string.lagi_tasbih, IKON_TASBIH, indeksSeksyen("/tasbih"), Tuju.Tasbih),
             ItemLagi(R.string.lagi_istighfar, Icons.Outlined.Air, indeksSeksyen("/istighfar"), Tuju.Istighfar),
         ),
     ),
@@ -99,11 +139,15 @@ val KUMPULAN_LAGI = listOf(
     ),
 )
 
-/** Tab Lagi: kumpulan nav dalam kad. Tetapan, Apa yang baru dan Maklum balas kini di lembaran akaun. */
+/**
+ * Tab Lagi: kumpulan nav dalam kad, kemudian Tetapan (juga di lembaran akaun; di sini kerana tab Lagi
+ * ialah tempat pertama orang mencarinya). Apa yang baru dan Maklum balas hanya di lembaran akaun.
+ */
 @Composable
 fun LagiSkrin(
     onPeringatan: () -> Unit, onIlmu: (HalamanIlmu) -> Unit,
     onKategori: () -> Unit, onSepertiga: () -> Unit, onTasbih: () -> Unit, onIstighfar: () -> Unit,
+    onTetapan: () -> Unit,
 ) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberSkrolKepala())
@@ -140,37 +184,11 @@ fun LagiSkrin(
                 }
             }
         }
-    }
-}
 
-/**
- * Baris senarai: cip ikon berwarna, label, dan tanda keluar aplikasi ([luar]) atau anak panah
- * (dalam aplikasi). [petunjuk] memberitahu TalkBack ke mana ia dibuka. [sibuk]: pemutar
- * menggantikan tanda dan baris tidak boleh diketik (Cari masjid semasa mencari lokasi).
- */
-@Composable
-internal fun BarisLagi(
-    ikon: ImageVector, w: Int, label: String, luar: Boolean, petunjuk: String?,
-    sibuk: Boolean = false, tanda: Boolean = true, onKlik: () -> Unit,
-) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp))
-            .clickable(enabled = !sibuk, role = Role.Button, onClickLabel = petunjuk, onClick = onKlik)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        CipIkon(ikon, w, saiz = 36.dp)
-        Text(label, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-        if (sibuk) {
-            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else if (tanda) {
-            Icon(
-                if (luar) Icons.AutoMirrored.Outlined.OpenInNew else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(16.dp),
-            )
+        // Warna dan ikon sama dengan baris Tetapan di lembaran akaun.
+        Kad(Modifier.fillMaxWidth(), padding = 8.dp) {
+            BarisLagi(Icons.Outlined.Settings, 5, stringResource(R.string.lagi_tetapan), luar = false, petunjuk = null, onKlik = onTetapan)
         }
     }
 }
+
