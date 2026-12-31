@@ -370,7 +370,7 @@ final class StorQada {
     }
 
     /// `saveQada` web: kiraan (dan jumlah awal) ditulis sebagai beza daripada `asasTulis` di atas dokumen semasa
-    /// dalam satu transaksi; medan lain ditulis dari [r]. Gagal → toast; keadaan tempatan dikekalkan (seperti web).
+    /// dalam satu transaksi; medan lain ditulis dari [r]. Gagal → toast dan rekod tersimpan terakhir dipaparkan semula (seperti web).
     private func simpan(_ r: RekodQada, uid u: String) async -> Bool {
         // Tulisan ini menggantikan snapshot rekod yang dipegang sebelum ini.
         if uid == u { rekodTertunda = nil }
@@ -406,7 +406,8 @@ final class StorQada {
             return true
         } catch {
             print("StorQada: simpan gagal: \(error)")
-            if uid == u { ralat = "qada_gagal_simpan" }
+            // Nombor yang tidak disimpan tidak dibiarkan di skrin: rekod tersimpan terakhir dipaparkan semula.
+            if uid == u { rekod = asasTulis; ralat = "qada_gagal_simpan" }
             return false
         }
     }
