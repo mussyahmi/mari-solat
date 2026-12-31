@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import {
   BanIcon, BookHeartIcon, BookOpenIcon, ClockIcon, CompassIcon, LayersIcon, ListChecksIcon,
   MoonStarIcon, RotateCcwIcon, ScrollTextIcon, ShieldCheckIcon,
-  SparklesIcon, WindIcon, type LucideIcon,
+  SparklesIcon, CircleDashedIcon, WindIcon, type LucideIcon,
 } from 'lucide-react';
 import { NAV_GROUPS, isActivePath } from '@/lib/nav';
 import { palet, WARNA_SEKSYEN } from '@/lib/aksen';
@@ -25,7 +25,8 @@ export const IKON: Record<string, { ikon: LucideIcon; w: number }> = {
   '/qada-solat': { ikon: RotateCcwIcon, w: WARNA_SEKSYEN['/qada-solat'] },
   '/jejak-ibadah': { ikon: ListChecksIcon, w: WARNA_SEKSYEN['/jejak-ibadah'] },
   '/peringatan': { ikon: BookHeartIcon, w: WARNA_SEKSYEN['/peringatan'] },
-  '/tasbih': { ikon: SparklesIcon, w: WARNA_SEKSYEN['/tasbih'] },
+  // Gelang manik tasbih, bukan bintang kilau (kilau kini bermaksud ciri AI).
+  '/tasbih': { ikon: CircleDashedIcon, w: WARNA_SEKSYEN['/tasbih'] },
   '/istighfar': { ikon: WindIcon, w: WARNA_SEKSYEN['/istighfar'] },
   '/rukun-solat': { ikon: BookOpenIcon, w: WARNA_SEKSYEN['/rukun-solat'] },
   '/syarat-wajib-solat': { ikon: ScrollTextIcon, w: WARNA_SEKSYEN['/syarat-wajib-solat'] },
