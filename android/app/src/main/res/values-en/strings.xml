@@ -322,7 +322,8 @@
     <string name="peringatan_lihat_semua">See all reminders</string>
     <string name="peringatan_kembali">Back to Today</string>
     <string name="qada_gagal_muat">Your qada data couldn\'t be loaded. Your records weren\'t changed. Check your connection and try again in a moment.</string>
-    <string name="qada_gagal_simpan">Your change wasn\'t saved to your account. Check your connection and try again in a moment.</string>
+    <string name="qada_gagal_simpan">Your change wasn\'t saved to your account, so your saved count is shown again. Check your connection and try again.</string>
+    <string name="qada_gagal_streak">Your streak couldn\'t be updated in your account. It will be tried again later.</string>
     <string name="qada_dikurang">%1$d qada cleared</string>
     <string name="tab_qada">Qada</string>
     <string name="qada_jejak_tajuk">Track your qada</string>

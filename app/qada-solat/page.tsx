@@ -33,7 +33,8 @@ import NotisQadaAuto from '@/components/NotisQadaAuto';
 const ms = {
   gagalMuat: 'Data qada anda tidak dapat dimuatkan. Rekod anda tidak diubah. Semak sambungan dan cuba lagi sebentar.',
   cubaLagi: 'Cuba lagi',
-  gagalSimpan: 'Perubahan tidak disimpan ke akaun anda. Semak sambungan, kemudian muat semula halaman untuk melihat kiraan yang tersimpan.',
+  gagalSimpan: 'Perubahan tidak disimpan ke akaun anda, jadi kiraan yang tersimpan dipaparkan semula. Semak sambungan dan cuba lagi.',
+  gagalStreak: 'Streak anda tidak dapat dikemas kini dalam akaun. Ia akan dicuba semula kemudian.',
   qadaDikurang: (n: number) => `${n} qada dikurangkan`,
   gagalLogMasuk: 'Anda belum log masuk. Cuba lagi, atau buka halaman ini dalam pelayar seperti Chrome atau Safari.',
   jejakTajuk: 'Jejak qada anda',
@@ -68,6 +69,7 @@ const ms = {
   mulaBaki: 'Mula dengan memasukkan berapa solat yang perlu diqada.',
   ketikNombor: 'Ketik nombor untuk menaip terus.',
   kurang: (p: string) => `Kurangkan ${p}`,
+  taip: (p: string) => `Taip baki ${p}`,
   tambah: (p: string) => `Tambah ${p}`,
   masukkanBaki: 'Masukkan berapa solat yang perlu diqada di atas.',
   selesaiHariIni: 'Selesai hari ini',
@@ -82,7 +84,8 @@ const ms = {
 const en: typeof ms = {
   gagalMuat: "Your qada data couldn't be loaded. Your records weren't changed. Check your connection and try again in a moment.",
   cubaLagi: 'Try again',
-  gagalSimpan: "Your change wasn't saved to your account. Check your connection, then reload the page to see your saved count.",
+  gagalSimpan: "Your change wasn't saved to your account, so your saved count is shown again. Check your connection and try again.",
+  gagalStreak: "Your streak couldn't be updated in your account. It will be tried again later.",
   qadaDikurang: n => `${n} qada cleared`,
   gagalLogMasuk: "You're not signed in. Try again, or open this page in a browser like Chrome or Safari.",
   jejakTajuk: 'Track your qada',
@@ -117,6 +120,7 @@ const en: typeof ms = {
   mulaBaki: 'Start by entering how many prayers you need to make up.',
   ketikNombor: 'Tap a number to type it in directly.',
   kurang: p => `Decrease ${p}`,
+  taip: p => `Type ${p} balance`,
   tambah: p => `Increase ${p}`,
   masukkanBaki: 'Enter how many prayers you need to make up above.',
   selesaiHariIni: 'Done for today',
@@ -147,6 +151,9 @@ function CipWaktu({ prayer, kecil }: { prayer: Prayer; kecil?: boolean }) {
   );
 }
 
+
+/** Nama paparan waktu (kunci huruf kecil, seperti `capitalize` pada skrin). */
+const namaSolat = (p: Prayer) => p.charAt(0).toUpperCase() + p.slice(1);
 
 const btnBulat = 'sentuh flex size-9 items-center justify-center rounded-full text-lg transition-colors disabled:opacity-25';
 const btnSekunder = 'rounded-full bg-muted px-6 py-2.5 text-sm font-medium transition-colors hover:bg-muted/70 pointer-coarse:min-h-11';
@@ -213,6 +220,8 @@ export default function QadaSolatPage() {
   /** Baki sedang ditaip: snapshot rekod dipegang. */
   const menaipRef = useRef(false);
   const rekodTertundaRef = useRef<SnapRekod | null>(null);
+  /** Snapshot terakhir yang digunakan: dipaparkan semula jika simpanan gagal (seperti aplikasi). */
+  const snapTerakhirRef = useRef<SnapRekod | null>(null);
   const terapkanRekodRef = useRef<(s: SnapRekod, bolehTulisSemula?: boolean) => RekodQadaWeb | null>(() => null);
   /** Dokumen mentah yang streaknya sudah ditulis semula sebagai 0 (sekali sahaja). */
   const tulisSemulaUntukRef = useRef<string | null>(null);
@@ -332,6 +341,7 @@ export default function QadaSolatPage() {
     const terapkanRekod = (s: SnapRekod, bolehTulisSemula = true): RekodQadaWeb => {
       const today = todayStr();
       const { rekod: r, tulisSemula } = muatRekodWeb(s.data, today);
+      snapTerakhirRef.current = s;
       setCounts(r.counts);
       setDailyRate(r.dailyRate);
       setInitialTotal(r.initialTotal);
@@ -354,7 +364,7 @@ export default function QadaSolatPage() {
               // Hanya medan yang diubah, supaya kiraan tidak menimpa selaras serentak.
               await updateDoc(refRekod, { streak: 0, lastLogDate: r.lastLogDate });
             } catch (err) {
-              toast.error(teksSemasa(TEKS).gagalSimpan);
+              toast.error(teksSemasa(TEKS).gagalStreak);
               console.error(err);
             }
           });
@@ -485,6 +495,10 @@ export default function QadaSolatPage() {
         });
       } catch {
         toast.error(t.gagalSimpan);
+        // Nombor yang tidak disimpan tidak dibiarkan di skrin: rekod tersimpan terakhir dipaparkan semula.
+        // Snapshot yang tiba semasa tulisan (lebih baharu) masih digunakan selepas ini oleh lepasTertunda.
+        const s = snapTerakhirRef.current;
+        if (s) terapkanRekodRef.current(s, false);
       }
     });
   };
@@ -834,13 +848,15 @@ export default function QadaSolatPage() {
                                     if (e.key === 'Enter') commitPrayerEdit(prayer);
                                     if (e.key === 'Escape') setEditingPrayer(null);
                                   }}
-                                  className={cn('angka-paparan w-14 rounded-xl bg-muted py-1 text-center text-xl focus:outline-none', w.teks)}
+                                  aria-label={t.taip(namaSolat(prayer))}
+                                  className={cn('angka-paparan w-14 rounded-xl bg-muted py-1 text-center text-xl outline-none focus-visible:ring-2 focus-visible:ring-ring', w.teks)}
                                   autoFocus min={0}
                                 />
                               ) : (
                                 <button
                                   onClick={() => { setEditingPrayer(prayer); setEditValue(String(counts[prayer])); }}
                                   disabled={saving || memuat}
+                                  aria-label={`${t.taip(namaSolat(prayer))}, ${counts[prayer]}`}
                                   className={cn('angka-paparan min-w-12 rounded-xl py-1 text-center text-xl transition-colors hover:bg-muted', counts[prayer] === 0 ? 'text-muted-foreground' : w.teks)}
                                 >{counts[prayer]}</button>
                               )}

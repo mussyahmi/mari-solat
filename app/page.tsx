@@ -40,7 +40,7 @@ import {
 } from "@/lib/solat";
 import { isManualZone, setManualZone } from "@/lib/zoneState";
 import PilihZon from "@/components/PilihZon";
-import { RALAT_LOKASI, susulanPilihZon } from "@/lib/lokasi";
+import { RALAT_LOKASI, cariZon, susulanPilihZon } from "@/lib/lokasi";
 import { trackVisit } from "@/lib/track";
 import { namaZonRasmi } from "@/lib/namaZon";
 import { AZAN_PRAYERS, isGlobalAzanOn, isAzanEnabled, triggerAzan } from "@/lib/azan";
@@ -200,18 +200,16 @@ export default function HalamanUtama() {
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
         clearTimeout(hadMasa);
-        try {
-          const { latitude, longitude } = coords;
-          const res = await fetch(`https://api.waktusolat.app/zones/${latitude}/${longitude}`);
-          const data = await res.json();
-          if (!res.ok || "error" in data) throw new Error();
-          trackVisit(data.zone, { lat: latitude, lng: longitude });
-          if (isManualZone()) return; // pengguna sudah memilih zon sendiri semasa menunggu
-          await muatZon(data.zone, `${data.zone} · ${namaZonRasmi(data.zone, data.district)}`);
-        } catch {
-          toast.error(`${RALAT_LOKASI.tiadaZon} ${susulanPilihZon()}`);
+        const { latitude, longitude } = coords;
+        const data = await cariZon(latitude, longitude);
+        if (data === 'tiada' || data === 'gagal') {
+          toast.error(data === 'tiada' ? `${RALAT_LOKASI.tiadaZon} ${susulanPilihZon()}` : RALAT_LOKASI.zonTidakDisemak(susulanPilihZon()));
           setTiadaZon(true);
+          return;
         }
+        trackVisit(data.zone, { lat: latitude, lng: longitude });
+        if (isManualZone()) return; // pengguna sudah memilih zon sendiri semasa menunggu
+        await muatZon(data.zone, `${data.zone} · ${namaZonRasmi(data.zone, data.district)}`);
       },
       (ralat) => {
         clearTimeout(hadMasa);

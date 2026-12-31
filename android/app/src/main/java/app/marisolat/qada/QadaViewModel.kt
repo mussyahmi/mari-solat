@@ -52,6 +52,7 @@ data class KeadaanQada(
 sealed class PesanQada(@StringRes val id: Int) {
     data object GagalMuat : PesanQada(R.string.qada_gagal_muat)
     data object GagalSimpan : PesanQada(R.string.qada_gagal_simpan)
+    data object GagalStreak : PesanQada(R.string.qada_gagal_streak)
     data class Dikurang(val n: Int) : PesanQada(R.string.qada_dikurang)
 
     fun teks(k: Context): String = if (this is Dikurang) k.getString(id, n) else k.getString(id)
@@ -467,13 +468,13 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "tulis semula streak gagal", e)
-            if (uid == u) _pesan.tryEmit(PesanQada.GagalSimpan)
+            if (uid == u) _pesan.tryEmit(PesanQada.GagalStreak)
         }
     }
 
     /**
      * `saveQada` web: baki (dan jumlah awal) ditulis sebagai beza daripada [asasTulis] di atas dokumen
-     * semasa dalam satu transaksi; medan lain daripada [r]. Gagal -> tost; keadaan tempatan dikekalkan.
+     * semasa dalam satu transaksi; medan lain daripada [r]. Gagal -> tost dan rekod tersimpan terakhir dipaparkan semula.
      */
     private suspend fun simpan(r: RekodQada, u: String): Boolean = try {
         // Tulisan ini menggantikan snapshot rekod yang dipegang sebelum ini.
@@ -498,7 +499,11 @@ class QadaViewModel(private val c: AppContainer) : ViewModel() {
         throw e
     } catch (e: Exception) {
         Log.w(TAG, "simpan gagal", e)
-        if (uid == u) _pesan.tryEmit(PesanQada.GagalSimpan)
+        if (uid == u) {
+            // Nombor yang tidak disimpan tidak dibiarkan di skrin: rekod tersimpan terakhir dipaparkan semula.
+            _keadaan.update { it.copy(rekod = asasTulis) }
+            _pesan.tryEmit(PesanQada.GagalSimpan)
+        }
         false
     }
 

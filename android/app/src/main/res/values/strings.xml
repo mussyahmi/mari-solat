@@ -327,7 +327,8 @@
     <string name="peringatan_lihat_semua">Lihat semua peringatan</string>
     <string name="peringatan_kembali">Kembali ke Hari ini</string>
     <string name="qada_gagal_muat">Data qada anda tidak dapat dimuatkan. Rekod anda tidak diubah. Semak sambungan dan cuba lagi sebentar.</string>
-    <string name="qada_gagal_simpan">Perubahan tidak disimpan ke akaun anda. Semak sambungan dan cuba lagi sebentar.</string>
+    <string name="qada_gagal_simpan">Perubahan tidak disimpan ke akaun anda, jadi kiraan yang tersimpan dipaparkan semula. Semak sambungan dan cuba lagi.</string>
+    <string name="qada_gagal_streak">Streak anda tidak dapat dikemas kini dalam akaun. Ia akan dicuba semula kemudian.</string>
     <string name="qada_dikurang">%1$d qada dikurangkan</string>
     <string name="tab_qada">Qada</string>
     <string name="qada_jejak_tajuk">Jejak qada anda</string>
