@@ -33,7 +33,7 @@ export default function QiblaCard({ qibla, heading, isAligned }: Props) {
   return (
     <svg
       viewBox="0 0 300 300"
-      className="size-60 sm:size-72 lg:size-80"
+      className="aspect-square h-auto w-full"
       aria-label={t.kompas}
     >
       {/* Alignment glow */}
