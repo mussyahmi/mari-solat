@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 import PilihZon, { type ZonBaris } from '@/components/PilihZon';
 import PageShell from '@/components/PageShell';
 import { setManualZone } from '@/lib/zoneState';
-import { RALAT_LOKASI } from '@/lib/lokasi';
+import { RALAT_LOKASI, cariZon } from '@/lib/lokasi';
 import {
   AZAN_PRAYERS, PRAYER_LABELS,
   isGlobalAzanOn, setGlobalAzanOn,
@@ -150,15 +150,16 @@ export default function TetapanPage() {
     navigator.geolocation.getCurrentPosition(
       async ({ coords: c }) => {
         try {
-          const res = await fetch(`https://api.waktusolat.app/zones/${c.latitude}/${c.longitude}`);
-          const data = await res.json();
-          if (!res.ok || 'error' in data) throw new Error();
+          const data = await cariZon(c.latitude, c.longitude);
+          if (data === 'tiada' || data === 'gagal') {
+            // Luar talian bukan "tiada zon": zon sedia ada kekal (seperti aplikasi).
+            toast.error(data === 'tiada' ? RALAT_LOKASI.tiadaZon : RALAT_LOKASI.zonTidakDikesan);
+            return;
+          }
           const nama = namaZonRasmi(data.zone, data.district);
           saveZone(data.zone, `${data.zone} · ${nama}`, false);
           toast.success(t.zonDikesan(nama));
           router.push('/');
-        } catch {
-          toast.error(RALAT_LOKASI.tiadaZon);
         } finally {
           setIsLocating(false);
         }
